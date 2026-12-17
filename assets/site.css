@@ -71,6 +71,8 @@ h3{font-size:clamp(1.2rem,1.05rem + .55vw,1.45rem);line-height:1.2}
 .nav-links{display:flex;gap:1.4rem;margin-inline-start:auto;font-size:.92rem}
 .nav-links a{color:var(--muted)}
 .nav-links a:hover{color:var(--ink);text-decoration:none}
+.nav-web{color:var(--gold-2);border-bottom:1px solid rgba(200,164,92,.35);padding-bottom:1px}
+.nav-web:hover{color:var(--gold-2);border-bottom-color:var(--gold-2)}
 
 /* ---------- buttons ---------- */
 .btn{

@@ -1,0 +1,1037 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>القرآن الكريم</title>
+<style>
+  @font-face{
+    font-family:'Mushaf';
+    src:url('fonts/hafs_v09.woff2') format('woff2');
+    font-weight:400; font-display:swap;
+  }
+
+  :root{
+    --fs:26px;
+    --bg:#0b0d11;
+    --bar:rgba(18,24,31,.90);
+    --barTx:#9fb0c0;
+    --page:#f6efdd;
+    --page2:#f2e9d4;
+    --ink:#181410;
+    --frame:#c2a165;
+    --accent:#c8a45c;
+    --hl:rgba(200,164,92,.30);
+  }
+  html.night{
+    --bg:#070a0d;
+    --bar:rgba(10,14,19,.92);
+    --barTx:#7f93a5;
+    --page:#10151b;
+    --page2:#131922;
+    --ink:#e8ddc4;
+    --frame:#33404d;
+    --accent:#a98c4e;
+    --hl:rgba(169,140,78,.35);
+  }
+  *{box-sizing:border-box; -webkit-user-select:none; user-select:none}
+  html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink)}
+  body{display:flex;flex-direction:column;font-family:'Mushaf',serif}
+
+  header,footer{position:fixed;left:0;right:0;z-index:12;background:var(--bar);color:var(--barTx);
+    -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+    display:flex;align-items:center;justify-content:space-between;gap:18px;
+    font-family:-apple-system,system-ui,sans-serif;direction:rtl}
+  header{top:0;height:auto;min-height:48px;padding:6px 22px;font-size:15px;
+    border-bottom:1px solid rgba(255,255,255,.06)}
+  footer{bottom:0;height:52px;padding:0 16px;font-size:13px;letter-spacing:.2px;direction:rtl;gap:12px;border-top:1px solid rgba(255,255,255,.06)}
+  footer .grp{display:flex;gap:8px;align-items:center}
+  /* the TV shows the same bar from three metres away: give the buttons room to breathe */
+  @media (min-width:1300px){
+    footer{gap:30px;padding:0 26px}
+    footer .grp{gap:18px}
+    footer button{min-width:70px;padding:0 16px}
+  }
+  .ico{width:15px;height:15px;flex:0 0 auto}
+  #bMinus .ico,#bPlus .ico{width:20px;height:20px}
+  html.single #bView .dv{display:none}     /* one panel drawn = one page shown */
+  #bTheme .moon{display:none}
+  html.night #bTheme .sun{display:none}
+  html.night #bTheme .moon{display:block}
+  #bMark{transition:background .15s,border-color .15s,color .15s}
+  #bMark.on .ico,#bmMark .ico{fill:currentColor}
+  .pill .ico{width:13px;height:13px;margin-inline-end:4px;vertical-align:-2px}
+  footer button{font-family:inherit;font-size:15px;line-height:1;height:34px;padding:0 13px;min-width:64px;gap:6px;
+    border-radius:8px;border:1px solid #26333f;background:rgba(255,255,255,.055);color:#d7e2ec;
+    display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;
+    cursor:pointer;transition:background .15s,border-color .15s,transform .1s}
+  footer button:hover{background:rgba(200,164,92,.22);border-color:var(--accent);color:#fff;outline:none}
+  footer button:focus{background:rgba(200,164,92,.42);border-color:var(--accent);color:#fff;outline:none;
+    box-shadow:0 0 0 2px rgba(200,164,92,.5), 0 4px 12px rgba(0,0,0,.4)}
+  footer button.on{background:rgba(200,164,92,.32);border-color:var(--accent);color:#fff}
+  footer button:active{transform:scale(.97)}
+  html.night footer button{background:rgba(255,255,255,.05);color:#c8d5e0;border-color:#22303c}
+  html.night footer button.on{background:rgba(169,140,78,.35);border-color:var(--accent);color:#fff}
+  /* night rule above outranks the plain :focus one, so restate the focus highlight */
+  html.night footer button:focus{background:rgba(200,164,92,.42);border-color:var(--accent);color:#fff;
+    box-shadow:0 0 0 2px rgba(200,164,92,.5), 0 4px 12px rgba(0,0,0,.4)}
+  html.bold .pgbody{font-weight:700}
+  /* auto-hiding chrome: after 5s idle the pages take the whole screen */
+  header,footer{transition:opacity .22s ease, transform .22s ease}
+  html.ui-hidden header{opacity:0;transform:translateY(-100%);pointer-events:none}
+  html.ui-hidden footer{opacity:0;transform:translateY(100%);pointer-events:none}
+  /* one page at a time when the font is pushed past the spread fit */
+  html.single #pageL{display:none}
+  header .mid{color:var(--accent);font-weight:700;font-size:clamp(17px, calc(var(--fs) * .78), 34px);
+    line-height:1.2;white-space:nowrap}
+  header .mid .cnt{font-size:.8em;font-weight:400;color:var(--barTx);margin-inline-start:10px}
+  header b{color:#dfe8f0;font-weight:600}
+  html.night header b{color:#c8d5e0}
+  .pill{display:inline-flex;align-items:center;gap:6px;padding:3px 11px;border-radius:999px;
+        background:rgba(255,255,255,.06);font-size:clamp(12px, calc(var(--fs) * .4), 22px);
+        white-space:nowrap}
+  .mark{color:var(--accent)}
+
+  main{flex:1 1 auto;display:flex;gap:0;min-height:0;padding:6px 0;direction:rtl}
+  .page{flex:1 1 0;min-width:0;background:var(--page);border:1px solid var(--frame);
+        border-radius:4px;margin:0;position:relative;display:flex;flex-direction:column;
+        box-shadow:0 0 0 6px rgba(0,0,0,.10) inset}
+  /* the two halves of the book block: thickness = pages read (right) / remaining (left) */
+  #pageR{margin-right:var(--bandR,4px);margin-left:2px;border-top-right-radius:2px;border-bottom-right-radius:2px}
+  #pageL{margin-left:var(--bandL,4px);margin-right:2px;border-top-left-radius:2px;border-bottom-left-radius:2px}
+  #pageL{border-right-color:transparent}
+  #pageR{border-left-color:transparent}
+  .band{position:fixed;top:6px;bottom:6px;z-index:9;pointer-events:none;
+        background-color:var(--page2);
+        background-image:
+          repeating-linear-gradient(to right,
+            rgba(90,70,30,.20) 0 1px, rgba(255,255,255,.75) 1px 2px, transparent 2px 3px),
+          linear-gradient(to left, rgba(0,0,0,.30), rgba(0,0,0,0));
+        box-shadow:inset 0 0 12px rgba(0,0,0,.22)}
+  .band.left{left:0;width:var(--bandL,4px);border-radius:3px 0 0 3px}
+  .band.right{right:0;width:var(--bandR,4px);border-radius:0 3px 3px 0}
+  html.night .band{background-image:
+          repeating-linear-gradient(to right,
+            rgba(255,255,255,.12) 0 1px, rgba(0,0,0,.45) 1px 2px, transparent 2px 3px),
+          linear-gradient(to left, rgba(0,0,0,.55), rgba(0,0,0,0))}
+  html:not(.night) .page{background:linear-gradient(180deg,var(--page),var(--page2))}
+  .pgbody{flex:1 1 auto;min-height:0;overflow:hidden;padding:56px 26px 64px;
+          text-align:justify;text-align-last:center;font-size:var(--fs);line-height:2.15;
+          word-spacing:.06em}
+  .flow{display:block}
+  .pgno{position:absolute;bottom:56px;left:0;right:0;text-align:center;
+        font-family:'Mushaf',serif;font-size:calc(var(--fs) * .78);color:#a08a5e;
+        pointer-events:none;letter-spacing:.5px;line-height:1.2;
+        transition:font-size .15s ease, color .15s ease}
+  html.holding .pgno{font-size:calc(var(--fs) * 1.17);color:var(--accent)}   /* 50 % bigger */
+  html.night .pgno{color:#94a8ba}
+
+  .sh{display:block;margin:2px -8px 10px;padding:4px 0;text-align:center;
+      border-top:1px solid var(--frame);border-bottom:1px solid var(--frame);
+      font-size:calc(var(--fs) * .8);color:var(--accent);font-weight:700;letter-spacing:.5px}
+  .sh .shc{font-size:.8em;font-weight:400;color:#a8905f;margin-inline-start:1em;letter-spacing:0;
+           font-family:'Mushaf',serif}
+  html.night .sh .shc{color:#8a97a4}
+  .bsm{display:block;text-align:center;margin:0 0 8px;font-size:calc(var(--fs) * .93);color:var(--accent)}
+  .v{transition:background .35s}
+  .v.flash{background:var(--hl);border-radius:4px;box-shadow:0 0 0 3px var(--hl)}
+  /* ayah number: half the reading size, centred in its ring and sat on the text line */
+  .m{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;
+     min-width:1.6em;height:1.6em;padding:.128em .26em 0;margin:0 .3em;border-radius:48%;
+     border:1.6px solid var(--accent);background:rgba(200,164,92,.10);
+     color:var(--accent);font-family:'Mushaf',serif;
+     font-size:.5em;line-height:1;vertical-align:middle;white-space:nowrap}
+
+
+  /* overlays */
+  #ov{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.70);display:none;z-index:20;
+      align-items:center;justify-content:center;direction:rtl}
+  #ov.on{display:flex}
+  .panel{background:#131b23;color:#e6edf3;border:1px solid #2b3a47;border-radius:14px;
+         width:min(1500px,94vw);max-height:86vh;display:flex;flex-direction:column;overflow:hidden;
+         font-family:-apple-system,system-ui,sans-serif;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+  html.night .panel{background:#0a0e13}
+  /* settings and bookmarks are detail screens: 90 % of the screen, centred */
+  #ov[data-mode="settings"] .panel,
+  #ov[data-mode="marks"] .panel{width:90vw;height:90vh;max-height:none}
+  #ov[data-mode="settings"] .pbody,
+  #ov[data-mode="marks"] .pbody{flex:1 1 auto;display:flex;flex-direction:column;padding:22px 30px}
+  #ov[data-mode="settings"] .pbody{justify-content:flex-start}
+  #ov[data-mode="settings"] .menu{width:100%}
+  #ov[data-mode="settings"] .menu .it,
+  #ov[data-mode="marks"] .res .it{font-size:26px;padding:20px 26px}
+  #ov[data-mode="marks"] .res .it{line-height:1.5}
+  #ov[data-mode="marks"] .res .it .r{font-size:15px;margin-inline-end:12px}
+  #ov[data-mode="marks"] .res .del{width:48px;height:44px;font-size:20px}
+  #ov[data-mode="settings"] .sw{width:64px;height:32px;border-radius:16px}
+  #ov[data-mode="settings"] .sw:after{width:26px;height:26px}
+  #ov[data-mode="settings"] .sw.on:after{right:35px}
+  #ov[data-mode="about"] .panel{width:min(1100px,92vw)}
+  .about{padding:8px 4px;font-size:20px;line-height:1.85;color:#c9d5df}
+  .about p{margin:0 0 14px}
+  .about b{color:var(--accent);font-weight:700}
+  .about .ltr{direction:ltr;unicode-bidi:embed}
+  .about a{color:var(--accent);text-decoration:underline}
+  .ptitle{padding:14px 20px;font-size:19px;font-weight:700;color:var(--accent);
+          border-bottom:1px solid #2b3a47;display:flex;justify-content:space-between;align-items:center;gap:14px}
+  .ptitle span{font-size:13px;color:#7f93a5;font-weight:400}
+  /* the way out of every overlay: press it, or walk up from the first row onto it */
+  .ovclose{flex:0 0 auto;width:40px;height:40px;border-radius:10px;font-size:20px;line-height:1;
+           font-family:inherit;cursor:pointer;color:#d7e2ec;background:rgba(255,255,255,.055);
+           border:1px solid #26333f;display:inline-flex;align-items:center;justify-content:center}
+  .ovclose:hover{background:rgba(200,164,92,.22);border-color:var(--accent);color:#fff;outline:none}
+  .ovclose:focus{background:rgba(200,164,92,.42);border-color:var(--accent);color:#fff;outline:none;
+                 box-shadow:0 0 0 2px rgba(200,164,92,.5)}
+  .pbody{overflow:auto;padding:14px 18px}
+  .pbody::-webkit-scrollbar{width:10px}
+  .pbody::-webkit-scrollbar-thumb{background:#31414f;border-radius:6px}
+
+  .menu{display:flex;flex-direction:column;gap:8px}
+  .menu .it{padding:14px 18px;border-radius:10px;font-size:19px;display:flex;justify-content:space-between;
+            align-items:center;border:2px solid transparent}
+  .menu .it.sel{border-color:var(--accent);background:rgba(200,164,92,.14)}
+  .menu .it em{font-style:normal;font-size:13px;color:#7f93a5}
+  .sw{flex:0 0 auto;width:52px;height:26px;border-radius:13px;background:#33414e;position:relative;
+      transition:background .15s}
+  .sw:after{content:"";position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;
+      background:#9fb0c0;transition:right .15s,background .15s}
+  .sw.on{background:rgba(200,164,92,.65)}
+  .sw.on:after{right:29px;background:#fff}
+  html.nobands #pageR{margin-right:0}
+  html.nobands #pageL{margin-left:0}
+  html.nobands .band{display:none}
+  html.nopgnum .pgno{display:none}
+
+  .grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+  .grid .it{padding:10px 8px;border-radius:9px;background:rgba(255,255,255,.05);
+            font-size:16px;display:flex;gap:8px;align-items:center;justify-content:space-between;
+            border:2px solid transparent;white-space:nowrap;overflow:hidden}
+  .grid .it .n{font-size:12px;color:#7f93a5}
+  .grid .it .nm{font-family:'Mushaf',serif;font-size:20px}
+  .grid .it.sel{border-color:var(--accent);background:rgba(200,164,92,.18)}
+
+  .res{display:flex;flex-direction:column;gap:6px}
+  .res .it{padding:10px 14px;border-radius:9px;border:2px solid transparent;
+           font-family:'Mushaf',serif;font-size:20px;line-height:1.7;
+           display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .res .it .lbl{flex:1 1 auto;min-width:0}
+  .res .del{flex:0 0 auto;width:38px;height:34px;display:flex;align-items:center;justify-content:center;
+            border-radius:8px;border:1px solid #3a4b5a;background:rgba(255,255,255,.05);
+            color:#a9bccd;font-size:17px;line-height:1;cursor:pointer}
+  .res .del:hover,.res .del:focus{background:rgba(200,80,80,.35);border-color:#c05050;color:#fff}
+  .res .it.sel{border-color:var(--accent);background:rgba(200,164,92,.16)}
+  .res .it .r{font-family:-apple-system,system-ui,sans-serif;font-size:12px;color:var(--accent);margin-inline-end:8px}
+  .empty{padding:26px;text-align:center;color:#7f93a5;font-size:16px}
+
+  input[type=text],input[type=number]{width:100%;font-size:24px;padding:12px 16px;border-radius:10px;
+    border:2px solid #2b3a47;background:#0a1116;color:#e6edf3;outline:none;font-family:inherit}
+  input[type=text]:focus,input[type=number]:focus{border-color:var(--accent)}
+  html.night input{color-scheme:dark}
+  .hint{padding:8px 20px 14px;font-size:12px;color:#6d7f8f;font-family:-apple-system,system-ui,sans-serif}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="left">
+    <span class="pill" id="clock">—</span>
+    <span class="pill" id="themeBtn">☀ نهار</span>
+  </div>
+  <div class="mid" id="title">القرآن الكريم</div>
+  <div class="right">
+    <span class="pill" id="bmMark" style="display:none"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><span>محفوظة</span></span>
+    <span class="pill" id="sizePill">حجم ١٠٠٪</span>
+    <span class="pill" id="pgno">صفحة <bdi dir="ltr">١–٢</bdi> من <bdi>٦٠٤</bdi></span>
+  </div>
+</header>
+
+<div class="band left" id="bandL"></div>
+<div class="band right" id="bandR"></div>
+<main id="spread">
+  <section class="page" id="pageR"><div class="pgbody" id="bodyR"><div class="flow" id="flowR"></div></div><div class="pgno" id="noR"></div></section>
+  <section class="page" id="pageL"><div class="pgbody" id="bodyL"><div class="flow" id="flowL"></div></div><div class="pgno" id="noL"></div></section>
+</main>
+
+<footer>
+  <div class="grp">
+    <button id="bIndex">الفهرس</button>
+    <button id="bSearch">بحث</button>
+    <button id="bGoto">صفحة</button>
+    <button id="bMark"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><span>علامة</span></button>
+    <button id="bList"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h11"/></svg><span>العلامات</span></button>
+  </div>
+  <div class="grp">
+    <button id="bMinus" title="تصغير الخط" aria-label="تصغير الخط"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 6 1.2 19"/><path d="M4.6 6 8 19"/><path d="M2.4 14.4h4.4"/><path d="M12.5 12.5H22"/></svg></button>
+    <button id="bPlus" title="تكبير الخط" aria-label="تكبير الخط"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 6 1.2 19"/><path d="M4.6 6 8 19"/><path d="M2.4 14.4h4.4"/><path d="M12.5 12.5H22"/><path d="M17.2 7.6v9.4"/></svg></button>
+    <button id="bView" title="عرض صفحة واحدة أو صفحتين"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 5h18v14H3z"/><path class="dv" d="M12 5v14"/></svg><span>عرض</span></button>
+    <button id="bSettings" title="الإعدادات"><svg class="ico" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" stroke="none"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.5.5 0 0 0 .12-.61l-1.92-3.32a.5.5 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.5.5 0 0 0-.59.22L2.74 8.87c-.12.22-.08.48.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.5.5 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.03-1.58zM12 15.6a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2z"/></svg></button>
+    <button id="bTheme" title="الوضع الليلي / النهاري"><svg class="ico sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.6M12 18.8v2.6M2.6 12h2.6M18.8 12h2.6M5.3 5.3l1.9 1.9M16.8 16.8l1.9 1.9M18.7 5.3l-1.9 1.9M7.2 16.8l-1.9 1.9"/></svg><svg class="ico moon" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M21 12.9A9 9 0 1 1 11.1 3a7 7 0 0 0 9.9 9.9z"/></svg></button>
+  </div>
+</footer>
+
+<div id="ov"><div class="panel">
+  <div class="ptitle"><div id="ovTitle">القائمة</div><span id="ovHint">OK اختيار · خروج رجوع</span><button id="ovClose" class="ovclose" title="إغلاق" aria-label="إغلاق">✕</button></div>
+  <div class="pbody" id="ovBody"></div>
+  <div class="hint" id="ovFoot"></div>
+</div></div>
+
+<script src="data.js"></script>
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const AR = '٠١٢٣٤٥٦٧٨٩';
+const arNum = n => String(n).replace(/\d/g, d => AR[+d]);
+const BISMILLAH = TEXT[0];
+const TOTAL = TEXT.length;
+const NPAGES = PAGE_START.length;
+
+const store = {
+  get(k, d){ try { const v = localStorage.getItem('qtv.'+k); return v === null ? d : JSON.parse(v); } catch(e){ return d; } },
+  set(k, v){ try { localStorage.setItem('qtv.'+k, JSON.stringify(v)); } catch(e){} }
+};
+
+// one-time reset of the imported Quran-Android bookmark set (see README)
+const SEED = 2;
+if (store.get('seed', 1) !== SEED){
+  store.set('bm', DEFAULT_BOOKMARKS);
+  store.set('seed', SEED);
+}
+
+const state = {
+  page: store.get('page', 1),          // right-hand (odd) page of the spread
+  mode: store.get('mode', 'spread'),    // 'spread' (two pages) or 'single'
+  bands: store.get('bands', true),      // book-block indicator on the edges
+  pgnum: store.get('pgnum', true),      // page number under each page
+  zooms: store.get('zooms', null),      // remembered size per layout
+  bold: store.get('bold', false),
+  night: store.get('night', false),
+  bookmarks: new Set(store.get('bm', DEFAULT_BOOKMARKS)),
+  f2: 0,                               // two-page fit size, measured per viewport
+  f2cap: 0,                            // single-page size cap, measured once per page
+  capKey: '',                          // page + viewport the cap was measured for
+  fsPx: 26
+};
+if (!state.zooms){                       // migrate the old single zoom value
+  const z = Math.min(1.65, Math.max(0.55, store.get('zoom', 1)));
+  state.zooms = { spread: Math.min(1, z), single: Math.max(1.2, z) };
+}
+if (state.mode !== 'single') state.mode = 'spread';
+state.zooms.spread = Math.min(1, Math.max(0.55, state.zooms.spread || 1));
+state.zooms.single = Math.min(3, Math.max(0.55, state.zooms.single || 1.2));
+state.page = Math.min(NPAGES, Math.max(1, state.page));
+const wantPage = parseInt((location.search.match(/[?&]p=(\d+)/) || [])[1], 10);
+if (wantPage >= 1 && wantPage <= NPAGES) state.page = wantPage;
+
+/* ---------- rendering ---------- */
+function surahHeader(s){
+  return '<span class="sh">سورة ' + SURAH_NAMES[s-1] +
+         '<span class="shc">· ' + arNum(SURAH_COUNT[s-1]) + ' آية</span></span>';
+}
+function pageHTML(pg){
+  const start = PAGE_START[pg-1];
+  const end = pg < NPAGES ? PAGE_START[pg] : TOTAL;
+  let out = '';
+  for (let i = start; i < end; i++){
+    const r = AYAH_REF[i], s = r[0], a = r[1];
+    if (a === 1){
+      out += surahHeader(s);
+      if (s !== 1 && s !== 9) out += '<span class="bsm">' + BISMILLAH + '</span>';
+    }
+    out += '<span class="v" data-r="' + s + ':' + a + '">' + TEXT[i] +
+           '<span class="m">' + arNum(a) + '</span></span> ';
+  }
+  return out;
+}
+function setFs(px){
+  state.fsPx = px;
+  document.documentElement.style.setProperty('--fs', px + 'px');
+}
+function fits(){
+  const over = el => {
+    if (!el || el.offsetParent === null) return false;   // hidden column
+    const cs = getComputedStyle(el);
+    const avail = el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    return el.firstElementChild.getBoundingClientRect().height > avail - 4;
+  };
+  return !over($('#bodyR')) && !over($('#bodyL'));
+}
+// largest font at or below `want` that still fits: asking for the reader's size
+// first means the common case costs one layout instead of a whole search
+function fitAtMost(want){
+  setFs(want);
+  if (fits()) return want;
+  let a = 10, b = want, best = 10;
+  while (a <= b){
+    const mid = (a + b) >> 1;
+    setFs(mid);
+    if (fits()){ best = mid; a = mid + 1; } else b = mid - 1;
+  }
+  return best;
+}
+// largest font at which the visible pages still fit whole. The search ceiling comes
+// from the page box, not a constant: a 4K/8K panel needs a far bigger glyph than a
+// 1080p one, and a fixed cap would stop short of filling it
+function maxFit(){
+  const box = $('#bodyR');
+  const room = box ? Math.round(box.clientHeight) : 0;
+  let a = 10, b = Math.max(120, room), best = 10;
+  while (a <= b){
+    const mid = (a + b) >> 1;
+    setFs(mid);
+    if (fits()){ best = mid; a = mid + 1; } else b = mid - 1;
+  }
+  return best;
+}
+const isSingle = () => state.mode === 'single';
+const curZoom = () => state.zooms[state.mode];
+const setZoom = z => { state.zooms[state.mode] = z; };
+function toggleMode(){ state.mode = isSingle() ? 'spread' : 'single'; state.f2cap = 0; render(); hb(); }
+function spreadPages(){
+  let r = (state.page % 2) ? state.page : state.page - 1;
+  r = Math.max(1, Math.min(NPAGES, r));
+  const out = [r];
+  if (r + 1 <= NPAGES) out.push(r + 1);
+  return out;
+}
+function shownPages(){ return isSingle() ? [Math.min(NPAGES, Math.max(1, state.page))] : spreadPages(); }
+// first page of what the reader is looking at (bookmarks anchor here)
+function anchorPage(){ return shownPages()[0]; }
+
+function render(){
+  const single = isSingle();
+  document.documentElement.classList.toggle('single', single);
+  const pages = shownPages();
+  $('#flowR').innerHTML = pageHTML(pages[0]);
+  $('#flowL').innerHTML = pages[1] ? pageHTML(pages[1]) : '';
+  $('#noR').textContent = arNum(pages[0]);
+  $('#noL').textContent = pages[1] ? arNum(pages[1]) : '';
+
+  // two-column reference size: the font at which a spread fills the screen
+  if (!state.f2 || !single){
+    document.documentElement.classList.remove('single');
+    state.f2 = maxFit();
+    document.documentElement.classList.toggle('single', single);
+  }
+  let fs;
+  if (single){
+    // one page holds more than the spread fit, so it keeps its own cap: the largest
+    // size known to fit this page on this screen. Measured once per page
+    const want = Math.max(10, Math.round(state.f2 * curZoom()));
+    const key = state.page + '/' + state.f2;
+    if (state.capKey !== key){ state.capKey = key; state.f2cap = 0; }
+    if (want > state.f2cap) state.f2cap = fitAtMost(want);
+    fs = Math.min(want, state.f2cap);
+  } else {
+    fs = Math.max(10, Math.round(state.f2 * curZoom()));
+  }
+  setFs(fs);
+  updateChrome();
+}
+function updateChrome(){
+  const pages = shownPages();
+  const p = pages[0];
+  // if a surah begins on what we show, name that one
+  let s = AYAH_REF[PAGE_START[p-1]][0];
+  for (const pg of pages){
+    const i = PAGE_START[pg-1];
+    if (AYAH_REF[i][1] === 1){ s = AYAH_REF[i][0]; break; }
+  }
+  $('#title').innerHTML = 'سورة ' + SURAH_NAMES[s-1] +
+    '<span class="cnt">· ' + arNum(SURAH_COUNT[s-1]) + ' آية</span>';
+  $('#pgno').innerHTML = 'صفحة <bdi dir="ltr">' + pages.map(arNum).join('–') +
+    '</bdi> من <bdi>' + arNum(NPAGES) + '</bdi>';
+  const marked = state.bookmarks.has(anchorPage());
+  $('#bmMark').style.display = marked ? '' : 'none';
+  $('#themeBtn').textContent = state.night ? '☾ ليل' : '☀ نهار';
+  const pct = state.f2 ? Math.round(state.fsPx / state.f2 * 100) : Math.round(curZoom() * 100);
+  $('#sizePill').textContent = 'حجم ' + arNum(pct) + '٪';
+  const bm = $('#bMark');
+  if (bm){
+    bm.classList.toggle('on', marked);
+    const lbl = bm.querySelector('span');
+    if (lbl) lbl.textContent = marked ? 'محفوظة' : 'علامة';
+  }
+  document.documentElement.classList.toggle('night', state.night);
+  document.documentElement.classList.toggle('bold', state.bold);
+  document.documentElement.classList.toggle('nobands', !state.bands);
+  document.documentElement.classList.toggle('nopgnum', !state.pgnum);
+  const d = new Date();
+  $('#clock').textContent = arNum(d.getHours()).padStart(2,'٠') + ':' + arNum(d.getMinutes()).padStart(2,'٠');
+  // thickness of the book block on each side: RTL, so the right side holds the read pages
+  const readRatio = (p - 1) / (NPAGES - 1);
+  const leftRatio = 1 - ((pages[pages.length - 1] - 1) / (NPAGES - 1));
+  const px = r => Math.round(3 + 26 * Math.max(0, Math.min(1, r)));
+  document.documentElement.style.setProperty('--bandR', px(readRatio) + 'px');
+  document.documentElement.style.setProperty('--bandL', px(leftRatio) + 'px');
+  if (hold.raf) return;                 // the loop persists once it stops, not per page
+  store.set('page', state.page); store.set('mode', state.mode); store.set('zooms', state.zooms);
+  store.set('night', state.night); store.set('bold', state.bold);
+  store.set('bands', state.bands); store.set('pgnum', state.pgnum);
+}
+function hb(){
+  if (hold.raf) return;              // a held arrow flips pages too fast to report each one
+  if (location.protocol !== 'http:' && location.protocol !== 'https:') return;   // packaged app: no host to tell
+  // heartbeat so the host can verify what the TV is showing
+  try { fetch('/__hb?p=' + state.page + '&fs=' + state.fsPx + '&n=' + (state.night?1:0) + '&b=' + state.bookmarks.size, {cache:'no-store'}); } catch(e){}
+}
+
+/* ---------- navigation ---------- */
+function goPage(p, highlightRef){
+  state.page = Math.min(NPAGES, Math.max(1, p));
+  render();
+  if (highlightRef) flash(highlightRef);
+  hb();
+}
+function step(d){
+  if (isSingle()) goPage(state.page + d);
+  else {
+    const r = spreadPages()[0];
+    const n = r + d * 2;
+    if (n >= 1 && n <= NPAGES) goPage(n);
+  }
+}
+function nextSpread(){ step(1); }
+function prevSpread(){ step(-1); }
+
+/* held ←/→: the page turns speed up like fast-forward — a click turns one page and a
+   hold ramps from 1 to 10 pages per second over the first second, then stays at 10 */
+const hold = { dir:0, t0:0, last:0, acc:0, raf:0, seen:0 };
+const pagesPerStep = () => isSingle() ? 1 : 2;
+function holdTick(now){
+  const dt = Math.max(0, Math.min(0.25, (now - hold.last) / 1000));
+  hold.last = now;
+  const t = Math.max(0, Math.min(1, (now - hold.t0) / 1000));
+  hold.acc += (1 + 9 * t) / pagesPerStep() * dt;     // steps per second
+  const n = Math.floor(hold.acc);
+  if (n > 0){
+    hold.acc -= n;
+    for (let i = 0; i < n; i++) step(hold.dir);
+  }
+  hold.raf = requestAnimationFrame(holdTick);
+}
+function startRamp(){
+  hold.last = performance.now(); hold.acc = 0;
+  document.documentElement.classList.add('holding');   // the page numbers grow while you hold
+  hold.raf = requestAnimationFrame(holdTick);
+}
+// called for every ←/→ keydown: the first one is a click, the auto-repeats start the ramp
+function pageKey(dir){
+  const now = performance.now();
+  if (hold.dir === dir && now - hold.seen < 600){
+    hold.seen = now;                                  // still holding
+    if (!hold.raf) startRamp();
+    return;
+  }
+  stopHold();
+  hold.dir = dir; hold.seen = now; hold.t0 = now;
+  step(dir);                                          // a click turns exactly one page
+}
+function stopHold(){
+  if (!hold.dir) return;
+  if (hold.raf) cancelAnimationFrame(hold.raf);
+  hold.raf = 0; hold.dir = 0;
+  document.documentElement.classList.remove('holding');
+  render(); hb();                                     // exact size again, and persist once
+}
+setInterval(() => { if (hold.raf && performance.now() - hold.seen > 300) stopHold(); }, 100);
+function flash(ref){
+  const el = document.querySelector('[data-r="' + ref + '"]');
+  if (!el) return;
+  el.classList.add('flash');
+  setTimeout(() => el.classList.remove('flash'), 4000);
+}
+
+/* ---------- overlay framework ---------- */
+const ov = { open:false, mode:'menu', items:[], sel:0, onPick:null };
+function openOverlay(mode, title, html, foot){
+  const wasOpen = ov.open;
+  ov.open = true; ov.mode = mode; ov.sel = 0; ov.items = [];
+  $('#ov').dataset.mode = mode;
+  $('#ovTitle').textContent = title;
+  $('#ovBody').innerHTML = html;
+  $('#ovFoot').innerHTML = foot || '';
+  $('#ov').classList.add('on');
+  if (!wasOpen) history.pushState({ov:1}, '');
+  wakeUI();
+}
+function closeOverlay(){
+  if (!ov.open) return;
+  ov.open = false;
+  $('#ovClose').blur();
+  $('#ov').classList.remove('on');
+  $('#ovBody').innerHTML = '';
+  wakeUI();
+}
+$('#ovClose').onclick = () => closeOverlay();
+$('#ov').addEventListener('click', e => { if (e.target.id === 'ov') closeOverlay(); });
+function collectItems(sel){
+  ov.items = Array.from($('#ovBody').querySelectorAll(sel));
+  paint(ov.items);
+}
+function paint(items){
+  items.forEach((el,i) => el.classList.toggle('sel', i === ov.sel));
+  const el = items[ov.sel];
+  if (el && el.scrollIntoView) el.scrollIntoView({block:'nearest'});
+}
+function moveSel(d){
+  if (!ov.items.length) return;
+  ov.sel = Math.min(ov.items.length - 1, Math.max(0, ov.sel + d));
+  paint(ov.items);
+}
+// grid overlays follow the screen: left goes left, down goes a row down (RTL grid)
+function overlayStep(k){
+  const cols = ov.mode === 'index' ? 6 : 1;
+  if (cols === 1) return k === 'up' ? -1 : k === 'down' ? 1 : 0;
+  if (k === 'left') return 1;
+  if (k === 'right') return -1;
+  if (k === 'up') return -cols;
+  if (k === 'down') return cols;
+  return 0;
+}
+
+/* ---------- menu ---------- */
+function showMenu(){
+  const html = '<div class="menu">' +
+    '<div class="it" data-act="index">الفهرس — السور<em>114</em></div>' +
+    '<div class="it" data-act="goto">انتقال إلى صفحة<em>1–' + NPAGES + '</em></div>' +
+    '<div class="it" data-act="search">بحث عن كلمة<em>OK</em></div>' +
+    '<div class="it" data-act="marks">العلامات المرجعية<em>' + state.bookmarks.size + '</em></div>' +
+    '<div class="it" data-act="theme">الوضع الليلي / النهاري<em>' + (state.night ? 'ليل' : 'نهار') + '</em></div>' +
+    '</div>';
+  openOverlay('menu', 'القائمة', html, '▲▼ تنقل · OK اختيار · رجوع إغلاق');
+  collectItems('.it');
+  ov.items.forEach(el => el.onclick = () => pickMenu(el.dataset.act));
+}
+function pickMenu(act){
+  if (act === 'index') return showIndex();
+  if (act === 'goto') return showGoto();
+  if (act === 'search') return showSearch();
+  if (act === 'marks') return showMarks();
+  if (act === 'theme'){ toggleTheme(); showMenu(); }
+}
+function toggleTheme(){ state.night = !state.night; updateChrome(); hb(); }
+function toggleBold(){
+  state.bold = !state.bold;
+  document.documentElement.classList.toggle('bold', state.bold);
+  render(); hb();
+}
+
+/* ---------- settings ---------- */
+function showSettings(){
+  const rows = [
+    ['bold',  'الخط العريض',    state.bold],
+    ['bands', 'مؤشر الصفحات',   state.bands],
+    ['pgnum', 'رقم الصفحة',     state.pgnum],
+    ['night', 'الوضع الليلي',   state.night]
+  ];
+  const html = '<div class="menu">' + rows.map(r =>
+      '<div class="it" data-k="' + r[0] + '"><span class="lbl">' + r[1] + '</span>' +
+      '<span class="sw' + (r[2] ? ' on' : '') + '"></span></div>').join('') +
+      '<div class="it" data-k="about"><span class="lbl">معلومات وحقوق الاستخدام</span><em>OK</em></div></div>';
+  openOverlay('settings', 'الإعدادات', html, '▲▼ تنقل · OK تبديل · رجوع خروج');
+  collectItems('.menu .it');
+  const apply = k => {
+    if (k === 'about'){ showAbout(); return; }
+    if (k === 'bold') toggleBold();
+    else if (k === 'bands'){ state.bands = !state.bands; render(); }
+    else if (k === 'pgnum'){ state.pgnum = !state.pgnum; render(); }
+    else if (k === 'night') toggleTheme();
+    const keep = ov.sel;
+    showSettings();
+    ov.sel = keep;
+    paint(ov.items);
+  };
+  ov.items.forEach(el => el.onclick = () => apply(el.dataset.k));
+}
+function showAbout(){
+  openOverlay('about', 'معلومات وحقوق الاستخدام',
+    '<div class="about">' +
+    '<p><b>نص القرآن:</b> Tanzil Quran Text (Simple, v1.1) — © 2007–2026 Tanzil Project — ' +
+      'رخصة Creative Commons Attribution 3.0 — <a class="ltr" href="https://tanzil.net/updates/" target="_blank" rel="noopener">tanzil.net/updates</a></p>' +
+    '<p><b>خط المصحف:</b> KFGQPC Uthmanic Script HAFS (v09) — مجمع الملك فهد لطباعة المصحف الشريف.</p>' +
+    '<p><b>ترقيم الصفحات:</b> 604 صفحات على ترتيب مصحف المدينة النبوية.</p>' +
+    '<p>التطبيق يعمل دون إنترنت، بلا إعلانات، بلا حساب، ولا يجمع أي بيانات.</p>' +
+    '</div>',
+    'رجوع خروج');
+}
+
+/* ---------- index ---------- */
+function showIndex(){
+  let html = '<div class="grid">';
+  for (let s = 1; s <= 114; s++){
+    html += '<div class="it" data-s="' + s + '"><span class="nm">' + SURAH_NAMES[s-1] +
+            '</span><span class="n">' + arNum(s) + '</span></div>';
+  }
+  html += '</div>';
+  openOverlay('index', 'فهرس السور', html, '◀▶▲▼ تنقل · OK انتقال · رجوع خروج');
+  collectItems('.it');
+  ov.items.forEach(el => el.onclick = () => jumpSurah(+el.dataset.s));
+}
+function jumpSurah(s){
+  const flat = SURAH_FIRST[s-1];
+  let pg = 1;
+  for (let i = 0; i < NPAGES; i++){ if (PAGE_START[i] <= flat) pg = i + 1; else break; }
+  closeOverlay();
+  goPage(pg, s + ':1');
+}
+
+/* ---------- goto page ---------- */
+function pageInRange(v){
+  const n = parseInt(v, 10);
+  if (isNaN(n)) return null;
+  return Math.min(NPAGES, Math.max(1, n));   // the mushaf ends at NPAGES: never past either end
+}
+function showGoto(){
+  openOverlay('goto', 'انتقال إلى صفحة',
+    '<input id="gotoIn" type="number" inputmode="numeric" min="1" max="' + NPAGES +
+      '" placeholder="رقم الصفحة 1–' + NPAGES + '" value="' + state.page + '">',
+    'اكتب الرقم ثم OK · رجوع خروج');
+  const inp = $('#gotoIn');
+  inp.focus(); inp.select();
+  inp.addEventListener('input', () => {
+    const n = parseInt(inp.value, 10);
+    if (!isNaN(n) && n > NPAGES) inp.value = NPAGES;   // the field itself stops at the last page
+  });
+  inp.addEventListener('keydown', e => {
+    if (e.key === 'Enter'){
+      e.preventDefault(); e.stopPropagation();
+      const p = pageInRange(inp.value);
+      closeOverlay(); goPage(p || state.page);
+    }
+  });
+}
+
+/* ---------- bookmarks ---------- */
+function showMarks(){
+  const list = Array.from(state.bookmarks).sort((a,b) => a-b);
+  let html;
+  if (!list.length){
+    html = '<div class="empty">لا توجد علامات بعد — اضغط «علامة» على أي صفحة</div>';
+  } else {
+    html = '<div class="res">' + list.map(p => {
+      const s = AYAH_REF[PAGE_START[p-1]][0];
+      return '<div class="it" data-p="' + p + '">' +
+             '<span class="lbl"><span class="r">صفحة ' + arNum(p) + '</span>سورة ' + SURAH_NAMES[s-1] + '</span>' +
+             '<span class="del" data-del="' + p + '" title="حذف العلامة">✕</span></div>';
+    }).join('') + '</div>';
+  }
+  openOverlay('marks', 'العلامات المرجعية (' + arNum(list.length) + ')', html,
+              '▲▼ تنقل · OK انتقال · ✕ حذف · رجوع خروج');
+  collectItems('.res .it');
+  ov.items.forEach(el => el.onclick = () => { closeOverlay(); goPage(+el.dataset.p); });
+  document.querySelectorAll('#ovBody .del').forEach(d => {
+    d.onclick = e => { e.stopPropagation(); removeBookmark(+d.dataset.del); showMarks(); };
+  });
+}
+function removeBookmark(p){
+  state.bookmarks.delete(p);
+  store.set('bm', Array.from(state.bookmarks));
+  updateChrome(); hb();
+}
+function toggleBookmark(){
+  const p = anchorPage();
+  if (state.bookmarks.has(p)) state.bookmarks.delete(p); else state.bookmarks.add(p);
+  store.set('bm', Array.from(state.bookmarks));
+  updateChrome(); hb();
+}
+
+/* ---------- search ---------- */
+const NORM_MAP = {'أ':'ا','إ':'ا','آ':'ا','ٱ':'ا','ى':'ي','ئ':'ي','ؤ':'و','ة':'ه','ﻻ':'لا','ﻷ':'لا','ﻹ':'لا','ﻵ':'لا'};
+function norm(s){
+  let out = '';
+  for (const ch of s){
+    const c = NORM_MAP[ch] || ch;
+    const code = c.codePointAt(0);
+    if (code >= 0x064B && code <= 0x065F) continue;   // harakat
+    if (code === 0x0670 || code === 0x0640) continue;  // dagger alef, tatweel
+    if (code >= 0x06D6 && code <= 0x06ED) continue;    // quranic marks
+    if (code === 0x0621) continue;                     // hamza
+    out += c;
+  }
+  return out.replace(/[^\u0621-\u064A\u0670-\u06FF\s]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+let NORM_CACHE = null;
+function normAyahs(){
+  if (!NORM_CACHE) NORM_CACHE = TEXT.map(norm);
+  return NORM_CACHE;
+}
+function showSearch(){
+  openOverlay('search', 'بحث في القرآن',
+    '<input id="srch" type="text" placeholder="اكتب كلمة (مثال: الرحمن)" autocomplete="off" autocorrect="off" spellcheck="false">' +
+    '<div id="resWrap" style="margin-top:14px"></div>',
+    'اكتب بالريموت · ▲▼ بعد البحث · OK انتقال · رجوع خروج');
+  const inp = $('#srch');
+  inp.focus();
+  let results = [];
+  const run = () => {
+    const q = norm(inp.value);
+    const wrap = $('#resWrap');
+    if (q.length < 2){ wrap.innerHTML = '<div class="empty">اكتب حرفين على الأقل</div>'; results = []; ov.items = []; return; }
+    const N = normAyahs();
+    results = [];
+    for (let i = 0; i < TOTAL && results.length < 400; i++){
+      if (N[i].indexOf(q) !== -1) results.push(i);
+    }
+    if (!results.length){ wrap.innerHTML = '<div class="empty">لا نتائج</div>'; ov.items = []; return; }
+    let html = '<div class="res">';
+    for (const i of results){
+      const r = AYAH_REF[i];
+      let t = TEXT[i];
+      if (t.length > 130) t = t.slice(0, 130) + '…';
+      html += '<div class="it" data-i="' + i + '"><span class="r">' + arNum(r[0]) + ':' + arNum(r[1]) + '</span>' + t + '</div>';
+    }
+    html += '</div>';
+    wrap.innerHTML = html;
+    ov.items = Array.from(wrap.querySelectorAll('.it'));
+    ov.sel = 0; paint(ov.items);
+    ov.items.forEach(el => el.onclick = () => jumpAyah(+el.dataset.i));
+  };
+  inp.addEventListener('input', run);
+  inp.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown'){ e.preventDefault(); e.stopPropagation(); if (ov.items.length) moveSel(1); }
+    else if (e.key === 'ArrowUp'){ e.preventDefault(); e.stopPropagation(); if (ov.items.length) moveSel(-1); }
+    else if (e.key === 'Enter'){
+      e.preventDefault(); e.stopPropagation();
+      if (ov.items.length){ const el = ov.items[ov.sel]; jumpAyah(+(el.dataset.i)); }
+    }
+  });
+}
+function jumpAyah(flat){
+  const r = AYAH_REF[flat];
+  let pg = 1;
+  for (let i = 0; i < NPAGES; i++){ if (PAGE_START[i] <= flat) pg = i + 1; else break; }
+  closeOverlay();
+  goPage(pg, r[0] + ':' + r[1]);
+}
+
+/* ---------- input ---------- */
+function keyOf(e){
+  const k = e.key;
+  const map = {ArrowLeft:'left', ArrowRight:'right', ArrowUp:'up', ArrowDown:'down',
+               Enter:'ok', ' ':'ok', Escape:'back', Backspace:'back', GoBack:'back',
+               Delete:'delete'};
+  const code = {37:'left', 38:'up', 39:'right', 40:'down', 13:'ok', 23:'ok', 27:'back',
+                8:'back', 461:'back', 10009:'back', 46:'delete'};
+  return map[k] || code[e.keyCode] || (k && k.length === 1 ? k.toLowerCase() : '');
+}
+function changeFont(d){
+  const before = state.fsPx, z0 = curZoom();
+  // a spread already sits at its fit; one page can keep growing until its body is
+  // full, and that headroom differs per screen and page, so take it from the cap
+  const room = isSingle() && state.f2cap && state.f2 ? state.f2cap / state.f2 : 1.65;
+  const max = isSingle() ? Math.max(1, room) : 1;   // the measured cap is the real ceiling
+  setZoom(Math.min(max, Math.max(0.55, Math.round((z0 + d * 0.05) * 100) / 100)));
+  render(); hb();
+  // the page can't hold any more: keep the control where it is
+  if (d > 0 && state.fsPx <= before) setZoom(z0);
+}
+document.addEventListener('keydown', e => {
+  const k = keyOf(e);
+  if (!k) return;
+
+  const ae = document.activeElement;
+  if (ae && ae.tagName === 'INPUT'){
+    // typing goes to the field (the TV shows its on-screen keyboard)
+    if (k === 'back'){ e.preventDefault(); closeOverlay(); }
+    else if (k === 'ok' && ov.mode === 'goto'){
+      e.preventDefault();
+      const p = pageInRange(ae.value);
+      closeOverlay(); goPage(p || state.page);
+    }
+    return;
+  }
+
+  if (ov.open){
+    if (k === 'back'){ e.preventDefault(); closeOverlay(); return; }
+    const closeBtn = $('#ovClose');
+    if (document.activeElement === closeBtn){
+      if (k === 'ok'){ e.preventDefault(); closeOverlay(); return; }
+      if (k === 'down' || k === 'left' || k === 'right'){ e.preventDefault(); closeBtn.blur(); paint(ov.items); return; }
+      return;
+    }
+    const d = overlayStep(k);
+    if (d < 0 && ov.sel + d < 0){ e.preventDefault(); closeBtn.focus(); return; }  // up off the first row: the way out
+    if (d){ e.preventDefault(); moveSel(d); return; }
+    if (k === 'ok'){
+      e.preventDefault();
+      const el = ov.items[ov.sel];
+      if (el && el.onclick) el.onclick();
+      return;
+    }
+    if ((k === 'b' || k === 'delete') && ov.mode === 'marks' && ov.items.length){
+      e.preventDefault();
+      removeBookmark(+ov.items[ov.sel].dataset.p);
+      showMarks();
+      return;
+    }
+    return;
+  }
+
+  // a toolbar button holds focus: OK presses it, back drops the focus; arrows are
+  // left to the shared handling below so they never do two things at once
+  if (ae && ae.tagName === 'BUTTON'){
+    if (k === 'ok'){ e.preventDefault(); ae.click(); return; }
+    if (k === 'back'){ e.preventDefault(); ae.blur(); hideChrome(); return; }   // back leaves the bar
+  }
+
+  // back: closes the bar when it is on screen, otherwise it is the platform's
+  if (k === 'back'){
+    e.preventDefault();
+    if (barVisible()){ hideChrome(); return; }
+    if (window.webOS && webOS.platformBack) webOS.platformBack();
+    return;
+  }
+
+  // bar on screen: the arrows walk it · bar hidden: they turn pages
+  if (k === 'left' || k === 'right'){
+    e.preventDefault();
+    if (barVisible()) barStep(k === 'left' ? 1 : -1);
+    else pageKey(k === 'left' ? 1 : -1);
+    return;
+  }
+  // up/down only bring the bar back; they never move the focus
+  if (k === 'up' || k === 'down'){ e.preventDefault(); if (!barVisible()) wakeUI(); return; }
+  if (k === 'ok'){ e.preventDefault(); toggleChrome(); return; }
+  if (k === 'b'){ toggleBookmark(); return; }
+  if (k === 'n'){ toggleTheme(); return; }
+  if (k === 'i'){ showIndex(); return; }
+  if (k === 'm'){ showMenu(); return; }
+  if (k === 'l'){ showMarks(); return; }
+  if (k === 'v'){ toggleMode(); return; }
+  if (k === 'o'){ showSettings(); return; }
+  if (k === 's'){ showSearch(); return; }
+  if (k === 'g'){ showGoto(); return; }
+});
+
+window.addEventListener('keyup', e => {
+  const k = keyOf(e);
+  if (k === 'left' || k === 'right') stopHold();
+});
+window.addEventListener('blur', () => stopHold());
+window.addEventListener('resize', () => { state.f2 = 0; state.f2cap = 0; if (!ov.open) render(); });
+
+/* ---------- idle chrome hiding ---------- */
+const IDLE_MS = 3000;
+let uiTimer = null;
+function wakeUI(){
+  const h = document.documentElement;
+  if (h.classList.contains('ui-hidden')) h.classList.remove('ui-hidden');
+  clearTimeout(uiTimer);
+  uiTimer = setTimeout(sleepUI, IDLE_MS);
+}
+function sleepUI(){
+  if (ov.open){ uiTimer = setTimeout(sleepUI, 1500); return; }
+  const a = document.activeElement;
+  if (a && a.tagName === 'BUTTON'){ uiTimer = setTimeout(sleepUI, 1500); return; }  // the bar is in use: keep it
+  document.documentElement.classList.add('ui-hidden');
+}
+// OK while reading shows the bar, and takes it away again on the next press
+function toggleChrome(){
+  const h = document.documentElement;
+  if (h.classList.contains('ui-hidden')) wakeUI();
+  else hideChrome();
+}
+function hideChrome(){
+  clearTimeout(uiTimer);
+  document.documentElement.classList.add('ui-hidden');
+}
+// the remote sends a key AND a pointer jump for every arrow press: a real mouse
+// wakes the chrome, but walking the page with left/right must leave it hidden
+let lastKeyTs = 0, lastPageKeyTs = 0;
+['mousedown','wheel','touchstart'].forEach(ev =>
+  window.addEventListener(ev, wakeUI, {passive:true}));
+window.addEventListener('keydown', e => {
+  lastKeyTs = Date.now();
+  const k = keyOf(e);
+  if (k === 'left' || k === 'right'){ lastPageKeyTs = lastKeyTs; return; }  // page turns stay clean
+  if (k === 'ok' || k === 'back') return;        // the handlers above own those presses
+  wakeUI();
+}, {passive:true});
+// webOS can report pointer moves while the remote sits still, so only a real move wakes the chrome
+let lastPt = null;
+window.addEventListener('mousemove', e => {
+  const pt = [e.clientX | 0, e.clientY | 0];
+  const dx = lastPt ? Math.abs(pt[0] - lastPt[0]) : 0;
+  const dy = lastPt ? Math.abs(pt[1] - lastPt[1]) : 0;
+  lastPt = pt;
+  if (dx < 3 && dy < 3) return;                        // jitter, not a move
+  // the TV drags its pointer along with a remote press: a big jump right after a
+  // page-turn key is the cursor following the arrow, not the reader pointing
+  if (Date.now() - lastPageKeyTs < 900 && (dx > 15 || dy > 15)) return;
+  if (Date.now() - lastKeyTs < 200) return;
+  wakeUI();
+}, {passive:true});
+// a click while the chrome is hidden only brings it back, it does not act
+document.addEventListener('click', e => {
+  if (document.documentElement.classList.contains('ui-hidden')){
+    e.preventDefault(); e.stopPropagation(); wakeUI();
+  }
+}, true);
+
+/* toolbar focus: with the bar on screen left/right walks it, OK presses */
+function barVisible(){ return !document.documentElement.classList.contains('ui-hidden'); }
+function barStep(dir){
+  const btns = Array.from(document.querySelectorAll('footer button'));
+  if (!btns.length) return;
+  const at = btns.indexOf(document.activeElement);
+  // nothing focused yet: come in from the end the arrow is leading away from
+  const next = at < 0 ? (dir > 0 ? 0 : btns.length - 1) : (at + dir + btns.length) % btns.length;
+  btns[next].focus();
+  wakeUI();
+}
+
+/* toolbar (works with the magic-remote pointer, no keyboard focus needed) */
+$('#bIndex').onclick = () => showIndex();
+$('#bSearch').onclick = () => showSearch();
+$('#bGoto').onclick = () => showGoto();
+$('#bMark').onclick = () => toggleBookmark();
+$('#bList').onclick = () => showMarks();
+$('#bMinus').onclick = () => changeFont(-1);
+$('#bPlus').onclick = () => changeFont(1);
+$('#bView').onclick = () => toggleMode();
+$('#bSettings').onclick = () => showSettings();
+$('#bTheme').onclick = () => toggleTheme();
+// clicking a button keeps it focused (D-pad then walks the bar); clicking the page gives the arrows back
+document.addEventListener('mousedown', e => {
+  const onButton = e.target.closest && e.target.closest('footer button');
+  if (!onButton){
+    const a = document.activeElement;
+    if (a && a.tagName === 'BUTTON') a.blur();
+  }
+}, true);
+
+/* wheel paging */
+let wheelLock = 0;
+window.addEventListener('wheel', e => {
+  if (ov.open) return;
+  const now = Date.now();
+  if (now - wheelLock < 450) return;
+  if (Math.abs(e.deltaY) < 4) return;
+  wheelLock = now;
+  if (e.deltaY > 0) nextSpread(); else prevSpread();
+}, {passive:true});
+
+/* back button on the remote closes overlays instead of leaving the page */
+history.pushState({root:1}, '');
+window.addEventListener('popstate', () => {
+  if (ov.open) closeOverlay();
+  else history.pushState({root:1}, '');
+});
+
+
+
+/* boot */
+render();
+hb();
+wakeUI();
+// webfonts change text metrics: refit once they are ready
+if (document.fonts && document.fonts.ready){
+  document.fonts.ready.then(() => { state.f2 = 0; render(); hb(); });
+}
+setInterval(() => {
+  const d = new Date();
+  $('#clock').textContent = arNum(d.getHours()).padStart(2,'٠') + ':' + String(arNum(d.getMinutes())).padStart(2,'٠');
+}, 20000);
+</script>
+</body>
+</html>
