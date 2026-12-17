@@ -468,8 +468,24 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="القرآن الكريم">
 <script>
+/* a new version is checked while the app stays open; when it takes over, a quiet
+   banner offers the reload. The menu row «تحديث التطبيق» forces the same check */
 if ('serviceWorker' in navigator) addEventListener('load', function(){
-  navigator.serviceWorker.register('sw.js').catch(function(){});
+  navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).then(function(reg){
+    var had = !!navigator.serviceWorker.controller;
+    var quiet = Date.now() + 8000;        // a fresh launch already holds the new copy
+    navigator.serviceWorker.addEventListener('controllerchange', function(){
+      if (!had){ had = true; return; }    // the first install claims this page
+      if (Date.now() < quiet) return;
+      if (window.qtvUpdateReady) qtvUpdateReady();
+    });
+    function check(){ reg.update().catch(function(){}); }
+    check();
+    setInterval(check, 30 * 60e3);
+    document.addEventListener('visibilitychange', function(){
+      if (document.visibilityState === 'visible') check();
+    });
+  }).catch(function(){});
 });
 </script>
 </head>
@@ -1044,6 +1060,7 @@ const MI = {
   view: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14"/>',
   theme: '<path d="M21 12.9A9 9 0 1 1 11.1 3a7 7 0 0 0 9.9 9.9z"/>',
   install: '<path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 19h16"/>',
+  update: '<path d="M20 11.5A8 8 0 1 0 12 20"/><path d="M20 5.5v6h-6"/>',
   gear: '<path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.5.5 0 0 0 .12-.61l-1.92-3.32a.5.5 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.5.5 0 0 0-.59.22L2.74 8.87c-.12.22-.08.48.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.5.5 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.03-1.58zM12 15.6a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2z"/>'
 };
 const mi = k => k === 'gear'
@@ -1071,6 +1088,7 @@ function showMenu(){
     row('mark', 'mark', 'العلامة المرجعية', '<em>' + (marked ? 'موجودة' : 'إضافة') + '</em>') +
     row('marks', 'marks', 'العلامات المرجعية', '<em>' + state.bookmarks.size + '</em>') +
     '<div class="sec">المزيد</div>' +
+    row('update', 'update', 'تحديث التطبيق') +
     row('install', 'install', 'تثبيت التطبيق', '<em>تحميل</em>') +
     row('settings', 'gear', 'الإعدادات') +
     '</div>';
@@ -1087,6 +1105,7 @@ function pickMenu(act){
   if (act === 'spread'){ toggleMode(); return showMenu(); }
   if (act === 'night'){ toggleTheme(); return showMenu(); }
   if (act === 'install'){ qtvInstall(); return; }
+  if (act === 'update'){ qtvUpdate(); return; }
   if (act === 'settings') return showSettings();
 }
 function toggleTheme(){ state.night = !state.night; updateChrome(); hb(); }
@@ -1864,6 +1883,50 @@ setInterval(() => {
   document.getElementById('nudgeX').onclick = function(){ hide(true); };
   addEventListener('load', offer);
   if (document.readyState === 'complete') offer();
+})();
+</script>
+<style>
+  #upd{position:fixed;inset-inline:12px;bottom:64px;z-index:18;display:none;align-items:center;
+    gap:10px;padding:10px 12px;border-radius:12px;background:#141A21;
+    border:1px solid rgba(200,164,92,.35);box-shadow:0 10px 30px rgba(0,0,0,.45);
+    color:#F4EFE4;font-family:-apple-system,system-ui,sans-serif;direction:rtl;
+    transition:opacity .2s ease,transform .2s ease}
+  #upd.on{display:flex}
+  html.ui-hidden #upd{opacity:0;pointer-events:none;transform:translateY(8px)}
+  #upd .utx{flex:1 1 auto;font-size:13px;line-height:1.6}
+  #upd button{font-family:inherit;cursor:pointer}
+  #updGo{flex:0 0 auto;height:32px;padding:0 12px;border-radius:8px;
+    border:1px solid #c8a45c;background:rgba(200,164,92,.18);color:#fff;font-size:13px}
+  #updX{flex:0 0 auto;width:26px;height:26px;border:0;border-radius:7px;
+    background:transparent;color:#8E99A4;font-size:14px}
+</style>
+<div id="upd" role="status" aria-live="polite">
+  <span class="utx">نسخة جديدة من التطبيق جاهزة</span>
+  <button id="updGo" type="button">تحديث</button>
+  <button id="updX" type="button" aria-label="إغلاق">✕</button>
+</div>
+<script>
+(function(){
+  var b = document.getElementById('upd');
+  if (!b) return;
+  window.qtvUpdateReady = function(){
+    var n = document.getElementById('nudge');
+    if (n) n.classList.remove('on');      // one offer at a time
+    b.classList.add('on');
+  };
+  window.qtvUpdate = function(){
+    var sw = navigator.serviceWorker;
+    if (!sw){ location.reload(); return; }
+    sw.getRegistration().then(function(reg){
+      if (!reg){ location.reload(); return; }
+      var done = false;
+      var go = function(){ if (done) return; done = true; location.reload(); };
+      sw.addEventListener('controllerchange', go, {once:true});
+      reg.update().catch(function(){}).then(function(){ setTimeout(go, 1200); });
+    }).catch(function(){ location.reload(); });
+  };
+  document.getElementById('updGo').onclick = function(){ window.qtvUpdate(); };
+  document.getElementById('updX').onclick = function(){ b.classList.remove('on'); };
 })();
 </script>
 </body>

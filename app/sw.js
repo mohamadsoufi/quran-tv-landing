@@ -2,7 +2,7 @@
    The shell is precached; each QCF face is kept the first time a page that needs
    it is drawn, so precaching all 48 faces (~36 MB) is not forced on anyone.
    Bump CACHE whenever index.html or data.js changes. */
-const CACHE = 'qtv-v22';
+const CACHE = 'qtv-v23';
 const ROOT = new URL('./', self.location).pathname;
 const PAGE = new URL('./index.html', self.location).href;
 const SHELL = ['./index.html', './data.js', './NOTICE.txt', './manifest.json',
@@ -33,7 +33,7 @@ self.addEventListener('fetch', e => {
 async function page(req) {
   const c = await caches.open(CACHE);
   try {
-    const fresh = await fetch(req);
+    const fresh = await fetch(req, { cache: 'no-store' });
     if (fresh.ok) {
       const body = await fresh.clone().blob();   // one entry for every page link, no Vary
       await c.put(PAGE, new Response(body, {
