@@ -1,34 +1,35 @@
 PLEASE DO NOT REMOVE OR CHANGE THIS COPYRIGHT BLOCK
 ====================================================================
 
- Tanzil Quran Text (Simple, Version 1.1)
- Copyright (C) 2007-2026 Tanzil Project
- License: Creative Commons Attribution 3.0
+ Quran text and page layout
+   «مصحف المدينة النبوية للنشر الحاسوبي» (Mushaf Al-Madinah an-Nabawiyyah
+   for Computer Publishing) version 3.16, King Fahd Glorious Quran
+   Printing Complex, al-Madinah al-Munawwarah, Kingdom of Saudi Arabia.
+   https://qurancomplex.gov.sa/mushaf-computer-publishing
 
- This copy of the Quran text is carefully produced, highly 
- verified and continuously monitored by a group of specialists 
- at Tanzil Project.
+   The ayah text, the 604-page Hafs layout and the surah table are
+   extracted unmodified in their wording from the Hafs table of that
+   program (Hafs_Word / Hafs_Sura); only the storage format differs
+   (ayah strings joined from the per-word Unicode cells, ornamental
+   hizb marks ۞ omitted, surah-name / basmala records rendered by the
+   reader itself). The Complex publishes no separate redistribution
+   licence for the dataset; it is used here with attribution to the
+   Complex, which holds all rights.
 
- TERMS OF USE:
+ --------------------------------------------------------------------
 
- - Permission is granted to copy and distribute verbatim copies 
-   of this text, but CHANGING IT IS NOT ALLOWED.
+ Mushaf fonts
+   KFGQPC Uthmanic Script HAFS (Ver 09), King Fahd Glorious Quran
+   Printing Complex - used to render the text in single-page layout.
+   Redistributed unmodified as fonts/hafs_v09.woff2.
 
- - This Quran text can be used in any website or application, 
-   provided that its source (Tanzil Project) is clearly indicated, 
-   and a link is made to tanzil.net to enable users to keep
-   track of changes.
+   KFGQPC QCF4 publishing fonts ("QCF4_Hafs_01_W" ... "QCF4_Hafs_47_W",
+   "QCF4_QBSML") from the same program - used to print the two-page
+   Madina page exactly as the Complex sets it. Converted losslessly to
+   WOFF2 as fonts/qcf/*.woff2; glyph shapes are unchanged.
 
- - This copyright notice shall be included in all verbatim copies 
-   of the text, and shall be reproduced appropriately in all files 
-   derived from or containing substantial portion of this text.
+ --------------------------------------------------------------------
 
- Please check updates at: http://tanzil.net/updates/
-
-====================================================================
-
---------------------------------------------------------------------
-Mushaf font
-  KFGQPC Uthmanic Script HAFS (Ver 09), King Fahd Glorious Quran
-  Printing Complex - used to render the text in Mushaf/page layout.
-  Redistributed unmodified as fonts/hafs_v09.woff2.
+ The Holy Quran itself is not subject to copyright. This notice covers
+ the digital edition (text encoding, diacritization and page layout)
+ and the typeface only.
