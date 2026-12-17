@@ -2022,6 +2022,9 @@ setInterval(() => {
     navigator.standalone === true || document.referrer.indexOf('android-app://') === 0;
   var ios = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
             (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  // installing on an iPhone works from Safari only: Chrome and in-app browsers
+  // have no Add to Home Screen
+  var iosSafari = ios && !/CriOS|FxiOS|EdgiOS|OPiOS|GSA\//.test(navigator.userAgent);
   var go = document.getElementById('nudgeGo');
   var deferred = null, done = false, shown = false;
   var installed = function(){ return done || standalone; };
@@ -2076,7 +2079,9 @@ setInterval(() => {
     // no prompt: iOS and the Android browsers that keep install in their own menu
     openOverlay('about', 'تثبيت التطبيق',
       '<div class="about"><p>' + (ios
-        ? 'في سفاري: اضغط زر المشاركة ⤴ ثم «إضافة إلى الشاشة الرئيسية».'
+        ? (iosSafari
+          ? 'اضغط زر المشاركة ⤴ أسفل الشاشة ثم «إضافة إلى الشاشة الرئيسية».'
+          : 'التثبيت على الآيفون من سفاري فقط: افتح هذا العنوان في سفاري ثم زر المشاركة ⤴ ← «إضافة إلى الشاشة الرئيسية».')
         : 'من قائمة المتصفح ⋮ اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».') + '</p>' +
       '<p>بعد التثبيت يفتح كتطبيق مستقل، ويقرأ دون إنترنت لما حملته.</p></div>',
       '✕ للإغلاق');
