@@ -1391,11 +1391,11 @@ function edgeSide(x){
   if (x <= z.left[1]) return 'left';
   return null;
 }
-// a phone has no strips outside the paper - the paper is the whole width - so the
-// half the finger lands on decides: the right half goes back towards page 1, the
-// left half goes on, the way the pages sit in the book. 0 = not a phone
+// the half of the page a press lands on decides: the right half goes back towards
+// page 1, the left half goes on, the way the pages sit in the open book. A phone has
+// no strips outside the paper, so there the halves are the whole navigation; on a
+// wide screen the strips still line the edges and the press pays attention to them first
 function pageHalf(x){
-  if (!matchMedia('(max-width:820px), (max-height:520px)').matches) return 0;
   return x > innerWidth / 2 ? -1 : 1;
 }
 
@@ -1563,6 +1563,27 @@ window.addEventListener('wheel', e => {
    pointercancel the moment it starts to pan, which is how every real swipe died */
 const swipe = {on:false, x:0, y:0, t:0};
 let swipeDoneTs = 0;      // the click a drag may still emit is not a second turn
+/* the same swipe with a mouse or a pen: touch is owned by the touch handlers above,
+   so this one only takes what the touch path leaves */
+const drag = {on:false, x:0, y:0, t:0};
+window.addEventListener('pointerdown', e => {
+  drag.on = false;
+  if (e.pointerType === 'touch' || !e.isPrimary || e.button !== 0 || ov.open) return;
+  if (e.target.closest && e.target.closest('header,footer,#ov,#rotate,#nudge,#bandTip')) return;
+  drag.on = true; drag.x = e.clientX; drag.y = e.clientY; drag.t = Date.now();
+}, {passive:true});
+window.addEventListener('pointerup', e => {
+  if (!drag.on || e.pointerType === 'touch') return;
+  drag.on = false;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (Date.now() - drag.t > 900) return;
+  const ax = Math.abs(dx), ay = Math.abs(dy);
+  if (Math.max(ax, ay) < 42) return;
+  swipeDoneTs = Date.now();
+  if (ax > ay) step(dx < 0 ? 1 : -1);
+  else step(dy < 0 ? 1 : -1);
+}, {passive:true});
+window.addEventListener('pointercancel', () => { drag.on = false; }, {passive:true});
 window.addEventListener('touchstart', e => {
   swipe.on = false;
   lastTouchTs = Date.now();
