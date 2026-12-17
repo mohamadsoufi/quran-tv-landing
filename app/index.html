@@ -1667,7 +1667,8 @@ window.addEventListener('wheel', e => {
 }, {passive:true});
 
 /* a swipe turns the page: a phone has no wheel, and the installed app has no
-   browser scroll to borrow one from. Left/up = forward, right/down = back.
+   browser scroll to borrow one from. An Arabic book turns its pages towards the
+   right, so right/up = forward and left/down = back.
    A tap is not a swipe, so the page-edge jumps keep working.
    Touch events, not pointer events: the browser kills a pointer stream with
    pointercancel the moment it starts to pan, which is how every real swipe died */
@@ -1690,7 +1691,7 @@ window.addEventListener('pointerup', e => {
   const ax = Math.abs(dx), ay = Math.abs(dy);
   if (Math.max(ax, ay) < 42) return;
   swipeDoneTs = Date.now();
-  if (ax > ay) step(dx < 0 ? 1 : -1);
+  if (ax > ay) step(dx > 0 ? 1 : -1);   // an Arabic page turns to the right
   else step(dy < 0 ? 1 : -1);
 }, {passive:true});
 window.addEventListener('pointercancel', () => { drag.on = false; }, {passive:true});
@@ -1723,7 +1724,7 @@ window.addEventListener('touchend', e => {
   const ax = Math.abs(dx), ay = Math.abs(dy);
   if (Math.max(ax, ay) < 42) return;                  // below this it is a tap
   swipeDoneTs = Date.now();
-  if (ax > ay) step(dx < 0 ? 1 : -1);
+  if (ax > ay) step(dx > 0 ? 1 : -1);   // an Arabic page turns to the right
   else step(dy < 0 ? 1 : -1);
 }, {passive:true});
 window.addEventListener('touchcancel', () => { swipe.on = false; }, {passive:true});
