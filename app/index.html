@@ -216,6 +216,8 @@
   .ln>span{position:relative;z-index:1}
   /* one soft band behind the searched words, drawn per printed line */
   .hlmark{position:absolute;z-index:0;background:var(--hl);border-radius:7px;pointer-events:none}
+  /* the fallback mark: the words themselves, when no box can be placed under them */
+  .v.hlword{background:var(--hl);border-radius:7px}
   .ln.last{text-align:center;text-align-last:center}
   .ln.hd,.ln.bs{text-align:center;text-align-last:center;white-space:normal}
   .ln.hd .sh,.ln.bs .bsm{margin-left:0;margin-right:0}
@@ -473,7 +475,7 @@
 <link rel="icon" href="icons/icon-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v43">
+<meta name="qtv-build" content="qtv-v44">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1078,10 +1080,13 @@ function stopHold(){
 setInterval(() => { if (hold.raf && performance.now() - hold.seen > 300) stopHold(); }, 100);
 function flash(ref, term){
   // the page may still be waiting for its QCF face, so keep looking until it is drawn
-  let tries = 0;
+  let waitEls = 0, tries = 0, kept = [], tinted = [], timer = 0;
   const mark = () => {
+    clearTimeout(timer);
+    kept.forEach(m => m.remove()); kept = [];
+    tinted.forEach(el => el.classList.remove('hlword')); tinted = [];
     const els = [...document.querySelectorAll('[data-r="' + ref + '"]')];
-    if (!els.length && ++tries < 100){ setTimeout(mark, 150); return; }
+    if (!els.length && ++waitEls < 100){ setTimeout(mark, 150); return; }
     // the words the search picked: the QCF page holds one glyph per word, so the
     // plain verse text says which of them the query reached
     const qn = term ? norm(term) : '';
@@ -1107,9 +1112,14 @@ function flash(ref, term){
       const host = el.closest('.ln') || el.closest('.flow');
       if (!host) continue;
       if (!hosts.has(host)) hosts.set(host, []);
-      const r = document.createRange();
-      r.selectNodeContents(el);
-      for (const q of r.getClientRects())
+      // the word's own boxes, one per printed line it touches; a range over a
+      // QCF glyph reads as empty in some webkit builds, the element does not
+      let boxes = [...el.getClientRects()].filter(q => q.width >= 1 && q.height >= 1);
+      if (!boxes.length){
+        const q = el.getBoundingClientRect();      // a face that reports no text box yet
+        if (q.width >= 1 && q.height >= 1) boxes = [q];
+      }
+      for (const q of boxes)
         hosts.get(host).push({left:q.left, right:q.right, top:q.top, bottom:q.bottom});
     }
     const marks = [];
@@ -1139,8 +1149,18 @@ function flash(ref, term){
         marks.push(band);
       }
     }
+    kept = marks;
+    if (!marks.length){
+      // no placeable box at all: tint the words themselves so the verse is still found
+      picked.forEach(el => { el.classList.add('hlword'); tinted.push(el); });
+    }
+    window.__qtvFlash = {ref, words: els.length, picked: picked.length, bands: marks.length};
     // a searched verse stays marked for ten seconds so the eye finds it on the page
-    if (marks.length) setTimeout(() => marks.forEach(m => m.remove()), 10000);
+    timer = setTimeout(() => {
+      kept.forEach(m => m.remove()); kept = [];
+      tinted.forEach(el => el.classList.remove('hlword')); tinted = [];
+    }, 10000);
+    if (!marks.length && ++tries < 6) setTimeout(mark, 500);   // the face may still be landing
   };
   mark();
 }
@@ -1290,6 +1310,9 @@ function showAbout(){
     '<p>نسخة الويب هذه تحصي الزيارات عدًّا مجهولًا: بلا ملفات تعريف ارتباط، بلا عناوين IP، وبلا تعريف بالزائر — ' +
       '<a class="ltr" href="../privacy.html" target="_blank" rel="noopener">سياسة الخصوصية</a>.</p>' +
     (build ? '<p>إصدار الصفحة: <span class="ltr">' + build.content + '</span></p>' : '') +
+    (window.__qtvFlash ? '<p>آخر بحث: <span class="ltr">' + window.__qtvFlash.ref + ' · ' +
+      window.__qtvFlash.picked + '/' + window.__qtvFlash.words + ' كلمة · ' +
+      window.__qtvFlash.bands + ' شريط</span></p>' : '') +
     '</div>',
     '✕ للإغلاق');
 }
