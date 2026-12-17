@@ -473,6 +473,7 @@
 <link rel="icon" href="icons/icon-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="theme-color" content="#0B0F14">
+<meta name="qtv-build" content="qtv-v43">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1080,7 +1081,7 @@ function flash(ref, term){
   let tries = 0;
   const mark = () => {
     const els = [...document.querySelectorAll('[data-r="' + ref + '"]')];
-    if (!els.length && ++tries < 20){ setTimeout(mark, 150); return; }
+    if (!els.length && ++tries < 100){ setTimeout(mark, 150); return; }
     // the words the search picked: the QCF page holds one glyph per word, so the
     // plain verse text says which of them the query reached
     const qn = term ? norm(term) : '';
@@ -1278,6 +1279,7 @@ function toggleBold(){
 
 /* ---------- settings ---------- */
 function showAbout(){
+  const build = document.querySelector('meta[name="qtv-build"]');
   openOverlay('about', 'معلومات وحقوق الاستخدام',
     '<div class="about">' +
     '<p><b>نص القرآن:</b> «مصحف المدينة النبوية للنشر الحاسوبي» 3.16 — © مجمع الملك فهد لطباعة المصحف الشريف، ' +
@@ -1287,6 +1289,7 @@ function showAbout(){
     '<p>التطبيق يعمل دون إنترنت، بلا إعلانات، بلا حساب، ولا يجمع أي بيانات.</p>' +
     '<p>نسخة الويب هذه تحصي الزيارات عدًّا مجهولًا: بلا ملفات تعريف ارتباط، بلا عناوين IP، وبلا تعريف بالزائر — ' +
       '<a class="ltr" href="../privacy.html" target="_blank" rel="noopener">سياسة الخصوصية</a>.</p>' +
+    (build ? '<p>إصدار الصفحة: <span class="ltr">' + build.content + '</span></p>' : '') +
     '</div>',
     '✕ للإغلاق');
 }
@@ -2028,7 +2031,8 @@ setInterval(() => {
   var go = document.getElementById('nudgeGo');
   var deferred = null, done = false, shown = false;
   var installed = function(){ return done || standalone; };
-  var canInstall = function(){ return !installed() && (!!deferred || ios); };
+  // the nudge waits for a real one-tap prompt; iOS has none, so it stays quiet there
+  var canInstall = function(){ return !installed() && !!deferred; };
   function refreshMenu(){
     if (!ov.open || ov.mode !== 'menu') return;
     const selected = ov.items[ov.sel]?.dataset.act;
