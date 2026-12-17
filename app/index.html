@@ -335,7 +335,7 @@
   #bMenu{display:none}
   /* a phone has no room for the whole bar or three header pills: one centred title,
      the page number, and every button behind the burger */
-  @media (max-width:820px){
+  @media (max-width:820px), (max-height:520px){
     header{padding:6px 10px;gap:8px}
     header .left{display:none}
     header .mid{position:static;transform:none;left:auto;top:auto;flex:1 1 auto;min-width:0;
@@ -353,6 +353,23 @@
   @media (max-width:480px){
     .grid{grid-template-columns:repeat(2,1fr)}
   }
+  /* upright phone, two pages picked: ask for the turn instead of shrinking both pages */
+  #rotate{display:none}
+  html.needlandscape #rotate{position:fixed;inset:0;z-index:30;display:flex;
+    flex-direction:column;align-items:center;justify-content:center;gap:16px;
+    padding:28px;text-align:center;background:#0B0F14;color:#F4EFE4;
+    font-family:-apple-system,system-ui,sans-serif;direction:rtl}
+  #rotate .ph{width:74px;height:126px;border:2px solid var(--accent);border-radius:12px;
+    position:relative;animation:turn 2.6s ease-in-out infinite}
+  #rotate .ph::before{content:'';position:absolute;inset:10px 6px;border-radius:4px;
+    background:rgba(200,164,92,.14)}
+  #rotate .ph::after{content:'';position:absolute;left:50%;bottom:5px;width:22px;height:3px;
+    margin-left:-11px;border-radius:2px;background:var(--accent)}
+  @keyframes turn{0%,35%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+  #rotate b{font-size:18px;font-weight:600}
+  #rotate span{font-size:14px;color:#A6B0BA;max-width:34ch;line-height:1.7}
+  #rotate button{margin-top:6px;font-family:inherit;font-size:14px;height:38px;padding:0 18px;
+    border-radius:9px;border:1px solid var(--accent);background:rgba(200,164,92,.16);color:#fff}
 </style>
 <!-- the web copy only: flag + cookieless visit counts -->
 <script>window.QTV_WEB = true;</script>
@@ -395,6 +412,13 @@
   <section class="page" id="pageR"><div class="pgbody" id="bodyR"><div class="flow" id="flowR"></div></div><div class="pgno" id="noR"></div></section>
   <section class="page" id="pageL"><div class="pgbody" id="bodyL"><div class="flow" id="flowL"></div></div><div class="pgno" id="noL"></div></section>
 </main>
+
+<div id="rotate" role="status">
+  <div class="ph" aria-hidden="true"></div>
+  <b>أدر الجوال أفقيًا</b>
+  <span>صفحتان معًا تحتاجان عرض الشاشة كاملًا؛ أدر جوالك ليظهر المصحف صفحتين كالكتاب المفتوح.</span>
+  <button id="rotateBack" type="button">ارجع إلى صفحة واحدة</button>
+</div>
 
 <footer>
   <button id="bMenu" title="القائمة" aria-label="القائمة"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
@@ -669,6 +693,10 @@ function anchorPage(){ return shownPages()[0]; }
 function render(){
   const single = isSingle();
   document.documentElement.classList.toggle('single', single);
+  // two pages need the long edge of a phone: upright, say so instead of drawing two
+  // unreadable columns; the view flips the moment the phone is turned
+  document.documentElement.classList.toggle('needlandscape',
+    !single && matchMedia('(max-width:820px) and (orientation:portrait)').matches);
   const pages = shownPages();
   if (!single && !qcfReady(pages)){
     ensureQcf(qcfIdsOf(pages), render);
@@ -1431,6 +1459,7 @@ function barStep(dir){
 
 /* toolbar (works with the magic-remote pointer, no keyboard focus needed) */
 $('#bMenu').onclick = () => showMenu();
+$('#rotateBack').onclick = () => toggleMode();
 $('#bIndex').onclick = () => showIndex();
 $('#bSearch').onclick = () => showSearch();
 $('#bGoto').onclick = () => showGoto();
