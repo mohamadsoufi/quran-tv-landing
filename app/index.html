@@ -1305,17 +1305,28 @@ window.addEventListener('resize', () => { state.f2 = 0; state.f2cap = 0; if (!ov
 
 /* ---------- idle chrome hiding ---------- */
 const IDLE_MS = 3000;
+/* the web page follows the mouse: the bars are there while it moves and gone one
+   second after it stops. The TV keeps the longer idle - it is read from afar, and a
+   focused button must stay on screen for the remote to press again - and a keyboard
+   keeps it too, a reader who is tabbing is not a mouse that stopped */
+let idleSrc = 'boot';
+const webMouseIdle = () => window.QTV_WEB === true && idleSrc === 'mouse' &&
+  matchMedia('(pointer:fine)').matches;
 let uiTimer = null;
-function wakeUI(){
+function wakeUI(src){
+  if (src) idleSrc = src;
   const h = document.documentElement;
   if (h.classList.contains('ui-hidden')) h.classList.remove('ui-hidden');
   clearTimeout(uiTimer);
-  uiTimer = setTimeout(sleepUI, IDLE_MS);
+  uiTimer = setTimeout(sleepUI, webMouseIdle() ? 1000 : IDLE_MS);
 }
 function sleepUI(){
   if (ov.open){ uiTimer = setTimeout(sleepUI, 1500); return; }
   const a = document.activeElement;
-  if (a && a.tagName === 'BUTTON'){ uiTimer = setTimeout(sleepUI, 1500); return; }  // the bar is in use: keep it
+  if (a && a.tagName === 'BUTTON'){
+    if (!webMouseIdle()){ uiTimer = setTimeout(sleepUI, 1500); return; }  // the bar is in use: keep it
+    a.blur();                       // going away: a hidden button must not keep the focus
+  }
   document.documentElement.classList.add('ui-hidden');
 }
 // OK while reading shows the bar, and takes it away again on the next press
@@ -1331,14 +1342,15 @@ function hideChrome(){
 // the remote sends a key AND a pointer jump for every arrow press: a real mouse
 // wakes the chrome, but walking the page with left/right must leave it hidden
 let lastKeyTs = 0, lastPageKeyTs = 0;
-['mousedown','wheel','touchstart'].forEach(ev =>
-  window.addEventListener(ev, wakeUI, {passive:true}));
+window.addEventListener('mousedown', () => wakeUI('mouse'), {passive:true});
+window.addEventListener('wheel', () => wakeUI('mouse'), {passive:true});
+window.addEventListener('touchstart', () => wakeUI('touch'), {passive:true});
 window.addEventListener('keydown', e => {
   lastKeyTs = Date.now();
   const k = keyOf(e);
   if (k === 'left' || k === 'right'){ lastPageKeyTs = lastKeyTs; return; }  // page turns stay clean
   if (k === 'ok' || k === 'back') return;        // the handlers above own those presses
-  wakeUI();
+  wakeUI('key');
 }, {passive:true});
 // webOS can report pointer moves while the remote sits still, so only a real move wakes the chrome
 let lastPt = null;
@@ -1352,7 +1364,7 @@ window.addEventListener('mousemove', e => {
   // page-turn key is the cursor following the arrow, not the reader pointing
   if (Date.now() - lastPageKeyTs < 900 && (dx > 15 || dy > 15)) return;
   if (Date.now() - lastKeyTs < 200) return;
-  wakeUI();
+  wakeUI('mouse');
 }, {passive:true});
 // a click while the chrome is hidden only brings it back, it does not act
 document.addEventListener('click', e => {
@@ -1518,7 +1530,7 @@ function barStep(dir){
   // nothing focused yet: come in from the end the arrow is leading away from
   const next = at < 0 ? (dir > 0 ? 0 : btns.length - 1) : (at + dir + btns.length) % btns.length;
   btns[next].focus();
-  wakeUI();
+  wakeUI('key');
 }
 
 /* toolbar (works with the magic-remote pointer, no keyboard focus needed) */
