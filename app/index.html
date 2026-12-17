@@ -1562,6 +1562,10 @@ window.addEventListener('pointermove', e => {
 // a click in the edge strip opens the pages the preview names — not on the bars
 window.addEventListener('click', e => {
   if (ov.open) return;
+  // an item in an overlay closes the overlay and empties its body before the click
+  // bubbles up here. That click picked a surah, a bookmark or a search hit - the
+  // target is already detached - and it is not a tap on the page under the panel
+  if (!e.target.isConnected) return;
   if (e.target.closest && e.target.closest('header,footer,#ov,#bandTip,#rotate,#nudge')) return;
   const side = edgeSide(e.clientX);
   if (side){
