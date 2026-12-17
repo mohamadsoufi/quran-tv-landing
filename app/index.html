@@ -1494,16 +1494,44 @@ document.addEventListener('mousedown', e => {
   }
 }, true);
 
-/* wheel paging */
-let wheelLock = 0;
+/* wheel paging. On iOS a touch scroll also fires wheel: the swipe below owns
+   touch, so any wheel arriving while a finger just moved is the same gesture */
+let wheelLock = 0, lastTouchTs = 0;
 window.addEventListener('wheel', e => {
   if (ov.open) return;
+  if (Date.now() - lastTouchTs < 1000) return;
   const now = Date.now();
   if (now - wheelLock < 450) return;
   if (Math.abs(e.deltaY) < 4) return;
   wheelLock = now;
   if (e.deltaY > 0) nextSpread(); else prevSpread();
 }, {passive:true});
+
+/* a swipe turns the page: a phone has no wheel, and the installed app has no
+   browser scroll to borrow one from. Left/up = forward, right/down = back.
+   A tap is not a swipe, so the page-edge jumps keep working */
+const swipe = {on:false, x:0, y:0, t:0, id:-1};
+window.addEventListener('pointerdown', e => {
+  swipe.on = false;
+  if (!e.isPrimary || e.pointerType !== 'touch' || ov.open) return;
+  if (e.target.closest && e.target.closest('header,footer,#ov,#rotate,#nudge,#bandTip')) return;
+  swipe.on = true; swipe.x = e.clientX; swipe.y = e.clientY;
+  swipe.t = Date.now(); swipe.id = e.pointerId;
+  lastTouchTs = Date.now();
+  bandHide();
+}, {passive:true});
+window.addEventListener('pointerup', e => {
+  if (e.pointerType === 'touch') lastTouchTs = Date.now();
+  if (!swipe.on || e.pointerId !== swipe.id) return;
+  swipe.on = false;
+  const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
+  if (Date.now() - swipe.t > 900) return;             // a slow drag is reading, not turning
+  const ax = Math.abs(dx), ay = Math.abs(dy);
+  if (Math.max(ax, ay) < 42) return;                  // below this it is a tap
+  if (ax > ay) step(dx < 0 ? 1 : -1);
+  else step(dy < 0 ? 1 : -1);
+}, {passive:true});
+window.addEventListener('pointercancel', () => { swipe.on = false; }, {passive:true});
 
 /* back button on the remote closes overlays instead of leaving the page */
 history.pushState({root:1}, '');
