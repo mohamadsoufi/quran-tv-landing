@@ -426,7 +426,7 @@ if (wantPage >= 1 && wantPage <= NPAGES) state.page = wantPage;
 
 /* ---------- rendering ---------- */
 function surahHeader(s){
-  return '<span class="sh">سورة ' + SURAH_NAMES[s-1] +
+  return '<span class="sh">سورة ' + SURAH_TITLE[s-1] +
          '<span class="shc">· ' + arNum(SURAH_COUNT[s-1]) + ' آية</span></span>';
 }
 // single-page mode keeps the reflowed reader (text flows to fill the panel)
@@ -677,7 +677,7 @@ function updateChrome(){
     const i = PAGE_START[pg-1];
     if (AYAH_REF[i][1] === 1){ s = AYAH_REF[i][0]; break; }
   }
-  $('#title').innerHTML = 'سورة ' + SURAH_NAMES[s-1] +
+  $('#title').innerHTML = 'سورة ' + SURAH_TITLE[s-1] +
     '<span class="cnt">· ' + arNum(SURAH_COUNT[s-1]) + ' آية</span>';
   $('#pgno').innerHTML = 'صفحة <bdi dir="ltr">' + pages.map(arNum).join('–') +
     '</bdi> من <bdi>' + arNum(NPAGES) + '</bdi>';
@@ -903,7 +903,7 @@ function showAbout(){
 function showIndex(){
   let html = '<div class="grid">';
   for (let s = 1; s <= 114; s++){
-    html += '<div class="it" data-s="' + s + '"><span class="nm">' + SURAH_NAMES[s-1] +
+    html += '<div class="it" data-s="' + s + '"><span class="nm">' + SURAH_TITLE[s-1] +
             '</span><span class="n">' + arNum(s) + '</span></div>';
   }
   html += '</div>';
@@ -955,7 +955,7 @@ function showMarks(){
     html = '<div class="res">' + list.map(p => {
       const s = AYAH_REF[PAGE_START[p-1]][0];
       return '<div class="it" data-p="' + p + '">' +
-             '<span class="lbl"><span class="r">صفحة ' + arNum(p) + '</span>سورة ' + SURAH_NAMES[s-1] + '</span>' +
+             '<span class="lbl"><span class="r">صفحة ' + arNum(p) + '</span>سورة ' + SURAH_TITLE[s-1] + '</span>' +
              '<span class="del" data-del="' + p + '" title="حذف العلامة">✕</span></div>';
     }).join('') + '</div>';
   }
