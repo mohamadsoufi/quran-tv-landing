@@ -1507,6 +1507,7 @@ const webMouseIdle = () => window.QTV_WEB === true && idleSrc === 'mouse' &&
   matchMedia('(pointer:fine)').matches;
 let uiTimer = null;
 function wakeUI(src){
+  if ((src === 'mouse' || src === 'touch') && isPhone()) return;
   if (src) idleSrc = src;
   const h = document.documentElement;
   if (h.classList.contains('ui-hidden')) h.classList.remove('ui-hidden');
@@ -1561,6 +1562,7 @@ window.addEventListener('mousemove', e => {
 }, {passive:true});
 // a click while the chrome is hidden only brings it back, it does not act
 document.addEventListener('click', e => {
+  if (isPhone()) return;
   if (document.documentElement.classList.contains('ui-hidden')){
     // the page edge acts at once: its press jumps, it does not only reveal the bar
     if (typeof edgeSide === 'function' && edgeSide(e.clientX)) return;
@@ -1720,6 +1722,7 @@ window.addEventListener('click', e => {
   if (Date.now() - swipeDoneTs < 500) return;
   const dir = pageHalf(e.clientX);
   if (dir) step(dir);
+  else if (isPhone()) toggleChrome();
 });
 
 /* toolbar focus: with the bar on screen left/right walks it, OK presses */
