@@ -723,14 +723,16 @@ function render(){
   $('#noL').textContent = pages[1] ? arNum(pages[1]) : '';
 
   // two-page mode prints the mushaf page: each panel takes the printed page's tall
-  // proportion (about 0.78 wide for its height), so the 15 lines fill the page itself
+  // proportion (about 0.78 wide for its height), so the 15 lines fill the page itself.
+  // On a phone the screen is the frame: the spread takes its full width instead of
+  // floating in the middle with dark margins on both sides
   if (single){
     $('#pageR').style.maxWidth = $('#pageL').style.maxWidth = '';
     $('#flowR').style.width = $('#flowL').style.width = '';
   } else {
-    const pw = Math.round(($('#spread').clientHeight || 600) * 0.78);
-    $('#pageR').style.maxWidth = pw + 'px';
-    $('#pageL').style.maxWidth = pw + 'px';
+    const phone = matchMedia('(max-width:820px), (max-height:520px)').matches;
+    const pw = phone ? 0 : Math.round(($('#spread').clientHeight || 600) * 0.78);
+    $('#pageR').style.maxWidth = $('#pageL').style.maxWidth = pw ? pw + 'px' : '';
     $('#flowR').style.width = $('#flowL').style.width = '';
   }
 
