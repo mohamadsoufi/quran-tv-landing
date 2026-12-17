@@ -1023,7 +1023,7 @@ function showMenu(){
     '<div class="it" data-act="theme">الوضع الليلي / النهاري<em>' + (state.night ? 'ليل' : 'نهار') + '</em></div>' +
     '<div class="it" data-act="settings">الإعدادات</div>' +
     '</div>';
-  openOverlay('menu', 'القائمة', html, '▲▼ تنقل · OK اختيار · رجوع إغلاق');
+  openOverlay('menu', 'القائمة', html, 'اختر بندًا بالضغط عليه');
   collectItems('.it');
   ov.items.forEach(el => el.onclick = () => pickMenu(el.dataset.act));
 }
@@ -1061,8 +1061,8 @@ function showSettings(){
       '<div class="it" data-k="' + r[0] + '"><span class="lbl">' + r[1] + '</span>' +
       (r[2] === 'link' ? '<em>تحميل</em>'
         : '<span class="sw' + (r[2] ? ' on' : '') + '"></span>') + '</div>').join('') +
-      '<div class="it" data-k="about"><span class="lbl">معلومات وحقوق الاستخدام</span><em>OK</em></div></div>';
-  openOverlay('settings', 'الإعدادات', html, '▲▼ تنقل · OK تبديل · رجوع خروج');
+      '<div class="it" data-k="about"><span class="lbl">معلومات وحقوق الاستخدام</span><em>›</em></div></div>';
+  openOverlay('settings', 'الإعدادات', html, 'اضغط على الصف لتبديله');
   collectItems('.menu .it');
   const apply = k => {
     if (k === 'about'){ showAbout(); return; }
@@ -1089,7 +1089,7 @@ function showAbout(){
     '<p>نسخة الويب هذه تحصي الزيارات عدًّا مجهولًا: بلا ملفات تعريف ارتباط، بلا عناوين IP، وبلا تعريف بالزائر — ' +
       '<a class="ltr" href="../privacy.html" target="_blank" rel="noopener">سياسة الخصوصية</a>.</p>' +
     '</div>',
-    'رجوع خروج');
+    '✕ للإغلاق');
 }
 
 /* ---------- index ---------- */
@@ -1100,7 +1100,7 @@ function showIndex(){
             '</span><span class="n">' + arNum(s) + '</span></div>';
   }
   html += '</div>';
-  openOverlay('index', 'فهرس السور', html, '◀▶▲▼ تنقل · OK انتقال · رجوع خروج');
+  openOverlay('index', 'فهرس السور', html, 'اضغط على السورة للانتقال إليها');
   collectItems('.it');
   ov.items.forEach(el => el.onclick = () => jumpSurah(+el.dataset.s));
 }
@@ -1122,7 +1122,7 @@ function showGoto(){
   openOverlay('goto', 'انتقال إلى صفحة',
     '<input id="gotoIn" type="number" inputmode="numeric" min="1" max="' + NPAGES +
       '" placeholder="رقم الصفحة 1–' + NPAGES + '" value="' + state.page + '">',
-    'اكتب الرقم ثم OK · رجوع خروج');
+    'اكتب رقم الصفحة ثم Enter');
   const inp = $('#gotoIn');
   inp.focus(); inp.select();
   inp.addEventListener('input', () => {
@@ -1153,7 +1153,7 @@ function showMarks(){
     }).join('') + '</div>';
   }
   openOverlay('marks', 'العلامات المرجعية (' + arNum(list.length) + ')', html,
-              '▲▼ تنقل · OK انتقال · ✕ حذف · رجوع خروج');
+              'اضغط على العلامة للانتقال · ✕ للحذف');
   collectItems('.res .it');
   ov.items.forEach(el => el.onclick = () => { closeOverlay(); goPage(+el.dataset.p); });
   document.querySelectorAll('#ovBody .del').forEach(d => {
@@ -1196,7 +1196,7 @@ function showSearch(){
   openOverlay('search', 'بحث في القرآن',
     '<input id="srch" type="text" placeholder="اكتب كلمة (مثال: الرحمن)" autocomplete="off" autocorrect="off" spellcheck="false">' +
     '<div id="resWrap" style="margin-top:14px"></div>',
-    'اكتب بالريموت · ▲▼ بعد البحث · OK انتقال · رجوع خروج');
+    'اكتب كلمة ثم Enter · اضغط على النتيجة للانتقال');
   const inp = $('#srch');
   inp.focus();
   let results = [];
@@ -1781,7 +1781,7 @@ setInterval(() => {
     if (done || standalone){
       openOverlay('about', 'تثبيت التطبيق',
         '<div class="about"><p>التطبيق مثبَّت على جهازك، ويفتح من الشاشة الرئيسية.</p></div>',
-        'رجوع خروج');
+        '✕ للإغلاق');
       return;
     }
     if (deferred){
@@ -1793,7 +1793,7 @@ setInterval(() => {
         ? 'في سفاري: اضغط زر المشاركة ⤴ ثم «إضافة إلى الشاشة الرئيسية».'
         : 'من قائمة المتصفح اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».') + '</p>' +
       '<p>بعد التثبيت يفتح كتطبيق مستقل، ويقرأ دون إنترنت لما حملته.</p></div>',
-      'رجوع خروج');
+      '✕ للإغلاق');
   };
   go.onclick = function(){
     if (deferred){
