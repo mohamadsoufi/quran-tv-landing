@@ -726,11 +726,11 @@ function render(){
   // proportion (about 0.78 wide for its height), so the 15 lines fill the page itself.
   // On a phone the screen is the frame: the spread takes its full width instead of
   // floating in the middle with dark margins on both sides
+  const phone = matchMedia('(max-width:820px), (max-height:520px)').matches;
   if (single){
     $('#pageR').style.maxWidth = $('#pageL').style.maxWidth = '';
     $('#flowR').style.width = $('#flowL').style.width = '';
   } else {
-    const phone = matchMedia('(max-width:820px), (max-height:520px)').matches;
     const pw = phone ? 0 : Math.round(($('#spread').clientHeight || 600) * 0.78);
     $('#pageR').style.maxWidth = $('#pageL').style.maxWidth = pw ? pw + 'px' : '';
     $('#flowR').style.width = $('#flowL').style.width = '';
@@ -746,14 +746,15 @@ function render(){
   if (single){
     // one page holds more than the spread fit, so it keeps its own cap: the largest
     // size known to fit this page on this screen. Measured once per page
-    // the single page keeps its own ceiling: ask for the panel height so the search
-    // always reaches the largest size that fits, then zoom trims down from there
-    const want = Math.max(6, Math.round(state.f2 * curZoom()));
     const key = state.page + '/' + state.f2;
     if (state.capKey !== key){ state.capKey = key; state.f2cap = 0; }
     if (!state.f2cap) state.f2cap = maxFit();   // the page's own ceiling, single layout on
-    fs = Math.min(want, state.f2cap);
+    // on a phone the spread fit is measured in a half-width column, so it says nothing
+    // about the single page: there 100% is the page's own full size, not the spread's
+    state.fRef = phone ? state.f2cap : state.f2;
+    fs = Math.min(Math.max(6, Math.round(state.fRef * curZoom())), state.f2cap);
   } else {
+    state.fRef = state.f2;
     // fixed printed lines cannot reflow, so every spread is capped to what its own
     // two pages can hold at the asked size
     fs = fitAtMost(Math.max(6, state.f2));
@@ -786,11 +787,12 @@ function updateChrome(){
     '</bdi> من <bdi>' + arNum(NPAGES) + '</bdi>';
   const marked = state.bookmarks.has(anchorPage());
   $('#bmMark').style.display = marked ? '' : 'none';
-  const pct = state.f2 ? Math.round(state.fsPx / state.f2 * 100) : Math.round(curZoom() * 100);
+  const ref = state.fRef || state.f2;
+  const pct = ref ? Math.round(state.fsPx / ref * 100) : Math.round(curZoom() * 100);
   $('#sizePill').textContent = 'حجم ' + arNum(pct) + '٪';
   // A+ / A− stop being buttons once the page can't take more (or less) text
   const z = curZoom();
-  const zMax = Math.max(1, state.f2cap && state.f2 ? state.f2cap / state.f2 : 1.65);
+  const zMax = Math.max(1, state.f2cap && ref ? state.f2cap / ref : 1.65);
   $('#bPlus').disabled = !isSingle() || z >= zMax - 0.001;
   $('#bMinus').disabled = !isSingle() || z <= 1.001;
   const bm = $('#bMark');
@@ -801,7 +803,11 @@ function updateChrome(){
   }
   document.documentElement.classList.toggle('night', state.night);
   document.documentElement.classList.toggle('bold', state.bold);
-  document.documentElement.classList.toggle('nobands', !state.bands);
+  // the side page stacks and their edge preview are a pointer feature: a phone pages
+  // by swipe, so they are off there whatever the saved setting says (the setting is
+  // kept for the TV and comes back unchanged on a wide screen)
+  const phone = matchMedia('(max-width:820px), (max-height:520px)').matches;
+  document.documentElement.classList.toggle('nobands', !state.bands || phone);
   document.documentElement.classList.toggle('nopgnum', !state.pgnum);
   const d = new Date();
   $('#clock').textContent = arNum(d.getHours()).padStart(2,'٠') + ':' + arNum(d.getMinutes()).padStart(2,'٠');
@@ -972,12 +978,15 @@ function toggleBold(){
 
 /* ---------- settings ---------- */
 function showSettings(){
+  // the side page stacks do not exist on a phone (it pages by swipe), so the row is
+  // not offered there; the saved choice still governs the TV and a wide screen
+  const phone = matchMedia('(max-width:820px), (max-height:520px)').matches;
   const rows = [
     ['bold',  'الخط العريض',    state.bold],
-    ['bands', 'مؤشر الصفحات',   state.bands],
     ['pgnum', 'رقم الصفحة',     state.pgnum],
     ['night', 'الوضع الليلي',   state.night]
   ];
+  if (!phone) rows.splice(1, 0, ['bands', 'مؤشر الصفحات', state.bands]);
   const html = '<div class="menu">' + rows.map(r =>
       '<div class="it" data-k="' + r[0] + '"><span class="lbl">' + r[1] + '</span>' +
       '<span class="sw' + (r[2] ? ' on' : '') + '"></span></div>').join('') +
