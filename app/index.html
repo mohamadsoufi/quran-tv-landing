@@ -354,6 +354,9 @@
     html:not(.single) footer #bMinus,html:not(.single) footer #bPlus{display:inline-flex}
     footer #bMinus,footer #bPlus{height:38px;min-width:46px;padding:0 11px}
     footer #bMinus .ico,footer #bPlus .ico{width:19px;height:19px}
+    /* the menu stays one tap away on a phone, in either orientation */
+    footer #bMenu{display:inline-flex;height:38px;min-width:46px;padding:0 11px}
+    footer #bMenu .ico{width:19px;height:19px}
     /* overlays on a phone: a panel that fits the screen instead of the TV's
        90 %-of-the-screen board with 26 px rows */
     .panel{width:calc(100% - 16px);max-height:calc(100% - 16px);border-radius:12px}
@@ -892,12 +895,7 @@ function placeBands(){
   $('#bandR').style.right = Math.max(2, Math.round(innerWidth - pr.right - wr)) + 'px';
   $('#bandL').style.left = Math.max(2, Math.round(pl.left - wl)) + 'px';
 }
-function hb(){
-  if (hold.raf) return;              // a held arrow flips pages too fast to report each one
-  if (location.protocol !== 'http:' && location.protocol !== 'https:') return;   // packaged app: no host to tell
-  // heartbeat so the host can verify what the TV is showing
-  try { fetch('/__hb?p=' + state.page + '&fs=' + state.fsPx + '&n=' + (state.night?1:0) + '&b=' + state.bookmarks.size, {cache:'no-store'}); } catch(e){}
-}
+function hb(){}   // the web page has no host to report to
 
 /* ---------- navigation ---------- */
 function goPage(p, highlightRef){
@@ -1327,7 +1325,6 @@ document.addEventListener('keydown', e => {
   if (k === 'back'){
     e.preventDefault();
     if (barVisible()){ hideChrome(); return; }
-    if (window.webOS && webOS.platformBack) webOS.platformBack();
     return;
   }
 
@@ -1361,11 +1358,11 @@ window.addEventListener('resize', () => { state.f2 = 0; state.f2cap = 0; if (!ov
 
 /* ---------- idle chrome hiding ---------- */
 const IDLE_MS = 3000;
+let idleSrc = 'boot';
 /* the web page follows the mouse: the bars are there while it moves and gone one
    second after it stops. The TV keeps the longer idle - it is read from afar, and a
    focused button must stay on screen for the remote to press again - and a keyboard
    keeps it too, a reader who is tabbing is not a mouse that stopped */
-let idleSrc = 'boot';
 const webMouseIdle = () => window.QTV_WEB === true && idleSrc === 'mouse' &&
   matchMedia('(pointer:fine)').matches;
 let uiTimer = null;
@@ -1408,7 +1405,7 @@ window.addEventListener('keydown', e => {
   if (k === 'ok' || k === 'back') return;        // the handlers above own those presses
   wakeUI('key');
 }, {passive:true});
-// webOS can report pointer moves while the remote sits still, so only a real move wakes the chrome
+// a TV remote can report pointer moves while it sits still, so only a real move wakes the chrome
 let lastPt = null;
 window.addEventListener('mousemove', e => {
   const pt = [e.clientX | 0, e.clientY | 0];
