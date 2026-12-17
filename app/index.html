@@ -1089,7 +1089,10 @@ function showMenu(){
     row('marks', 'marks', 'العلامات المرجعية', '<em>' + state.bookmarks.size + '</em>') +
     '<div class="sec">المزيد</div>' +
     row('update', 'update', 'تحديث التطبيق') +
-    row('install', 'install', 'تثبيت التطبيق', '<em>تحميل</em>') +
+    // the install row only where the browser can install in one step, or iOS
+    // (its Share steps are the only way); never a sheet of instructions instead
+    (typeof qtvCanInstall === 'function' && qtvCanInstall()
+      ? row('install', 'install', 'تثبيت التطبيق', '<em>تحميل</em>') : '') +
     row('settings', 'gear', 'الإعدادات') +
     '</div>';
   openOverlay('menu', 'القائمة', html, 'اختر بندًا بالضغط عليه');
@@ -1819,11 +1822,19 @@ setInterval(() => {
   var nudge = document.getElementById('nudge');
   if (!nudge) return;
   var KEY = 'qtv.installDismissed', WAIT = 30 * 864e5;
-  var standalone = matchMedia('(display-mode:standalone)').matches || navigator.standalone === true;
+  var standalone = ['standalone', 'fullscreen', 'minimal-ui', 'window-controls-overlay']
+    .some(function(m){ return matchMedia('(display-mode:' + m + ')').matches; }) ||
+    navigator.standalone === true || document.referrer.indexOf('android-app://') === 0;
   var ios = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
             (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var go = document.getElementById('nudgeGo'), sub = document.getElementById('nudgeSub');
   var deferred = null, done = false, shown = false;
+  var installed = function(){ return done || standalone; };
+  /* a direct install needs the browser's own prompt; iOS has none and keeps the
+     two Share steps. Where neither exists the offer is hidden, not a dead end */
+  var canInstall = function(){ return !installed() && (!!deferred || ios); };
+  window.qtvInstalled = installed;
+  window.qtvCanInstall = canInstall;
 
   function dismissed(){
     var t = +localStorage.getItem(KEY) || 0;
@@ -1838,18 +1849,18 @@ setInterval(() => {
     nudge.classList.add('on');
   }
   function offer(){
-    if (shown || done || standalone || !small.matches || dismissed()) return;
+    if (shown || !canInstall() || !small.matches || dismissed()) return;
     setTimeout(show, 3500);                 // let the first page draw first
   }
   addEventListener('beforeinstallprompt', function(e){
     e.preventDefault();
     deferred = e;
-    if (!shown && !done && !standalone && small.matches && !dismissed()) show();
+    if (!shown && canInstall() && small.matches && !dismissed()) show();
   });
   addEventListener('appinstalled', function(){ done = true; hide(false); });
   /* the same offer, reachable from Settings after the banner was closed */
   window.qtvInstall = function(){
-    if (done || standalone){
+    if (installed()){
       openOverlay('about', 'تثبيت التطبيق',
         '<div class="about"><p>التطبيق مثبَّت على جهازك، ويفتح من الشاشة الرئيسية.</p></div>',
         '✕ للإغلاق');
