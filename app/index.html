@@ -137,9 +137,12 @@
   /* the surah name sits on the middle of the screen, not on the middle of the bar:
      the side pills differ in width, so the title is placed against the screen itself */
   header .mid{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
-    color:var(--accent);font-weight:700;font-size:clamp(17px, calc(var(--fs) * .78), 34px);
+    color:var(--accent);font-family:'Mushaf',serif;font-weight:400;
+    font-size:clamp(19px, calc(var(--fs) * .92), 40px);
     line-height:1.2;white-space:nowrap;pointer-events:none}
-  header .mid .cnt{font-size:.8em;font-weight:400;color:var(--barTx);margin-inline-start:10px}
+  /* the count stays in the plain UI face: the mushaf font draws digits as rosettes */
+  header .mid .cnt{font-family:-apple-system,system-ui,sans-serif;font-size:.62em;font-weight:400;
+    color:var(--barTx);margin-inline-start:10px}
   header b{color:#dfe8f0;font-weight:600}
   html.night header b{color:#c8d5e0}
   .pill{display:inline-flex;align-items:center;gap:6px;padding:3px 11px;border-radius:999px;
