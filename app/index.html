@@ -143,6 +143,7 @@
   /* the count stays in the plain UI face: the mushaf font draws digits as rosettes */
   header .mid .cnt{font-family:-apple-system,system-ui,sans-serif;font-size:.62em;font-weight:400;
     color:var(--barTx);margin-inline-start:10px}
+  header .mid .sep{color:var(--barTx);font-size:.62em;margin:0 10px;font-family:-apple-system,system-ui,sans-serif}
   header b{color:#dfe8f0;font-weight:600}
   html.night header b{color:#c8d5e0}
   .pill{display:inline-flex;align-items:center;gap:6px;padding:3px 11px;border-radius:999px;
@@ -671,14 +672,23 @@ function render(){
 function updateChrome(){
   const pages = shownPages();
   const p = pages[0];
-  // if a surah begins on what we show, name that one
-  let s = AYAH_REF[PAGE_START[p-1]][0];
+  // every surah on the two visible pages, in mushaf order: a spread can open with one
+  // surah on the right page and the next on the left, and short pages hold several
+  const suras = [];
   for (const pg of pages){
-    const i = PAGE_START[pg-1];
-    if (AYAH_REF[i][1] === 1){ s = AYAH_REF[i][0]; break; }
+    const first = AYAH_REF[PAGE_START[pg-1]][0];
+    if (!suras.includes(first)) suras.push(first);
+    for (const ln of LINES[pg-1]){
+      for (const tok of ln.split(' ')){
+        if (tok[0] !== 's') continue;
+        const s2 = +tok.slice(1).split(':')[0];
+        if (!suras.includes(s2)) suras.push(s2);
+      }
+    }
   }
-  $('#title').innerHTML = 'سورة ' + SURAH_TITLE[s-1] +
-    '<span class="cnt">· ' + arNum(SURAH_COUNT[s-1]) + ' آية</span>';
+  $('#title').innerHTML = suras.map(s2 => 'سورة ' + SURAH_TITLE[s2-1])
+    .join('<span class="sep">·</span>') +
+    (suras.length === 1 ? '<span class="cnt">· ' + arNum(SURAH_COUNT[suras[0]-1]) + ' آية</span>' : '');
   $('#pgno').innerHTML = 'صفحة <bdi dir="ltr">' + pages.map(arNum).join('–') +
     '</bdi> من <bdi>' + arNum(NPAGES) + '</bdi>';
   const marked = state.bookmarks.has(anchorPage());
