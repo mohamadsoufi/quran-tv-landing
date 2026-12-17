@@ -236,7 +236,8 @@
   html.night .sh .shc{color:#8a97a4}
   .bsm{display:block;text-align:center;margin:0 0 8px;font-size:calc(var(--fs) * .93);color:var(--accent)}
   .v{transition:background .35s}
-  .v.flash{background:var(--hl);border-radius:4px;box-shadow:0 0 0 3px var(--hl)}
+  .v.flash{background:var(--hl)}
+  ::highlight(qtv-flash){background:var(--hl)}
   /* ayah number: half the reading size, centred on the text line; the ring comes
      from the mushaf font's own rosette, so no CSS ring is drawn */
   .m{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;
@@ -335,6 +336,9 @@
   input[type=text],input[type=number]{width:100%;font-size:24px;padding:12px 16px;border-radius:10px;
     border:2px solid #2b3a47;background:#0a1116;color:#e6edf3;outline:none;font-family:inherit}
   input[type=text]:focus,input[type=number]:focus{border-color:var(--accent)}
+  #gotoGo{margin-top:12px;width:100%;height:46px;border-radius:10px;border:1px solid var(--accent);
+    background:rgba(200,164,92,.18);color:#f4efe4;font-family:inherit;font-size:16px;font-weight:600;cursor:pointer}
+  #gotoGo:active{background:rgba(200,164,92,.32)}
   html.night input{color-scheme:dark}
   .hint{padding:8px 20px 14px;font-size:12px;color:#6d7f8f;font-family:-apple-system,system-ui,sans-serif}
   #bMenu{display:none}
@@ -792,7 +796,7 @@ const LANDSCAPE_ZOOM_MAX = 4;
 let phoneLandscapeZoom = LANDSCAPE_ZOOM_MAX;
 const phoneLandscape = () => matchMedia('(orientation:landscape)').matches;
 let phoneView = '';
-let phoneHighlight = '';
+let phoneHighlight = null;
 const phoneScroll = () => document.documentElement.classList.contains('phone-scroll');
 function fitPhonePaper(pages){
   const spread = $('#spread');
@@ -870,9 +874,9 @@ function render(){
     spread.scrollTop = scrollTop;
     spread.scrollLeft = scrollLeft;
     if (phoneHighlight){
-      const ref = phoneHighlight;
-      phoneHighlight = '';
-      flash(ref);
+      const {ref, term} = phoneHighlight;
+      phoneHighlight = null;
+      flash(ref, term);
       const match = spread.querySelector('[data-r="' + ref + '"]');
       if (scroll && match) match.scrollIntoView({block:'center'});
     }
@@ -1008,13 +1012,13 @@ function placeBands(){
 function hb(){}   // the web page has no host to report to
 
 /* ---------- navigation ---------- */
-function goPage(p, highlightRef){
+function goPage(p, highlightRef, term){
   state.page = Math.min(NPAGES, Math.max(1, p));
   const highlightInPaper = isPhone() && (isSingle() || phoneZoom);
-  phoneHighlight = highlightInPaper ? highlightRef : '';
+  phoneHighlight = highlightInPaper && highlightRef ? {ref: highlightRef, term} : null;
   render();
   if (!highlightInPaper)
-  if (highlightRef) flash(highlightRef);
+  if (highlightRef) flash(highlightRef, term);
   hb();
 }
 function step(d){
@@ -1069,10 +1073,50 @@ function stopHold(){
   render(); hb();                                     // exact size again, and persist once
 }
 setInterval(() => { if (hold.raf && performance.now() - hold.seen > 300) stopHold(); }, 100);
-function flash(ref){
-  const els = document.querySelectorAll('[data-r="' + ref + '"]');
-  els.forEach(el => el.classList.add('flash'));
-  setTimeout(() => els.forEach(el => el.classList.remove('flash')), 4000);
+function flash(ref, term){
+  // the page may still be waiting for its QCF face, so keep looking until it is drawn
+  let tries = 0;
+  const mark = () => {
+    const els = [...document.querySelectorAll('[data-r="' + ref + '"]')];
+    if (!els.length && ++tries < 20){ setTimeout(mark, 150); return; }
+    // the words the search picked: the QCF page holds one glyph per word, so the
+    // plain verse text says which of them the query reached
+    const qn = term ? norm(term) : '';
+    const flat = qn ? AYAH_REF.findIndex(r => r[0] + ':' + r[1] === ref) : -1;
+    const words = flat >= 0 ? TEXT[flat].split(/\s+/).filter(Boolean) : [];
+    let picked = [];
+    // a phrase is marked word by word: each verse word that carries any query word
+    const terms = qn.split(' ').filter(Boolean)
+      .map(t => [t, looseNorm(t)]).filter(([t, l]) => t.length && (t.length > 1 || l.length > 1));
+    if (terms.length && words.length === els.length){
+      picked = els.filter((el, k) => {
+        const n = norm(words[k]), l = looseNorm(words[k]);
+        return terms.some(([t, lt]) => n.includes(t) || (lt.length > 1 && l.includes(lt)));
+      });
+    }
+    if (!picked.length) picked = els;
+    // a searched verse stays marked for ten seconds so the eye finds it on the page
+    if (window.CSS && CSS.highlights && window.Highlight){
+      const at = picked.map(el => els.indexOf(el));
+      const runs = [];
+      for (const k of at){
+        const last = runs[runs.length - 1];
+        if (last && last[1] === k - 1) last[1] = k; else runs.push([k, k]);
+      }
+      const hl = new Highlight(...runs.map(([a, b]) => {
+        const r = document.createRange();
+        r.setStartBefore(els[a]);
+        r.setEndAfter(els[b]);
+        return r;
+      }));
+      CSS.highlights.set('qtv-flash', hl);
+      setTimeout(() => CSS.highlights.delete('qtv-flash'), 10000);
+      return;
+    }
+    picked.forEach(el => el.classList.add('flash'));
+    setTimeout(() => picked.forEach(el => el.classList.remove('flash')), 10000);
+  };
+  mark();
 }
 
 /* ---------- overlay framework ---------- */
@@ -1170,8 +1214,9 @@ function showMenu(){
     row('marks', 'marks', 'العلامات المرجعية', '<em>' + state.bookmarks.size + '</em>') +
     '<div class="sec">المزيد</div>' +
     row('update', 'update', 'تحديث التطبيق') +
-    // Only offer installation when this browser can prompt directly.
-    (typeof qtvCanInstall === 'function' && qtvCanInstall()
+    // on a phone the download row is always there: Android installs through the
+    // browser's prompt, iOS through Share
+    (typeof qtvShowInstall === 'function' && qtvShowInstall()
       ? row('install', 'install', 'تثبيت التطبيق', '<em>تحميل</em>') : '') +
     row('about', 'about', 'معلومات وحقوق الاستخدام') +
     '</div>';
@@ -1251,9 +1296,15 @@ function showGoto(){
   openOverlay('goto', 'انتقال إلى صفحة',
     '<input id="gotoIn" type="number" inputmode="numeric" min="1" max="' + NPAGES +
       '" placeholder="رقم الصفحة 1–' + NPAGES + '" value="' + state.page + '">',
-    'اكتب رقم الصفحة ثم Enter');
+    'اكتب رقم الصفحة ثم اضغط «انتقال»');
+  // a phone number pad has no Enter key, so the dialog carries its own button
+  $('#ovBody').insertAdjacentHTML('beforeend', '<button id="gotoGo" type="button">انتقال</button>');
   const inp = $('#gotoIn');
   inp.focus(); inp.select();
+  $('#gotoGo').onclick = () => {
+    const p = pageInRange(inp.value);
+    closeOverlay(); goPage(p || state.page);
+  };
   inp.addEventListener('input', () => {
     const n = parseInt(inp.value, 10);
     if (!isNaN(n) && n > NPAGES) inp.value = NPAGES;   // the field itself stops at the last page
@@ -1314,12 +1365,20 @@ function norm(s){
     if (code === 0x0621) continue;                     // hamza
     out += c;
   }
-  return out.replace(/[^\u0621-\u064A\u0670-\u06FF\s]/g, ' ').replace(/\s+/g, ' ').trim();
+  return out.replace(/[^\u0621-\u064A\s]/g, ' ').replace(/\s+/g, ' ')
+    // the Uthmani page writes a final ة as وة (الصلوة، الحيوة): one shape for both
+    .replace(/اه/g, 'وه').trim();
 }
-let NORM_CACHE = null;
+/* when the exact form finds nothing, drop the alefs: الرحمن finds الرحمٰن */
+function looseNorm(s){ return norm(s).replace(/ا/g, ''); }
+let NORM_CACHE = null, NORM_LOOSE = null;
 function normAyahs(){
   if (!NORM_CACHE) NORM_CACHE = TEXT.map(norm);
   return NORM_CACHE;
+}
+function normAyahsLoose(){
+  if (!NORM_LOOSE) NORM_LOOSE = TEXT.map(looseNorm);
+  return NORM_LOOSE;
 }
 function showSearch(){
   openOverlay('search', 'بحث في القرآن',
@@ -1329,7 +1388,9 @@ function showSearch(){
   const inp = $('#srch');
   inp.focus();
   let results = [];
+  let searchTerm = '';
   const run = () => {
+    searchTerm = inp.value.trim();
     const q = norm(inp.value);
     const wrap = $('#resWrap');
     if (q.length < 2){ wrap.innerHTML = '<div class="empty">اكتب حرفين على الأقل</div>'; results = []; ov.items = []; return; }
@@ -1337,6 +1398,15 @@ function showSearch(){
     results = [];
     for (let i = 0; i < TOTAL && results.length < 400; i++){
       if (N[i].indexOf(q) !== -1) results.push(i);
+    }
+    if (!results.length){
+      const ql = looseNorm(inp.value);
+      if (ql.length >= 2){
+        const L = normAyahsLoose();
+        for (let i = 0; i < TOTAL && results.length < 400; i++){
+          if (L[i].indexOf(ql) !== -1) results.push(i);
+        }
+      }
     }
     if (!results.length){ wrap.innerHTML = '<div class="empty">لا نتائج</div>'; ov.items = []; return; }
     let html = '<div class="res">';
@@ -1350,7 +1420,7 @@ function showSearch(){
     wrap.innerHTML = html;
     ov.items = Array.from(wrap.querySelectorAll('.it'));
     ov.sel = 0; paint(ov.items);
-    ov.items.forEach(el => el.onclick = () => jumpAyah(+el.dataset.i));
+    ov.items.forEach(el => el.onclick = () => jumpAyah(+el.dataset.i, searchTerm));
   };
   inp.addEventListener('input', run);
   inp.addEventListener('keydown', e => {
@@ -1362,12 +1432,12 @@ function showSearch(){
     }
   });
 }
-function jumpAyah(flat){
+function jumpAyah(flat, term){
   const r = AYAH_REF[flat];
   let pg = 1;
   for (let i = 0; i < NPAGES; i++){ if (PAGE_START[i] <= flat) pg = i + 1; else break; }
   closeOverlay();
-  goPage(pg, r[0] + ':' + r[1]);
+  goPage(pg, r[0] + ':' + r[1], term);
 }
 
 /* ---------- input ---------- */
@@ -1896,7 +1966,8 @@ setInterval(() => {
   <button id="nudgeX" type="button" aria-label="إغلاق">✕</button>
 </div>
 <script>
-/* Offer installation only when the browser provides a direct prompt. */
+/* Offer installation on a phone: the browser's own prompt where it exists, and
+   the Share steps on iOS, which has no install API. */
 (function(){
   var small = matchMedia('(max-width:1024px) and (pointer:coarse)');
   var nudge = document.getElementById('nudge');
@@ -1905,10 +1976,12 @@ setInterval(() => {
   var standalone = ['standalone', 'fullscreen', 'minimal-ui', 'window-controls-overlay']
     .some(function(m){ return matchMedia('(display-mode:' + m + ')').matches; }) ||
     navigator.standalone === true || document.referrer.indexOf('android-app://') === 0;
+  var ios = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+            (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var go = document.getElementById('nudgeGo');
   var deferred = null, done = false, shown = false;
   var installed = function(){ return done || standalone; };
-  var canInstall = function(){ return !installed() && !!deferred; };
+  var canInstall = function(){ return !installed() && (!!deferred || ios); };
   function refreshMenu(){
     if (!ov.open || ov.mode !== 'menu') return;
     const selected = ov.items[ov.sel]?.dataset.act;
@@ -1920,6 +1993,11 @@ setInterval(() => {
   }
   window.qtvInstalled = installed;
   window.qtvCanInstall = canInstall;
+  // the menu's download row: a phone or tablet, never a desktop window
+  window.qtvShowInstall = function(){
+    return !installed() && (ios || matchMedia('(pointer:coarse)').matches ||
+      matchMedia('(max-width:820px)').matches);
+  };
 
   function dismissed(){
     var t = +localStorage.getItem(KEY) || 0;
@@ -1945,12 +2023,19 @@ setInterval(() => {
   });
   addEventListener('appinstalled', function(){ done = true; hide(false); refreshMenu(); });
   window.qtvInstall = function(){
-    if (!canInstall()) return;
+    if (installed()) return;
     var prompt = deferred;
     deferred = null;
     hide(true);
     closeOverlay();
-    prompt.prompt();
+    if (prompt){ prompt.prompt(); return; }
+    // no prompt: iOS and the Android browsers that keep install in their own menu
+    openOverlay('about', 'تثبيت التطبيق',
+      '<div class="about"><p>' + (ios
+        ? 'في سفاري: اضغط زر المشاركة ⤴ ثم «إضافة إلى الشاشة الرئيسية».'
+        : 'من قائمة المتصفح ⋮ اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».') + '</p>' +
+      '<p>بعد التثبيت يفتح كتطبيق مستقل، ويقرأ دون إنترنت لما حملته.</p></div>',
+      '✕ للإغلاق');
   };
   go.onclick = window.qtvInstall;
   document.getElementById('nudgeX').onclick = function(){ hide(true); };
