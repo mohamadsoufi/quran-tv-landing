@@ -391,6 +391,21 @@
   });
 })();
 </script>
+
+<!-- the web copy only: can be installed as an app and keeps what was read offline -->
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#0B0F14">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="القرآن الكريم">
+<script>
+if ('serviceWorker' in navigator) addEventListener('load', function(){
+  navigator.serviceWorker.register('sw.js').catch(function(){});
+});
+</script>
 </head>
 <body>
 
@@ -1511,6 +1526,91 @@ setInterval(() => {
   const d = new Date();
   $('#clock').textContent = arNum(d.getHours()).padStart(2,'٠') + ':' + String(arNum(d.getMinutes())).padStart(2,'٠');
 }, 20000);
+</script>
+
+<!-- the web copy only: on a phone or tablet, a quiet offer to install the reader -->
+<style>
+  #nudge{position:fixed;inset-inline:12px;bottom:64px;z-index:18;display:none;align-items:center;
+    gap:11px;padding:10px 12px;border-radius:14px;background:#141A21;
+    border:1px solid rgba(200,164,92,.35);box-shadow:0 10px 30px rgba(0,0,0,.45);
+    color:#F4EFE4;font-family:-apple-system,system-ui,sans-serif;direction:rtl;
+    transition:opacity .2s ease,transform .2s ease}
+  #nudge.on{display:flex}
+  html.ui-hidden #nudge{opacity:0;pointer-events:none;transform:translateY(8px)}
+  #nudge img{width:40px;height:40px;border-radius:10px;flex:0 0 auto}
+  #nudge .ntx{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+  #nudge b{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #nudge span{font-size:12px;line-height:1.6;color:#A6B0BA}
+  #nudge button{font-family:inherit;cursor:pointer}
+  #nudgeGo{flex:0 0 auto;height:34px;padding:0 13px;border-radius:9px;
+    border:1px solid #c8a45c;background:rgba(200,164,92,.18);color:#fff;font-size:13px}
+  #nudgeX{flex:0 0 auto;width:28px;height:28px;border:0;border-radius:8px;
+    background:transparent;color:#8E99A4;font-size:15px}
+  @media (min-width:1025px), (pointer:fine){ #nudge{display:none !important} }
+</style>
+<div id="nudge" role="dialog" aria-label="تثبيت التطبيق">
+  <img src="icons/icon-192.png" alt="" width="40" height="40">
+  <div class="ntx">
+    <b>ثبّت القرآن على جهازك</b>
+    <span id="nudgeSub">يفتح كتطبيق مستقل، ويقرأ دون إنترنت لما حملته.</span>
+  </div>
+  <button id="nudgeGo" type="button">تثبيت</button>
+  <button id="nudgeX" type="button" aria-label="إغلاق">✕</button>
+</div>
+<script>
+/* a phone or tablet gets one quiet offer; Android fires a real install prompt,
+   iOS has no prompt, so there the button shows the two steps instead */
+(function(){
+  var small = matchMedia('(max-width:1024px) and (pointer:coarse)');
+  var nudge = document.getElementById('nudge');
+  if (!nudge) return;
+  var KEY = 'qtv.installDismissed', WAIT = 30 * 864e5;
+  var standalone = matchMedia('(display-mode:standalone)').matches || navigator.standalone === true;
+  var ios = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+            (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var go = document.getElementById('nudgeGo'), sub = document.getElementById('nudgeSub');
+  var deferred = null, done = false, shown = false;
+
+  function dismissed(){
+    var t = +localStorage.getItem(KEY) || 0;
+    return Date.now() - t < WAIT;
+  }
+  function hide(remember){
+    nudge.classList.remove('on');
+    if (remember) try { localStorage.setItem(KEY, String(Date.now())); } catch(e){}
+  }
+  function show(){
+    shown = true;
+    nudge.classList.add('on');
+  }
+  function offer(){
+    if (shown || done || standalone || !small.matches || dismissed()) return;
+    setTimeout(show, 3500);                 // let the first page draw first
+  }
+  addEventListener('beforeinstallprompt', function(e){
+    e.preventDefault();
+    deferred = e;
+    if (!shown && !done && !standalone && small.matches && !dismissed()) show();
+  });
+  addEventListener('appinstalled', function(){ done = true; hide(false); });
+  go.onclick = function(){
+    if (deferred){
+      deferred.prompt();
+      deferred = null;                      // one offer per page load
+      hide(true);
+      return;
+    }
+    if (go.dataset.done){ hide(true); return; }
+    sub.textContent = ios
+      ? 'في سفاري: اضغط زر المشاركة ⤴ ثم «إضافة إلى الشاشة الرئيسية».'
+      : 'من قائمة المتصفح اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».';
+    go.textContent = 'حسنًا';
+    go.dataset.done = '1';
+  };
+  document.getElementById('nudgeX').onclick = function(){ hide(true); };
+  addEventListener('load', offer);
+  if (document.readyState === 'complete') offer();
+})();
 </script>
 </body>
 </html>
