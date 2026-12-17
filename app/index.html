@@ -1359,6 +1359,7 @@ document.addEventListener('click', e => {
   if (document.documentElement.classList.contains('ui-hidden')){
     // the page edge acts at once: its press jumps, it does not only reveal the bar
     if (typeof edgeSide === 'function' && edgeSide(e.clientX)) return;
+    if (typeof pageHalf === 'function' && pageHalf(e.clientX)){ wakeUI(); return; }
     e.preventDefault(); e.stopPropagation(); wakeUI();
   }
 }, true);
@@ -1389,6 +1390,13 @@ function edgeSide(x){
   if (x >= z.right[0]) return 'right';
   if (x <= z.left[1]) return 'left';
   return null;
+}
+// a phone has no strips outside the paper - the paper is the whole width - so the
+// half the finger lands on decides: the right half goes back towards page 1, the
+// left half goes on, the way the pages sit in the book. 0 = not a phone
+function pageHalf(x){
+  if (!matchMedia('(max-width:820px), (max-height:520px)').matches) return 0;
+  return x > innerWidth / 2 ? -1 : 1;
 }
 
 function makeNum(v){
@@ -1485,12 +1493,19 @@ window.addEventListener('pointermove', e => {
 // a click in the edge strip opens the pages the preview names — not on the bars
 window.addEventListener('click', e => {
   if (ov.open) return;
-  if (e.target.closest && e.target.closest('header,footer,#ov,#bandTip')) return;
+  if (e.target.closest && e.target.closest('header,footer,#ov,#bandTip,#rotate,#nudge')) return;
   const side = edgeSide(e.clientX);
-  if (!side) return;
-  const p = Math.min(NPAGES, Math.max(1, edgePick(side, e.clientX)));
-  bandHide();
-  goPage(p);
+  if (side){
+    const p = Math.min(NPAGES, Math.max(1, edgePick(side, e.clientX)));
+    bandHide();
+    goPage(p);
+    return;
+  }
+  // the phone's paper is one tap target split in halves; a swipe that just turned
+  // the page is not also a tap
+  if (Date.now() - swipeDoneTs < 500) return;
+  const dir = pageHalf(e.clientX);
+  if (dir) step(dir);
 });
 
 /* toolbar focus: with the bar on screen left/right walks it, OK presses */
@@ -1547,6 +1562,7 @@ window.addEventListener('wheel', e => {
    Touch events, not pointer events: the browser kills a pointer stream with
    pointercancel the moment it starts to pan, which is how every real swipe died */
 const swipe = {on:false, x:0, y:0, t:0};
+let swipeDoneTs = 0;      // the click a drag may still emit is not a second turn
 window.addEventListener('touchstart', e => {
   swipe.on = false;
   lastTouchTs = Date.now();
@@ -1575,6 +1591,7 @@ window.addEventListener('touchend', e => {
   if (Date.now() - swipe.t > 900) return;             // a slow drag is reading, not turning
   const ax = Math.abs(dx), ay = Math.abs(dy);
   if (Math.max(ax, ay) < 42) return;                  // below this it is a tap
+  swipeDoneTs = Date.now();
   if (ax > ay) step(dx < 0 ? 1 : -1);
   else step(dy < 0 ? 1 : -1);
 }, {passive:true});
