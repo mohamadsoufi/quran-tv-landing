@@ -987,14 +987,18 @@ function showSettings(){
     ['night', 'الوضع الليلي',   state.night]
   ];
   if (!phone) rows.splice(1, 0, ['bands', 'مؤشر الصفحات', state.bands]);
+  // the web copy installs as an app; the row is a link, not a switch
+  if (phone) rows.push(['install', 'تثبيت التطبيق', 'link']);
   const html = '<div class="menu">' + rows.map(r =>
       '<div class="it" data-k="' + r[0] + '"><span class="lbl">' + r[1] + '</span>' +
-      '<span class="sw' + (r[2] ? ' on' : '') + '"></span></div>').join('') +
+      (r[2] === 'link' ? '<em>تحميل</em>'
+        : '<span class="sw' + (r[2] ? ' on' : '') + '"></span>') + '</div>').join('') +
       '<div class="it" data-k="about"><span class="lbl">معلومات وحقوق الاستخدام</span><em>OK</em></div></div>';
   openOverlay('settings', 'الإعدادات', html, '▲▼ تنقل · OK تبديل · رجوع خروج');
   collectItems('.menu .it');
   const apply = k => {
     if (k === 'about'){ showAbout(); return; }
+    if (k === 'install'){ qtvInstall(); return; }
     if (k === 'bold') toggleBold();
     else if (k === 'bands'){ state.bands = !state.bands; render(); }
     else if (k === 'pgnum'){ state.pgnum = !state.pgnum; render(); }
@@ -1632,6 +1636,25 @@ setInterval(() => {
     if (!shown && !done && !standalone && small.matches && !dismissed()) show();
   });
   addEventListener('appinstalled', function(){ done = true; hide(false); });
+  /* the same offer, reachable from Settings after the banner was closed */
+  window.qtvInstall = function(){
+    if (done || standalone){
+      openOverlay('about', 'تثبيت التطبيق',
+        '<div class="about"><p>التطبيق مثبَّت على جهازك، ويفتح من الشاشة الرئيسية.</p></div>',
+        'رجوع خروج');
+      return;
+    }
+    if (deferred){
+      var d = deferred; deferred = null; hide(true); closeOverlay(); d.prompt();
+      return;
+    }
+    openOverlay('about', 'تثبيت التطبيق',
+      '<div class="about"><p>' + (ios
+        ? 'في سفاري: اضغط زر المشاركة ⤴ ثم «إضافة إلى الشاشة الرئيسية».'
+        : 'من قائمة المتصفح اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».') + '</p>' +
+      '<p>بعد التثبيت يفتح كتطبيق مستقل، ويقرأ دون إنترنت لما حملته.</p></div>',
+      'رجوع خروج');
+  };
   go.onclick = function(){
     if (deferred){
       deferred.prompt();
