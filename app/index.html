@@ -831,10 +831,24 @@ function updateChrome(){
   const px = r => Math.round(3 + 26 * Math.max(0, Math.min(1, r)));
   document.documentElement.style.setProperty('--bandR', px(readRatio) + 'px');
   document.documentElement.style.setProperty('--bandL', px(leftRatio) + 'px');
+  placeBands();
   if (hold.raf) return;                 // the loop persists once it stops, not per page
   store.set('page', state.page); if (!state.modeAuto) store.set('mode', state.mode); store.set('zooms', state.zooms);
   store.set('night', state.night); store.set('bold', state.bold);
   store.set('bands', state.bands); store.set('pgnum', state.pgnum);
+}
+/* the stacks are the thickness of the book at the page's own edge. Pinned to the
+   screen edges they left a dark gap between the paper and the stack on any screen
+   wider than the book, so they follow the page into the room it keeps for them */
+function placeBands(){
+  const pr = $('#pageR').getBoundingClientRect();
+  const plEl = $('#pageL');
+  const pl = plEl.offsetParent === null ? pr : plEl.getBoundingClientRect();
+  const cs = getComputedStyle(document.documentElement);
+  const wr = parseFloat(cs.getPropertyValue('--bandR')) || 4;
+  const wl = parseFloat(cs.getPropertyValue('--bandL')) || 4;
+  $('#bandR').style.right = Math.max(2, Math.round(innerWidth - pr.right - wr)) + 'px';
+  $('#bandL').style.left = Math.max(2, Math.round(pl.left - wl)) + 'px';
 }
 function hb(){
   if (hold.raf) return;              // a held arrow flips pages too fast to report each one
