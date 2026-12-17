@@ -780,7 +780,11 @@ function render(){
     $('#pageR').style.maxWidth = $('#pageL').style.maxWidth = '';
     $('#flowR').style.width = $('#flowL').style.width = '';
   } else {
-    const pw = phone ? 0 : Math.round(($('#spread').clientHeight || 600) * 0.78);
+    // the printed proportion is what makes the spread look like the mushaf page on the
+    // TV; the web has the width, so there the book takes it and no dark band is left
+    // between the paper and its stack
+    const pw = (phone || window.QTV_WEB === true) ? 0
+             : Math.round(($('#spread').clientHeight || 600) * 0.78);
     $('#pageR').style.maxWidth = $('#pageL').style.maxWidth = pw ? pw + 'px' : '';
     $('#flowR').style.width = $('#flowL').style.width = '';
   }
@@ -1443,10 +1447,11 @@ const AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
 // the strip lives outside the paper only: nothing on the page itself triggers it
 function edgeZones(){
   if (document.documentElement.classList.contains('nobands')) return null;
-  const pr = document.getElementById('pageR').getBoundingClientRect();
-  const plEl = document.getElementById('pageL');
-  const pl = plEl.offsetParent === null ? pr : plEl.getBoundingClientRect();
-  return {right: [pr.right, innerWidth], left: [0, pl.left]};
+  // the strip that previews and jumps is the stack itself - the thickness of the book
+  // at the page edge - not the dark space between the stack and the screen edge
+  const br = document.getElementById('bandR').getBoundingClientRect();
+  const bl = document.getElementById('bandL').getBoundingClientRect();
+  return {right: [br.left, br.right], left: [bl.left, bl.right]};
 }
 function edgeSide(x){
   const z = edgeZones();
