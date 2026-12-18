@@ -288,7 +288,81 @@
   #ayahActions:not([hidden]){display:flex}
   #ayahActions button{display:flex;align-items:center;justify-content:center;gap:4px;min-width:44px;min-height:44px;
     padding:0 8px;border:0;border-radius:8px;background:transparent;color:inherit;font:inherit;cursor:pointer}
-  @media (max-width:360px){#ayahActions button{padding-inline:4px}}
+  @media (max-width:480px){
+    #ayahActions button{flex-direction:column;padding:4px 2px;gap:2px;font:13px system-ui;flex:1}
+    #ayahActions{width:min(360px,calc(100vw - 16px))}
+  }
+  .ayah-band.reciting{background:rgba(35,180,146,.27);box-shadow:inset 0 -2px #269e82}
+  .ayah-band.selecting{background:rgba(60,151,219,.23);box-shadow:inset 0 -2px #388ec1}
+  #player #selectionBar,#player.selecting .transport{display:none}
+  #player.selecting #selectionBar{display:flex;align-items:center;gap:6px;max-width:620px;margin:auto}
+  #selectionBar div{flex:1}
+  #selectionBar small{display:block;color:var(--muted)}
+  #player #listenSelection{background:#146552;color:white;padding:0 12px}
+  #player #cancelSelection{min-width:44px;background:var(--sub)}
+  #playerShade:not([hidden]){position:fixed;inset:0;background:#101b2170;z-index:16}
+  #player{--sheet:#fffcf5;--sub:#f1eee5;--green:#146552;--soft:#dfefe6;--muted:#586861;--line:#deded3;
+    background:var(--sheet);color:var(--ink);font:15px/1.45 system-ui;direction:rtl;text-align:start;
+    padding:16px 18px max(12px,env(safe-area-inset-bottom));z-index:17;flex:none}
+  html.night #player{--sheet:#151e25;--sub:#222f39;--green:#86dcc2;--soft:#1c403c;
+    --muted:#afc0c6;--line:#36434a;color-scheme:dark}
+  #player:not(.compact){position:fixed;bottom:0;inset-inline:0;width:min(100%,480px);margin:auto;
+    border-radius:24px 24px 0 0;box-shadow:0 -6px 36px #0002;max-height:94%;overflow:auto;overscroll-behavior:contain}
+  #player button,#player select{font:inherit;color:inherit;background:transparent;
+    border:0;border-radius:12px;min-height:44px;padding:0 8px;cursor:pointer}
+  #player button{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+  #player .ico{width:19px;height:19px}
+  #player button,#ayahActions button{-webkit-tap-highlight-color:transparent}
+  #player button:active{opacity:.72}
+  #player button:hover{filter:brightness(.93)}
+  #player :focus-visible{outline:2px solid var(--green);outline-offset:1px}
+  #player .playerTop,#player .voice,#player .transport,#repeatCount,#rangeFields:not([hidden]){
+    display:flex;align-items:center;justify-content:space-between;gap:10px}
+  #playerTitle{font-size:19px}
+  #player #playerClose{width:44px;border-radius:50%;background:var(--sub);color:var(--muted)}
+  #player .playerOptions{display:grid;gap:14px;margin:12px 0 18px}
+  #player label{display:flex;align-items:center;flex:1;gap:6px;min-width:0;padding-inline:10px 6px;
+    border-radius:12px;background:var(--sub)}
+  #headphones{display:flex;color:var(--green)}
+  #player select{min-width:0;flex:1;padding:0}
+  #player #downloadAudio{color:var(--green);font-size:14px;padding:0 4px}
+  #player .choices{display:flex;padding:4px;background:var(--sub);border-radius:14px}
+  #scope button{flex:1;padding:0 2px;font-size:14px}
+  #scope [aria-pressed=true]{background:var(--sheet);box-shadow:0 1px 5px #0002;color:var(--green);font-weight:bold}
+  #repeatCount span{margin-inline-end:auto}
+  #repeatCount button{width:46px;background:var(--sub);font-size:19px}
+  #repeatCount [aria-pressed=true]{color:var(--green);background:var(--soft);box-shadow:inset 0 0 0 1.5px var(--green)}
+  #player #playRange{background:#146552;color:white;flex:1;font-weight:600;min-height:50px;border-radius:15px}
+  #player #stopAudio{background:var(--sub);min-height:50px}
+  #player #miniClose{display:none;min-width:44px}
+  #player.compact #stopAudio:disabled + #miniClose{display:inline-flex}
+  #player #stopAudio:disabled,#player:not(.compact) #track,#player.compact :is(.playerTop,.playerOptions,#trackStatus){display:none}
+  #trackStatus{display:block;color:var(--muted);text-align:center;margin-top:8px;font-size:12px}
+  #player.compact{padding:8px 12px max(8px,env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+  #player .transport{max-width:620px;margin:auto}
+  #player #track{flex:1;min-width:0;text-align:start;justify-content:start;padding:0}
+  #track small,#trackName{display:block;overflow:hidden;text-overflow:ellipsis}
+  #track small{color:var(--muted);font-size:12px}
+  #track>span{min-width:0}
+  #track:before{content:'';width:8px;height:8px;transform:rotate(45deg);border:solid var(--green);
+    border-width:2px 0 0 2px;margin:6px;flex:none}
+  #player.compact #playRange,#player.compact #stopAudio{flex:none;min-height:46px}
+  #player.compact #playRange{border-radius:50%;width:46px}
+  #player.compact #playRange span{display:none}
+  @media (max-width:365px){
+    #player:not(.compact){padding-inline:12px;font-size:14px}
+    #player .voice,#repeatCount{gap:5px}
+    #scope button,#player #downloadAudio{font-size:12px}
+    #headphones{display:none}
+  }
+  @media (max-height:465px){
+    #player:not(.compact){padding-block:6px;max-height:100%}
+    #player .playerOptions{gap:4px;margin:4px 0}
+    #trackStatus{margin-top:3px}
+  }
+  html.listening footer{bottom:var(--player-height)}
+  html.listening #nudge,html.listening #upd{display:none}
+  html.listening #ayahFeedback:not(:empty){bottom:calc(var(--player-height) + 60px)}
   #ayahActions button:hover,#ayahActions button[aria-pressed="true"]{background:#ffffff20}
   #ayahActions button:focus-visible,#spread [data-r]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   #ayahActions .mi{width:18px;height:18px;color:var(--accent)}
@@ -507,7 +581,7 @@
 <link rel="icon" href="icons/icon-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v62">
+<meta name="qtv-build" content="qtv-v66">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -555,6 +629,50 @@ if ('serviceWorker' in navigator) addEventListener('load', function(){
   <section class="page" id="pageL"><div class="pgbody" id="bodyL"><div class="flow" id="flowL"></div></div><div class="pgno" id="noL"></div></section>
 </main>
 
+<div id="playerShade" hidden></div>
+<section id="player" hidden dir="rtl" lang="ar" aria-label="تلاوة القرآن">
+  <div id="selectionBar">
+    <div role="status"><strong id="selectionLabel"></strong><small>اضغط على آخر آية لتحديد المقطع</small></div>
+    <button id="listenSelection">استماع</button>
+    <button id="cancelSelection" aria-label="إلغاء التحديد">✕</button>
+  </div>
+  <div class="playerTop">
+    <strong id="playerTitle"></strong>
+    <button id="playerClose" aria-label="إغلاق المشغل">✕</button>
+  </div>
+  <div class="playerOptions">
+    <div class="voice">
+      <label><span id="headphones"></span><select id="reciter" aria-label="القارئ">
+        <option value="221">رعد محمد الكردي</option>
+        <option value="92">ياسر الدوسري</option>
+      </select></label>
+      <button id="downloadAudio"></button>
+    </div>
+    <div class="choices" id="scope" role="group" aria-label="ما تريد سماعه">
+      <button value="one">الآية المحددة</button>
+      <button value="range">عدة آيات</button>
+      <button value="all">السورة كاملة</button>
+    </div>
+    <div id="rangeFields" hidden>
+      <label>من آية<select id="rangeStart"></select></label>
+      <label>إلى آية<select id="rangeEnd"></select></label>
+    </div>
+    <div id="repeatCount" role="group" aria-label="عدد مرات التلاوة">
+      <span>التكرار</span>
+      <button value="1" aria-pressed="true" aria-label="مرة واحدة">١</button>
+      <button value="2" aria-pressed="false" aria-label="مرتان">٢</button>
+      <button value="3" aria-pressed="false" aria-label="ثلاث مرات">٣</button>
+      <button value="0" aria-pressed="false" aria-label="تكرار مستمر">∞</button>
+    </div>
+  </div>
+  <div class="transport">
+    <button id="track" aria-label="خيارات التلاوة"><span><span id="trackName"></span><small id="trackVoice"></small></span></button>
+    <button id="playRange"></button>
+    <button id="stopAudio"></button>
+    <button id="miniClose" aria-label="إغلاق المشغل">✕</button>
+  </div>
+  <small id="trackStatus" role="status"></small>
+</section>
 <footer>
   <button id="bMenu" title="القائمة" aria-label="القائمة"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
   <div class="grp">
@@ -1275,6 +1393,11 @@ const MI = {
   marks: '<path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/><path d="M3 4v14"/>',
   view: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14"/>',
   theme: '<path d="M21 12.9A9 9 0 1 1 11.1 3a7 7 0 0 0 9.9 9.9z"/>',
+  listen: '<path d="M3 16v-4a9 9 0 0 1 18 0v4M3 13h4v8H5a2 2 0 0 1-2-2zM21 13h-4v8h2a2 2 0 0 0 2-2z"/>',
+  play: '<path d="M6 4v16l13-8z" fill="currentColor"/>',
+  pause: '<path d="M8 5v14M16 5v14" stroke-width="4"/>',
+  stop: '<rect x="5" y="5" width="14" height="14" rx="1" fill="currentColor"/>',
+  remove: '<path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/>',
   highlight: '<path d="m4 15 9-9 5 5-9 9H4zM11 8l5 5M13 20h7"/>',
   copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
   bold: '<path d="M6 20V4h6a4 4 0 0 1 0 8H6h7a4 4 0 0 1 0 8z"/>',
@@ -1608,6 +1731,7 @@ document.addEventListener('keydown', e => {
   if (!k) return;
 
   const ae = document.activeElement;
+  if (ae?.closest('#player')) return;
   if (k !== 'back' && (ae?.id === 'tafsirEdition' || ae?.parentElement?.id === 'tafsirNav')) return;
   if (ae && ae.tagName === 'INPUT'){
     // typing goes to the field (the TV shows its on-screen keyboard)
@@ -1759,7 +1883,7 @@ window.addEventListener('mousemove', e => {
 }, {passive:true});
 // a click while the chrome is hidden only brings it back, it does not act
 document.addEventListener('click', e => {
-  if (ayahActions.contains(e.target)) return;
+  if (ayahActions.contains(e.target) || e.target.closest('#player,#playerShade')) return;
   if (isPhone()) return;
   if (document.documentElement.classList.contains('ui-hidden')){
     e.preventDefault(); e.stopPropagation(); wakeUI();
@@ -1887,7 +2011,7 @@ window.addEventListener('pointermove', e => {
 });
 window.addEventListener('click', e => {
   if (!isPhone() || ov.open || !e.target.isConnected || Date.now() - swipeDoneTs < 500) return;
-  if (e.target.closest?.('header,footer,#ov,#bandTip,#nudge')) return;
+  if (e.target.closest?.('header,footer,#player,#playerShade,#ov,#bandTip,#nudge')) return;
   const quarter = innerWidth / 4;
   if (e.clientX > quarter && e.clientX < innerWidth - quarter) toggleChrome();
 });
@@ -1930,7 +2054,7 @@ document.addEventListener('mousedown', e => {
    touch, so any wheel arriving while a finger just moved is the same gesture */
 let wheelLock = 0, lastTouchTs = 0;
 window.addEventListener('wheel', e => {
-  if (ov.open) return;
+  if (ov.open || !$('#playerShade').hidden) return;
   if (phoneScroll()) return;
   if (Date.now() - lastTouchTs < 1000) return;
   const now = Date.now();
@@ -2044,7 +2168,7 @@ ayahActions.hidden = true;
 ayahActions.setAttribute('role', 'group');
 ayahActions.setAttribute('aria-label', 'خيارات الآية');
 ayahActions.innerHTML = [
-  ['copy', 'copy', 'نسخ'], ['tafsir', 'index', 'تفسير'],
+  ['copy', 'copy', 'نسخ'], ['tafsir', 'index', 'تفسير'], ['listen', 'listen', 'استماع'],
   ['save', 'highlight', 'تظليل'], ['bookmark', 'mark', 'علامة']
 ].map(([act, icon, label]) => '<button type="button" data-ayah-action="' + act + '">' + mi(icon) + label + '</button>').join('');
 const ayahFeedback = document.createElement('div');
@@ -2080,34 +2204,39 @@ function openAyahActions(word, x, y, keyboard = false){
   wakeUI();
   if (keyboard) ayahActions.firstElementChild.focus({preventScroll:true});
 }
+// Temporary playback selection is independent of persistent highlights.
+const selectedRefs = new Set();
 function paintSavedAyahs(){
   reading.querySelectorAll('.ayah-band').forEach(band => band.remove());
-  if (!savedAyahs.size) return;
+  if (!savedAyahs.size && !selectedRefs.size && !recitingRef) return;
   for (const host of reading.querySelectorAll('.ln, .flow:not(:has(.ln))')){
     const base = host.getBoundingClientRect();
     const lineHeight = parseFloat(getComputedStyle(host).lineHeight);
     let run = null;
     const bands = [];
     for (const word of host.querySelectorAll('[data-r], .mg')){
-      if (!savedAyahs.has(word.dataset.r)){ run = null; continue; }
+      const ref = word.dataset.r;
+      const style = selectedRefs.has(ref) ? 'selecting' : ref === recitingRef ? 'reciting' : '';
+      if (!style && !savedAyahs.has(ref)){ run = null; continue; }
       for (const box of word.getClientRects()){
         if (!box.width || !box.height) continue;
         const center = (box.top + box.bottom) / 2;
-        if (run && Math.abs(run.center - center) < lineHeight / 2){
+        if (run && run.style === style && Math.abs(run.center - center) < lineHeight / 2){
           run.left = Math.min(run.left, box.left);
           run.right = Math.max(run.right, box.right);
         } else {
-          run = {center, left:box.left, right:box.right};
+          run = {center, style, left:box.left, right:box.right};
           bands.push(run);
         }
       }
     }
-    for (const {center, left, right} of bands){
+    for (const {center, left, right, style} of bands){
       const height = host.matches('.ln') ? Math.min(base.height, lineHeight) * .86 : lineHeight * .86;
       const top = host.matches('.ln') ? (base.height - height) / 2 : center - base.top - height / 2;
       if (!(height > 0)) continue;
       const band = document.createElement('i');
       band.className = 'ayah-band';
+      if (style) band.classList.add(style);
       band.setAttribute('aria-hidden', 'true');
       Object.assign(band.style, {left:(left - base.left) + 'px', top:top + 'px',
         width:(right - left) + 'px', height:height + 'px'});
@@ -2144,6 +2273,7 @@ ayahActions.addEventListener('click', async e => {
   const action = e.target.closest('[data-ayah-action]');
   if (!action || !selectedAyah) return;
   const ref = selectedAyah.dataset.r;
+  if (action.dataset.ayahAction === 'listen') return openRecitation(ref);
   if (action.dataset.ayahAction === 'tafsir') return showTafsir(ref);
   if (action.dataset.ayahAction === 'save'){
     action.setAttribute('aria-pressed', String(toggleAyahHighlight(ref)));
@@ -2196,12 +2326,17 @@ ayahActions.addEventListener('click', async e => {
   }
 });
 window.addEventListener('keydown', e => {
+  if (selectedRefs.size && !ov.open && e.key === 'Escape'){
+    e.preventDefault(); e.stopPropagation(); $('#cancelSelection').click(); return;
+  }
   if (e.key === 'Escape' && selectedAyah){
     e.preventDefault(); e.stopPropagation(); closeAyahActions(true); return;
   }
   const word = e.target.closest?.('#spread [data-r]');
   if (!word || ov.open || (e.key !== 'Enter' && e.key !== ' ')) return;
-  e.preventDefault(); e.stopPropagation(); openAyahActions(word, undefined, undefined, true);
+  e.preventDefault(); e.stopPropagation();
+  if (selectedRefs.size) selectPassage(word.dataset.r);
+  else openAyahActions(word, undefined, undefined, true);
 }, true);
 window.addEventListener('resize', () => closeAyahActions());
 let ayahHold = null, heldAyah = false;
@@ -2222,7 +2357,7 @@ window.addEventListener('pointerdown', e => {
     heldAyah = true;
     drag.on = swipe.on = false;
     closeAyahActions();
-    toggleAyahHighlight(word.dataset.r);
+    selectPassage(word.dataset.r);
   }, 550)};
 }, {passive:true});
 window.addEventListener('pointermove', e => {
@@ -2244,7 +2379,8 @@ window.addEventListener('click', e => {
   const word = e.target.closest?.('#spread [data-r]');
   if (word && Date.now() - swipeDoneTs >= 500){
     e.stopPropagation();
-    openAyahActions(word, e.clientX, e.clientY);
+    if (selectedRefs.size) selectPassage(word.dataset.r);
+    else openAyahActions(word, e.clientX, e.clientY);
   } else closeAyahActions();
 }, true);
 let swipeDoneTs = 0;      // the click a drag may still emit is not a second turn
@@ -2254,7 +2390,7 @@ window.addEventListener('pointerdown', e => {
   drag.on = false;
   if (e.pointerType === 'touch') return;
   if (!e.isPrimary || e.button !== 0 || ov.open) return;
-  if (e.target.closest && e.target.closest('header,footer,#ov,#nudge,#bandTip')) return;
+  if (e.target.closest && e.target.closest('header,footer,#player,#playerShade,#ov,#nudge,#bandTip')) return;
   drag.on = true; drag.x = e.clientX; drag.y = e.clientY; drag.t = Date.now();
 }, {passive:true});
 window.addEventListener('pointerup', e => {
@@ -2276,7 +2412,7 @@ window.addEventListener('touchstart', e => {
   lastTouchTs = Date.now();
   if (e.touches.length > 1 || ov.open) return;         // a pinch is not a swipe
   const t = e.touches[0], tg = e.target;
-  if (tg && tg.closest && tg.closest('header,footer,#ov,#nudge,#bandTip')) return;
+  if (tg && tg.closest && tg.closest('header,footer,#player,#playerShade,#ov,#nudge,#bandTip')) return;
   swipe.on = true; swipe.x = t.clientX; swipe.y = t.clientY; swipe.t = Date.now();
   bandHide();
 }, {passive:true});
@@ -2315,11 +2451,18 @@ window.addEventListener('touchcancel', () => { swipe.on = false; }, {passive:tru
 history.pushState({root:1}, '');
 window.addEventListener('popstate', () => {
   if (ov.open) closeOverlay();
-  else history.pushState({root:1}, '');
+  else {
+    if (selectedRefs.size) $('#cancelSelection').click();
+    history.pushState({root:1}, '');
+  }
 });
 
 
 
+let recitingRef = null;
+</script>
+<script src="recitation.js?v=66"></script>
+<script>
 /* boot */
 render();
 hb();
