@@ -3,15 +3,35 @@
 // MP3Quran pairs each complete recording with millisecond offsets for its ayat.
 const {openRecitation, selectPassage} = (() => {
   const panel = $('#player'), reciter = $('#reciter'), status = $('#trackStatus');
-  const first = $('#rangeStart'), last = $('#rangeEnd'), repeats = $('#repeatCount');
+  const first = $('#rangeStart'), last = $('#rangeEnd'), repeats = $('#repeatCount'), sleepTimer = $('#sleepTimer');
   const play = $('#playRange'), stop = $('#stopAudio'), download = $('#downloadAudio');
   const audio = new Audio();
-  const folders = {221:'raad-kurdi', 92:'yasser-dosari'};
+  const folders = {
+    1:'ibrahim-akhdar/r1', 164:'ibrahim-jormy/r1', 3:'ibrahim-asiri/r1', 6:'ahmad-hawashi/r1', 252:'ahmad-suwailem/r1', 201:'ahmad-tarabulsi/r2',
+    259:'ahmad-nufais/r1', 5:'ahmad-ajmi/r1', 256:'ahmad-shaheen/r1', 265:'ahmad-deeban/r1', 8:'ahmad-saber/r1', 203:'ahmad-amer/r1',
+    9:'ahmad-naina/r1', 12:'idrees-abkar/r1', 10:'akram-alaqmi/r1', 254:'badr-turki/r1', 217:'bandar-baleela/r1', 268:'peshawa-kurdi/r1',
+    17:'tawfeeq-sayegh/r1', 18:'jamal-abdullah/r1', 181:'jamaan-osaimi/r1', 163:'hatem-waer/r1', 20:'khalid-jalil/r1', 21:'khalid-qahtani/r1',
+    159:'khalid-mohanna/r1', 22:'khalid-abdulkafi/r1', 24:'khalifa-tunaiji/r1', 25:'dawood-hamza/r1', 230:'rami-duais/r1', 221:'raad-kurdi/r1',
+    33:'zaki-daghistani/r1', 13:'zain-ahmad/r1', 30:'saad-ghamdi/r1', 32:'sahl-yassin/r1', 4:'abubakr-shatri/r1', 38:'shirzad-taher/r1',
+    39:'saber-abdulhakam/r1', 40:'saleh-sahood/r1', 42:'saleh-habdan/r1', 43:'salah-budair/r1', 44:'salah-hashim/r1', 46:'salah-bukhatir/r1',
+    160:'adel-kalbani/r1', 48:'adel-rayyan/r1', 136:'abdulelah-aoun/r1', 49:'abdulbari-thubaiti/r1', 50:'abdulbari-muhammad/r1', 51:'abdulbasit-abdulsamad/r1',
+    54:'abdulrahman-sudais/r1', 225:'abdulrahman-oosi/r1', 236:'abdulrahman-majed/r1', 55:'abdulaziz-ahmad/r1', 56:'abdulaziz-zahrani/r1', 58:'abdullah-buaijan/r1',
+    244:'abdullah-khalaf/r1', 202:'abdullah-kandari/r1', 59:'abdullah-matrood/r1', 243:'abdullah-mousa/r1', 60:'abdullah-basfar/r1', 61:'abdullah-khayyat/r1',
+    267:'abdullah-kamel/r1', 66:'abdulmohsen-harthi/r1', 69:'abdulmohsen-obaikan/r1', 70:'abdulhadi-kanakeri/r1', 71:'abdulwadood-haneef/r1', 72:'abdulwali-arkani/r1',
+    76:'ali-jaber/r1', 77:'ali-souissi/r1', 78:'imad-hafez/r1', 260:'omar-duraiwiz/r1', 81:'fares-abbad/r1', 139:'majed-zamil/r1',
+    102:'maher-muaiqly/r1', 149:'maher-shakhashiro/r1', 250:'muhammad-bukhait/r1', 106:'muhammad-tablawi/r1', 107:'muhammad-luhaidan/r1', 108:'muhammad-muhaisni/r1',
+    109:'muhammad-ayyub/r1', 111:'muhammad-jibreel/r1', 229:'muhammad-khalil/r1', 198:'muhammad-shareef/r1', 110:'muhammad-shah/r1', 112:'muhammad-minshawi/r1',
+    115:'muhammad-abdulkareem/r1', 206:'muhammad-khan/r1', 165:'mahmoud-rifai/r1', 118:'mahmoud-husary/r1', 277:'mahmoud-abdulhakam/r1', 121:'mahmoud-banna/r1',
+    123:'mishary-alafasy/r1', 125:'mustafa-ismail/r1', 126:'mustafa-lahouni/r1', 127:'mustafa-azzawi/r1', 197:'moeedh-harthi/r1', 245:'mansour-salimi/r1',
+    161:'musa-bilal/r1', 248:'nasser-asfour/r1', 86:'nasser-qatami/r1', 87:'nabil-rifai/r1', 271:'nadhir-maliki/r1', 88:'neama-hassan/r1',
+    89:'hani-rifai/r1', 219:'wadee-yamani/r1', 92:'yasser-dosari/r1', 93:'yasser-qurashi/r1', 152:'yasser-salama/r1', 96:'yahya-hawwa/r1',
+    97:'yousef-shoaey/r1', 193:'yousef-ahmad/r1'
+  };
   const saved = store.get('reciter', '221');
   if (Object.hasOwn(folders, saved)) reciter.value = saved;
 
   let surah, selected, scope, count = 1, track, times, localUrl, timer, pass, current;
-  let mode = 'idle', generation = 0;
+  let mode = 'idle', generation = 0, sleepMinutes = 0, sleepTimeout = null;
   const downloading = new Set();
   const cache = async () => window.caches.open('qtv-audio-v1');
 
@@ -61,6 +81,26 @@ const {openRecitation, selectPassage} = (() => {
     for (const button of repeats.querySelectorAll('button')) button.setAttribute('aria-pressed', button === e.target);
     controls(mode);
   };
+  function setSleep(minutes){
+    sleepMinutes = minutes;
+    for (const button of sleepTimer.querySelectorAll('button'))
+      button.setAttribute('aria-pressed', String(+button.value === minutes));
+  }
+  function armSleep(){
+    clearTimeout(sleepTimeout);
+    sleepTimeout = null;
+    if (!sleepMinutes || mode === 'idle') return;
+    sleepTimeout = setTimeout(() => {
+      sleepTimeout = null;
+      setSleep(0);
+      reset('انتهى مؤقت النوم');
+    }, sleepMinutes * 60000);
+  }
+  sleepTimer.onclick = e => {
+    if (!e.target.value) return;
+    setSleep(+e.target.value);
+    armSleep();
+  };
   $('#track').onclick = () => layout();
   function highlight(ayah){
     if (current === ayah) return;
@@ -70,13 +110,16 @@ const {openRecitation, selectPassage} = (() => {
     if (ayah){
       const page = ayahPage(SURAH_FIRST[surah-1] + ayah - 1);
       if (!shownPages().includes(page)) goPage(page);
-      if (phoneScroll()) reading.querySelector('[data-r="' + recitingRef + '"]')?.scrollIntoView({block:'nearest'});
+      if (typeof phoneScroll === 'function' && phoneScroll())
+        reading.querySelector('[data-r="' + recitingRef + '"]')?.scrollIntoView({block:'nearest'});
     }
     paintSavedAyahs();
   }
   function reset(message){
     generation++;
     clearInterval(timer);
+    clearTimeout(sleepTimeout);
+    sleepTimeout = null;
     audio.pause();
     highlight(null);
     controls('idle', message);
@@ -102,7 +145,7 @@ const {openRecitation, selectPassage} = (() => {
     const id = reciter.value;
     const item = track = {
       surah,
-      url:'https://cdn.mp3quran.net/audio/' + folders[id] + '/r1/' + String(surah).padStart(3,'0') + '.mp3',
+      url:'https://cdn.mp3quran.net/audio/' + folders[id] + '/' + String(surah).padStart(3,'0') + '.mp3',
       timing:'https://www.mp3quran.net/api/v3/ayat_timing?surah=' + surah + '&read=' + id,
       count:SURAH_COUNT[surah-1], offline:false
     };
@@ -127,9 +170,11 @@ const {openRecitation, selectPassage} = (() => {
   async function timings(item){
     const cached = await cachedResponse(item.timing);
     const rows = await (cached || await request(item.timing)).json();
-    if (rows.length !== item.count || rows.some((r,i) => r.ayah !== i+1 ||
+    // Some reciters include a leading basmalah entry (ayah 0) before ayah 1.
+    const ayat = rows[0] && rows[0].ayah === 0 ? rows.slice(1) : rows;
+    if (ayat.length !== item.count || ayat.some((r,i) => r.ayah !== i+1 ||
         !(r.start_time >= 0 && r.end_time > r.start_time))) throw Error('Invalid ayah timings');
-    return rows;
+    return ayat;
   }
   download.onclick = async () => {
     const item = track;
@@ -187,6 +232,7 @@ const {openRecitation, selectPassage} = (() => {
     try {
       await audio.play();
       if (token !== generation || mode !== 'playing') return;
+      if (sleepMinutes && !sleepTimeout) armSleep();
       clearInterval(timer);
       timer = setInterval(sync, 50);
       controls('playing', track.offline ? 'من الجهاز' : 'عبر الإنترنت');
@@ -310,7 +356,7 @@ const {openRecitation, selectPassage} = (() => {
     openRecitation(anchor.s + ':' + startAyah, endAyah);
   };
   function openRecitation(ref, end){
-    closeAyahActions();
+    if (typeof closeAyahActions === 'function') closeAyahActions();
     if (track) reset();
     const [s,a] = ref.split(':').map(Number);
     surah = s;

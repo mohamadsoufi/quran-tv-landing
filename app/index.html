@@ -141,6 +141,9 @@
     color:var(--accent);font-family:'Mushaf',serif;font-weight:400;
     font-size:clamp(19px, calc(var(--fs) * .92), 40px);
     line-height:1.2;white-space:nowrap;pointer-events:none}
+  header button.mid{border:0;background:none;padding:0;cursor:pointer;pointer-events:auto}
+  header button.mid:hover,header button.mid:focus-visible{text-decoration:underline;text-underline-offset:6px}
+  header button.mid:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:6px}
   /* the count stays in the plain UI face: the mushaf font draws digits as rosettes */
   header .mid .cnt{font-family:-apple-system,system-ui,sans-serif;font-size:.62em;font-weight:400;
     color:var(--barTx);margin-inline-start:10px}
@@ -280,18 +283,19 @@
   .about .ltr{direction:ltr;unicode-bidi:embed}
   .about a{color:var(--accent);text-decoration:underline}
   #spread [data-r]{-webkit-touch-callout:none;cursor:pointer}
-  .ayah-band{position:absolute;z-index:0;background:var(--hl);border-radius:6px;pointer-events:none}
   .ayah-copy-text{width:100%;min-height:7em;font:inherit;color:inherit;background:transparent;
     -webkit-user-select:text;user-select:text}
   #ayahActions{position:fixed;z-index:19;padding:4px;gap:4px;border-radius:12px;
     background:#141a21;color:#f4efe4;border:1px solid var(--accent);box-shadow:0 4px 16px #0005}
   #ayahActions:not([hidden]){display:flex}
   #ayahActions button{display:flex;align-items:center;justify-content:center;gap:4px;min-width:44px;min-height:44px;
-    padding:0 8px;border:0;border-radius:8px;background:transparent;color:inherit;font:inherit;cursor:pointer}
+    padding:0 8px;border:0;border-radius:8px;background:transparent;color:inherit;font:inherit;cursor:pointer;
+    -webkit-tap-highlight-color:transparent}
   @media (max-width:480px){
     #ayahActions button{flex-direction:column;padding:4px 2px;gap:2px;font:13px system-ui;flex:1}
     #ayahActions{width:min(360px,calc(100vw - 16px))}
   }
+  .ayah-band{position:absolute;z-index:0;background:var(--hl);border-radius:6px;pointer-events:none}
   .ayah-band.reciting{background:rgba(35,180,146,.27);box-shadow:inset 0 -2px #269e82}
   .ayah-band.selecting{background:rgba(60,151,219,.23);box-shadow:inset 0 -2px #388ec1}
   #player #selectionBar,#player.selecting .transport{display:none}
@@ -312,11 +316,11 @@
     border:0;border-radius:12px;min-height:44px;padding:0 8px;cursor:pointer}
   #player button{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
   #player .ico{width:19px;height:19px}
-  #player button,#ayahActions button{-webkit-tap-highlight-color:transparent}
+  #player button{-webkit-tap-highlight-color:transparent}
   #player button:active{opacity:.72}
   #player button:hover{filter:brightness(.93)}
   #player :focus-visible{outline:2px solid var(--green);outline-offset:1px}
-  #player .playerTop,#player .voice,#player .transport,#repeatCount,#rangeFields:not([hidden]){
+  #player .playerTop,#player .voice,#player .transport,#repeatCount,#sleepTimer,#rangeFields:not([hidden]){
     display:flex;align-items:center;justify-content:space-between;gap:10px}
   #playerTitle{font-size:19px}
   #player #playerClose{width:44px;border-radius:50%;background:var(--sub);color:var(--muted)}
@@ -329,9 +333,10 @@
   #player .choices{display:flex;padding:4px;background:var(--sub);border-radius:14px}
   #scope button{flex:1;padding:0 2px;font-size:14px}
   #scope [aria-pressed=true]{background:var(--sheet);box-shadow:0 1px 5px #0002;color:var(--green);font-weight:bold}
-  #repeatCount span{margin-inline-end:auto}
+  #repeatCount span,#sleepTimer span{margin-inline-end:auto}
   #repeatCount button{width:46px;background:var(--sub);font-size:19px}
-  #repeatCount [aria-pressed=true]{color:var(--green);background:var(--soft);box-shadow:inset 0 0 0 1.5px var(--green)}
+  #sleepTimer button{background:var(--sub);font-size:14px;padding:0 10px}
+  #repeatCount [aria-pressed=true],#sleepTimer [aria-pressed=true]{color:var(--green);background:var(--soft);box-shadow:inset 0 0 0 1.5px var(--green)}
   #player #playRange{background:#146552;color:white;flex:1;font-weight:600;min-height:50px;border-radius:15px}
   #player #stopAudio{background:var(--sub);min-height:50px}
   #player #miniClose{display:none;min-width:44px}
@@ -351,7 +356,7 @@
   #player.compact #playRange span{display:none}
   @media (max-width:365px){
     #player:not(.compact){padding-inline:12px;font-size:14px}
-    #player .voice,#repeatCount{gap:5px}
+    #player .voice,#repeatCount,#sleepTimer{gap:5px}
     #scope button,#player #downloadAudio{font-size:12px}
     #headphones{display:none}
   }
@@ -361,8 +366,11 @@
     #trackStatus{margin-top:3px}
   }
   html.listening footer{bottom:var(--player-height)}
-  html.listening #nudge,html.listening #upd{display:none}
+  #ayahFeedback:not(:empty){position:fixed;z-index:19;bottom:72px;left:50%;transform:translateX(-50%);
+    padding:8px 12px;border-radius:8px;background:#141a21;color:#f4efe4}
   html.listening #ayahFeedback:not(:empty){bottom:calc(var(--player-height) + 60px)}
+  html.listening #nudge,html.listening #upd{display:none}
+  #ayahActions button{-webkit-tap-highlight-color:transparent}
   #ayahActions button:hover,#ayahActions button[aria-pressed="true"]{background:#ffffff20}
   #ayahActions button:focus-visible,#spread [data-r]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   #ayahActions .mi{width:18px;height:18px;color:var(--accent)}
@@ -370,8 +378,6 @@
     color:inherit;font-family:inherit;min-height:44px;cursor:pointer}
   #ov[data-mode="ayahs"] .it:not(.sel){background:rgba(255,255,255,.055)}
   #ov[data-mode="ayahs"] .it:focus-visible{outline:2px solid var(--accent)}
-  #ayahFeedback:not(:empty){position:fixed;z-index:19;bottom:72px;left:50%;transform:translateX(-50%);
-    padding:8px 12px;border-radius:8px;background:#141a21;color:#f4efe4}
   [data-ayah]{font-family:'Mushaf',serif;color:var(--accent)}
   .tafsir-ayah{color:var(--accent)}
   #ov[data-mode="tafsir"] .panel{width:min(1100px,92vw)}
@@ -581,7 +587,7 @@
 <link rel="icon" href="icons/icon-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v66">
+<meta name="qtv-build" content="qtv-v73">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -614,7 +620,7 @@ if ('serviceWorker' in navigator) addEventListener('load', function(){
   <div class="left">
     <span class="pill" id="clock">—</span>
   </div>
-  <div class="mid" id="title">القرآن الكريم</div>
+  <button type="button" class="mid" id="title" title="فهرس السور" aria-label="فتح فهرس السور">القرآن الكريم</button>
   <div class="right">
     <span class="pill" id="bmMark" style="display:none"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><span>محفوظة</span></span>
     <span class="pill" id="sizePill">حجم ١٠٠٪</span>
@@ -643,8 +649,116 @@ if ('serviceWorker' in navigator) addEventListener('load', function(){
   <div class="playerOptions">
     <div class="voice">
       <label><span id="headphones"></span><select id="reciter" aria-label="القارئ">
+        <option value="1">إبراهيم الأخضر</option>
+        <option value="164">إبراهيم الجرمي</option>
+        <option value="3">إبراهيم العسيري</option>
+        <option value="6">أحمد الحواشي</option>
+        <option value="252">أحمد السويلم</option>
+        <option value="201">أحمد الطرابلسي</option>
+        <option value="259">أحمد النفيس</option>
+        <option value="5">أحمد بن علي العجمي</option>
+        <option value="256">أحمد خليل شاهين</option>
+        <option value="265">أحمد ديبان</option>
+        <option value="8">أحمد صابر</option>
+        <option value="203">أحمد عامر</option>
+        <option value="9">أحمد نعينع</option>
+        <option value="12">إدريس أبكر</option>
+        <option value="10">أكرم العلاقمي</option>
+        <option value="254">بدر التركي</option>
+        <option value="217">بندر بليله</option>
+        <option value="268">بيشه وا قادر الكردي</option>
+        <option value="17">توفيق الصايغ</option>
+        <option value="18">جمال شاكر عبدالله</option>
+        <option value="181">جمعان العصيمي</option>
+        <option value="163">حاتم فريد الواعر</option>
+        <option value="20">خالد الجليل</option>
+        <option value="21">خالد القحطاني</option>
+        <option value="159">خالد المهنا</option>
+        <option value="22">خالد عبدالكافي</option>
+        <option value="24">خليفة الطنيجي</option>
+        <option value="25">داود حمزة</option>
+        <option value="230">رامي الدعيس</option>
         <option value="221">رعد محمد الكردي</option>
+        <option value="33">زكي داغستاني</option>
+        <option value="13">الزين محمد أحمد</option>
+        <option value="30">سعد الغامدي</option>
+        <option value="32">سهل ياسين</option>
+        <option value="4">شيخ أبو بكر الشاطري</option>
+        <option value="38">شيرزاد عبدالرحمن طاهر</option>
+        <option value="39">صابر عبدالحكم</option>
+        <option value="40">صالح الصاهود</option>
+        <option value="42">صالح الهبدان</option>
+        <option value="43">صلاح البدير</option>
+        <option value="44">صلاح الهاشم</option>
+        <option value="46">صلاح بو خاطر</option>
+        <option value="160">عادل الكلباني</option>
+        <option value="48">عادل ريان</option>
+        <option value="136">عبدالإله بن عون</option>
+        <option value="49">عبدالبارئ الثبيتي</option>
+        <option value="50">عبدالبارئ محمد</option>
+        <option value="51">عبدالباسط عبدالصمد (مجود)</option>
+        <option value="54">عبدالرحمن السديس</option>
+        <option value="225">عبدالرحمن العوسي</option>
+        <option value="236">عبدالرحمن الماجد</option>
+        <option value="55">عبدالعزيز الأحمد</option>
+        <option value="56">عبدالعزيز الزهراني</option>
+        <option value="58">عبدالله البعيجان</option>
+        <option value="244">عبدالله الخلف</option>
+        <option value="202">عبدالله الكندري</option>
+        <option value="59">عبدالله المطرود</option>
+        <option value="243">عبدالله الموسى</option>
+        <option value="60">عبدالله بصفر</option>
+        <option value="61">عبدالله خياط</option>
+        <option value="267">عبدالله كامل</option>
+        <option value="66">عبدالمحسن الحارثي</option>
+        <option value="69">عبدالمحسن العبيكان</option>
+        <option value="70">عبدالهادي أحمد كناكري</option>
+        <option value="71">عبدالودود حنيف</option>
+        <option value="72">عبدالولي الأركاني</option>
+        <option value="76">علي جابر</option>
+        <option value="77">علي حجاج السويسي</option>
+        <option value="78">عماد زهير حافظ</option>
+        <option value="260">عمر الدريويز</option>
+        <option value="81">فارس عباد</option>
+        <option value="139">ماجد الزامل</option>
+        <option value="102">ماهر المعيقلي</option>
+        <option value="149">ماهر شخاشيرو</option>
+        <option value="250">محمد البخيت</option>
+        <option value="106">محمد الطبلاوي</option>
+        <option value="107">محمد اللحيدان</option>
+        <option value="108">محمد المحيسني</option>
+        <option value="109">محمد أيوب</option>
+        <option value="111">محمد جبريل</option>
+        <option value="229">محمد خليل القارئ</option>
+        <option value="198">محمد رشاد الشريف</option>
+        <option value="110">محمد صالح عالم شاه</option>
+        <option value="112">محمد صديق المنشاوي</option>
+        <option value="115">محمد عبدالكريم</option>
+        <option value="206">محمد عثمان خان</option>
+        <option value="165">محمود الرفاعي</option>
+        <option value="118">محمود خليل الحصري</option>
+        <option value="277">محمود عبدالحكم</option>
+        <option value="121">محمود علي البنا</option>
+        <option value="123">مشاري العفاسي</option>
+        <option value="125">مصطفى إسماعيل</option>
+        <option value="126">مصطفى اللاهوني</option>
+        <option value="127">مصطفى رعد العزاوي</option>
+        <option value="197">معيض الحارثي</option>
+        <option value="245">منصور السالمي</option>
+        <option value="161">موسى بلال</option>
+        <option value="248">ناصر العصفور</option>
+        <option value="86">ناصر القطامي</option>
+        <option value="87">نبيل الرفاعي</option>
+        <option value="271">نذير المالكي</option>
+        <option value="88">نعمة الحسان</option>
+        <option value="89">هاني الرفاعي</option>
+        <option value="219">وديع اليمني</option>
         <option value="92">ياسر الدوسري</option>
+        <option value="93">ياسر القرشي</option>
+        <option value="152">ياسر سلامة</option>
+        <option value="96">يحيى حوا</option>
+        <option value="97">يوسف الشويعي</option>
+        <option value="193">يوسف بن نوح أحمد</option>
       </select></label>
       <button id="downloadAudio"></button>
     </div>
@@ -664,6 +778,13 @@ if ('serviceWorker' in navigator) addEventListener('load', function(){
       <button value="3" aria-pressed="false" aria-label="ثلاث مرات">٣</button>
       <button value="0" aria-pressed="false" aria-label="تكرار مستمر">∞</button>
     </div>
+    <div id="sleepTimer" role="group" aria-label="مؤقت النوم">
+      <span>مؤقت النوم</span>
+      <button value="0" aria-pressed="true" aria-label="بدون مؤقت">بدون</button>
+      <button value="30" aria-pressed="false" aria-label="٣٠ دقيقة">٣٠ د</button>
+      <button value="60" aria-pressed="false" aria-label="ساعة واحدة">١ س</button>
+      <button value="120" aria-pressed="false" aria-label="ساعتان">٢ س</button>
+    </div>
   </div>
   <div class="transport">
     <button id="track" aria-label="خيارات التلاوة"><span><span id="trackName"></span><small id="trackVoice"></small></span></button>
@@ -673,6 +794,7 @@ if ('serviceWorker' in navigator) addEventListener('load', function(){
   </div>
   <small id="trackStatus" role="status"></small>
 </section>
+
 <footer>
   <button id="bMenu" title="القائمة" aria-label="القائمة"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
   <div class="grp">
@@ -1097,10 +1219,8 @@ function render(){
   paintSavedAyahs();
   updateChrome();
 }
-function updateChrome(){
-  const pages = shownPages();
-  const p = pages[0];
-  // every surah on the two visible pages, in mushaf order: a spread can open with one
+function pageSuras(pages){
+  // every surah on the visible pages, in mushaf order: a spread can open with one
   // surah on the right page and the next on the left, and short pages hold several
   const suras = [];
   for (const pg of pages){
@@ -1114,6 +1234,12 @@ function updateChrome(){
       }
     }
   }
+  return suras;
+}
+function updateChrome(){
+  const pages = shownPages();
+  const p = pages[0];
+  const suras = pageSuras(pages);
   $('#title').innerHTML = suras.map(s2 => 'سورة ' + SURAH_TITLE[s2-1])
     .join('<span class="sep">·</span>') +
     (suras.length === 1 ? '<span class="cnt">· ' + arNum(SURAH_COUNT[suras[0]-1]) + ' آية</span>' : '');
@@ -1342,6 +1468,7 @@ function openOverlay(mode, title, html, foot){
   $('#ov').dataset.mode = mode;
   $('#ovTitle').textContent = title;
   $('#ovBody').innerHTML = html;
+  $('#ovBody').scrollTop = 0;   // every open starts at the first row, never mid-list
   $('#ovFoot').innerHTML = foot || '';
   $('#ov').classList.add('on');
   if (!wasOpen) history.pushState({ov:1}, '');
@@ -1393,17 +1520,17 @@ const MI = {
   marks: '<path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/><path d="M3 4v14"/>',
   view: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14"/>',
   theme: '<path d="M21 12.9A9 9 0 1 1 11.1 3a7 7 0 0 0 9.9 9.9z"/>',
-  listen: '<path d="M3 16v-4a9 9 0 0 1 18 0v4M3 13h4v8H5a2 2 0 0 1-2-2zM21 13h-4v8h2a2 2 0 0 0 2-2z"/>',
+  listen: '<path d="M3 16v-4a9 9 0 0 1 18 0v4M3 13h4v8H5a2 2 0 0 1-2-2zM21 13h-4v8h2a2 2 0 0 1 2-2z"/>',
   play: '<path d="M6 4v16l13-8z" fill="currentColor"/>',
   pause: '<path d="M8 5v14M16 5v14" stroke-width="4"/>',
   stop: '<rect x="5" y="5" width="14" height="14" rx="1" fill="currentColor"/>',
   remove: '<path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/>',
+  install: '<path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 19h16"/>',
   highlight: '<path d="m4 15 9-9 5 5-9 9H4zM11 8l5 5M13 20h7"/>',
   copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
   bold: '<path d="M6 20V4h6a4 4 0 0 1 0 8H6h7a4 4 0 0 1 0 8z"/>',
   pgnum: '<rect x="4" y="6" width="16" height="12" rx="2"/><path d="M10 11l2-1v4m-2 0h4"/>',
   about: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/>',
-  install: '<path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 19h16"/>',
   update: '<path d="M20 11.5A8 8 0 1 0 12 20"/><path d="M20 5.5v6h-6"/>',
   gear: '<path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.5.5 0 0 0 .12-.61l-1.92-3.32a.5.5 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.5.5 0 0 0-.59.22L2.74 8.87c-.12.22-.08.48.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.5.5 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.03-1.58zM12 15.6a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2z"/>'
 };
@@ -1495,6 +1622,7 @@ function showAbout(){
 
 /* ---------- index ---------- */
 function showIndex(){
+  const here = pageSuras(shownPages());
   let html = '<div class="grid">';
   for (let s = 1; s <= 114; s++){
     html += '<div class="it" data-s="' + s + '"><span class="nm">' + SURAH_TITLE[s-1] +
@@ -1502,6 +1630,7 @@ function showIndex(){
   }
   html += '</div>';
   openOverlay('index', 'فهرس السور', html, 'اضغط على السورة للانتقال إليها');
+  ov.sel = Math.max(0, (here[0] || 1) - 1);
   collectItems('.it');
   ov.items.forEach(el => el.onclick = () => jumpSurah(+el.dataset.s));
 }
@@ -1883,9 +2012,12 @@ window.addEventListener('mousemove', e => {
 }, {passive:true});
 // a click while the chrome is hidden only brings it back, it does not act
 document.addEventListener('click', e => {
-  if (ayahActions.contains(e.target) || e.target.closest('#player,#playerShade')) return;
+  if (ayahActions.contains(e.target)) return;
+  if (e.target.closest && e.target.closest('#player,#playerShade')) return;
   if (isPhone()) return;
   if (document.documentElement.classList.contains('ui-hidden')){
+    // the page-edge stack acts at once: its click jumps, it does not only reveal the bar
+    if (typeof edgeSide === 'function' && edgeSide(e.clientX)) return;
     e.preventDefault(); e.stopPropagation(); wakeUI();
   }
 }, true);
@@ -1914,8 +2046,8 @@ function edgeZones(){
 function edgeSide(x){
   const z = edgeZones();
   if (!z) return null;
-  if (x >= z.right[0]) return 'right';
-  if (x <= z.left[1]) return 'left';
+  if (x >= z.right[0] && x <= z.right[1]) return 'right';
+  if (x >= z.left[0] && x <= z.left[1]) return 'left';
   return null;
 }
 function makeNum(v){
@@ -1997,8 +2129,9 @@ function bandHide(){
 function bandShow(side, x, y){
   const p = Math.min(NPAGES, Math.max(1, edgePick(side, x)));
   syncNums(bandPages(p));
-  // the chip rides on the pointer, kept fully on screen
-  bandTip.style.top = y + 'px';
+  // the chip rides the pointer horizontally, pinned at the top of the screen whatever
+  // the pointer's height on it — TV included, since content can sit anywhere
+  bandTip.style.top = '44px';
   bandTip.style.left = Math.min(innerWidth - 110, Math.max(110, x)) + 'px';
   bandTip.style.display = 'flex';
   return p;
@@ -2008,6 +2141,16 @@ window.addEventListener('pointermove', e => {
   const side = edgeSide(e.clientX);
   if (!side){ bandHide(); return; }
   bandShow(side, e.clientX, e.clientY);
+});
+// a click on the page-edge stack opens the page the preview named
+window.addEventListener('click', e => {
+  if (ov.open || !e.target.isConnected) return;
+  if (e.target.closest?.('header,footer,#player,#playerShade,#ov,#bandTip,#nudge')) return;
+  const side = edgeSide(e.clientX);
+  if (!side) return;
+  const p = Math.min(NPAGES, Math.max(1, edgePick(side, e.clientX)));
+  bandHide();
+  goPage(p);
 });
 window.addEventListener('click', e => {
   if (!isPhone() || ov.open || !e.target.isConnected || Date.now() - swipeDoneTs < 500) return;
@@ -2032,6 +2175,7 @@ function barStep(dir){
 /* toolbar (works with the magic-remote pointer, no keyboard focus needed) */
 $('#bMenu').onclick = () => showMenu();
 $('#bIndex').onclick = () => showIndex();
+$('#title').onclick = () => showIndex();
 $('#bSearch').onclick = () => showSearch();
 $('#bGoto').onclick = () => showGoto();
 $('#bMark').onclick = () => toggleBookmark();
@@ -2054,7 +2198,8 @@ document.addEventListener('mousedown', e => {
    touch, so any wheel arriving while a finger just moved is the same gesture */
 let wheelLock = 0, lastTouchTs = 0;
 window.addEventListener('wheel', e => {
-  if (ov.open || !$('#playerShade').hidden) return;
+  if (ov.open) return;
+  if (!$('#playerShade').hidden) return;
   if (phoneScroll()) return;
   if (Date.now() - lastTouchTs < 1000) return;
   const now = Date.now();
@@ -2162,6 +2307,20 @@ async function showTafsir(ref){
 const reading = $('#spread');
 const storedAyahs = store.get('ayahHighlights', []);
 const savedAyahs = new Set(Array.isArray(storedAyahs) ? storedAyahs : []);
+const ayahFeedback = document.createElement('div');
+ayahFeedback.id = 'ayahFeedback';
+ayahFeedback.setAttribute('role', 'status');
+document.body.append(ayahFeedback);
+let feedbackTimer;
+// Temporary playback selection is independent of persistent highlights.
+const selectedRefs = new Set();
+let recitingRef = null;
+function ayahNotice(text){
+  clearTimeout(feedbackTimer);
+  ayahFeedback.textContent = text;
+  feedbackTimer = setTimeout(() => { ayahFeedback.textContent = ''; }, 2200);
+}
+
 const ayahActions = document.createElement('div');
 ayahActions.id = 'ayahActions';
 ayahActions.hidden = true;
@@ -2171,11 +2330,8 @@ ayahActions.innerHTML = [
   ['copy', 'copy', 'نسخ'], ['tafsir', 'index', 'تفسير'], ['listen', 'listen', 'استماع'],
   ['save', 'highlight', 'تظليل'], ['bookmark', 'mark', 'علامة']
 ].map(([act, icon, label]) => '<button type="button" data-ayah-action="' + act + '">' + mi(icon) + label + '</button>').join('');
-const ayahFeedback = document.createElement('div');
-ayahFeedback.id = 'ayahFeedback';
-ayahFeedback.setAttribute('role', 'status');
-document.body.append(ayahActions, ayahFeedback);
-let selectedAyah = null, feedbackTimer;
+document.body.append(ayahActions);
+let selectedAyah = null;
 function closeAyahActions(restoreFocus = false){
   const anchor = selectedAyah;
   selectedAyah = null;
@@ -2204,8 +2360,7 @@ function openAyahActions(word, x, y, keyboard = false){
   wakeUI();
   if (keyboard) ayahActions.firstElementChild.focus({preventScroll:true});
 }
-// Temporary playback selection is independent of persistent highlights.
-const selectedRefs = new Set();
+
 function paintSavedAyahs(){
   reading.querySelectorAll('.ayah-band').forEach(band => band.remove());
   if (!savedAyahs.size && !selectedRefs.size && !recitingRef) return;
@@ -2244,6 +2399,7 @@ function paintSavedAyahs(){
     }
   }
 }
+
 function showSavedAyahs(){
   const items = AYAH_REF.flatMap(([s, a], i) => savedAyahs.has(s + ':' + a)
     ? ['<button type="button" class="it" data-flat="' + i + '"><b>' + SURAH_TITLE[s-1] + ' ' + arNum(a) + '</b> ' + TEXT[i] + '</button>'] : []);
@@ -2251,11 +2407,6 @@ function showSavedAyahs(){
     : '<p class="about">لا توجد آيات مظللة.</p>', '✕ للإغلاق');
   collectItems('.it');
   ov.items.forEach(el => el.onclick = () => jumpAyah(+el.dataset.flat));
-}
-function ayahNotice(text){
-  clearTimeout(feedbackTimer);
-  ayahFeedback.textContent = text;
-  feedbackTimer = setTimeout(() => { ayahFeedback.textContent = ''; }, 2200);
 }
 function toggleAyahHighlight(ref){
   const save = !savedAyahs.has(ref);
@@ -2390,7 +2541,8 @@ window.addEventListener('pointerdown', e => {
   drag.on = false;
   if (e.pointerType === 'touch') return;
   if (!e.isPrimary || e.button !== 0 || ov.open) return;
-  if (e.target.closest && e.target.closest('header,footer,#player,#playerShade,#ov,#nudge,#bandTip')) return;
+  if (e.target.closest && e.target.closest('#player,#playerShade')) return;
+  if (e.target.closest && e.target.closest('header,footer,#ov,#nudge,#bandTip')) return;
   drag.on = true; drag.x = e.clientX; drag.y = e.clientY; drag.t = Date.now();
 }, {passive:true});
 window.addEventListener('pointerup', e => {
@@ -2457,12 +2609,10 @@ window.addEventListener('popstate', () => {
   }
 });
 
-
-
-let recitingRef = null;
 </script>
-<script src="recitation.js?v=66"></script>
+<script src="recitation.js?v=73"></script>
 <script>
+
 /* boot */
 render();
 hb();
