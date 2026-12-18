@@ -660,12 +660,14 @@ try { var qtvLang = localStorage.getItem('qtv.lang');
     footer .grp{display:none}
     footer .grp.zoom{display:flex}
     footer .grp.zoom > :not(#bMinus):not(#bPlus){display:none}
-    html:not(.single) footer #bMinus,html:not(.single) footer #bPlus{display:inline-flex}
+    html:not(.single):not(.phone-portrait) footer #bMinus,html:not(.single):not(.phone-portrait) footer #bPlus{display:inline-flex}
     footer #bMinus,footer #bPlus{height:44px;min-width:46px;padding:0 11px}
     html:not(.single) #spread{container-type:normal}
     html:not(.single) .page{max-width:none}
     #spread{padding:0}
     .pgbody{padding:0 1%}
+    /* a fitted page (the spread, or a landscape page zoomed out) keeps the bars clear */
+    html:not(.phone-paper):not(.study) .pgbody{padding:52px 1% 56px}
     html.phone-paper #pageR,html.phone-paper #pageL{margin:0;border:0;border-radius:0;
       background:linear-gradient(180deg,var(--page),var(--page2))}
     html.phone-paper .pgbody{display:flex;justify-content:flex-start;
@@ -682,6 +684,12 @@ try { var qtvLang = localStorage.getItem('qtv.lang');
     html.phone-paper.phone-scroll .pgbody{padding-bottom:0}
     html.phone-paper.phone-scroll .pgno{position:static;padding:4px 0 10px}
     html.phone-paper.phone-scroll #pageL{margin-top:6px}
+    /* two stacked pages: room for the bars, and every page keeps the printed height
+       even when its lines are short, so the pair reads as a book and not as two screens */
+    @media (max-width:599px) and (orientation:portrait){
+      html.phone-paper.phone-scroll:not(.single) #spread{padding-top:52px;padding-bottom:56px}
+      html.phone-paper.phone-scroll:not(.single) .page{min-height:calc(var(--phone-row) * 15)}
+    }
     footer #bMinus .ico,footer #bPlus .ico{width:19px;height:19px}
     /* the menu stays one tap away on a phone, in either orientation */
     footer #bMenu{display:inline-flex;height:38px;min-width:46px;padding:0 11px}
@@ -739,7 +747,7 @@ try { var qtvLang = localStorage.getItem('qtv.lang');
   }
   /* upright phone, two pages picked: stack them - each page keeps the screen's full
      width and the printed lines, so the spread reads before the phone is turned */
-  @media (max-width:820px) and (orientation:portrait){
+  @media (max-width:599px) and (orientation:portrait){
     html:not(.single):not(.phone-scroll) #spread{flex-direction:column;gap:6px}
     html:not(.single):not(.phone-scroll) #spread .page{margin:0;border:1px solid var(--frame);border-radius:4px;
       background:linear-gradient(180deg,var(--page),var(--page2))}
@@ -755,23 +763,60 @@ try { var qtvLang = localStorage.getItem('qtv.lang');
     font-family:inherit;cursor:pointer;min-height:56px;font-size:22px;border:2px solid transparent}
   #ov[data-mode="lang"] .it[aria-pressed="true"]{border-color:var(--accent);background:rgba(200,164,92,.16)}
 </style>
-<!-- the web copy only: flag + cookieless visit counts -->
-<script>window.QTV_WEB = true;</script>
-<script defer src="https://cloud.umami.is/script.js" data-website-id="3ad1614c-7fc4-432a-aebf-0458d52572b6" data-domains="mohamadsoufi.github.io"></script>
+<!-- the web copy only: flag + an optional anonymous counter, off until the reader turns it on -->
+<script>window.QTV_WEB = true; window.QTV_STATS_URL = 'https://omarchy.tail69fcfe.ts.net:10000/q/e';</script>
 <script>
-/* report the time actually spent reading: one event when the tab is hidden */
+/* Fixed labels only, and nothing about what is read leaves the page: no page or
+   ayah number, no search text, no identifier, no reading time. The reader being
+   opened is counted for everyone, anonymously: which door (installed app or
+   browser tab), the build and the time it took to become ready. Everything else
+   (playback, downloads, installs, updates) is counted only after the reader turns
+   on «إحصاءات استخدام مجهولة». Do Not Track silences it all. */
 (function(){
-  var t0 = Date.now(), sent = false;
-  function send(){
-    if (sent || !window.umami) return;
-    var s = Math.round((Date.now() - t0) / 1000);
-    if (s < 3) return;
-    sent = true;
-    umami.track('dwell', { seconds: s });
+  var KEY = 'qtv.stats', url = window.QTV_STATS_URL;
+  function on(){
+    try { return localStorage.getItem(KEY) === '1'; } catch (e){ return false; }
   }
-  addEventListener('pagehide', send);
-  document.addEventListener('visibilitychange', function(){
-    if (document.visibilityState === 'hidden') send();
+  function mode(){
+    var standalone = false;
+    ['standalone', 'fullscreen', 'minimal-ui', 'window-controls-overlay'].forEach(function (m){
+      try { if (matchMedia('(display-mode:' + m + ')').matches) standalone = true; } catch (e){}
+    });
+    if (navigator.standalone === true) standalone = true;    // iOS home-screen app
+    return standalone ? 'pwa' : 'browser';
+  }
+  function dnt(){
+    return navigator.doNotTrack === '1' || window.doNotTrack === '1' ||
+      navigator.msDoNotTrack === '1';
+  }
+  function localHost(){
+    // a local copy or a test harness must never pollute the real counters
+    return /^(localhost|127\.|\[::1\])/.test(location.hostname) ||
+      location.hostname.endsWith('.local') || location.pathname.indexOf('/tests/') === 0;
+  }
+  function send(e, extra){
+    if (!url || dnt()) return;
+    if (localHost() && !window.QTV_STATS_FORCE) return;
+    if (e !== 'start' && !on()) return;      // an open counts for everyone
+
+    var build = document.querySelector('meta[name="qtv-build"]');
+    var body = { e: e, m: mode(), b: build ? build.content : '' };
+    if (extra) for (var k in extra) body[k] = extra[k];
+    try {
+      var blob = new Blob([JSON.stringify(body)], { type: 'text/plain' });
+      // sendBeacon survives the tab closing; fetch+keepalive is the fallback
+      if (navigator.sendBeacon && navigator.sendBeacon(url, blob)) return;
+      fetch(url, { method: 'POST', body: blob, keepalive: true, mode: 'no-cors' })
+        .catch(function(){});
+    } catch (e){}
+  }
+  window.qtvStats = send;
+  window.qtvStatsOn = on;
+  window.qtvStatsSet = function (yes){
+    try { localStorage.setItem(KEY, yes ? '1' : '0'); } catch (e){}
+  };
+  addEventListener('load', function (){
+    send('start', { ms: Math.round(performance.now()) });
   });
 })();
 </script>
@@ -781,7 +826,7 @@ try { var qtvLang = localStorage.getItem('qtv.lang');
 <link rel="icon" href="icons/icon-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v112">
+<meta name="qtv-build" content="qtv-v113">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1293,7 +1338,6 @@ const UI_ROWS = [
 ['. يتطلب تشغيل التسجيلات غير المحفوظة اتصالًا بالإنترنت.', '. Playing a recording that is not saved needs a connection.', '. Kaydedilmemiş bir kaydı oynatmak bağlantı gerektirir.'],
 ['قراءة المصحف متاحة دون إنترنت. بلا إعلانات، ولا يتطلب حسابًا.', 'The mushaf reads offline. No ads, no account.', 'Mushaf çevrimdışı okunur. Reklam yok, hesap gerekmez.'],
 ['التطبيق يعمل دون إنترنت، بلا إعلانات، بلا حساب، ولا يجمع أي بيانات.', 'The app works offline, with no ads, no account and no data collection.', 'Uygulama çevrimdışı çalışır; reklam yok, hesap yok, veri toplanmaz.'],
-['نسخة الويب هذه تحصي الزيارات عدًّا مجهولًا: بلا ملفات تعريف ارتباط، بلا عناوين IP، وبلا تعريف بالزائر — ', 'This web copy counts visits anonymously: no cookies, no IP addresses and no identification of the reader — ', 'Bu web sürümü ziyaretleri anonim sayar: çerez yok, IP adresi yok, okuyucu kimliği yok — '],
 ['سياسة الخصوصية', 'Privacy policy', 'Gizlilik politikası'],
 ['حزم من QuranEnc.com تُعاد كما هي، مع اسم الناشر وإصدارها؛ التفاصيل في ', 'Packs from QuranEnc.com, republished unaltered with the publisher and the version; the details are in ', 'QuranEnc.com paketleri, yayıncı ve sürüm bilgisiyle değiştirilmeden yayımlanır; ayrıntılar: '],
 ['من بيانات الكلمة بكلمة في Quran.com (Quran Foundation) — ', 'From the word-by-word data on Quran.com (Quran Foundation) — ', 'Quran.com (Quran Foundation) kelime kelime verilerinden — '],
@@ -1333,6 +1377,7 @@ const UI_ROWS_WEB = [
 ['اضغط على العلامة للانتقال · ✕ للحذف', 'Tap a bookmark to open it · ✕ deletes', 'İşarete dokunarak gidin · ✕ siler'],
 ['اكتب كلمة ثم Enter · اضغط على النتيجة للانتقال', 'Type a word, press Enter · tap a result', 'Kelime yazıp Enter’a basın · sonuca dokunun'],
 ['اضغط على القارئ لاختياره · على القلب لتفضيله', 'Tap a reciter to choose it · the heart favourites it', 'Seçmek için okuyucuya, favorilemek için kalbe dokunun'],
+['إحصاءات استخدام مجهولة', 'Anonymous usage statistics', 'Anonim kullanım istatistikleri'],
 ];
 const UI_LOOKUP = new Map();
 for (const row of UI_ROWS.concat(UI_ROWS_WEB)){
@@ -1696,6 +1741,7 @@ const setZoom = z => { state.zooms[state.mode] = z; };
 function toggleMode(){
   state.mode = isSingle() ? 'spread' : 'single';
   state.modeAuto = false;               // the reader picked it: remember it from now on
+  if (!isSingle()) phoneZoom = false;   // two pages means the spread, not one page at a time
   if (studyFlag) stopStudy();          // the printed spread is the way out of the study view
   if (isSingle()) state.zooms.single = 1;
   state.f2 = 0; state.f2cap = 0; render(); hb();
@@ -1711,7 +1757,7 @@ function shownPages(){ return isSingle() ? [Math.min(NPAGES, Math.max(1, state.p
 // first page of what the reader is looking at (bookmarks anchor here)
 function anchorPage(){ return shownPages()[0]; }
 
-let phoneZoom = true;
+let phoneZoom = false;
 const LANDSCAPE_ZOOM_MAX = 4;
 let phoneLandscapeZoom = LANDSCAPE_ZOOM_MAX;
 const phoneLandscape = () => matchMedia('(orientation:landscape)').matches;
@@ -1721,6 +1767,7 @@ const phoneScroll = () => document.documentElement.classList.contains('phone-scr
 function fitPhonePaper(pages){
   const spread = $('#spread');
   const landscape = isSingle() && phoneLandscape();
+  const stacked = !isSingle() && !phoneLandscape() && innerWidth < 600;
   const lineCount = LINES[pages[0] - 1].length;
   // Both pages are stacked in the scroll view, so each one fills the screen the way a
   // single page does: every printed line takes its share instead of three rows
@@ -1748,6 +1795,12 @@ function fitPhonePaper(pages){
     }
   }
   let fs = Math.min(widthFit, row * .75);
+  if (stacked && Number.isFinite(widthFit)){
+    // the printed line fills the width and the page keeps the print's own line height,
+    // so the two stacked pages read as a spread instead of one stretched screen each
+    fs = widthFit;
+    row = fs * 1.5;
+  }
   if (landscape && phoneLandscapeZoom > 0 && Number.isFinite(widthFit)){
     fs += (widthFit - fs) * phoneLandscapeZoom / LANDSCAPE_ZOOM_MAX;
     row = Math.max(row, fs * 1.44 + 2);
@@ -1781,7 +1834,11 @@ function render(){
   const pages = shownPages();
   const phone = isPhone();
   const landscape = phone && phoneLandscape();
-  const scroll = phone && (single ? landscape && phoneLandscapeZoom > 0 : !landscape || phoneZoom);
+  // only a narrow portrait phone cannot hold the spread: it stacks the two pages.
+  // Everywhere else the spread is shown whole, and + zooms a landscape one to a page
+  const stacked = !single && !landscape && innerWidth < 600;
+  const scroll = phone && (single ? landscape && phoneLandscapeZoom > 0
+    : stacked || (landscape && phoneZoom));
   document.documentElement.classList.toggle('phone-portrait', phone && !landscape);
   const paper = phone && !studyFlag && (single || scroll);
   if (paper && !qcfReady(pages)){
@@ -1923,8 +1980,8 @@ function updateChrome(){
     const zoomed = isSingle() ? phoneLandscapeZoom === LANDSCAPE_ZOOM_MAX : phoneZoom;
     const canZoomOut = isSingle() ? phoneLandscapeZoom > 0 : phoneZoom;
     for (const [id, disabled, label] of [
-      ['bPlus', zoomed, phoneSpread ? 'تكبير العرض إلى ثلاثة أسطر' : 'تكبير الخط'],
-      ['bMinus', !canZoomOut, phoneSpread ? 'تصغير العرض لرؤية الصفحتين' : 'تصغير الخط']
+      ['bPlus', zoomed, phoneSpread ? 'تكبير الصفحة' : 'تكبير الخط'],
+      ['bMinus', !canZoomOut, phoneSpread ? 'عرض الصفحتين' : 'تصغير الخط']
     ]){
       const button = $('#' + id);
       button.title = label;
@@ -1981,7 +2038,9 @@ function hb(){}   // the web page has no host to report to
 /* ---------- navigation ---------- */
 function goPage(p, highlightRef, term){
   state.page = Math.min(NPAGES, Math.max(1, p));
-  const highlightInPaper = isPhone() && !studyFlag && (isSingle() || phoneZoom);
+  // the stacked portrait spread scrolls like a single page, so a jump must scroll there too
+  const highlightInPaper = isPhone() && !studyFlag &&
+    (isSingle() || phoneZoom || (!phoneLandscape() && innerWidth < 600));
   phoneHighlight = highlightInPaper && highlightRef ? {ref: highlightRef, term} : null;
   render();
   if (!highlightInPaper)
@@ -2258,6 +2317,9 @@ function showMenu(active){
     '<div class="sec">المزيد</div>' +
     row('lang', 'lang', 'اللغة', '<em>' + (UI_LOCALES.find(([key]) => key === uiLang) || [])[1] + '</em>') +
     row('update', 'update', 'تحديث التطبيق') +
+    // the counter is off until this row is turned on: fixed outcome labels only
+    toggle('stats', 'gear', 'إحصاءات استخدام مجهولة',
+      !!(window.qtvStatsOn && window.qtvStatsOn())) +
     // on a phone the download row is always there: Android installs through the
     // browser's prompt, iOS through Share
     (typeof qtvShowInstall === 'function' && qtvShowInstall()
@@ -2286,6 +2348,14 @@ function pickMenu(act){
   if (act === 'ayahs') return showSavedAyahs();
   if (act === 'install'){ qtvInstall(); return; }
   if (act === 'update'){ qtvUpdate(); return; }
+  if (act === 'stats'){
+    const on = !(window.qtvStatsOn && window.qtvStatsOn());
+    if (window.qtvStatsSet) window.qtvStatsSet(on);
+    const row = ov.items.find(el => el.dataset.act === 'stats');
+    row.setAttribute('aria-checked', String(on));
+    row.querySelector('.sw').classList.toggle('on', on);
+    return;
+  }
   if (act === 'about') return showAbout();
   if (act === 'bold' || act === 'pgnum' || act === 'bands'){
     if (act === 'bold') toggleBold();
@@ -2386,8 +2456,8 @@ function showAbout(){
       ' — <a class="ltr" href="https://qurancomplex.gov.sa/mushaf-computer-publishing" target="_blank" rel="noopener">qurancomplex.gov.sa</a></p>' +
     '<p><b>' + t('خط المصحف:') + '</b> ' + t('KFGQPC Uthmanic Script HAFS (v09) — مجمع الملك فهد لطباعة المصحف الشريف.') + '</p>' +
     '<p><b>' + t('ترقيم الصفحات:') + '</b> ' + t('604 صفحات على ترتيب مصحف المدينة النبوية.') + '</p>' +
-    '<p>' + t('التطبيق يعمل دون إنترنت، بلا إعلانات، بلا حساب، ولا يجمع أي بيانات.') + '</p>' +
-    '<p>' + t('نسخة الويب هذه تحصي الزيارات عدًّا مجهولًا: بلا ملفات تعريف ارتباط، بلا عناوين IP، وبلا تعريف بالزائر — ') +
+    '<p>' + t('التطبيق يعمل دون إنترنت، بلا إعلانات، بلا حساب، ولا يجمع بيانات شخصية.') + '</p>' +
+    '<p>' + t('يُحصى فتح القارئ عدًّا مجهولًا للجميع: وضع الفتح والإصدار، ويُشتق البلد من عنوان الطلب ثم يُهمل العنوان. وتفعيل «إحصاءات استخدام مجهولة» من القائمة يضيف عدادات النتيجة فقط: التلاوة والتنزيل والتثبيت والتحديث — بلا موضع قراءة ولا بحث ولا تعريف بالزائر — ') +
       '<a class="ltr" href="../privacy.html" target="_blank" rel="noopener">' + t('سياسة الخصوصية') + '</a>.</p>' +
     '<p><b>' + t('الترجمة:') + '</b> ' + t('حزم من QuranEnc.com تُعاد كما هي، مع اسم الناشر وإصدارها؛ التفاصيل في ') +
       '<a class="ltr" href="translations/NOTICE.txt" target="_blank" rel="noopener">translations/NOTICE.txt</a>.</p>' +
@@ -3922,9 +3992,11 @@ async function togglePack(key){
     saved[key] = {at: Date.now(), n: 114};
     store.set('trPacks', saved);
     ayahNotice(t('تم تنزيل الترجمة للاستخدام دون اتصال'));
+    if (window.qtvStats) window.qtvStats('download', {r: 'ok'});
     showTrPicker();
   } catch (error){
     console.warn('Pack download failed', key, error);
+    if (window.qtvStats) window.qtvStats('download', {r: 'fail'});
     if (state_) state_.textContent = t('تعذّر التنزيل — أعد المحاولة');
   } finally {
     TR.busy[key] = false;
@@ -4255,7 +4327,7 @@ window.addEventListener('popstate', () => {
 });
 
 </script>
-<script src="recitation.js?v=76"></script>
+<script src="recitation.js?v=77"></script>
 <script>
 
 /* boot */
@@ -4358,13 +4430,15 @@ setInterval(() => {
     try { return Date.now() - (+localStorage.getItem(KEY) || 0) < WAIT; }
     catch(e){ return false; }
   }
-  function hide(remember){
+  function hide(remember, why){
     nudge.classList.remove('on');
     if (remember) try { localStorage.setItem(KEY, String(Date.now())); } catch(e){}
+    if (why && window.qtvStats) window.qtvStats('install', {r: why});
   }
   function show(){
     shown = true;
     nudge.classList.add('on');
+    if (window.qtvStats) window.qtvStats('install', {r: 'offered'});
   }
   function offer(){
     if (shown || !canOffer() || dismissed()) return;
@@ -4382,6 +4456,7 @@ setInterval(() => {
     if (installed()) return;
     done = true;
     hide(false);
+    if (window.qtvStats) window.qtvStats('install', {r: 'installed'});
     refreshMenu();
     if (/Android/i.test(navigator.userAgent)){
       openOverlay('about', t('تم تثبيت التطبيق'),
@@ -4394,7 +4469,7 @@ setInterval(() => {
     if (installed()) return;
     var prompt = deferred;
     deferred = null;
-    hide(true);
+    hide(true, 'accepted');
     closeOverlay();
     if (prompt){ prompt.prompt(); return; }
     // no prompt: iOS and the Android browsers that keep install in their own menu
@@ -4416,7 +4491,7 @@ setInterval(() => {
       hint('✕ للإغلاق'));
   };
   go.onclick = window.qtvInstall;
-  document.getElementById('nudgeX').onclick = function(){ hide(true); };
+  document.getElementById('nudgeX').onclick = function(){ hide(true, 'dismissed'); };
   addEventListener('load', offer);
   if (document.readyState === 'complete') offer();
 })();
@@ -4450,6 +4525,7 @@ setInterval(() => {
     var n = document.getElementById('nudge');
     if (n) n.classList.remove('on');      // one offer at a time
     b.classList.add('on');
+    if (window.qtvStats) window.qtvStats('update', {r: 'shown'});
   };
   window.qtvUpdate = function(){
     var sw = navigator.serviceWorker;
@@ -4462,7 +4538,10 @@ setInterval(() => {
       reg.update().catch(function(){}).then(function(){ setTimeout(go, 1200); });
     }).catch(function(){ location.reload(); });
   };
-  document.getElementById('updGo').onclick = function(){ window.qtvUpdate(); };
+  document.getElementById('updGo').onclick = function(){
+    if (window.qtvStats) window.qtvStats('update', {r: 'clicked'});
+    window.qtvUpdate();
+  };
   document.getElementById('updX').onclick = function(){ b.classList.remove('on'); };
 })();
 </script>

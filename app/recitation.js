@@ -231,6 +231,7 @@ const {openRecitation, selectPassage} = (() => {
 
   function failed(error){
     console.warn('Recitation unavailable', error);
+    if (window.qtvStats) window.qtvStats('audio', {r: 'fail'});
     reset('تعذّر التشغيل');
     unload();
     ayahNotice('تعذّر تشغيل التلاوة. تحقق من الاتصال وحاول مجددًا.');
@@ -260,10 +261,14 @@ const {openRecitation, selectPassage} = (() => {
       clearInterval(timer);
       timer = setInterval(sync, 50);
       controls('playing', track.offline ? 'من الجهاز' : 'عبر الإنترنت');
+      if (window.qtvStats) window.qtvStats('audio', {r: 'ok'});
       sync();
     } catch (error){
       if (token !== generation || mode !== 'playing') return;
-      if (error.name === 'NotAllowedError') controls('paused', 'اضغط للمتابعة');
+      if (error.name === 'NotAllowedError'){
+        if (window.qtvStats) window.qtvStats('audio', {r: 'blocked'});
+        controls('paused', 'اضغط للمتابعة');
+      }
       else failed(error);
     }
   }

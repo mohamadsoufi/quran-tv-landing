@@ -3,12 +3,12 @@
    it is drawn, so precaching all 48 faces (~36 MB) is not forced on anyone.
    Translation packs get their own cache, so a new build never wipes a pack the
    reader downloaded. Bump CACHE whenever index.html or data.js changes. */
- const CACHE = 'qtv-v112';
+ const CACHE = 'qtv-v113';
 const PACKS = 'qtv-packs-v1';
 const ROOT = new URL('./', self.location).pathname;
 const PAGE = new URL('./index.html', self.location).href;
 const CATALOGUE = new URL('./translations/index.json', self.location).pathname;
-const SHELL = ['./index.html', './data.js', './recitation.js?v=76', './NOTICE.txt', './manifest.json',
+const SHELL = ['./index.html', './data.js', './recitation.js?v=77', './NOTICE.txt', './manifest.json',
                './translations/index.json', './icons/icon-192.png', './icons/icon-512.png']
   .map(u => new URL(u, self.location).href);
 
