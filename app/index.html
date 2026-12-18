@@ -214,12 +214,11 @@
   /* the crease keeps the gap it has on a TV - 26px a side at a TV's width - and the
      margin grows with the screen, so two wide pages never read as one long column */
   html:not(.single) .pgbody{padding-inline:clamp(26px,2.7vw,52px)}
-  /* the printed mushaf page is 14 x 20 cm (604 pages, 15 lines), so the two-page view
-     keeps that proportion: the paper stands as tall as the screen and the space left
-     over sits outside the book. A TV is 16:9, where the same ratio would leave a wide
-     black band either side, so there the book keeps the width it has */
+  .band{top:var(--band-top,6px);bottom:var(--band-bottom,6px)}
+  /* Fill the reader, but cap the spread at 1.8 times its height on ultrawide windows. */
   @media (min-width:821px) and (min-height:521px){
-    html:not(.single) .page{aspect-ratio:14/20;flex:0 0 auto}
+    html:not(.single) #spread{--side:0px;container-type:size}
+    html:not(.single) .page{max-width:90cqh}
   }
   html.single .pgbody{display:block;line-height:2.15}
   .flow{position:relative;display:block;min-width:0;direction:rtl}
@@ -236,6 +235,9 @@
   .v.hlword{background:var(--hl);border-radius:7px}
   .ln.last,.ln.ctr{text-align:center;text-align-last:center}
   .ln.hd,.ln.bs{text-align:center;text-align-last:center;white-space:normal}
+  /* the surah band and the basmalah under it are two tight printed rows, and the
+     name's descenders reach into the bismillah: give the band one line's air */
+  html:not(.phone-paper) .ln.hd{padding-bottom:.4em}
   .ln.hd .sh,.ln.bs .bsm{margin-left:0;margin-right:0}
   .hz{color:var(--accent)}
   .shg{display:block;text-align:center;font-size:1em;line-height:1.1}
@@ -406,6 +408,7 @@
   #ayahActions button:hover,#ayahActions button[aria-pressed="true"]{background:#ffffff20}
   #ayahActions button:focus-visible,#spread [data-r]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   #ayahActions .mi{width:18px;height:18px;color:var(--accent)}
+  #ayahActions .dismiss{border-inline-start:1px solid #ffffff30;color:#c9d5df}
   #ov[data-mode="ayahs"] .it{appearance:none;width:100%;display:block;text-align:start;
     color:inherit;font-family:inherit;min-height:44px;cursor:pointer}
   #ov[data-mode="ayahs"] .it:not(.sel){background:rgba(255,255,255,.055)}
@@ -515,6 +518,8 @@
     footer .grp.zoom > :not(#bMinus):not(#bPlus){display:none}
     html:not(.single) footer #bMinus,html:not(.single) footer #bPlus{display:inline-flex}
     footer #bMinus,footer #bPlus{height:44px;min-width:46px;padding:0 11px}
+    html:not(.single) #spread{container-type:normal}
+    html:not(.single) .page{max-width:none}
     #spread{padding:0}
     .pgbody{padding:0 1%}
     html.phone-paper #pageR,html.phone-paper #pageL{margin:0;border:0;border-radius:0;
@@ -1134,9 +1139,12 @@ let phoneHighlight = null;
 const phoneScroll = () => document.documentElement.classList.contains('phone-scroll');
 function fitPhonePaper(pages){
   const spread = $('#spread');
-  const fullPageRow = spread.clientHeight * .98 / LINES[pages[0] - 1].length;
+  const tabletSpread = !isSingle() && matchMedia('(min-width:600px) and (orientation:portrait)').matches;
   const landscape = isSingle() && phoneLandscape();
-  let row = isSingle() ? fullPageRow : spread.clientHeight / 3;
+  const lineCount = LINES[pages[0] - 1].length;
+  let row = isSingle() ? spread.clientHeight * .98 / lineCount : spread.clientHeight / 3;
+  // Leave room for the folio (up to 11px plus 14px of padding).
+  if (tabletSpread) row = (spread.clientHeight - 25) / Math.max(lineCount, LINES[pages[1] - 1]?.length || 0);
   spread.style.removeProperty('--phone-column');
   // Measure the printed glyphs without justification, then fit the longest line.
   const probe = 32;
@@ -1167,6 +1175,7 @@ function fitPhonePaper(pages){
   markShortLines();
 }
 function render(){
+  if (state.modeAuto) state.mode = isPhone() ? 'single' : 'spread';
   const single = isSingle();
   document.documentElement.classList.toggle('single', single);
   const pages = shownPages();
@@ -1342,6 +1351,9 @@ function updateChrome(){
    wider than the book, so they follow the page into the room it keeps for them */
 function placeBands(){
   const pr = $('#pageR').getBoundingClientRect();
+  const style = document.documentElement.style;
+  style.setProperty('--band-top', pr.top + 'px');
+  style.setProperty('--band-bottom', (innerHeight - pr.bottom) + 'px');
   const plEl = $('#pageL');
   const pl = plEl.offsetParent === null ? pr : plEl.getBoundingClientRect();
   const cs = getComputedStyle(document.documentElement);
@@ -1573,6 +1585,7 @@ const MI = {
   heart: '<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>',
   highlight: '<path d="m4 15 9-9 5 5-9 9H4zM11 8l5 5M13 20h7"/>',
   copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+  close: '<path d="M6 6l12 12M18 6L6 18"/>',
   bold: '<path d="M6 20V4h6a4 4 0 0 1 0 8H6h7a4 4 0 0 1 0 8z"/>',
   pgnum: '<rect x="4" y="6" width="16" height="12" rx="2"/><path d="M10 11l2-1v4m-2 0h4"/>',
   about: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/>',
@@ -1927,7 +1940,7 @@ function keyOf(e){
   const k = e.key;
   const map = {ArrowLeft:'left', ArrowRight:'right', ArrowUp:'up', ArrowDown:'down',
                Enter:'ok', ' ':'ok', Escape:'back', Backspace:'back', GoBack:'back',
-               Delete:'delete'};
+               Back:'back', Delete:'delete'};
   const code = {37:'left', 38:'up', 39:'right', 40:'down', 13:'ok', 23:'ok', 27:'back',
                 8:'back', 461:'back', 10009:'back', 46:'delete'};
   return map[k] || code[e.keyCode] || (k && k.length === 1 ? k.toLowerCase() : '');
@@ -2012,6 +2025,12 @@ document.addEventListener('keydown', e => {
       showMarks();
       return;
     }
+    return;
+  }
+
+  if (k === 'back' && selectedAyah){
+    e.preventDefault();
+    closeAyahActions(true);
     return;
   }
 
@@ -2245,11 +2264,11 @@ function bandHide(){
 function bandShow(side, x, y){
   const p = Math.min(NPAGES, Math.max(1, edgePick(side, x)));
   syncNums(bandPages(p));
-  // the chip rides the pointer horizontally, pinned at the top of the screen whatever
-  // the pointer's height on it — TV included, since content can sit anywhere
-  bandTip.style.top = '44px';
-  bandTip.style.left = Math.min(innerWidth - 110, Math.max(110, x)) + 'px';
   bandTip.style.display = 'flex';
+  const halfWidth = bandTip.offsetWidth / 2;
+  const halfHeight = bandTip.offsetHeight / 2;
+  bandTip.style.top = (y >= bandTip.offsetHeight + 12 ? y - halfHeight - 8 : y + halfHeight + 8) + 'px';
+  bandTip.style.left = Math.min(innerWidth - halfWidth - 4, Math.max(halfWidth + 4, x)) + 'px';
   return p;
 }
 window.addEventListener('pointermove', e => {
@@ -2449,8 +2468,9 @@ ayahActions.setAttribute('role', 'group');
 ayahActions.setAttribute('aria-label', 'خيارات الآية');
 ayahActions.innerHTML = [
   ['copy', 'copy', 'نسخ'], ['tafsir', 'index', 'تفسير'], ['listen', 'listen', 'استماع'],
-  ['save', 'highlight', 'تظليل'], ['bookmark', 'mark', 'علامة']
-].map(([act, icon, label]) => '<button type="button" data-ayah-action="' + act + '">' + mi(icon) + label + '</button>').join('');
+  ['save', 'highlight', 'تظليل'], ['bookmark', 'mark', 'علامة'], ['close', 'close', 'إغلاق']
+].map(([act, icon, label]) => '<button type="button" class="' + (act === 'close' ? 'dismiss' : '') +
+  '" data-ayah-action="' + act + '" aria-label="' + label + '">' + mi(icon) + label + '</button>').join('');
 document.body.append(ayahActions);
 let selectedAyah = null;
 function closeAyahActions(restoreFocus = false){
@@ -2465,6 +2485,10 @@ function closeAyahActions(restoreFocus = false){
 }
 function ayahBookmarkPage(word){ return shownPages()[word.closest('#pageL') ? 1 : 0]; }
 function openAyahActions(word, x, y, keyboard = false){
+  if (selectedAyah === word && !ayahActions.hidden){
+    closeAyahActions(keyboard);
+    return;
+  }
   bandHide();
   selectedAyah = word;
   ayahActions.querySelector('[data-ayah-action="save"]').setAttribute('aria-pressed', String(savedAyahs.has(word.dataset.r)));
@@ -2544,6 +2568,10 @@ ayahActions.addEventListener('click', async e => {
   e.stopPropagation();
   const action = e.target.closest('[data-ayah-action]');
   if (!action || !selectedAyah) return;
+  if (action.dataset.ayahAction === 'close'){
+    closeAyahActions(true);
+    return;
+  }
   const ref = selectedAyah.dataset.r;
   if (action.dataset.ayahAction === 'listen') return openRecitation(ref);
   if (action.dataset.ayahAction === 'tafsir') return showTafsir(ref);
@@ -2726,6 +2754,7 @@ window.addEventListener('popstate', () => {
   if (ov.open) closeOverlay();
   else {
     if (selectedRefs.size) $('#cancelSelection').click();
+    else if (selectedAyah) closeAyahActions(true);
     history.pushState({root:1}, '');
   }
 });
