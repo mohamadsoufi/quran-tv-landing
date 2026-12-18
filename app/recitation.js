@@ -31,6 +31,7 @@ const {openRecitation, selectPassage} = (() => {
   if (Object.hasOwn(folders, saved)) reciter.value = saved;
 
   let surah, selected, scope, count = 1, track, times, localUrl, timer, pass, current;
+  let resumeState = null;
   let mode = 'idle', generation = 0, sleepMinutes = 0, sleepTimeout = null, rate = 1;
   const downloading = new Set();
   const cache = async () => window.caches.open('qtv-audio-v1');
@@ -336,8 +337,27 @@ const {openRecitation, selectPassage} = (() => {
     layout();
     wakeUI();
   }
+  function rememberResume(){
+    if (!track || !times || !audio.src || !['playing', 'paused'].includes(mode)) return;
+    resumeState = {
+      ref: surah + ':' + selected,
+      scope,
+      first: +first.value,
+      last: +last.value,
+      position: audio.currentTime,
+      ayah: current || +first.value
+    };
+  }
+  function closePreserving(){
+    rememberResume();
+    if (mode === 'playing') audio.pause();
+    if (mode !== 'idle') controls('paused', 'متوقف مؤقتًا');
+    panel.hidden = true;
+    layout();
+    wakeUI();
+  }
   shade.onclick = dismiss;
-  $('#playerClose').onclick = () => { reset(); dismiss(); };
+  $('#playerClose').onclick = closePreserving;
   panel.addEventListener('keydown', e => {
     if (e.key === 'Escape' && !shade.hidden){ e.stopPropagation(); dismiss(); }
   });
@@ -349,7 +369,6 @@ const {openRecitation, selectPassage} = (() => {
   function selectPassage(ref){
     const [s,a] = ref.split(':').map(Number);
     if (!selectedRefs.size){
-      if (track) reset();
       anchor = {s,a};
       panel.hidden = false;
       panel.classList.add('selecting');
@@ -380,6 +399,8 @@ const {openRecitation, selectPassage} = (() => {
   };
   function openRecitation(ref, end){
     if (typeof closeAyahActions === 'function') closeAyahActions();
+    const resume = resumeState?.ref === ref ? resumeState : null;
+    resumeState = null;
     if (track) reset();
     const [s,a] = ref.split(':').map(Number);
     surah = s;
@@ -388,11 +409,20 @@ const {openRecitation, selectPassage} = (() => {
     $('#trackName').textContent = SURAH_TITLE[s-1];
     first.innerHTML = last.innerHTML = Array.from({length:SURAH_COUNT[s-1]}, (_,i) =>
       '<option value="' + (i+1) + '">' + arNum(i+1) + '</option>').join('');
-    if (!track || track.surah !== s || panel.hidden) selectTrack();
-    chooseScope(end > a ? 'range' : 'one', end);
+    if (!track || track.surah !== s) selectTrack();
+    chooseScope(resume?.scope || (end > a ? 'range' : 'one'), resume?.last || end);
+    if (resume?.scope === 'range'){
+      first.value = String(resume.first);
+      last.value = String(resume.last);
+    }
     panel.scrollTop = 0;
     panel.hidden = false;
     layout();
+    if (resume && times && audio.src){
+      audio.currentTime = resume.position;
+      highlight(resume.ayah);
+      controls('paused', 'متوقف مؤقتًا');
+    }
     play.focus({preventScroll:true});
   }
   return {openRecitation, selectPassage};
