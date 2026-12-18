@@ -279,6 +279,38 @@
   .about b{color:var(--accent);font-weight:700}
   .about .ltr{direction:ltr;unicode-bidi:embed}
   .about a{color:var(--accent);text-decoration:underline}
+  #spread [data-r]{-webkit-touch-callout:none;cursor:pointer}
+  .ayah-band{position:absolute;z-index:0;background:var(--hl);border-radius:6px;pointer-events:none}
+  .ayah-copy-text{width:100%;min-height:7em;font:inherit;color:inherit;background:transparent;
+    -webkit-user-select:text;user-select:text}
+  #ayahActions{position:fixed;z-index:19;padding:4px;gap:4px;border-radius:12px;
+    background:#141a21;color:#f4efe4;border:1px solid var(--accent);box-shadow:0 4px 16px #0005}
+  #ayahActions:not([hidden]){display:flex}
+  #ayahActions button{display:flex;align-items:center;justify-content:center;gap:4px;min-width:44px;min-height:44px;
+    padding:0 8px;border:0;border-radius:8px;background:transparent;color:inherit;font:inherit;cursor:pointer}
+  @media (max-width:360px){#ayahActions button{padding-inline:4px}}
+  #ayahActions button:hover,#ayahActions button[aria-pressed="true"]{background:#ffffff20}
+  #ayahActions button:focus-visible,#spread [data-r]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  #ayahActions .mi{width:18px;height:18px;color:var(--accent)}
+  #ov[data-mode="ayahs"] .it{appearance:none;width:100%;display:block;text-align:start;
+    color:inherit;font-family:inherit;min-height:44px;cursor:pointer}
+  #ov[data-mode="ayahs"] .it:not(.sel){background:rgba(255,255,255,.055)}
+  #ov[data-mode="ayahs"] .it:focus-visible{outline:2px solid var(--accent)}
+  #ayahFeedback:not(:empty){position:fixed;z-index:19;bottom:72px;left:50%;transform:translateX(-50%);
+    padding:8px 12px;border-radius:8px;background:#141a21;color:#f4efe4}
+  [data-ayah]{font-family:'Mushaf',serif;color:var(--accent)}
+  .tafsir-ayah{color:var(--accent)}
+  #ov[data-mode="tafsir"] .panel{width:min(1100px,92vw)}
+  #tafsirNav{display:none}
+  #ov[data-mode="tafsir"] #tafsirNav{display:flex;gap:8px}
+  #ov[data-mode="tafsir"] #ovTitle{flex:1}
+  #ov[data-mode="tafsir"] .ovclose{width:44px;height:44px}
+  #tafsirNav button:disabled{opacity:.4;cursor:default;pointer-events:none}
+  [data-tafsir-status]:empty{display:none}
+  .about [data-tafsir-source]{margin:12px 0 0;font-size:13px;line-height:1.5;color:#9fb0c0}
+  #tafsirEdition{min-height:44px;max-width:100%;padding:4px 8px;border:1px solid var(--accent);
+    border-radius:8px;background:#141a21;color:#f4efe4;font:inherit}
+  #tafsirEdition:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   .ptitle{padding:14px 20px;font-size:19px;font-weight:700;color:var(--accent);
           border-bottom:1px solid #2b3a47;display:flex;justify-content:space-between;align-items:center;gap:14px}
   /* the way out of every overlay: press it, or walk up from the first row onto it */
@@ -475,7 +507,7 @@
 <link rel="icon" href="icons/icon-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v45">
+<meta name="qtv-build" content="qtv-v62">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -542,7 +574,12 @@ if ('serviceWorker' in navigator) addEventListener('load', function(){
 </footer>
 
 <div id="ov"><div class="panel">
-  <div class="ptitle"><div id="ovTitle">القائمة</div><button id="ovClose" class="ovclose" title="إغلاق" aria-label="إغلاق">✕</button></div>
+  <div class="ptitle"><div id="ovTitle">القائمة</div>
+    <div id="tafsirNav" role="group" aria-label="التنقل بين الآيات">
+      <button type="button" id="tafsirPrev" class="ovclose" title="الآية السابقة" aria-label="الآية السابقة">&#x2192;</button>
+      <button type="button" id="tafsirNext" class="ovclose" title="الآية التالية" aria-label="الآية التالية">&#x2190;</button>
+    </div>
+    <button id="ovClose" class="ovclose" title="إغلاق" aria-label="إغلاق">✕</button></div>
   <div class="pbody" id="ovBody"></div>
   <div class="hint" id="ovFoot"></div>
 </div></div>
@@ -867,6 +904,16 @@ function render(){
   else
   $('#flowR').innerHTML = pageHTML(pages[0]);
   $('#flowL').innerHTML = pages[1] ? pageHTML(pages[1]) : '';
+  closeAyahActions();
+  const refs = new Set();
+  for (const word of $('#spread').querySelectorAll('[data-r]')){
+    const ref = word.dataset.r;
+    if (refs.has(ref)) continue;
+    refs.add(ref);
+    word.tabIndex = 0;
+    word.setAttribute('role', 'button');
+    word.setAttribute('aria-label', 'خيارات الآية ' + ref.split(':').map(arNum).join(':'));
+  }
   $('#noR').textContent = arNum(pages[0]);
   $('#noL').textContent = pages[1] ? arNum(pages[1]) : '';
   if (scroll) spread.tabIndex = 0;
@@ -878,6 +925,7 @@ function render(){
     updateChrome();
     spread.scrollTop = scrollTop;
     spread.scrollLeft = scrollLeft;
+    paintSavedAyahs();
     if (phoneHighlight){
       const {ref, term} = phoneHighlight;
       phoneHighlight = null;
@@ -928,6 +976,7 @@ function render(){
   }
   setFs(fs);
   if (!single){ fillLines(); markShortLines(); }
+  paintSavedAyahs();
   updateChrome();
 }
 function updateChrome(){
@@ -1079,6 +1128,7 @@ function stopHold(){
 }
 setInterval(() => { if (hold.raf && performance.now() - hold.seen > 300) stopHold(); }, 100);
 function flash(ref, term){
+  if (savedAyahs.has(ref)) return;
   // the page may still be waiting for its QCF face, so keep looking until it is drawn
   let waitEls = 0, tries = 0, kept = [], tinted = [], timer = 0;
   const mark = () => {
@@ -1168,6 +1218,7 @@ function flash(ref, term){
 /* ---------- overlay framework ---------- */
 const ov = { open:false, mode:'menu', items:[], sel:0, onPick:null };
 function openOverlay(mode, title, html, foot){
+  closeAyahActions();
   const wasOpen = ov.open;
   ov.open = true; ov.mode = mode; ov.sel = 0; ov.items = [];
   $('#ov').dataset.mode = mode;
@@ -1224,6 +1275,8 @@ const MI = {
   marks: '<path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/><path d="M3 4v14"/>',
   view: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14"/>',
   theme: '<path d="M21 12.9A9 9 0 1 1 11.1 3a7 7 0 0 0 9.9 9.9z"/>',
+  highlight: '<path d="m4 15 9-9 5 5-9 9H4zM11 8l5 5M13 20h7"/>',
+  copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
   bold: '<path d="M6 20V4h6a4 4 0 0 1 0 8H6h7a4 4 0 0 1 0 8z"/>',
   pgnum: '<rect x="4" y="6" width="16" height="12" rx="2"/><path d="M10 11l2-1v4m-2 0h4"/>',
   about: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/>',
@@ -1235,7 +1288,6 @@ const mi = k => k === 'gear'
   ? '<svg class="ico mi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' + MI.gear + '</svg>'
   : '<svg class="ico mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + MI[k] + '</svg>';
 function showMenu(){
-  const marked = state.bookmarks.has(anchorPage());
   const row = (act, icon, label, extra) =>
     '<div class="it" data-act="' + act + '">' + mi(icon) +
     '<span class="lbl">' + label + '</span>' + (extra || '') + '</div>';
@@ -1256,8 +1308,8 @@ function showMenu(){
     toggle('pgnum', 'pgnum', 'رقم الصفحة', state.pgnum) +
     (!isPhone() ? toggle('bands', 'view', 'مؤشر الصفحات', state.bands) : '') +
     '<div class="sec">العلامات</div>' +
-    row('mark', 'mark', 'العلامة المرجعية', '<em>' + (marked ? 'موجودة' : 'إضافة') + '</em>') +
     row('marks', 'marks', 'العلامات المرجعية', '<em>' + state.bookmarks.size + '</em>') +
+    row('ayahs', 'mark', 'الآيات المظللة', '<em>' + savedAyahs.size + '</em>') +
     '<div class="sec">المزيد</div>' +
     row('update', 'update', 'تحديث التطبيق') +
     // on a phone the download row is always there: Android installs through the
@@ -1278,6 +1330,7 @@ function pickMenu(act){
   if (act === 'marks') return showMarks();
   if (act === 'spread'){ toggleMode(); return showMenu(); }
   if (act === 'night'){ toggleTheme(); return showMenu(); }
+  if (act === 'ayahs') return showSavedAyahs();
   if (act === 'install'){ qtvInstall(); return; }
   if (act === 'update'){ qtvUpdate(); return; }
   if (act === 'about') return showAbout();
@@ -1396,8 +1449,7 @@ function removeBookmark(p){
   store.set('bm', Array.from(state.bookmarks));
   updateChrome(); hb();
 }
-function toggleBookmark(){
-  const p = anchorPage();
+function toggleBookmark(p = anchorPage()){
   if (state.bookmarks.has(p)) state.bookmarks.delete(p); else state.bookmarks.add(p);
   store.set('bm', Array.from(state.bookmarks));
   updateChrome(); hb();
@@ -1499,12 +1551,15 @@ function showSearch(){
     }
   });
 }
-function jumpAyah(flat, term){
-  const r = AYAH_REF[flat];
+function ayahPage(flat){
   let pg = 1;
   for (let i = 0; i < NPAGES; i++){ if (PAGE_START[i] <= flat) pg = i + 1; else break; }
+  return pg;
+}
+function jumpAyah(flat, term){
+  const r = AYAH_REF[flat];
   closeOverlay();
-  goPage(pg, r[0] + ':' + r[1], term);
+  goPage(ayahPage(flat), r[0] + ':' + r[1], term);
 }
 
 /* ---------- input ---------- */
@@ -1553,6 +1608,7 @@ document.addEventListener('keydown', e => {
   if (!k) return;
 
   const ae = document.activeElement;
+  if (k !== 'back' && (ae?.id === 'tafsirEdition' || ae?.parentElement?.id === 'tafsirNav')) return;
   if (ae && ae.tagName === 'INPUT'){
     // typing goes to the field (the TV shows its on-screen keyboard)
     // a backspace belongs to the field at every length; Escape still closes
@@ -1655,6 +1711,7 @@ function wakeUI(src){
   uiTimer = setTimeout(sleepUI, webMouseIdle() ? 1000 : IDLE_MS);
 }
 function sleepUI(){
+  if (selectedAyah) return;
   if (ov.open){ uiTimer = setTimeout(sleepUI, 1500); return; }
   const a = document.activeElement;
   if (a && a.tagName === 'BUTTON'){
@@ -1702,11 +1759,9 @@ window.addEventListener('mousemove', e => {
 }, {passive:true});
 // a click while the chrome is hidden only brings it back, it does not act
 document.addEventListener('click', e => {
+  if (ayahActions.contains(e.target)) return;
   if (isPhone()) return;
   if (document.documentElement.classList.contains('ui-hidden')){
-    // the page edge acts at once: its press jumps, it does not only reveal the bar
-    if (typeof edgeSide === 'function' && edgeSide(e.clientX)) return;
-    if (typeof pageHalf === 'function' && pageHalf(e.clientX)){ wakeUI(); return; }
     e.preventDefault(); e.stopPropagation(); wakeUI();
   }
 }, true);
@@ -1739,18 +1794,6 @@ function edgeSide(x){
   if (x <= z.left[1]) return 'left';
   return null;
 }
-// only the outer quarter at each page edge turns the page: the right quarter goes
-// back towards page 1, the left quarter goes on, the way the pages sit in the open
-// book. The middle half is reading, not navigation. A phone has no strips outside
-// the paper, so there the quarters are the whole navigation; on a wide screen the
-// strips still line the edges and the press pays attention to them first
-function pageHalf(x){
-  const q = innerWidth / 4;
-  if (x <= q) return 1;
-  if (x >= innerWidth - q) return -1;
-  return 0;
-}
-
 function makeNum(v){
   const g = document.createElement('span');
   g.className = 'num';
@@ -1842,27 +1885,11 @@ window.addEventListener('pointermove', e => {
   if (!side){ bandHide(); return; }
   bandShow(side, e.clientX, e.clientY);
 });
-// a click in the edge strip opens the pages the preview names — not on the bars
 window.addEventListener('click', e => {
-  if (ov.open) return;
-  // an item in an overlay closes the overlay and empties its body before the click
-  // bubbles up here. That click picked a surah, a bookmark or a search hit - the
-  // target is already detached - and it is not a tap on the page under the panel
-  if (!e.target.isConnected) return;
-  if (e.target.closest && e.target.closest('header,footer,#ov,#bandTip,#nudge')) return;
-  const side = edgeSide(e.clientX);
-  if (side){
-    const p = Math.min(NPAGES, Math.max(1, edgePick(side, e.clientX)));
-    bandHide();
-    goPage(p);
-    return;
-  }
-  // the phone's paper is one tap target split in halves; a swipe that just turned
-  // the page is not also a tap
-  if (Date.now() - swipeDoneTs < 500) return;
-  const dir = pageHalf(e.clientX);
-  if (dir) step(dir);
-  else if (isPhone()) toggleChrome();
+  if (!isPhone() || ov.open || !e.target.isConnected || Date.now() - swipeDoneTs < 500) return;
+  if (e.target.closest?.('header,footer,#ov,#bandTip,#nudge')) return;
+  const quarter = innerWidth / 4;
+  if (e.clientX > quarter && e.clientX < innerWidth - quarter) toggleChrome();
 });
 
 /* toolbar focus: with the bar on screen left/right walks it, OK presses */
@@ -1920,18 +1947,319 @@ window.addEventListener('wheel', e => {
    Touch events, not pointer events: the browser kills a pointer stream with
    pointercancel the moment it starts to pan, which is how every real swipe died */
 const swipe = {on:false, x:0, y:0, t:0};
+
+function appendTafsirText(paragraph, text){
+  // Parentheses also hold commentary, so color only the editions’ explicit verse quotes.
+  const quotes = /﴿([^﴿﴾]+)﴾|\{([^{}]+?)(\s*\(\d+:\d+\))?\}/g;
+  let end = 0;
+  for (const match of text.matchAll(quotes)){
+    paragraph.append(text.slice(end, match.index), match[0][0]);
+    const ayah = document.createElement('span');
+    ayah.className = 'tafsir-ayah';
+    ayah.textContent = match[1] ?? match[2];
+    paragraph.append(ayah, (match[3] || '') + match[0].slice(-1));
+    end = match.index + match[0].length;
+  }
+  paragraph.append(text.slice(end));
+}
+
+async function showTafsir(ref){
+  const [s, a] = ref.split(':').map(Number);
+  const flat = AYAH_REF.findIndex(r => r[0] === s && r[1] === a);
+  if (flat < 0) return;
+  const prev = $('#tafsirPrev'), next = $('#tafsirNext');
+  const navFocus = ov.mode === 'tafsir' && $('#tafsirNav').contains(document.activeElement) ? document.activeElement : null;
+  // the reader page follows the ayah when it is not on screen, so what is read stays in view
+  const page = ayahPage(flat);
+  if (!shownPages().includes(page)) goPage(page);
+  openOverlay('tafsir', 'تفسير · ' + SURAH_TITLE[s-1] + ' ' + arNum(a),
+    '<div class="about" lang="ar"><p><label for="tafsirEdition">اختر التفسير: </label><select id="tafsirEdition">' +
+    '<option value="kathir">ابن كثير</option><option value="baghawi">البغوي</option>' +
+    '<option value="tabari">الطبري</option><option value="muyassar">الميسّر</option>' +
+    '<option value="mokhtasar">المختصر</option></select></p>' +
+    '<p data-ayah></p><p data-tafsir-status role="status"></p>' +
+    '<div data-tafsir-text></div><p data-tafsir-source></p></div>', '✕ للإغلاق');
+  prev.disabled = flat === 0;
+  next.disabled = flat === AYAH_REF.length - 1;
+  prev.onclick = () => { if (!prev.disabled) showTafsir(AYAH_REF[flat - 1].join(':')); };
+  next.onclick = () => { if (!next.disabled) showTafsir(AYAH_REF[flat + 1].join(':')); };
+  (navFocus && !navFocus.disabled ? navFocus : $('#ovClose')).focus();
+  $('#ovBody').scrollTop = 0;
+  $('[data-ayah]').textContent = TEXT[flat];
+  const status = $('[data-tafsir-status]'), body = $('[data-tafsir-text]');
+  const picker = $('#tafsirEdition'), source = $('[data-tafsir-source]');
+  const preferred = store.get('tafsirEdition', 'kathir');
+  if (Array.from(picker.options).some(option => option.value === preferred)) picker.value = preferred;
+  let revision = 0;
+  async function load(){
+    const request = ++revision;
+    const edition = picker.value;
+    body.replaceChildren();
+    source.textContent = {
+      muyassar: 'الناشر: مجمع الملك فهد لطباعة المصحف الشريف · المصدر: Tanzil.net',
+      mokhtasar: 'الناشر: مركز تفسير للدراسات القرآنية · المصدر: QuranEnc.com · الإصدار 1.0.0'
+    }[edition] || 'مصدر النص: قرطبة';
+    status.textContent = 'جارٍ تحميل التفسير…';
+    const folder = edition === 'kathir' ? '' : edition + '/';
+    try {
+      const res = await fetch('tafsir/' + folder + s + '.json');
+      if (!res.ok) throw new Error('Tafsir HTTP ' + res.status);
+      const entries = await res.json();
+      if (!body.isConnected || revision !== request) return;
+      const matches = entries.filter(([first, last]) => first <= a && last >= a);
+      if (!matches.length) { status.textContent = 'لا يتوفر تفسير لهذه الآية.'; return; }
+      for (const [first, last, text] of matches){
+        if (first !== last){
+          const p = document.createElement('p');
+          const range = document.createElement('b');
+          range.textContent = 'الآيات ' + arNum(first) + '–' + arNum(last);
+          p.append(range); body.append(p);
+        }
+        for (const paragraph of text){
+          const p = document.createElement('p');
+          appendTafsirText(p, paragraph);
+          body.append(p);
+        }
+      }
+      status.textContent = '';
+    } catch (error) {
+      if (!status.isConnected || revision !== request) return;
+      console.warn('Could not load tafsir', edition, ref, error);
+      status.textContent = 'تعذّر تحميل التفسير. تحقّق من اتصالك بالإنترنت وحاول مجددًا.';
+    }
+  }
+  picker.addEventListener('change', () => {
+    store.set('tafsirEdition', picker.value);
+    load();
+  });
+  return load();
+}
+
+const reading = $('#spread');
+const storedAyahs = store.get('ayahHighlights', []);
+const savedAyahs = new Set(Array.isArray(storedAyahs) ? storedAyahs : []);
+const ayahActions = document.createElement('div');
+ayahActions.id = 'ayahActions';
+ayahActions.hidden = true;
+ayahActions.setAttribute('role', 'group');
+ayahActions.setAttribute('aria-label', 'خيارات الآية');
+ayahActions.innerHTML = [
+  ['copy', 'copy', 'نسخ'], ['tafsir', 'index', 'تفسير'],
+  ['save', 'highlight', 'تظليل'], ['bookmark', 'mark', 'علامة']
+].map(([act, icon, label]) => '<button type="button" data-ayah-action="' + act + '">' + mi(icon) + label + '</button>').join('');
+const ayahFeedback = document.createElement('div');
+ayahFeedback.id = 'ayahFeedback';
+ayahFeedback.setAttribute('role', 'status');
+document.body.append(ayahActions, ayahFeedback);
+let selectedAyah = null, feedbackTimer;
+function closeAyahActions(restoreFocus = false){
+  const anchor = selectedAyah;
+  selectedAyah = null;
+  ayahActions.hidden = true;
+  if (anchor) wakeUI();
+  if (restoreFocus && anchor?.isConnected){
+    const focusable = reading.querySelector('[data-r="' + anchor.dataset.r + '"][tabindex]');
+    focusable?.focus({preventScroll:true});
+  }
+}
+function ayahBookmarkPage(word){ return shownPages()[word.closest('#pageL') ? 1 : 0]; }
+function openAyahActions(word, x, y, keyboard = false){
+  bandHide();
+  selectedAyah = word;
+  ayahActions.querySelector('[data-ayah-action="save"]').setAttribute('aria-pressed', String(savedAyahs.has(word.dataset.r)));
+  const bookmark = ayahActions.querySelector('[data-ayah-action="bookmark"]');
+  bookmark.setAttribute('aria-label', 'العلامة المرجعية للصفحة');
+  bookmark.setAttribute('aria-pressed', String(state.bookmarks.has(ayahBookmarkPage(word))));
+  ayahActions.hidden = false;
+  const boxes = Array.from(word.getClientRects());
+  const box = boxes.find(b => x >= b.left && x <= b.right && y >= b.top && y <= b.bottom) || boxes[0];
+  if (!box){ closeAyahActions(); return; }
+  const width = ayahActions.offsetWidth, height = ayahActions.offsetHeight;
+  ayahActions.style.left = Math.max(8, Math.min(innerWidth - width - 8, (box.left + box.right - width) / 2)) + 'px';
+  ayahActions.style.top = (box.top >= height + 16 ? box.top - height - 8 : Math.min(innerHeight - height - 8, box.bottom + 8)) + 'px';
+  wakeUI();
+  if (keyboard) ayahActions.firstElementChild.focus({preventScroll:true});
+}
+function paintSavedAyahs(){
+  reading.querySelectorAll('.ayah-band').forEach(band => band.remove());
+  if (!savedAyahs.size) return;
+  for (const host of reading.querySelectorAll('.ln, .flow:not(:has(.ln))')){
+    const base = host.getBoundingClientRect();
+    const lineHeight = parseFloat(getComputedStyle(host).lineHeight);
+    let run = null;
+    const bands = [];
+    for (const word of host.querySelectorAll('[data-r], .mg')){
+      if (!savedAyahs.has(word.dataset.r)){ run = null; continue; }
+      for (const box of word.getClientRects()){
+        if (!box.width || !box.height) continue;
+        const center = (box.top + box.bottom) / 2;
+        if (run && Math.abs(run.center - center) < lineHeight / 2){
+          run.left = Math.min(run.left, box.left);
+          run.right = Math.max(run.right, box.right);
+        } else {
+          run = {center, left:box.left, right:box.right};
+          bands.push(run);
+        }
+      }
+    }
+    for (const {center, left, right} of bands){
+      const height = host.matches('.ln') ? Math.min(base.height, lineHeight) * .86 : lineHeight * .86;
+      const top = host.matches('.ln') ? (base.height - height) / 2 : center - base.top - height / 2;
+      if (!(height > 0)) continue;
+      const band = document.createElement('i');
+      band.className = 'ayah-band';
+      band.setAttribute('aria-hidden', 'true');
+      Object.assign(band.style, {left:(left - base.left) + 'px', top:top + 'px',
+        width:(right - left) + 'px', height:height + 'px'});
+      host.append(band);
+    }
+  }
+}
+function showSavedAyahs(){
+  const items = AYAH_REF.flatMap(([s, a], i) => savedAyahs.has(s + ':' + a)
+    ? ['<button type="button" class="it" data-flat="' + i + '"><b>' + SURAH_TITLE[s-1] + ' ' + arNum(a) + '</b> ' + TEXT[i] + '</button>'] : []);
+  openOverlay('ayahs', 'الآيات المظللة', items.length ? '<div class="res">' + items.join('') + '</div>'
+    : '<p class="about">لا توجد آيات مظللة.</p>', '✕ للإغلاق');
+  collectItems('.it');
+  ov.items.forEach(el => el.onclick = () => jumpAyah(+el.dataset.flat));
+}
+function ayahNotice(text){
+  clearTimeout(feedbackTimer);
+  ayahFeedback.textContent = text;
+  feedbackTimer = setTimeout(() => { ayahFeedback.textContent = ''; }, 2200);
+}
+function toggleAyahHighlight(ref){
+  const save = !savedAyahs.has(ref);
+  if (save) savedAyahs.add(ref); else savedAyahs.delete(ref);
+  store.set('ayahHighlights', [...savedAyahs]);
+  if (save) reading.querySelectorAll('.hlmark, .hlword').forEach(el => {
+    if (el.classList.contains('hlmark')) el.remove(); else el.classList.remove('hlword');
+  });
+  paintSavedAyahs();
+  ayahNotice(save ? 'تم حفظ الآية في الآيات المظللة' : 'أزيل تظليل الآية');
+  return save;
+}
+ayahActions.addEventListener('click', async e => {
+  e.stopPropagation();
+  const action = e.target.closest('[data-ayah-action]');
+  if (!action || !selectedAyah) return;
+  const ref = selectedAyah.dataset.r;
+  if (action.dataset.ayahAction === 'tafsir') return showTafsir(ref);
+  if (action.dataset.ayahAction === 'save'){
+    action.setAttribute('aria-pressed', String(toggleAyahHighlight(ref)));
+    return;
+  }
+  if (action.dataset.ayahAction === 'bookmark'){
+    const page = ayahBookmarkPage(selectedAyah);
+    toggleBookmark(page);
+    const marked = state.bookmarks.has(page);
+    action.setAttribute('aria-pressed', String(marked));
+    ayahNotice(marked ? 'تم حفظ العلامة المرجعية' : 'أزيلت العلامة المرجعية');
+    return;
+  }
+  const [surah, ayah] = ref.split(':').map(Number);
+  const flat = AYAH_REF.findIndex(([s, a]) => s === surah && a === ayah);
+  const citation = 'سورة ' + SURAH_TITLE[surah-1] + ' · الآية ' + arNum(ayah);
+  const plain = TEXT[flat] + '\n' + citation;
+  try {
+    const clipboard = navigator.clipboard;
+    if (clipboard?.write && typeof ClipboardItem === 'function'){
+      const quote = document.createElement('div');
+      quote.dir = 'rtl';
+      quote.lang = 'ar';
+      const verse = document.createElement('p');
+      verse.style.fontFamily = '"KFGQPC Uthmanic Script HAFS", serif';
+      verse.textContent = TEXT[flat];
+      const source = document.createElement('p');
+      source.textContent = citation;
+      quote.append(verse, source);
+      try {
+        await clipboard.write([new ClipboardItem({
+          'text/html': new Blob([quote.outerHTML], {type:'text/html'}),
+          'text/plain': new Blob([plain], {type:'text/plain'})
+        })]);
+      } catch (error) {
+        console.warn('Rich ayah copy unavailable; trying plain text', error);
+        await clipboard.writeText(plain);
+      }
+    } else await clipboard.writeText(plain);
+    ayahNotice('تم نسخ الآية');
+  } catch (error) {
+    console.warn('Clipboard blocked; offering manual ayah copy', error);
+    openOverlay('about', 'نسخ الآية', '<div class="about"><p id="ayahCopyHint">حدّد النص ثم اختر «نسخ» من قائمة جهازك.</p>' +
+      '<textarea class="ayah-copy-text" dir="rtl" readonly aria-labelledby="ayahCopyHint"></textarea></div>', '✕ للإغلاق');
+    const field = $('.ayah-copy-text');
+    field.value = plain;
+    field.focus();
+    field.select();
+    field.setSelectionRange(0, plain.length);
+  }
+});
+window.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && selectedAyah){
+    e.preventDefault(); e.stopPropagation(); closeAyahActions(true); return;
+  }
+  const word = e.target.closest?.('#spread [data-r]');
+  if (!word || ov.open || (e.key !== 'Enter' && e.key !== ' ')) return;
+  e.preventDefault(); e.stopPropagation(); openAyahActions(word, undefined, undefined, true);
+}, true);
+window.addEventListener('resize', () => closeAyahActions());
+let ayahHold = null, heldAyah = false;
+function cancelAyahHold(){
+  if (ayahHold) clearTimeout(ayahHold.timer);
+  ayahHold = null;
+}
+window.addEventListener('pointerdown', e => {
+  cancelAyahHold();
+  if (!e.isPrimary || e.button !== 0) return;
+  heldAyah = false;
+  const word = e.target.closest?.('#spread [data-r]');
+  if (ov.open || !word) return;
+  const {pointerId, clientX, clientY} = e;
+  ayahHold = {pointerId, clientX, clientY, timer:setTimeout(() => {
+    cancelAyahHold();
+    if (ov.open || !word.isConnected) return;
+    heldAyah = true;
+    drag.on = swipe.on = false;
+    closeAyahActions();
+    toggleAyahHighlight(word.dataset.r);
+  }, 550)};
+}, {passive:true});
+window.addEventListener('pointermove', e => {
+  const h = ayahHold;
+  if (h && h.pointerId === e.pointerId &&
+      Math.max(Math.abs(e.clientX - h.clientX), Math.abs(e.clientY - h.clientY)) > 8) cancelAyahHold();
+}, {passive:true});
+window.addEventListener('pointerup', cancelAyahHold, {passive:true});
+window.addEventListener('pointercancel', cancelAyahHold, {passive:true});
+window.addEventListener('blur', cancelAyahHold);
+reading.addEventListener('scroll', () => { cancelAyahHold(); closeAyahActions(); }, {passive:true});
+reading.addEventListener('contextmenu', e => { if (e.target.closest('[data-r]')) e.preventDefault(); });
+window.addEventListener('click', e => {
+  if (heldAyah && e.detail !== 0){
+    heldAyah = false;
+    e.preventDefault(); e.stopImmediatePropagation(); return;
+  }
+  if (ayahActions.contains(e.target) || ov.open) return;
+  const word = e.target.closest?.('#spread [data-r]');
+  if (word && Date.now() - swipeDoneTs >= 500){
+    e.stopPropagation();
+    openAyahActions(word, e.clientX, e.clientY);
+  } else closeAyahActions();
+}, true);
 let swipeDoneTs = 0;      // the click a drag may still emit is not a second turn
-/* the same swipe with a mouse or a pen: touch is owned by the touch handlers above,
-   so this one only takes what the touch path leaves */
+/* The web uses touch events to keep native scrolling; TV uses pointer drags. */
 const drag = {on:false, x:0, y:0, t:0};
 window.addEventListener('pointerdown', e => {
   drag.on = false;
-  if (e.pointerType === 'touch' || !e.isPrimary || e.button !== 0 || ov.open) return;
+  if (e.pointerType === 'touch') return;
+  if (!e.isPrimary || e.button !== 0 || ov.open) return;
   if (e.target.closest && e.target.closest('header,footer,#ov,#nudge,#bandTip')) return;
   drag.on = true; drag.x = e.clientX; drag.y = e.clientY; drag.t = Date.now();
 }, {passive:true});
 window.addEventListener('pointerup', e => {
-  if (!drag.on || e.pointerType === 'touch') return;
+  if (e.pointerType === 'touch') return;
+  if (!drag.on || !e.isPrimary) return;
   drag.on = false;
   const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
   if (Date.now() - drag.t > 900) return;
@@ -2024,7 +2352,9 @@ setInterval(() => {
     border:1px solid #c8a45c;background:rgba(200,164,92,.18);color:#fff;font-size:13px}
   #nudgeX{flex:0 0 auto;width:28px;height:28px;border:0;border-radius:8px;
     background:transparent;color:#8E99A4;font-size:15px}
-  @media (min-width:1025px), (pointer:fine){ #nudge{display:none !important} }
+  @media (min-width:1025px), (pointer:fine){ #nudge:not(.ios-nudge){display:none !important} }
+  html.ui-hidden #nudge.ios-nudge{opacity:1;pointer-events:auto;transform:none}
+  #nudge.ios-nudge button{min-width:44px;min-height:44px}
   .ios-install ol{display:grid;gap:8px;margin:0 0 16px;padding-inline-start:28px}
   .ios-install li{padding:8px;border:1px solid rgba(200,164,92,.3);border-radius:8px}
   .ios-install li::marker{color:var(--accent);font-weight:700}
@@ -2053,10 +2383,15 @@ setInterval(() => {
   var ios = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
             (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var go = document.getElementById('nudgeGo');
+  if (ios){
+    nudge.classList.add('ios-nudge');
+    document.getElementById('nudgeSub').textContent = 'أضف القارئ إلى شاشتك الرئيسية من قائمة المشاركة.';
+    go.textContent = 'عرض الخطوات';
+  }
   var deferred = null, done = false, shown = false;
   var installed = function(){ return done || standalone; };
-  // the nudge waits for a real one-tap prompt; iOS has none, so it stays quiet there
   var canInstall = function(){ return !installed() && !!deferred; };
+  var canOffer = function(){ return !installed() && (ios || (small.matches && canInstall())); };
   function refreshMenu(){
     if (!ov.open || ov.mode !== 'menu') return;
     const selected = ov.items[ov.sel]?.dataset.act;
@@ -2075,8 +2410,8 @@ setInterval(() => {
   };
 
   function dismissed(){
-    var t = +localStorage.getItem(KEY) || 0;
-    return Date.now() - t < WAIT;
+    try { return Date.now() - (+localStorage.getItem(KEY) || 0) < WAIT; }
+    catch(e){ return false; }
   }
   function hide(remember){
     nudge.classList.remove('on');
@@ -2087,8 +2422,10 @@ setInterval(() => {
     nudge.classList.add('on');
   }
   function offer(){
-    if (shown || !canInstall() || !small.matches || dismissed()) return;
-    setTimeout(function(){ if (!shown && canInstall() && !dismissed()) show(); }, 3500);
+    if (shown || !canOffer() || dismissed()) return;
+    setTimeout(function(){
+      if (!shown && canOffer() && !dismissed() && !document.querySelector('#upd.on')) show();
+    }, 3500);
   }
   addEventListener('beforeinstallprompt', function(e){
     e.preventDefault();
@@ -2096,7 +2433,17 @@ setInterval(() => {
     refreshMenu();
     if (!shown && canInstall() && small.matches && !dismissed()) show();
   });
-  addEventListener('appinstalled', function(){ done = true; hide(false); refreshMenu(); });
+  addEventListener('appinstalled', function(){
+    if (installed()) return;
+    done = true;
+    hide(false);
+    refreshMenu();
+    if (/Android/i.test(navigator.userAgent)){
+      openOverlay('about', 'تم تثبيت التطبيق',
+        '<div class="about"><p>افتح تطبيق <b>القرآن الكريم</b> من الشاشة الرئيسية أو من قائمة تطبيقات جهازك.</p></div>',
+        '✕ للإغلاق');
+    }
+  });
   window.qtvInstall = function(){
     if (installed()) return;
     var prompt = deferred;

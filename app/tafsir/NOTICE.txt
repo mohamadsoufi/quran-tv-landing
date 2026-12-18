@@ -1,0 +1,42 @@
+Tafsir Ibn Kathir, Al-Baghawi and Al-Tabari — Arabic editions digitized by Qortoba.
+Source: https://github.com/qortoba/tafsirs/tree/ded5ca9d77a98f8930081a25cfabcff9cf3f1d8d/content
+Converted from XHTML to plain-text paragraphs grouped by verse range.
+
+MIT License
+
+Copyright (c) 2020 Qortoba
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+Al-Tafsir Al-Muyassar — King Fahd Glorious Quran Printing Complex.
+Source: Tanzil.net, ar.muyassar, last updated January 7, 2011.
+Downloaded from https://tanzil.net/trans/ar.muyassar and repackaged without changing the commentary.
+For non-commercial use only; Tanzil terms: https://tanzil.net/trans/
+This uses one Tanzil text, not the Tanzil translation catalogue. The Complex’s independent
+redistribution permission for this edition has not been verified.
+
+Al-Mukhtasar — Tafsir Center for Qur’anic Studies.
+Source: QuranEnc.com, arabic_mokhtasar version 1.0.0 (February 15, 2017).
+Repackaged from the QuranEnc SQLite export without changing its verse commentary.
+Terms: https://quranenc.com/en/home#terms — preserve the text and credits, send corrections to
+QuranEnc, keep up with its latest edition, and do not show inappropriate ads.
+Before release, check https://quranenc.com/api/v1/translations/updates?key=arabic_mokhtasar
+and confirm public redistribution with the rights holder; mokhtasr.com’s own terms cover
+personal non-commercial reuse of material from its site/app only.
