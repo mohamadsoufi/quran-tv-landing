@@ -108,13 +108,13 @@
   }
   .ico{width:15px;height:15px;flex:0 0 auto}
   #bMinus .ico,#bPlus .ico{width:20px;height:20px}
-  html:not(.single) #bPlus,html:not(.single) #bMinus,html:not(.single) #sizePill{display:none}
+  html:not(.single) #bPlus,html:not(.single) #bMinus{display:none}
   html.single #bView .dv{display:none}     /* one panel drawn = one page shown */
   #bTheme .moon{display:none}
   html.night #bTheme .sun{display:none}
   html.night #bTheme .moon{display:block}
   #bMark{transition:background .15s,border-color .15s,color .15s}
-  #bMark.on .ico,#bmMark .ico{fill:currentColor}
+  #bMark.on .ico,button.headmark[aria-pressed="true"] .ico{fill:currentColor}
   .pill .ico{width:13px;height:13px;margin-inline-end:4px;vertical-align:-2px}
   footer button{font-family:inherit;font-size:15px;line-height:1;height:34px;padding:0 13px;min-width:64px;gap:6px;
     border-radius:8px;border:1px solid #26333f;background:rgba(255,255,255,.055);color:#d7e2ec;
@@ -156,6 +156,14 @@
   .pill{display:inline-flex;align-items:center;gap:6px;padding:3px 11px;border-radius:999px;
         background:rgba(255,255,255,.06);font-size:clamp(12px, calc(var(--fs) * .4), 22px);
         white-space:nowrap}
+  /* the page bookmark sits in the header on every build, next to the juz pill:
+     a page belongs to the book, not to the ayah that happened to be tapped */
+  button.headmark{border:1px solid transparent;color:inherit;font-family:inherit;line-height:1;
+    cursor:pointer;-webkit-tap-highlight-color:transparent}
+  button.headmark:hover{background:rgba(200,164,92,.22);border-color:var(--accent)}
+  button.headmark:focus-visible,button.headmark[aria-pressed="true"]{background:rgba(200,164,92,.28);
+    border-color:var(--accent);color:#fff;outline:none}
+  button.headmark[aria-pressed="true"] .ico{fill:currentColor}
   .mark{color:var(--accent)}
 
   main{flex:1 1 auto;display:flex;gap:0;min-height:0;padding:6px var(--side,0px);direction:rtl;justify-content:center}
@@ -408,7 +416,10 @@
   #ayahActions button:hover,#ayahActions button[aria-pressed="true"]{background:#ffffff20}
   #ayahActions button:focus-visible,#spread [data-r]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   #ayahActions .mi{width:18px;height:18px;color:var(--accent)}
-  #ayahActions .dismiss{border-inline-start:1px solid #ffffff30;color:#c9d5df}
+  #ayahActions .dismiss .mi{width:24px;height:24px;margin-inline:auto}
+  #ayahActions .dismiss{border:1px solid var(--accent);background:rgba(200,164,92,.08);
+    color:#fff;text-align:center}
+  #ayahActions .dismiss:hover,#ayahActions .dismiss:focus-visible{background:rgba(200,164,92,.2)}
   #ov[data-mode="ayahs"] .it{appearance:none;width:100%;display:block;text-align:start;
     color:inherit;font-family:inherit;min-height:44px;cursor:pointer}
   #ov[data-mode="ayahs"] .it:not(.sel){background:rgba(255,255,255,.055)}
@@ -506,10 +517,13 @@
       font-size:15px;line-height:1.3;text-align:center;white-space:normal;
       display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
     header .mid .cnt{display:none}
-    header #sizePill{display:none !important}
     header .right{display:flex;align-items:center;gap:4px}
-    header :is(#bmMark,#juzNo){font-size:12px;line-height:16px;padding:3px 9px}
-    header #bmMark .ico{margin-inline-end:0}
+    header :is(#headMark,#juzNo){font-size:12px;line-height:1;height:32px;padding:0 10px}
+    /* the header has no room for the word beside the bookmark on a phone */
+    header #headMark span{display:none}
+    /* the icon takes the middle of the pill, with no space kept for the hidden label */
+    header #headMark{width:40px;padding:0;justify-content:center;gap:0}
+    header #headMark .ico{margin-inline-end:0}
     /* single page: lead with the surah name at the top-right of the screen */
     html.single header .mid{text-align:start}
     footer{padding:0 10px}
@@ -627,7 +641,7 @@
 <link rel="icon" href="icons/icon-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v79">
+<meta name="qtv-build" content="qtv-v81">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -662,8 +676,10 @@ if ('serviceWorker' in navigator) addEventListener('load', function(){
   </div>
   <button type="button" class="mid" id="title" title="فهرس السور" aria-label="فتح فهرس السور">القرآن الكريم</button>
   <div class="right">
-    <span class="pill" id="bmMark" style="display:none"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><span>محفوظة</span></span>
-    <span class="pill" id="sizePill">حجم ١٠٠٪</span>
+    <button type="button" class="pill headmark" id="headMark" aria-pressed="false"
+            aria-label="علامة مرجعية لهذه الصفحة" title="علامة مرجعية لهذه الصفحة">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><span>علامة</span>
+    </button>
     <span class="pill" id="juzNo">الجزء ١</span>
   </div>
 </header>
@@ -1139,12 +1155,15 @@ let phoneHighlight = null;
 const phoneScroll = () => document.documentElement.classList.contains('phone-scroll');
 function fitPhonePaper(pages){
   const spread = $('#spread');
-  const tabletSpread = !isSingle() && matchMedia('(min-width:600px) and (orientation:portrait)').matches;
   const landscape = isSingle() && phoneLandscape();
   const lineCount = LINES[pages[0] - 1].length;
-  let row = isSingle() ? spread.clientHeight * .98 / lineCount : spread.clientHeight / 3;
+  // Both pages are stacked in the scroll view, so each one fills the screen the way a
+  // single page does: every printed line takes its share instead of three rows
+  // stretching over the whole panel with the type lost inside them.
+  const rowsPerPage = Math.max(lineCount, isSingle() ? 0 : LINES[pages[1] - 1]?.length || 0);
   // Leave room for the folio (up to 11px plus 14px of padding).
-  if (tabletSpread) row = (spread.clientHeight - 25) / Math.max(lineCount, LINES[pages[1] - 1]?.length || 0);
+  let row = (spread.clientHeight - 25) / rowsPerPage;
+  if (isSingle()) row = spread.clientHeight * .98 / lineCount;
   spread.style.removeProperty('--phone-column');
   // Measure the printed glyphs without justification, then fit the longest line.
   const probe = 32;
@@ -1298,10 +1317,11 @@ function updateChrome(){
   $('#juzNo').textContent = juzat.length === 2 ?
     'الجزءان ' + arNum(juzat[0]) + ' و' + arNum(juzat[1]) : 'الجزء ' + arNum(juzat[0]);
   const marked = state.bookmarks.has(anchorPage());
-  $('#bmMark').style.display = marked ? '' : 'none';
+  const headMark = $('#headMark');
+  headMark.setAttribute('aria-pressed', String(marked));
+  headMark.setAttribute('aria-label', (marked ? 'إزالة العلامة المرجعية من' : 'علامة مرجعية على') +
+    ' الصفحة ' + arNum(anchorPage()));
   const ref = state.fRef || state.f2;
-  const pct = ref ? Math.round(state.fsPx / ref * 100) : Math.round(curZoom() * 100);
-  $('#sizePill').textContent = 'حجم ' + arNum(pct) + '٪';
   // A+ / A− stop being buttons once the page can't take more (or less) text
   const z = curZoom();
   const zMax = Math.max(1, state.f2cap && ref ? state.f2cap / ref : 1.65);
@@ -2087,6 +2107,7 @@ let idleSrc = 'boot';
 const webMouseIdle = () => window.QTV_WEB === true && idleSrc === 'mouse' &&
   matchMedia('(pointer:fine)').matches;
 let uiTimer = null;
+let chromePointer = false;
 function wakeUI(src){
   if ((src === 'mouse' || src === 'touch') && isPhone()) return;
   if (src) idleSrc = src;
@@ -2097,6 +2118,7 @@ function wakeUI(src){
 function sleepUI(){
   if (selectedAyah) return;
   if (ov.open){ uiTimer = setTimeout(sleepUI, 1500); return; }
+  if (chromePointer){ uiTimer = setTimeout(sleepUI, 1500); return; }
   const a = document.activeElement;
   if (a && a.tagName === 'BUTTON'){
     if (!webMouseIdle()){ uiTimer = setTimeout(sleepUI, 1500); return; }  // the bar is in use: keep it
@@ -2121,6 +2143,11 @@ function setChromeHidden(hidden){
 // the remote sends a key AND a pointer jump for every arrow press: a real mouse
 // wakes the chrome, but walking the page with left/right must leave it hidden
 let lastKeyTs = 0, lastPageKeyTs = 0;
+function isChromeTarget(target){
+  let selector = 'header, footer';
+  selector += ', #ayahActions';
+  return !!target.closest?.(selector);
+}
 window.addEventListener('mousedown', () => wakeUI('mouse'), {passive:true});
 window.addEventListener('wheel', () => wakeUI('mouse'), {passive:true});
 window.addEventListener('touchstart', () => wakeUI('touch'), {passive:true});
@@ -2134,6 +2161,17 @@ window.addEventListener('keydown', e => {
 // a TV remote can report pointer moves while it sits still, so only a real move wakes the chrome
 let lastPt = null;
 window.addEventListener('mousemove', e => {
+  const overChrome = isChromeTarget(e.target);
+  if (overChrome){
+    chromePointer = true;
+    clearTimeout(uiTimer);
+    setChromeHidden(false);
+    return;
+  }
+  if (chromePointer){
+    chromePointer = false;
+    wakeUI('mouse');
+  }
   const pt = [e.clientX | 0, e.clientY | 0];
   const dx = lastPt ? Math.abs(pt[0] - lastPt[0]) : 0;
   const dy = lastPt ? Math.abs(pt[1] - lastPt[1]) : 0;
@@ -2314,6 +2352,7 @@ $('#title').onclick = () => showIndex();
 $('#bSearch').onclick = () => showSearch();
 $('#bGoto').onclick = () => showGoto();
 $('#bMark').onclick = () => toggleBookmark();
+$('#headMark').onclick = () => toggleBookmark();
 $('#bList').onclick = () => showMarks();
 $('#bMinus').onclick = () => changeFont(-1);
 $('#bPlus').onclick = () => changeFont(1);
@@ -2468,9 +2507,10 @@ ayahActions.setAttribute('role', 'group');
 ayahActions.setAttribute('aria-label', 'خيارات الآية');
 ayahActions.innerHTML = [
   ['copy', 'copy', 'نسخ'], ['tafsir', 'index', 'تفسير'], ['listen', 'listen', 'استماع'],
-  ['save', 'highlight', 'تظليل'], ['bookmark', 'mark', 'علامة'], ['close', 'close', 'إغلاق']
+  ['save', 'highlight', 'تظليل'], ['close', 'close', 'إغلاق']
 ].map(([act, icon, label]) => '<button type="button" class="' + (act === 'close' ? 'dismiss' : '') +
-  '" data-ayah-action="' + act + '" aria-label="' + label + '">' + mi(icon) + label + '</button>').join('');
+  '" data-ayah-action="' + act + '" aria-label="' + label + '">' + mi(icon) +
+  (act === 'close' ? '' : label) + '</button>').join('');
 document.body.append(ayahActions);
 let selectedAyah = null;
 function closeAyahActions(restoreFocus = false){
@@ -2483,7 +2523,6 @@ function closeAyahActions(restoreFocus = false){
     focusable?.focus({preventScroll:true});
   }
 }
-function ayahBookmarkPage(word){ return shownPages()[word.closest('#pageL') ? 1 : 0]; }
 function openAyahActions(word, x, y, keyboard = false){
   if (selectedAyah === word && !ayahActions.hidden){
     closeAyahActions(keyboard);
@@ -2492,9 +2531,6 @@ function openAyahActions(word, x, y, keyboard = false){
   bandHide();
   selectedAyah = word;
   ayahActions.querySelector('[data-ayah-action="save"]').setAttribute('aria-pressed', String(savedAyahs.has(word.dataset.r)));
-  const bookmark = ayahActions.querySelector('[data-ayah-action="bookmark"]');
-  bookmark.setAttribute('aria-label', 'العلامة المرجعية للصفحة');
-  bookmark.setAttribute('aria-pressed', String(state.bookmarks.has(ayahBookmarkPage(word))));
   ayahActions.hidden = false;
   const boxes = Array.from(word.getClientRects());
   const box = boxes.find(b => x >= b.left && x <= b.right && y >= b.top && y <= b.bottom) || boxes[0];
@@ -2570,6 +2606,7 @@ ayahActions.addEventListener('click', async e => {
   if (!action || !selectedAyah) return;
   if (action.dataset.ayahAction === 'close'){
     closeAyahActions(true);
+    hideChrome();
     return;
   }
   const ref = selectedAyah.dataset.r;
@@ -2577,14 +2614,6 @@ ayahActions.addEventListener('click', async e => {
   if (action.dataset.ayahAction === 'tafsir') return showTafsir(ref);
   if (action.dataset.ayahAction === 'save'){
     action.setAttribute('aria-pressed', String(toggleAyahHighlight(ref)));
-    return;
-  }
-  if (action.dataset.ayahAction === 'bookmark'){
-    const page = ayahBookmarkPage(selectedAyah);
-    toggleBookmark(page);
-    const marked = state.bookmarks.has(page);
-    action.setAttribute('aria-pressed', String(marked));
-    ayahNotice(marked ? 'تم حفظ العلامة المرجعية' : 'أزيلت العلامة المرجعية');
     return;
   }
   const [surah, ayah] = ref.split(':').map(Number);
