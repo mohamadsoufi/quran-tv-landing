@@ -1,0 +1,51 @@
+Translation packs — QuranEnc.com
+
+Each translation is republished unaltered from QuranEnc.com; the
+publisher and the version are recorded in translations/index.json.
+Terms: https://quranenc.com/en/home#terms
+  - no change to the text; credit the publisher and QuranEnc.com
+  - quote the version; report corrections to QuranEnc
+  - keep up with the latest edition; no inappropriate advertising
+Corrections go to QuranEnc (quranenc.com); then rerun
+build-translations.py to pick up the new version.
+
+الإنجليزية — English · Noor International Center · version 1.1.2
+  https://quranenc.com/en/browse/english_saheeh
+الفرنسية — Français · Rachid Maach · version 1.0.3
+  https://quranenc.com/en/browse/french_rashid
+الألمانية — Deutsch · Bubenheim & Elias · version 1.1.5
+  https://quranenc.com/en/browse/german_bubenheim
+التركية — Türkçe · مركز رواد الترجمة · version 1.0.4
+  https://quranenc.com/en/browse/turkish_rwwad
+الإندونيسية — Bahasa Indonesia · وزارة الشؤون الدينية الإندونيسية · version 1.0.1
+  https://quranenc.com/en/browse/indonesian_affairs
+الأردية — اردو · محمد إبراهيم جناغرهي · version 1.1.3
+  https://quranenc.com/en/browse/urdu_junagarhi
+الإسبانية — Español · محمد عيسى غارسيا · version 1.0.2
+  https://quranenc.com/en/browse/spanish_garcia
+البنغالية — বাংলা · مركز رواد الترجمة · version 1.1.4
+  https://quranenc.com/en/browse/bengali_rwwad
+
+Word-by-word meanings
+
+الإنجليزية — Quran.com word data (English, Urdu, Indonesian, Turkish).
+  Source: https://quran.com
+
+الأردية — Quran.com word data (English, Urdu, Indonesian, Turkish).
+  Source: https://quran.com
+
+الإندونيسية — Quran.com word data (English, Urdu, Indonesian, Turkish).
+  Source: https://quran.com
+
+التركية — Quran.com word data (English, Urdu, Indonesian, Turkish).
+  Source: https://quran.com
+
+العربية — دار النفائس · بشار أحمد سليمان يونس
+  Word-by-Word Meanings of the Holy Quran's Vocabulary,
+  prepared by Bashir Ahmad Sulaiman Yunus, published by Dar Alnafais.
+  Licence: CC BY-NC-ND — credited here, text unchanged, no
+  advertising in the app. Package: word-by-word-quran-meanings v1.0.0
+  Source: https://cms.itqan.dev/gallery
+  Local supplemental gloss for لو ما (15:7): based on Tafsir al-Tabari,
+  https://quran.com/15:7/tafsirs/ar-tafsir-al-tabari
+

@@ -1,19 +1,25 @@
 /* Web copy only: the reader opens and reads offline for whatever it has read.
    The shell is precached; each QCF face is kept the first time a page that needs
    it is drawn, so precaching all 48 faces (~36 MB) is not forced on anyone.
-   Bump CACHE whenever index.html or data.js changes. */
- const CACHE = 'qtv-v83';
+   Translation packs get their own cache, so a new build never wipes a pack the
+   reader downloaded. Bump CACHE whenever index.html or data.js changes. */
+ const CACHE = 'qtv-v112';
+const PACKS = 'qtv-packs-v1';
 const ROOT = new URL('./', self.location).pathname;
 const PAGE = new URL('./index.html', self.location).href;
-const SHELL = ['./index.html', './data.js', './recitation.js?v=75', './NOTICE.txt', './manifest.json',
-               './icons/icon-192.png', './icons/icon-512.png']
+const CATALOGUE = new URL('./translations/index.json', self.location).pathname;
+const SHELL = ['./index.html', './data.js', './recitation.js?v=76', './NOTICE.txt', './manifest.json',
+               './translations/index.json', './icons/icon-192.png', './icons/icon-512.png']
   .map(u => new URL(u, self.location).href);
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE)
+    .then(c => c.addAll(SHELL.map(url => new Request(url, {cache: 'reload'}))))
+    .then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
+  // the pack cache does not start with qtv-v, so a new build keeps every download
   e.waitUntil(caches.keys()
     .then(keys => Promise.all(keys.filter(k => k.startsWith('qtv-v') && k !== CACHE).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
@@ -46,9 +52,11 @@ async function page(req) {
   }
 }
 
-/* faces, data, icons: cache-first, filled on first use */
+/* faces, data, icons and the downloaded packs: cache-first, filled on first use */
 async function kept(req) {
-  const c = await caches.open(CACHE);
+  const url = new URL(req.url);
+  const pack = url.pathname !== CATALOGUE && /\/(translations|words)\//.test(url.pathname);
+  const c = await caches.open(pack ? PACKS : CACHE);
   const hit = await c.match(req, { ignoreVary: true });
   if (hit) return hit;
   const res = await fetch(req);

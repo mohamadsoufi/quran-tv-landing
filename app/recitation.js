@@ -64,20 +64,20 @@ const {openRecitation, selectPassage} = (() => {
   function controls(next, message){
     mode = next;
     const playing = mode === 'playing';
-    const target = scope === 'all' ? 'السورة كاملة' : first.value === last.value ?
-      'الآية ' + arNum(first.value) : 'الآيات من ' + arNum(first.value) + ' إلى ' + arNum(last.value);
-    const label = playing ? 'إيقاف مؤقت' : mode === 'paused' ? 'متابعة' :
-      mode === 'loading' ? 'جارٍ التحميل…' : 'تشغيل ' + target;
+    const target = scope === 'all' ? t('السورة كاملة') : first.value === last.value ?
+      ayahLabel(first.value) : t('الآيات ') + uiNum(first.value) + ' – ' + uiNum(last.value);
+    const label = playing ? t('إيقاف مؤقت') : mode === 'paused' ? t('متابعة') :
+      mode === 'loading' ? t('جارٍ التحميل…') : t('تشغيل') + ' ' + target;
     play.innerHTML = mi(playing ? 'pause' : 'play') + '<span>' + label + '</span>';
     play.setAttribute('aria-label', label);
     play.disabled = mode === 'loading';
     stop.disabled = mode === 'idle';
-    status.textContent = message || (track?.offline ? 'السورة محفوظة على الجهاز' : 'تشغيل عبر الإنترنت · MP3Quran');
-    $('#trackVoice').textContent = reciter.selectedOptions[0].text + (count === 1 ? '' : ' · ×' + (count ? arNum(count) : '∞'));
+    status.textContent = t(message) || (track?.offline ? t('السورة محفوظة على الجهاز') : t('تشغيل عبر الإنترنت · MP3Quran'));
+    $('#trackVoice').textContent = reciter.selectedOptions[0].text + (count === 1 ? '' : ' · ×' + (count ? uiNum(count) : '∞'));
     const rb = $('#reciterBtn'); if (rb) rb.textContent = reciter.selectedOptions[0].text;
     if (mode === 'idle' && surah && panel.classList.contains('compact')){
-      $('#trackName').textContent = SURAH_TITLE[surah-1] + ' · ' + (scope === 'all' ? 'كاملة' :
-        arNum(first.value) + (first.value === last.value ? '' : ' إلى ' + arNum(last.value)));
+      $('#trackName').textContent = surahName(surah) + ' · ' + (scope === 'all' ? t('السورة كاملة') :
+        uiNum(first.value) + (first.value === last.value ? '' : ' – ' + uiNum(last.value)));
     }
   }
   function chooseScope(value, end){
@@ -130,7 +130,7 @@ const {openRecitation, selectPassage} = (() => {
     if (current === ayah) return;
     current = ayah;
     recitingRef = ayah ? surah + ':' + ayah : null;
-    $('#trackName').textContent = SURAH_TITLE[surah-1] + (ayah ? ' · ' + arNum(ayah) : '');
+    $('#trackName').textContent = surahName(surah) + (ayah ? ' · ' + uiNum(ayah) : '');
     if (ayah){
       const page = ayahPage(SURAH_FIRST[surah-1] + ayah - 1);
       if (!shownPages().includes(page)) goPage(page);
@@ -160,8 +160,8 @@ const {openRecitation, selectPassage} = (() => {
   function downloadState(){
     const busy = downloading.has(track.url);
     download.disabled = busy || !window.caches;
-    download.innerHTML = busy ? 'جارٍ التحميل…' : track.offline ? mi('remove') + 'حذف التنزيل' : mi('install') + 'تحميل السورة';
-    download.title = busy ? 'جارٍ التحميل' : track.offline ? 'حذف السورة من الجهاز' : 'تحميل السورة للاستماع دون إنترنت';
+    download.innerHTML = busy ? t('جارٍ التحميل…') : track.offline ? mi('remove') + t('حذف التنزيل') : mi('install') + t('تحميل السورة');
+    download.title = busy ? t('جارٍ التحميل…') : track.offline ? t('حذف السورة من الجهاز') : t('تحميل السورة للاستماع دون إنترنت');
     download.setAttribute('aria-label', download.title);
   }
   async function selectTrack(){
@@ -305,7 +305,7 @@ const {openRecitation, selectPassage} = (() => {
     else if (mode === 'paused'){ layout(true); resume(); }
     else start();
   };
-  stop.innerHTML = mi('stop') + 'إيقاف';
+  stop.innerHTML = mi('stop') + t('إيقاف');
   stop.onclick = () => reset();
   $('#miniClose').onclick = () => dismiss();
   first.onchange = () => {
@@ -374,15 +374,15 @@ const {openRecitation, selectPassage} = (() => {
       panel.classList.add('selecting');
     }
     if (s !== anchor.s){
-      ayahNotice('اختر آية من سورة ' + SURAH_TITLE[anchor.s-1]);
+      ayahNotice(t('اختر آية من سورة ') + surahName(anchor.s));
       return;
     }
     startAyah = Math.min(anchor.a,a);
     endAyah = Math.max(anchor.a,a);
     selectedRefs.clear();
     for (let i=startAyah; i<=endAyah; i++) selectedRefs.add(s + ':' + i);
-    $('#selectionLabel').textContent = SURAH_TITLE[s-1] + ' · ' + arNum(startAyah) +
-      (startAyah === endAyah ? '' : ' إلى ' + arNum(endAyah));
+    $('#selectionLabel').textContent = surahName(s) + ' · ' + uiNum(startAyah) +
+      (startAyah === endAyah ? '' : ' – ' + uiNum(endAyah));
     layout(true);
   }
   function clearSelection(){
@@ -405,8 +405,8 @@ const {openRecitation, selectPassage} = (() => {
     const [s,a] = ref.split(':').map(Number);
     surah = s;
     selected = a;
-    $('#playerTitle').textContent = 'سورة ' + SURAH_TITLE[s-1];
-    $('#trackName').textContent = SURAH_TITLE[s-1];
+    $('#playerTitle').textContent = surahLabel(s);
+    $('#trackName').textContent = surahName(s);
     first.innerHTML = last.innerHTML = Array.from({length:SURAH_COUNT[s-1]}, (_,i) =>
       '<option value="' + (i+1) + '">' + arNum(i+1) + '</option>').join('');
     if (!track || track.surah !== s) selectTrack();
@@ -425,5 +425,17 @@ const {openRecitation, selectPassage} = (() => {
     }
     play.focus({preventScroll:true});
   }
+  // the interface language changed under the open player: re-read every label
+  document.addEventListener('qtv-lang', () => {
+    controls(mode);
+    if (track) downloadState();
+    if (surah) $('#playerTitle').textContent = surahLabel(surah);
+    if (surah) $('#trackName').textContent = surahName(surah) + (current ? ' · ' + uiNum(current) : '');
+    if (anchor && startAyah){
+      $('#selectionLabel').textContent = surahName(anchor.s) + ' · ' + uiNum(startAyah) +
+        (startAyah === endAyah ? '' : ' – ' + uiNum(endAyah));
+    }
+    trNode(panel);
+  });
   return {openRecitation, selectPassage};
 })();

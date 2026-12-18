@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>/* the interface language is remembered: set it before the first paint */
+try { var qtvLang = localStorage.getItem('qtv.lang');
+  if (qtvLang === 'en' || qtvLang === 'tr'){ document.documentElement.lang = qtvLang; document.documentElement.dir = 'ltr'; }
+} catch (e){}</script>
 <title>القرآن الكريم</title>
 <style>
   @font-face{
@@ -230,7 +234,7 @@
     html:not(.single) .page{max-width:90cqh}
   }
   html.single .pgbody{display:block;line-height:2.15}
-  .flow{position:relative;display:block;min-width:0;direction:rtl}
+  .flow{position:relative;display:block;min-width:0;direction:rtl;font-family:'Mushaf',serif}
   .flow>span{position:relative;z-index:1}
   /* the printed page: fixed lines from the Madina mushaf, never re-wrapped. Each line
      is justified to the column width; the last line of a page and the surah/basmala
@@ -281,6 +285,110 @@
      color:var(--accent);font-family:'Mushaf',serif;
      font-size:.8em;line-height:1;vertical-align:middle;white-space:nowrap}
 
+  /* the study view: the reflowed page, the translation under every ayah and the
+     words of an ayah tappable for their meaning. The printed pages keep their
+     exact layout: this view replaces them only while it is on */
+  html.study #pageL{display:none}
+  /* the study column follows the screen: a readable measure on a laptop, a wider one
+     on a big display, and always centred — the single-page band margin used to push
+     it against the left edge of a wide window */
+  html.study #pageR,html.study.single #pageR{margin-inline:auto;
+    max-width:min(100%,clamp(54rem,62vw,84rem))}
+  html.study .pgbody{display:block;overflow:auto;overscroll-behavior:contain;
+    line-height:1.95;text-align:justify;text-align-last:auto;
+    padding:12px clamp(14px,4vw,44px) 88px}
+  html.study .flow{padding-bottom:16px}
+  .study-note{margin:0 0 18px;padding:9px 13px;border-radius:9px;background:rgba(200,164,92,.12);
+    color:#c9a45c;font:14px/1.6 -apple-system,system-ui,sans-serif;text-align:start}
+  .study-note.err{background:rgba(200,92,92,.14);color:#e0a0a0}
+  /* the way out of the study view: a chip that names the mode it will close, so the
+     active state is always visible and one tap returns to the plain reader */
+  #studyControls{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:8px;
+    padding:calc(var(--reader-header-height, 48px) + 8px) clamp(12px,2vw,24px) 0}
+  #studyControls[hidden]{display:none}
+  #studyControls button{display:inline-flex;align-items:center;
+    gap:6px;max-width:min(72vw,330px);min-height:38px;padding:0 6px 0 13px;border-radius:999px;
+    border:1px solid rgba(200,164,92,.5);background:rgba(20,26,33,.86);color:#f4efe4;
+    font:13px/1.2 -apple-system,system-ui,sans-serif;cursor:pointer;
+    box-shadow:0 6px 18px #0005;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+    -webkit-tap-highlight-color:transparent;transition:background .15s,border-color .15s}
+  #studyControls button[hidden]{display:none}
+  #studyControls #studyLanguage{padding-inline:12px}
+  #studyExit .lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #studyExit .x{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
+    width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.08);font-size:13px}
+  #studyControls button:hover,#studyControls button:focus-visible{border-color:var(--accent);background:rgba(200,164,92,.26);outline:none}
+  #studyControls button:focus-visible{box-shadow:0 0 0 2px rgba(200,164,92,.5),0 6px 18px #0005}
+  @media (max-width:820px),(max-height:520px),(pointer:coarse){
+    #studyControls button{min-height:44px;padding:0 7px 0 14px;font-size:14px}
+    #studyExit .x{width:30px;height:30px}
+  }
+  html.study .v{position:relative}
+  .tr{display:block;margin:.05em 0 .95em;padding-inline-start:.2em;font-family:-apple-system,system-ui,sans-serif;
+      font-size:90%;line-height:1.6;color:#71818e;
+      text-align:start;unicode-bidi:isolate;direction:ltr;font-weight:400}
+  html.night .tr{color:#93a5b4}
+  .tr .fn{color:var(--accent);cursor:help;margin:0 .1em;font-size:.85em}
+  html[dir] .tr[lang="ur"],.tr[lang="fa"],.tr[lang="ps"]{direction:rtl}
+  .w{cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:5px;
+     transition:background .15s ease}
+  .w:hover{background:rgba(200,164,92,.14)}
+  [data-w].on{background:rgba(200,164,92,.45);box-shadow:inset 0 -2px var(--accent);border-radius:5px}
+  /* Only the language button intercepts taps; the rest of the card passes them to the page. */
+  #wordCard{position:fixed;z-index:19;width:min(330px,86vw);max-height:min(66vh,460px);overflow:auto;
+    overscroll-behavior:contain;pointer-events:none;padding:12px 15px 13px;border-radius:13px;
+    background:#141a21;color:#f4efe4;border:1px solid var(--accent);box-shadow:0 12px 30px #0007;
+    direction:rtl;font-family:-apple-system,system-ui,sans-serif}
+  #wordCard[hidden]{display:none}
+  /* the language control floats beside the card, never inside it: the card itself
+     lets every tap reach the words it covers */
+  #wordLangChip{position:fixed;z-index:19;display:none;min-height:40px;padding:0 12px;
+    border:1px solid var(--accent);border-radius:20px;background:#141a21;color:var(--accent);
+    font:13px/1 -apple-system,system-ui,sans-serif;cursor:pointer}
+  #wordLangChip.on{display:block}
+  #wordLangChip:hover{background:rgba(200,164,92,.16)}
+  #wordLangChip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  #wordLangChip::after{content:'';display:inline-block;margin-inline-start:7px;
+    width:5px;height:5px;border:solid currentColor;border-width:0 1px 1px 0;transform:translateY(-2px) rotate(45deg)}
+  #wordCard .ar{display:block;font-family:'Mushaf',serif;font-size:clamp(24px,4vw,32px);
+    line-height:1.6;color:var(--accent)}
+  #wordCard .ro{display:block;font-size:13px;color:#9fb0c0;direction:ltr;text-align:start}
+  #wordCard .gl{display:block;margin-top:7px;font-size:18px;line-height:1.45;direction:ltr;text-align:start}
+  #wordCard .gl[dir="rtl"]{text-align:start}
+  #wordCard .rf{display:block;margin-top:8px;font-size:11px;color:#7f93a5}
+  #wordCard .no{display:block;margin-top:7px;font-size:13px;color:#c9a45c}
+  /* the whole ayah, shown when the tapped word has no meaning of its own yet */
+  .wlist{display:flex;flex-direction:column;gap:2px}
+  .wrow{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;padding:9px 12px;border-radius:9px;
+    background:rgba(255,255,255,.04)}
+  .wrow.on{background:rgba(200,164,92,.16);box-shadow:inset 2px 0 0 var(--accent)}
+  .wrow.on .ar{color:#ffd98a}
+  .wrow .ar{font-family:'Mushaf',serif;font-size:22px;color:var(--accent);white-space:nowrap}
+  .wrow .mn{font-size:15px;line-height:1.5;direction:ltr;text-align:start;align-self:center}
+  .wrow .mn small{display:block;font-size:11px;color:#7f93a5}
+  #ov[data-mode="ayah-words"] .panel{width:min(720px,94vw)}
+  /* the picker: one row per language, with its publisher, size and pack state */
+  .trnote{margin:0 0 12px;font-size:14px;line-height:1.7;color:#9fb0c0}
+  .trlist{display:flex;flex-direction:column;gap:7px}
+  .trp{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;
+    padding:11px 14px;border-radius:10px;border:2px solid transparent;cursor:pointer;
+    background:rgba(255,255,255,.045)}
+  .trp.sel{border-color:var(--accent);background:rgba(200,164,92,.16)}
+  .trp.cur{box-shadow:inset 0 0 0 1.5px rgba(200,164,92,.55)}
+  .trp.cur.sel{box-shadow:none}
+  #ov[data-mode="translations"] .panel{width:min(780px,94vw)}
+  #ov[data-mode="word-langs"] .panel{width:min(700px,94vw)}
+  .trp:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+  .trp .t1{font-size:18px;line-height:1.4}
+  .trp .t1 small{font-size:.72em;color:#8fa0ae;margin-inline-start:8px}
+  .trp .t2{grid-column:1;font-size:12px;color:#7f93a5}
+  .trp .st{grid-column:1;font-size:12px;color:var(--accent)}
+  .trp .dl{grid-column:2;grid-row:1 / span 3;align-self:center;min-height:36px;padding:0 12px;
+    border-radius:9px;border:1px solid #3a4b5a;background:rgba(255,255,255,.06);
+    color:#d7e2ec;font:inherit;font-size:13px;cursor:pointer}
+  .trp .dl:hover,.trp .dl:focus{background:rgba(200,164,92,.24);border-color:var(--accent);color:#fff}
+  .trp .dl[disabled]{opacity:.5;cursor:default}
+  .trnote.err{color:#e0a0a0}
 
   /* overlays */
   #ov{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.70);display:none;z-index:20;
@@ -494,6 +602,29 @@
   .res .del:hover,.res .del:focus{background:rgba(200,80,80,.35);border-color:#c05050;color:#fff}
   .res .it.sel{border-color:var(--accent);background:rgba(200,164,92,.16)}
   .res .it .r{font-family:-apple-system,system-ui,sans-serif;font-size:12px;color:var(--accent);margin-inline-end:8px}
+  .searchContent{max-width:60rem;margin-inline:auto}
+  #resWrap{margin-top:16px}
+  #resWrap .it{width:100%;min-height:48px;padding:8px 12px;background:transparent;color:inherit;text-align:start;
+    font-size:clamp(22px, 2vw, 30px);line-height:1.85;cursor:pointer;overflow-wrap:anywhere;
+    flex-direction:column;align-items:flex-start;gap:4px}
+  #resWrap .ref{font:clamp(14px, 1.2vw, 18px)/1.4 system-ui;color:#b8c7d3}
+  #resWrap .ref .r{font-size:inherit;color:inherit;margin-inline-end:0}
+  #resWrap .it.sel,#resWrap .it:focus-visible{background-color:rgba(200,164,92,.12)}
+  #resWrap mark{background:#e4c77f;color:#21180a;border-radius:4px}
+  #resWrap section + section{margin-top:24px}
+  #resWrap .secHead,#resWrap .secHead h3{margin:0}
+  #resWrap .secToggle{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;
+    padding:8px 12px;text-align:start;color:#e6edf3;background:#17232d;border:1px solid #3a4b5a;
+    border-radius:8px;font:700 clamp(18px, 1.5vw, 24px)/1.4 system-ui;cursor:pointer}
+  #resWrap .secToggle.sel,#resWrap .secToggle:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+  #resWrap .secChevron{flex:none;line-height:0;transform:rotate(90deg)}
+  #resWrap .secToggle[aria-expanded=true] .secChevron{transform:none}
+  #resWrap .secLabel{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 12px}
+  #resWrap .secMeta,#resWrap .suraHead{color:#b8c7d3;font:500 clamp(14px, 1.2vw, 18px)/1.5 system-ui}
+  #resWrap .sura{padding-top:12px}
+  #resWrap .sura + .sura{margin-top:8px;border-top:1px solid #2b3a47}
+  #resWrap .suraHead{padding-inline:12px}
+  #resWrap .suraName{color:#e6edf3;font-weight:700}
   .empty{padding:26px;text-align:center;color:#7f93a5;font-size:16px}
 
   input[type=text],input[type=number]{width:100%;font-size:24px;padding:12px 16px;border-radius:10px;
@@ -613,6 +744,16 @@
     html:not(.single):not(.phone-scroll) #spread .page{margin:0;border:1px solid var(--frame);border-radius:4px;
       background:linear-gradient(180deg,var(--page),var(--page2))}
   }
+  /* English and Turkish read left to right: the chrome follows the interface
+     language while the mushaf keeps its Arabic page and its own direction */
+  html:not([lang="ar"]) body{font-family:-apple-system,system-ui,'Segoe UI',sans-serif}
+  html:not([lang="ar"]) header,html:not([lang="ar"]) footer,
+  html:not([lang="ar"]) #ov,html:not([lang="ar"]) #player{direction:ltr}
+  html:not([lang="ar"]) .grid .it .nm{font-family:inherit;font-size:15px}
+  #ov[data-mode="lang"] .panel{width:min(560px,88vw)}
+  #ov[data-mode="lang"] .it{appearance:none;width:100%;color:inherit;background:rgba(255,255,255,.055);
+    font-family:inherit;cursor:pointer;min-height:56px;font-size:22px;border:2px solid transparent}
+  #ov[data-mode="lang"] .it[aria-pressed="true"]{border-color:var(--accent);background:rgba(200,164,92,.16)}
 </style>
 <!-- the web copy only: flag + cookieless visit counts -->
 <script>window.QTV_WEB = true;</script>
@@ -640,7 +781,7 @@
 <link rel="icon" href="icons/icon-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v83">
+<meta name="qtv-build" content="qtv-v112">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -893,7 +1034,402 @@ if ('serviceWorker' in navigator) addEventListener('load', function(){
 'use strict';
 const $ = s => document.querySelector(s);
 const AR = '٠١٢٣٤٥٦٧٨٩';
-const arNum = n => String(n).replace(/\d/g, d => AR[+d]);
+
+/* ---------- interface languages ----------
+   Arabic is the source and the default: a string without a translation stays
+   Arabic instead of turning into an empty label. Only the interface is listed
+   here — the mushaf, the surah titles and the tafsir are never translated.
+   Each row is [Arabic, English, Turkish]; lookups accept any of the three, so
+   switching back to Arabic restores the original wording. */
+const UI_LOCALES = [['ar', 'العربية'], ['en', 'English'], ['tr', 'Türkçe']];
+const UI_ROWS = [
+['القرآن الكريم', 'The Holy Qur’an', 'Kur’ân-ı Kerîm'],
+['فهرس السور', 'Surah index', 'Sûre dizini'],
+['فتح فهرس السور', 'Open the surah index', 'Sûre dizinini aç'],
+['علامة', 'Bookmark', 'İşaret'],
+['محفوظة', 'Saved', 'Kayıtlı'],
+['علامة مرجعية لهذه الصفحة', 'Bookmark this page', 'Bu sayfayı işaretle'],
+['إزالة العلامة المرجعية من الصفحة ', 'Remove the bookmark from page ', 'İşareti kaldır: sayfa '],
+['علامة مرجعية على الصفحة ', 'Bookmark page ', 'İşaretle: sayfa '],
+['صفحة ', 'Page ', 'Sayfa '],
+['الجزء ', 'Juz ', 'Cüz '],
+['الجزءان ', 'Juz ', 'Cüz '],
+[' و', '–', '–'],
+['التنقل', 'Navigation', 'Gezinme'],
+['الفهرس والبحث', 'Index and search', 'Dizin ve arama'],
+['الفهرس — السور', 'Index — surahs', 'Dizin — sûreler'],
+['الفهرس', 'Index', 'Dizin'],
+['انتقال إلى صفحة', 'Go to a page', 'Sayfaya git'],
+['بحث عن كلمة', 'Search a word', 'Kelime ara'],
+['العرض', 'Display', 'Görünüm'],
+['عرض صفحتين', 'Two pages', 'İki sayfa'],
+['الوضع الليلي', 'Night mode', 'Gece modu'],
+['الخط العريض', 'Bold text', 'Kalın yazı'],
+['رقم الصفحة', 'Page number', 'Sayfa numarası'],
+['مؤشر الصفحات', 'Page edges', 'Sayfa kenarları'],
+['الترجمة ومعاني الكلمات', 'Translation and word meanings', 'Çeviri ve kelime anlamları'],
+['القراءة مع الترجمة', 'Read with translation', 'Çeviriyle oku'],
+['لغة الترجمة', 'Translation language', 'Çeviri dili'],
+['بدون', 'None', 'Yok'],
+['العلامات', 'Bookmarks', 'İşaretler'],
+['العلامة المرجعية', 'Bookmark', 'İşaret'],
+['موجودة', 'Present', 'Var'],
+['إضافة', 'Add', 'Ekle'],
+['أو', 'or', 'veya'],
+['المشاركة', 'Share', 'Paylaş'],
+['إضافة إلى الشاشة الرئيسية', 'Add to Home Screen', 'Ana ekrana ekle'],
+['فتح كتطبيق ويب', 'Open as a web app', 'Web uygulaması olarak aç'],
+['العلامات المرجعية', 'Bookmarks', 'İşaretler'],
+['الآيات المظللة', 'Highlighted ayahs', 'İşaretli âyetler'],
+['المزيد', 'More', 'Diğer'],
+['تحديث التطبيق', 'Update the app', 'Uygulamayı güncelle'],
+['تثبيت التطبيق', 'Install the app', 'Uygulamayı yükle'],
+['تحميل', 'Download', 'İndir'],
+['معلومات وحقوق الاستخدام', 'About and credits', 'Hakkında ve lisanslar'],
+['اللغة', 'Language', 'Dil'],
+['▲▼ تنقل', '▲▼ navigate', '▲▼ gezin'],
+['◀▶▲▼ تنقل', '◀▶▲▼ navigate', '◀▶▲▼ gezin'],
+['OK اختيار', 'OK select', 'OK seç'],
+['OK انتقال', 'OK open', 'OK git'],
+['رجوع إغلاق', 'back closes', 'geri kapatır'],
+['رجوع خروج', 'back exits', 'geri çıkar'],
+['رجوع للآيات', 'back to the ayahs', 'geri: âyetler'],
+['رجوع للتفسير', 'back to the tafsir', 'geri: tefsir'],
+['رجوع للآية', 'back to the ayah', 'geri: âyet'],
+['◀▶ تفضيل', '◀▶ favourite', '◀▶ favori'],
+['▲▼ تمرير', '▲▼ scroll', '▲▼ kaydır'],
+['◀▶ أدوات', '◀▶ tools', '◀▶ araçlar'],
+['✕ حذف', '✕ delete', '✕ sil'],
+['اكتب الرقم ثم OK', 'type the number, then OK', 'numarayı yaz, sonra OK'],
+['اكتب بالريموت', 'type with the remote', 'kumandayla yaz'],
+['▲▼ بعد البحث', '▲▼ after searching', '▲▼ aramadan sonra'],
+['اختر لغة', 'pick a language', 'bir dil seç'],
+['اختر', 'Choose', 'Seç'],
+['٣٠ د', '30m', '30 dk'],
+['١ س', '1h', '1 sa'],
+['٢ س', '2h', '2 sa'],
+['لغة التطبيق', 'App language', 'Uygulama dili'],
+['الإعدادات', 'Settings', 'Ayarlar'],
+['القائمة', 'Menu', 'Menü'],
+['تفسير', 'Tafsir', 'Tefsir'],
+['ترتيل', 'Recitation', 'Tilâvet'],
+['بحث', 'Search', 'Ara'],
+['صفحة', 'Page', 'Sayfa'],
+['عرض', 'View', 'Görünüm'],
+['عرض صفحة واحدة أو صفحتين', 'One page or two', 'Tek veya çift sayfa'],
+['تكبير الخط', 'Larger text', 'Yazıyı büyüt'],
+['تصغير الخط', 'Smaller text', 'Yazıyı küçült'],
+['تكبير العرض إلى ثلاثة أسطر', 'Show three lines', 'Üç satır göster'],
+['تصغير العرض لرؤية الصفحتين', 'Show both pages', 'İki sayfayı göster'],
+['الوضع الليلي / النهاري', 'Night / day mode', 'Gece / gündüz modu'],
+['اختر لغة · ✕ للإغلاق', 'Pick a language · ✕ to close', 'Bir dil seçin · ✕ kapatır'],
+['✕ للإغلاق', '✕ to close', '✕ kapatmak için'],
+['انتقال', 'Go', 'Git'],
+['لا توجد علامات بعد — اضغط «علامة» على أي صفحة', 'No bookmarks yet — press “Bookmark” on any page', 'Henüz işaret yok — bir sayfada «İşaret»e basın'],
+['حذف العلامة', 'Remove the bookmark', 'İşareti kaldır'],
+['بحث في القرآن', 'Search the Qur’an', 'Kur’ân’da ara'],
+['اكتب كلمة (مثال: الرحمن)', 'Type a word (e.g. Ar-Rahman)', 'Bir kelime yazın (örn. Rahmân)'],
+['اكتب حرفين على الأقل', 'Type at least two letters', 'En az iki harf yazın'],
+['لا نتائج', 'No results', 'Sonuç yok'],
+['كلمات ذات صلة', 'Related words', 'İlgili kelimeler'],
+['تطابق تام', 'Exact match', 'Tam eşleşme'],
+['تطابق جزئي', 'Partial match', 'Kısmi eşleşme'],
+['من الجذر نفسه', 'Same root', 'Aynı kökten'],
+['نتائج البحث', 'Search results', 'Arama sonuçları'],
+['عدد النتائج في ', 'Results in ', 'Sonuçlar: '],
+['عدد النتائج: ', 'Results: ', 'Sonuç sayısı: '],
+['معاني', 'Meanings', 'Anlamlar'],
+['اختر آية', 'Choose an ayah', 'Âyet seçin'],
+['استماع', 'Listen', 'Dinle'],
+['تظليل', 'Highlight', 'İşaretle'],
+['نسخ', 'Copy', 'Kopyala'],
+['إغلاق', 'Close', 'Kapat'],
+['اختر التفسير', 'Choose the tafsir', 'Tefsir seçin'],
+['اختر التفسير: ', 'Choose the tafsir: ', 'Tefsir seçin: '],
+['ابن كثير', 'Ibn Kathir', 'İbn Kesîr'],
+['البغوي', 'Al-Baghawi', 'el-Bagavî'],
+['الطبري', 'At-Tabari', 'et-Taberî'],
+['الميسّر', 'Al-Muyassar', 'el-Müyesser'],
+['المختصر', 'Al-Mukhtasar', 'el-Muhtasar'],
+['مصدر النص: قرطبة', 'Text source: Qurtuba', 'Metin kaynağı: Kurtuba'],
+['الناشر: مجمع الملك فهد لطباعة المصحف الشريف · المصدر: Tanzil.net', 'Publisher: King Fahd Complex · Source: Tanzil.net', 'Yayıncı: Kral Fehd Mushaf Basım Kompleksi · Kaynak: Tanzil.net'],
+['الناشر: مركز تفسير للدراسات القرآنية · المصدر: QuranEnc.com · الإصدار 1.0.0', 'Publisher: Tafsir Center for Quranic Studies · Source: QuranEnc.com · Version 1.0.0', 'Yayıncı: Tefsir Kur’ân Araştırmaları Merkezi · Kaynak: QuranEnc.com · Sürüm 1.0.0'],
+['جارٍ تحميل التفسير…', 'Loading the tafsir…', 'Tefsir yükleniyor…'],
+['لا يتوفر تفسير لهذه الآية.', 'No tafsir is available for this ayah.', 'Bu âyet için tefsir yok.'],
+['الآيات ', 'Ayahs ', 'Âyetler '],
+['تعذّر تحميل التفسير. تحقّق من اتصالك بالإنترنت وحاول مجددًا.', 'The tafsir could not be loaded. Check your connection and try again.', 'Tefsir yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.'],
+['تعذّر فتح التفسير المحفوظ على الجهاز.', 'The tafsir saved on the device could not be opened.', 'Cihazda kayıtlı tefsir açılamadı.'],
+['تغيير التفسير: ', 'Change the tafsir: ', 'Tefsiri değiştir: '],
+['تغيير كتاب التفسير', 'Change the tafsir book', 'Tefsir kitabını değiştir'],
+['الآية السابقة', 'Previous ayah', 'Önceki âyet'],
+['الآية التالية', 'Next ayah', 'Sonraki âyet'],
+['أدوات التفسير', 'Tafsir tools', 'Tefsir araçları'],
+['تلاوة القرآن', 'Qur’an recitation', 'Kur’ân tilâveti'],
+['اضغط على آخر آية لتحديد المقطع', 'Tap the last ayah to set the passage', 'Bölümü belirlemek için son âyete dokunun'],
+['إلغاء التحديد', 'Cancel the selection', 'Seçimi iptal et'],
+['إغلاق المشغل', 'Close the player', 'Oynatıcıyı kapat'],
+['القارئ', 'Reciter', 'Okuyucu'],
+['اختيار القارئ', 'Choose the reciter', 'Okuyucu seç'],
+['تفضيل', 'Favourite', 'Favori'],
+['ما تريد سماعه', 'What to listen to', 'Ne dinlemek istersiniz'],
+['الآية المحددة', 'This ayah', 'Bu âyet'],
+['عدة آيات', 'A range of ayahs', 'Bir âyet aralığı'],
+['السورة كاملة', 'The whole surah', 'Sûrenin tamamı'],
+['من آية', 'From ayah', 'Başlangıç âyeti'],
+['إلى آية', 'To ayah', 'Bitiş âyeti'],
+['عدد مرات التلاوة', 'Repetitions', 'Tekrar sayısı'],
+['التكرار', 'Repeat', 'Tekrar'],
+['مرة واحدة', 'Once', 'Bir kez'],
+['مرتان', 'Twice', 'İki kez'],
+['ثلاث مرات', 'Three times', 'Üç kez'],
+['تكرار مستمر', 'Repeat endlessly', 'Sürekli tekrar'],
+['مؤقت النوم', 'Sleep timer', 'Uyku zamanlayıcı'],
+['بدون مؤقت', 'No timer', 'Zamanlayıcısız'],
+['٣٠ دقيقة', '30 minutes', '30 dakika'],
+['ساعة واحدة', 'One hour', 'Bir saat'],
+['ساعتان', 'Two hours', 'İki saat'],
+['سرعة التلاوة', 'Recitation speed', 'Tilâvet hızı'],
+['السرعة', 'Speed', 'Hız'],
+['السرعة العادية', 'Normal speed', 'Normal hız'],
+['سرعة ١٫٢٥', 'Speed 1.25', 'Hız 1.25'],
+['سرعة ١٫٥', 'Speed 1.5', 'Hız 1.5'],
+['السرعة المضاعفة', 'Double speed', 'Çift hız'],
+['١', '1', '1'],
+['٢', '2', '2'],
+['٣', '3', '3'],
+['١٫٢٥', '1.25', '1.25'],
+['١٫٥', '1.5', '1.5'],
+['خيارات التلاوة', 'Recitation options', 'Tilâvet seçenekleri'],
+['إيقاف', 'Stop', 'Durdur'],
+['تشغيل', 'Play', 'Oynat'],
+['إيقاف مؤقت', 'Pause', 'Duraklat'],
+['متابعة', 'Resume', 'Devam et'],
+['جارٍ التحميل…', 'Loading…', 'Yükleniyor…'],
+['جارٍ التشغيل…', 'Starting…', 'Başlatılıyor…'],
+['من الجهاز', 'From the device', 'Cihazdan'],
+['عبر الإنترنت', 'Online', 'Çevrimiçi'],
+['اضغط للمتابعة', 'Tap to resume', 'Devam etmek için dokunun'],
+['متوقف مؤقتًا', 'Paused', 'Duraklatıldı'],
+['السورة محفوظة على الجهاز', 'This surah is saved on the device', 'Bu sûre cihazda kayıtlı'],
+['تشغيل عبر الإنترنت · MP3Quran', 'Online · MP3Quran', 'Çevrimiçi · MP3Quran'],
+['انتهى مؤقت النوم', 'The sleep timer finished', 'Uyku zamanlayıcısı bitti'],
+['اكتملت التلاوة', 'The recitation finished', 'Tilâvet tamamlandı'],
+['تعذّر التشغيل', 'Playback failed', 'Oynatılamadı'],
+['تعذّر تشغيل التلاوة. تحقق من الاتصال وحاول مجددًا.', 'The recitation could not play. Check your connection and try again.', 'Tilâvet oynatılamadı. Bağlantınızı kontrol edip yeniden deneyin.'],
+['اختر آية من سورة ', 'Choose an ayah from surah ', 'Şu sûreden bir âyet seçin: '],
+['حذف التنزيل', 'Delete the download', 'İndirmeyi sil'],
+['تحميل السورة', 'Download the surah', 'Sûreyi indir'],
+['حذف السورة من الجهاز', 'Delete the surah from the device', 'Sûreyi cihazdan sil'],
+['تحميل السورة للاستماع دون إنترنت', 'Download the surah to listen offline', 'Çevrimdışı dinlemek için sûreyi indir'],
+['حُذفت التلاوة من الجهاز', 'The recitation was deleted from the device', 'Tilâvet cihazdan silindi'],
+['حُفظت التلاوة للاستماع دون إنترنت', 'The recitation was saved for offline listening', 'Tilâvet çevrimdışı dinlemek için kaydedildi'],
+['تعذّر تحديث التنزيل. تحقق من الاتصال والمساحة المتاحة.', 'The download could not be updated. Check the connection and the free space.', 'İndirme güncellenemedi. Bağlantıyı ve boş alanı kontrol edin.'],
+['الترجمة', 'Translation', 'Çeviri'],
+['آية', 'verses', 'âyet'],
+['جارٍ تحميل القائمة…', 'Loading the list…', 'Liste yükleniyor…'],
+['تعذّر تحميل قائمة اللغات — تحقّق من الاتصال.', 'The language list could not be loaded — check the connection.', 'Dil listesi yüklenemedi — bağlantıyı kontrol edin.'],
+['جارٍ تحميل قائمة الترجمات…', 'Loading the translation list…', 'Çeviri listesi yükleniyor…'],
+['تعذّر تحميل الترجمة — تحقّق من الاتصال أو نزّل الحزمة من القائمة.', 'The translation could not be loaded — check the connection or download the pack from the list.', 'Çeviri yüklenemedi — bağlantıyı kontrol edin veya paketi listeden indirin.'],
+['جارٍ تحميل الترجمة…', 'Loading the translation…', 'Çeviri yükleniyor…'],
+['تغيير لغة الترجمة', 'Change the translation language', 'Çeviri dilini değiştir'],
+['الترجمة · ', 'Translation · ', 'Çeviri · '],
+['معنى الكلمة', 'Word meaning', 'Kelime anlamı'],
+['تغيير لغة معاني الكلمات: ', 'Change the word-meaning language: ', 'Kelime anlamı dilini değiştir: '],
+['لغة معاني الكلمات', 'Word-meaning language', 'Kelime anlamı dili'],
+['تعذّر تحميل معاني الكلمات — تحقّق من الاتصال.', 'The word meanings could not be loaded — check the connection.', 'Kelime anlamları yüklenemedi — bağlantıyı kontrol edin.'],
+['جارٍ تحميل المعاني…', 'Loading the meanings…', 'Anlamlar yükleniyor…'],
+['لا تتوفر معاني كلمات هذه الآية بعد — وهذه كلماتها.', 'The word meanings of this ayah are not available yet — these are its words.', 'Bu âyetin kelime anlamları henüz yok — kelimeleri bunlar.'],
+['لا يوجد معنى محفوظ لهذه الكلمة بعد — وهذه معاني كلمات الآية.', 'No meaning is saved for this word yet — these are the meanings of the ayah’s words.', 'Bu kelime için kayıtlı anlam yok — bunlar âyetin kelime anlamları.'],
+['معاني الكلمات · ', 'Word meanings · ', 'Kelime anlamları · '],
+['معاني الكلمات: ', 'Word meanings: ', 'Kelime anlamları: '],
+['بدون ترجمة', 'No translation', 'Çeviri yok'],
+['النص العربي وحده', 'The Arabic text alone', 'Yalnızca Arapça metin'],
+['منزّلة على الجهاز', 'Downloaded to this device', 'Cihaza indirildi'],
+['تُحفَظ عند قراءتها', 'Saved as you read it', 'Okundukça kaydedilir'],
+['حذف', 'Delete', 'Sil'],
+['تنزيل', 'Download', 'İndir'],
+['الإصدار ', 'Version ', 'Sürüm '],
+['تظهر الترجمة تحت كل آية في عرض الصفحة الواحدة. «تنزيل» يحفظ سور اللغة كلها على الجهاز لتُقرأ دون اتصال. لغة معاني الكلمات تُختار من القائمة: الترجمة ومعاني الكلمات ← لغة معاني الكلمات.', 'The translation appears under every ayah in the one-page view. «Download» keeps all the surahs of a language on the device to read offline. The word-meaning language is chosen from the menu: Translation and word meanings → Word-meaning language.', 'Çeviri, tek sayfa görünümünde her âyetin altında görünür. «İndir», o dilin bütün sûrelerini çevrimdışı okumak için cihaza kaydeder. Kelime anlamı dili menüden seçilir: Çeviri ve kelime anlamları → Kelime anlamı dili.'],
+['تتبع اللغة المختارة للترجمة', 'Follows the chosen translation language', 'Seçilen çeviri dilini izler'],
+['تُعرض معاني الكلمات بهذه اللغة عند الضغط على كلمة. العربية تشرح الكلمة بالعربية، وبقية اللغات تترجمها.', 'A tapped word shows its meaning in this language. Arabic explains the word in Arabic; the other languages translate it.', 'Dokunulan kelime anlamını bu dilde gösterir. Arapça kelimeyi Arapça açıklar; diğer diller çevirir.'],
+['العربية', 'Arabic', 'Arapça'],
+['الإنجليزية', 'English', 'İngilizce'],
+['الأردية', 'Urdu', 'Urduca'],
+['الإندونيسية', 'Indonesian', 'Endonezce'],
+['التركية', 'Turkish', 'Türkçe'],
+['الفرنسية', 'French', 'Fransızca'],
+['الألمانية', 'German', 'Almanca'],
+['الإسبانية', 'Spanish', 'İspanyolca'],
+['البنغالية', 'Bengali', 'Bengalce'],
+['جارٍ التنزيل…', 'Downloading…', 'İndiriliyor…'],
+['جارٍ التنزيل · ', 'Downloading · ', 'İndiriliyor · '],
+['التنزيل غير مدعوم في هذا المتصفح', 'Downloading is not supported in this browser', 'Bu tarayıcı indirmeyi desteklemiyor'],
+['تعذّر التنزيل — أعد المحاولة', 'The download failed — try again', 'İndirme başarısız — yeniden deneyin'],
+['جارٍ الحذف…', 'Deleting…', 'Siliniyor…'],
+['حُذفت الحزمة من الجهاز', 'The pack was deleted from the device', 'Paket cihazdan silindi'],
+['تم تنزيل الترجمة للاستخدام دون اتصال', 'The translation was downloaded for offline use', 'Çeviri çevrimdışı kullanım için indirildi'],
+['الترجمة: ', 'Translation: ', 'Çeviri: '],
+['م.ب', 'MB', 'MB'],
+['ك.ب', 'KB', 'KB'],
+['خيارات الآية', 'Ayah actions', 'Âyet işlemleri'],
+['لا توجد آيات مظللة.', 'No ayahs are highlighted.', 'İşaretli âyet yok.'],
+['تم حفظ الآية في الآيات المظللة', 'The ayah was saved to the highlighted ayahs', 'Âyet işaretli âyetlere kaydedildi'],
+['أزيل تظليل الآية', 'The ayah’s highlight was removed', 'Âyetin işareti kaldırıldı'],
+['تم نسخ الآية', 'The ayah was copied', 'Âyet kopyalandı'],
+['نسخ الآية', 'Copy the ayah', 'Âyeti kopyala'],
+['حدّد النص ثم اختر «نسخ» من قائمة جهازك.', 'Select the text, then choose «Copy» from your device’s menu.', 'Metni seçin, sonra cihaz menüsünden «Kopyala»yı seçin.'],
+['نص القرآن:', 'Qur’an text:', 'Kur’ân metni:'],
+['خط المصحف:', 'Mushaf font:', 'Mushaf yazı tipi:'],
+['ترقيم الصفحات:', 'Page numbering:', 'Sayfa numaralandırma:'],
+['التفسير:', 'Tafsir:', 'Tefsir:'],
+['الترتيل:', 'Recitation:', 'Tilâvet:'],
+['الترجمة:', 'Translation:', 'Çeviri:'],
+['معاني الكلمات:', 'Word meanings:', 'Kelime anlamları:'],
+['«مصحف المدينة النبوية للنشر الحاسوبي» 3.16 — © مجمع الملك فهد لطباعة المصحف الشريف، المدينة المنورة', '«Madinah Mushaf for Computer Publishing» 3.16 — © King Fahd Glorious Qur’an Printing Complex, Madinah', '«Medine Mushafı Bilgisayar Yayını» 3.16 — © Kral Fehd Kur’ân-ı Kerîm Basım Kompleksi, Medine'],
+['KFGQPC Uthmanic Script HAFS (v09) — مجمع الملك فهد لطباعة المصحف الشريف.', 'KFGQPC Uthmanic Script HAFS (v09) — King Fahd Glorious Qur’an Printing Complex.', 'KFGQPC Osmanî Hattı HAFS (v09) — Kral Fehd Kur’ân-ı Kerîm Basım Kompleksi.'],
+['604 صفحات على ترتيب مصحف المدينة النبوية.', '604 pages in the order of the Madinah mushaf.', 'Medine mushafı sırasına göre 604 sayfa.'],
+['ابن كثير، البغوي، والطبري، من نسخ قرطبة الرقمية (© 2020 قرطبة، رخصة MIT). متاح دون إنترنت.', 'Ibn Kathir, Al-Baghawi and At-Tabari, from the Qurtuba digital editions (© 2020 Qurtuba, MIT licence). Available offline.', 'İbn Kesîr, el-Bagavî ve et-Taberî, Kurtuba dijital baskılarından (© 2020 Kurtuba, MIT lisansı). Çevrimdışı kullanılabilir.'],
+['التسجيلات الصوتية وتوقيت الآيات من ', 'The recordings and the ayah timings come from ', 'Ses kayıtları ve âyet zamanlamaları şuradan: '],
+['. يتطلب تشغيل التسجيلات غير المحفوظة اتصالًا بالإنترنت.', '. Playing a recording that is not saved needs a connection.', '. Kaydedilmemiş bir kaydı oynatmak bağlantı gerektirir.'],
+['قراءة المصحف متاحة دون إنترنت. بلا إعلانات، ولا يتطلب حسابًا.', 'The mushaf reads offline. No ads, no account.', 'Mushaf çevrimdışı okunur. Reklam yok, hesap gerekmez.'],
+['التطبيق يعمل دون إنترنت، بلا إعلانات، بلا حساب، ولا يجمع أي بيانات.', 'The app works offline, with no ads, no account and no data collection.', 'Uygulama çevrimdışı çalışır; reklam yok, hesap yok, veri toplanmaz.'],
+['نسخة الويب هذه تحصي الزيارات عدًّا مجهولًا: بلا ملفات تعريف ارتباط، بلا عناوين IP، وبلا تعريف بالزائر — ', 'This web copy counts visits anonymously: no cookies, no IP addresses and no identification of the reader — ', 'Bu web sürümü ziyaretleri anonim sayar: çerez yok, IP adresi yok, okuyucu kimliği yok — '],
+['سياسة الخصوصية', 'Privacy policy', 'Gizlilik politikası'],
+['حزم من QuranEnc.com تُعاد كما هي، مع اسم الناشر وإصدارها؛ التفاصيل في ', 'Packs from QuranEnc.com, republished unaltered with the publisher and the version; the details are in ', 'QuranEnc.com paketleri, yayıncı ve sürüm bilgisiyle değiştirilmeden yayımlanır; ayrıntılar: '],
+['من بيانات الكلمة بكلمة في Quran.com (Quran Foundation) — ', 'From the word-by-word data on Quran.com (Quran Foundation) — ', 'Quran.com (Quran Foundation) kelime kelime verilerinden — '],
+['إصدار الصفحة: ', 'Page build: ', 'Sayfa sürümü: '],
+['آخر بحث: ', 'Last search: ', 'Son arama: '],
+[' كلمة · ', ' words · ', ' kelime · '],
+[' شريط', ' bands', ' şerit'],
+['نسخة جديدة من التطبيق جاهزة', 'A new version of the app is ready', 'Uygulamanın yeni sürümü hazır'],
+['تحديث', 'Update', 'Güncelle'],
+['ثبّت القرآن على جهازك', 'Install the Qur’an on your device', 'Kur’ân’ı cihazınıza yükleyin'],
+['يفتح كتطبيق مستقل، ويقرأ دون إنترنت لما حملته.', 'Opens as its own app and reads offline whatever it has loaded.', 'Kendi uygulaması olarak açılır ve yüklediklerini çevrimdışı okur.'],
+['تثبيت', 'Install', 'Yükle'],
+['أضف القارئ إلى شاشتك الرئيسية من قائمة المشاركة.', 'Add the reader to your home screen from the Share menu.', 'Okuyucuyu Paylaş menüsünden ana ekranınıza ekleyin.'],
+['عرض الخطوات', 'Show the steps', 'Adımları göster'],
+['تم تثبيت التطبيق', 'The app was installed', 'Uygulama yüklendi'],
+['افتح تطبيق', 'Open the app', 'Uygulamayı açın'],
+['من الشاشة الرئيسية أو من قائمة تطبيقات جهازك.', 'from the home screen or from your device’s app list.', 'ana ekrandan veya cihazınızın uygulama listesinden.'],
+['يمكنك تثبيت القارئ من', 'You can install the reader from', 'Okuyucuyu şuradan yükleyebilirsiniz:'],
+['على الآيفون والآيباد، دون App Store.', 'on the iPhone and iPad, without the App Store.', 'iPhone ve iPad’de, App Store olmadan.'],
+['اضغط زر', 'Press the', 'Şu düğmeye basın:'],
+['في المتصفح نفسه: في', 'in the browser itself: in', 'tarayıcının kendisinde: '],
+['تجده في شريط الأدوات أو قائمة الصفحة، وفي', 'it sits in the toolbar or the page menu, and in', 'araç çubuğunda veya sayfa menüsünde; ayrıca'],
+['بجوار شريط العنوان.', 'next to the address bar.', 'adres çubuğunun yanında.'],
+['مرّر في قائمة المشاركة واختر', 'Scroll the Share menu and choose', 'Paylaş menüsünü kaydırıp şunu seçin:'],
+['فعّل', 'Turn on', 'Aç:'],
+['إن ظهر، ثم اضغط', 'if it appears, then press', 'görünürse, sonra basın:'],
+['وافتح أيقونة «القرآن الكريم» من شاشتك الرئيسية.', 'and open the «Qur’an» icon from your home screen.', 've «Kur’ân» simgesini ana ekranınızdan açın.'],
+['لا يظهر الخيار في Chrome؟ افتح الصفحة نفسها في Safari وجرّب من هناك.', 'No option in Chrome? Open the same page in Safari and try there.', 'Chrome’da seçenek yok mu? Aynı sayfayı Safari’de açıp oradan deneyin.'],
+['من قائمة المتصفح ⋮ اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».', 'From the browser menu ⋮ choose «Install app» or «Add to Home screen».', 'Tarayıcı menüsünden ⋮ «Uygulamayı yükle» veya «Ana ekrana ekle»yi seçin.'],
+['بعد التثبيت يفتح كتطبيق مستقل، ويقرأ دون إنترنت لما حملته.', 'Once installed it opens as its own app and reads offline whatever it has loaded.', 'Yüklendikten sonra kendi uygulaması olarak açılır ve yüklediklerini çevrimdışı okur.'],
+];
+/* the web's own wording for the same overlays: a finger or a keyboard, not the remote */
+const UI_ROWS_WEB = [
+['اختر بندًا بالضغط عليه', 'Tap a row to open it', 'Bir satıra dokunun'],
+['اضغط على السورة للانتقال إليها', 'Tap a surah to open it', 'Sûreye dokunarak gidin'],
+['اكتب رقم الصفحة ثم اضغط «انتقال»', 'Type the page number, then press “Go”', 'Sayfa numarasını yazıp «Git»e basın'],
+['اضغط على العلامة للانتقال · ✕ للحذف', 'Tap a bookmark to open it · ✕ deletes', 'İşarete dokunarak gidin · ✕ siler'],
+['اكتب كلمة ثم Enter · اضغط على النتيجة للانتقال', 'Type a word, press Enter · tap a result', 'Kelime yazıp Enter’a basın · sonuca dokunun'],
+['اضغط على القارئ لاختياره · على القلب لتفضيله', 'Tap a reciter to choose it · the heart favourites it', 'Seçmek için okuyucuya, favorilemek için kalbe dokunun'],
+];
+const UI_LOOKUP = new Map();
+for (const row of UI_ROWS.concat(UI_ROWS_WEB)){
+  for (const form of row) if (form && !UI_LOOKUP.has(form)) UI_LOOKUP.set(form, row);
+}
+let uiLang = 'ar';
+try {
+  const savedLang = localStorage.getItem('qtv.lang');
+  if (savedLang === 'en' || savedLang === 'tr') uiLang = savedLang;
+} catch (e){}
+function t(text){
+  if (!text) return text;
+  let row = UI_LOOKUP.get(text);
+  if (!row) row = UI_LOOKUP.get(text.trim());
+  if (!row) return text;
+  const wanted = uiLang === 'en' ? row[1] : uiLang === 'tr' ? row[2] : row[0];
+  return wanted || row[0];
+}
+// the interface's digits follow its language; the mushaf keeps the print's own
+function uiNum(n){
+  return uiLang === 'ar' ? String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[+d]) : String(n);
+}
+function padNum(n){ return (n < 10 ? '0' : '') + uiNum(n); }
+function surahName(s){
+  return uiLang === 'en' ? SURAH_NAME_EN[s-1]
+    : uiLang === 'tr' ? SURAH_NAME_TR[s-1] : SURAH_NAMES[s-1];
+}
+// «سورة البقرة · ٢٨٦ آية» / «Surah Al-Baqarah · 286 verses» / «Bakara Sûresi · 286 âyet»
+function surahLabel(s, count){
+  const name = surahName(s);
+  if (uiLang === 'en') return 'Surah ' + name + (count ? ' · ' + count + (count === 1 ? ' verse' : ' verses') : '');
+  if (uiLang === 'tr') return name + ' Sûresi' + (count ? ' · ' + count + ' âyet' : '');
+  return 'سورة ' + name + (count ? ' · ' + uiNum(count) + ' آية' : '');
+}
+function ayahLabel(a){
+  return uiLang === 'en' ? 'Ayah ' + a : uiLang === 'tr' ? 'Âyet ' + a : 'الآية ' + uiNum(a);
+}
+function countLabel(n){
+  if (uiLang === 'en') return n + (n === 1 ? ' verse' : ' verses');
+  if (uiLang === 'tr') return n + ' âyet';
+  return uiNum(n) + ' آية';
+}
+function juzLabel(juzat){
+  if (juzat.length !== 2) return t('الجزء ') + uiNum(juzat[0]);
+  return uiLang === 'ar' ? 'الجزءان ' + uiNum(juzat[0]) + ' و' + uiNum(juzat[1])
+    : t('الجزء ') + uiNum(juzat[0]) + '–' + uiNum(juzat[1]);
+}
+// an overlay's footer legend: the caller lists its parts, each translates as a whole
+function hint(){
+  return Array.from(arguments).map(t).join(' · ');
+}
+/* translate what is already on the screen: text nodes and the three attributes a
+   label lives in. The mushaf and the Arabic side of a word card are skipped. */
+const UI_SKIP = '#spread,.ar,[data-notr]';
+function trNode(root){
+  if (!root) return;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, {
+    acceptNode(node){
+      if (node.nodeType === 1) return node.matches(UI_SKIP) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
+      return NodeFilter.FILTER_ACCEPT;
+    }
+  });
+  const texts = [], elements = [];
+  while (walker.nextNode()){
+    const node = walker.currentNode;
+    (node.nodeType === 1 ? elements : texts).push(node);
+  }
+  for (const node of texts){
+    const raw = node.nodeValue, key = raw.trim();
+    if (!key) continue;
+    const out = t(key);
+    if (out !== key) node.nodeValue = raw.replace(key, out.trim());
+  }
+  for (const el of elements){
+    for (const attr of ['title', 'aria-label', 'placeholder']){
+      const value = el.getAttribute(attr);
+      if (!value) continue;
+      const out = t(value);
+      if (out !== value) el.setAttribute(attr, out);
+    }
+  }
+}
+function setLang(lang){
+  uiLang = lang === 'en' || lang === 'tr' ? lang : 'ar';
+  try { localStorage.setItem('qtv.lang', uiLang); } catch (e){}
+  const root = document.documentElement;
+  root.lang = uiLang;
+  root.dir = uiLang === 'ar' ? 'rtl' : 'ltr';
+  document.title = t('القرآن الكريم');
+  trNode(document.body);
+  if (typeof render === 'function') render();
+  document.dispatchEvent(new Event('qtv-lang'));
+}
+
+// the print's own digits: the mushaf keeps Arabic-Indic figures, the chrome follows uiNum
+const shafNum = n => String(n).replace(/\d/g, d => AR[+d]);
+const arNum = n => uiNum(n);
 const BISMILLAH = TEXT[0];
 const TOTAL = TEXT.length;
 const NPAGES = PAGE_START.length;
@@ -912,6 +1448,8 @@ if (store.get('seed', 1) !== SEED){
 
 // how far a page may shrink below the size that fills it (100%)
 const ZMIN = 0.7;
+// the study view scrolls, so its size follows the reader within these bounds
+const STUDY_MIN = 0.75, STUDY_MAX = 1.8;
 
 const isPhone = () => matchMedia('(max-width:820px), (max-height:520px), (pointer:coarse) and (orientation:landscape) and (max-width:1024px)').matches;
 const state = {
@@ -942,11 +1480,30 @@ state.zooms.single = Math.min(3, Math.max(ZMIN, state.zooms.single || 1));
 state.page = Math.min(NPAGES, Math.max(1, state.page));
 const wantPage = parseInt((location.search.match(/[?&]p=(\d+)/) || [])[1], 10);
 if (wantPage >= 1 && wantPage <= NPAGES) state.page = wantPage;
+// Only ayah translations require the reflowed study view.
+let studyFlag = false;
+state.trLang = store.get('trLang', '');              // ISO code of the chosen pack
+state.trShow = store.get('trShow', false) && !!state.trLang;
+state.wordLang = store.get('wordLang', 'ar');        // 'auto' follows the translation
+// before this build the meanings stored the translation's language by themselves;
+// such a value is not a choice the reader made, so it moves to the Arabic default
+if (store.get('wordLangV', 0) < 2){
+  state.wordLang = 'ar';
+  store.set('wordLang', 'ar');
+  store.set('wordLangV', 2);
+}
+studyFlag = state.trShow;
 
 /* ---------- rendering ---------- */
 function surahHeader(s){
   return '<span class="sh">سورة ' + SURAH_TITLE[s-1] +
-         '<span class="shc">· ' + arNum(SURAH_COUNT[s-1]) + ' آية</span></span>';
+         '<span class="shc">· ' + shafNum(SURAH_COUNT[s-1]) + ' آية</span></span>';
+}
+const wordAttrs = (ref, index) => ' data-w="' + index + '" data-wr="' + ref + '"';
+function flowWords(i){
+  const ref = AYAH_REF[i].join(':');
+  return TEXT[i].split(' ').map((word, n) => word === '۩' ? word :
+    '<span class="w"' + wordAttrs(ref, n) + '>' + word + '</span>').join(' ');
 }
 // single-page mode keeps the reflowed reader (text flows to fill the panel)
 function pageFlow(pg){
@@ -959,8 +1516,9 @@ function pageFlow(pg){
       out += surahHeader(s);
       if (s !== 1 && s !== 9) out += '<span class="bsm">' + BISMILLAH + '</span>';
     }
-    out += '<span class="v" data-r="' + s + ':' + a + '">' + TEXT[i] +
-           '<span class="m">' + arNum(a) + '</span></span> ';
+    out += '<span class="v" data-r="' + s + ':' + a + '">' + flowWords(i) +
+           '<span class="m">' + shafNum(a) + '</span></span> ';
+    if (studyFlag && state.trShow) out += trLine(s, a);
   }
   return out;
 }
@@ -969,6 +1527,7 @@ function pageFlow(pg){
 function pageLines(pg){
   const rows = LINES[pg - 1];
   let s = AYAH_REF[PAGE_START[pg - 1]][0], a = AYAH_REF[PAGE_START[pg - 1]][1];
+  let flat = PAGE_START[pg - 1], index = 0, words = TEXT[flat].split(' ');
   let out = '';
   for (let li = 0; li < rows.length; li++){
     const toks = rows[li].split(' ');
@@ -992,10 +1551,16 @@ function pageLines(pg){
       if (p[0][0] === 'a'){
         cells += '<span class="mg" style="font-family:qcf' + f + '">' + code + '</span> ';
         a++;
+        words = TEXT[++flat]?.split(' ');
+        index = 0;
       } else if (p[0][0] === 'h' || p[0][0] === 'j'){
         cells += '<span class="hz" style="font-family:qcf' + f + '">' + code + '</span> ';
       } else {
-        cells += '<span class="v" data-r="' + s + ':' + a + '" style="font-family:qcf' + f +
+        const ref = s + ':' + a;
+        let attrs = '';
+        while (words[index] === '۩') index++;
+        attrs = wordAttrs(ref, index++);
+        cells += '<span class="v" data-r="' + ref + '"' + attrs + ' style="font-family:qcf' + f +
                  '">' + code + '</span> ';
       }
     }
@@ -1131,6 +1696,7 @@ const setZoom = z => { state.zooms[state.mode] = z; };
 function toggleMode(){
   state.mode = isSingle() ? 'spread' : 'single';
   state.modeAuto = false;               // the reader picked it: remember it from now on
+  if (studyFlag) stopStudy();          // the printed spread is the way out of the study view
   if (isSingle()) state.zooms.single = 1;
   state.f2 = 0; state.f2cap = 0; render(); hb();
 }
@@ -1194,14 +1760,30 @@ function fitPhonePaper(pages){
 }
 function render(){
   if (state.modeAuto) state.mode = isPhone() ? 'single' : 'spread';
+  // Ayah translations use the single-page reflowed reader.
+  if (studyFlag) state.mode = 'single';
   const single = isSingle();
   document.documentElement.classList.toggle('single', single);
+  document.documentElement.classList.toggle('study', studyFlag);
+  const studyExitButton = $('#studyExit');
+  if (studyExitButton){
+    studyExitButton.hidden = !studyFlag;
+    $('#studyControls').hidden = !studyFlag;
+    $('#studyLanguage').hidden = !state.trShow;
+    $('#studyLanguage').textContent = t('تغيير لغة الترجمة');
+    if (studyFlag){
+      const label = studyLabel();
+      studyExitButton.querySelector('.lbl').textContent = label;
+      studyExitButton.title = t('إغلاق') + ' ' + label;
+      studyExitButton.setAttribute('aria-label', t('إغلاق') + ' ' + label);
+    }
+  }
   const pages = shownPages();
   const phone = isPhone();
   const landscape = phone && phoneLandscape();
   const scroll = phone && (single ? landscape && phoneLandscapeZoom > 0 : !landscape || phoneZoom);
   document.documentElement.classList.toggle('phone-portrait', phone && !landscape);
-  const paper = phone && (single || scroll);
+  const paper = phone && !studyFlag && (single || scroll);
   if (paper && !qcfReady(pages)){
     ensureQcf(qcfIdsOf(pages), render);
     return;
@@ -1221,9 +1803,12 @@ function render(){
   }
   if (paper && single) $('#flowR').innerHTML = pageLines(pages[0]);
   else
+  if (studyFlag) $('#flowR').innerHTML = studyNotice(pages) + pageFlow(pages[0]);
+  else
   $('#flowR').innerHTML = pageHTML(pages[0]);
   $('#flowL').innerHTML = pages[1] ? pageHTML(pages[1]) : '';
   closeAyahActions();
+  if (!studyFlag) closeWordCard();
   const refs = new Set();
   for (const word of $('#spread').querySelectorAll('[data-r]')){
     const ref = word.dataset.r;
@@ -1231,7 +1816,7 @@ function render(){
     refs.add(ref);
     word.tabIndex = 0;
     word.setAttribute('role', 'button');
-    word.setAttribute('aria-label', 'خيارات الآية ' + ref.split(':').map(arNum).join(':'));
+    word.setAttribute('aria-label', t('خيارات الآية') + ' ' + ref.split(':').map(arNum).join(':'));
   }
   $('#noR').textContent = arNum(pages[0]);
   $('#noL').textContent = pages[1] ? arNum(pages[1]) : '';
@@ -1258,6 +1843,7 @@ function render(){
   fitReader();
 }
 function fitReader(){
+  if (studyFlag){ studyFit(); return; }
   const single = isSingle();
   const phone = isPhone();
   // two-column reference size: the font at which a spread fills the screen
@@ -1309,40 +1895,49 @@ function updateChrome(){
   const pages = shownPages();
   const p = pages[0];
   const suras = pageSuras(pages);
-  $('#title').innerHTML = suras.map(s2 => 'سورة ' + SURAH_TITLE[s2-1])
+  $('#title').innerHTML = suras.map(s2 => surahLabel(s2))
     .join('<span class="sep">·</span>') +
-    (suras.length === 1 ? '<span class="cnt">· ' + arNum(SURAH_COUNT[suras[0]-1]) + ' آية</span>' : '');
+    (suras.length === 1 ? '<span class="cnt">· ' + countLabel(SURAH_COUNT[suras[0]-1]) + '</span>' : '');
   const juzat = [...new Set(pages.map(juzOf))];
-  $('#juzNo').textContent = juzat.length === 2 ?
-    'الجزءان ' + arNum(juzat[0]) + ' و' + arNum(juzat[1]) : 'الجزء ' + arNum(juzat[0]);
+  $('#juzNo').textContent = juzLabel(juzat);
   const marked = state.bookmarks.has(anchorPage());
   const headMark = $('#headMark');
   headMark.setAttribute('aria-pressed', String(marked));
-  headMark.setAttribute('aria-label', (marked ? 'إزالة العلامة المرجعية من' : 'علامة مرجعية على') +
-    ' الصفحة ' + arNum(anchorPage()));
+  headMark.setAttribute('aria-label', (marked ? t('إزالة العلامة المرجعية من الصفحة ')
+    : t('علامة مرجعية على الصفحة ')) + uiNum(anchorPage()));
   const ref = state.fRef || state.f2;
   // A+ / A− stop being buttons once the page can't take more (or less) text
   const z = curZoom();
-  const zMax = Math.max(1, state.f2cap && ref ? state.f2cap / ref : 1.65);
   const phone = isPhone();
-  const phoneSpread = phone && !isSingle();
-  const zoomed = isSingle() ? phoneLandscapeZoom === LANDSCAPE_ZOOM_MAX : phoneZoom;
-  const canZoomOut = isSingle() ? phoneLandscapeZoom > 0 : phoneZoom;
-  for (const [id, disabled, label] of [
-    ['bPlus', zoomed, phoneSpread ? 'تكبير العرض إلى ثلاثة أسطر' : 'تكبير الخط'],
-    ['bMinus', !canZoomOut, phoneSpread ? 'تصغير العرض لرؤية الصفحتين' : 'تصغير الخط']
-  ]){
-    const button = $('#' + id);
-    button.title = label;
-    button.setAttribute('aria-label', label);
-    button.disabled = phone ? disabled :
-      !isSingle() || (id === 'bPlus' ? z >= zMax - 0.001 : z <= ZMIN + 0.001);
+  if (studyFlag){
+    // the study view scrolls, so its size is the reader's choice alone
+    $('#bPlus').title = 'تكبير الخط';
+    $('#bPlus').setAttribute('aria-label', 'تكبير الخط');
+    $('#bMinus').title = 'تصغير الخط';
+    $('#bMinus').setAttribute('aria-label', 'تصغير الخط');
+    $('#bPlus').disabled = curZoom() >= STUDY_MAX - 0.001;
+    $('#bMinus').disabled = curZoom() <= STUDY_MIN + 0.001;
+  } else {
+    const zMax = Math.max(1, state.f2cap && ref ? state.f2cap / ref : 1.65);
+    const phoneSpread = phone && !isSingle();
+    const zoomed = isSingle() ? phoneLandscapeZoom === LANDSCAPE_ZOOM_MAX : phoneZoom;
+    const canZoomOut = isSingle() ? phoneLandscapeZoom > 0 : phoneZoom;
+    for (const [id, disabled, label] of [
+      ['bPlus', zoomed, phoneSpread ? 'تكبير العرض إلى ثلاثة أسطر' : 'تكبير الخط'],
+      ['bMinus', !canZoomOut, phoneSpread ? 'تصغير العرض لرؤية الصفحتين' : 'تصغير الخط']
+    ]){
+      const button = $('#' + id);
+      button.title = label;
+      button.setAttribute('aria-label', label);
+      button.disabled = phone ? disabled :
+        !isSingle() || (id === 'bPlus' ? z >= zMax - 0.001 : z <= ZMIN + 0.001);
+    }
   }
   const bm = $('#bMark');
   if (bm){
     bm.classList.toggle('on', marked);
     const lbl = bm.querySelector('span');
-    if (lbl) lbl.textContent = marked ? 'محفوظة' : 'علامة';
+    if (lbl) lbl.textContent = marked ? t('محفوظة') : t('علامة');
   }
   document.documentElement.classList.toggle('night', state.night);
   document.documentElement.classList.toggle('bold', state.bold);
@@ -1352,7 +1947,7 @@ function updateChrome(){
   document.documentElement.classList.toggle('nobands', !state.bands || phone);
   document.documentElement.classList.toggle('nopgnum', !state.pgnum);
   const d = new Date();
-  $('#clock').textContent = arNum(d.getHours()).padStart(2,'٠') + ':' + arNum(d.getMinutes()).padStart(2,'٠');
+  $('#clock').textContent = padNum(d.getHours()) + ':' + padNum(d.getMinutes());
   // thickness of the book block on each side: RTL, so the right side holds the read pages
   const readRatio = (p - 1) / (NPAGES - 1);
   const leftRatio = 1 - ((pages[pages.length - 1] - 1) / (NPAGES - 1));
@@ -1386,7 +1981,7 @@ function hb(){}   // the web page has no host to report to
 /* ---------- navigation ---------- */
 function goPage(p, highlightRef, term){
   state.page = Math.min(NPAGES, Math.max(1, p));
-  const highlightInPaper = isPhone() && (isSingle() || phoneZoom);
+  const highlightInPaper = isPhone() && !studyFlag && (isSingle() || phoneZoom);
   phoneHighlight = highlightInPaper && highlightRef ? {ref: highlightRef, term} : null;
   render();
   if (!highlightInPaper)
@@ -1457,10 +2052,11 @@ function flash(ref, term){
     if (!els.length && ++waitEls < 100){ setTimeout(mark, 150); return; }
     // the words the search picked: the QCF page holds one glyph per word, so the
     // plain verse text says which of them the query reached
-    const qn = term ? norm(term) : '';
+    const positions = Array.isArray(term) ? term : null;
+    const qn = term && !positions ? norm(term) : '';
     const flat = qn ? AYAH_REF.findIndex(r => r[0] + ':' + r[1] === ref) : -1;
     const words = flat >= 0 ? TEXT[flat].split(/\s+/).filter(Boolean) : [];
-    let picked = [];
+    let picked = positions ? els.filter((el, k) => positions.includes(k)) : [];
     // a phrase is marked word by word: each verse word that carries any query word
     const terms = qn.split(' ').filter(Boolean)
       .map(t => [t, looseNorm(t), foldNorm(t)])
@@ -1537,6 +2133,7 @@ function flash(ref, term){
 const ov = { open:false, mode:'menu', items:[], sel:0, onPick:null };
 function openOverlay(mode, title, html, foot){
   closeAyahActions();
+  closeWordCard();
   const wasOpen = ov.open;
   ov.open = true; ov.mode = mode; ov.sel = 0; ov.items = []; ov.onPick = null;
   $('#ov').dataset.mode = mode;
@@ -1544,6 +2141,7 @@ function openOverlay(mode, title, html, foot){
   $('#ovBody').innerHTML = html;
   $('#ovBody').scrollTop = 0;   // every open starts at the first row, never mid-list
   $('#ovFoot').innerHTML = foot || '';
+  trNode($('#ov'));            // the interface language applies to every overlay
   $('#ov').classList.add('on');
   if (!wasOpen) history.pushState({ov:1}, '');
   wakeUI();
@@ -1551,10 +2149,20 @@ function openOverlay(mode, title, html, foot){
 function closeOverlay(){
   if (!ov.open) return;
   ov.open = false;
+  const returnToWord = ov.mode === 'word-langs' ? wordPickerReturn : null;
+  wordPickerReturn = null;
   $('#ovClose').blur();
   $('#ov').classList.remove('on');
   $('#ovBody').innerHTML = '';
   wakeUI();
+  if (returnToWord){
+    const {ref, index} = returnToWord;
+    const anchor = findReaderWord(ref, index);
+    if (anchor){
+      showWordCard(ref, index, anchor);
+      if (!wordCard.hidden) wordLangButton.focus({preventScroll:true});
+    }
+  }
 }
 $('#ovClose').onclick = () => closeOverlay();
 $('#ov').addEventListener('click', e => { if (e.target.id === 'ov') closeOverlay(); });
@@ -1571,13 +2179,15 @@ function moveSel(d){
   if (!ov.items.length) return;
   ov.sel = Math.min(ov.items.length - 1, Math.max(0, ov.sel + d));
   paint(ov.items);
+  if (ov.mode === 'search') ov.items[ov.sel].focus({preventScroll:true});
 }
-// grid overlays follow the screen: left goes left, down goes a row down (RTL grid)
+// grid overlays follow the screen: left goes left, down goes a row down
 function overlayStep(k){
   const cols = ov.mode === 'index' ? 6 : 1;
   if (cols === 1) return k === 'up' ? -1 : k === 'down' ? 1 : 0;
-  if (k === 'left') return 1;
-  if (k === 'right') return -1;
+  // the columns run right to left in Arabic, left to right in English and Turkish
+  if (k === 'left') return uiLang === 'ar' ? 1 : -1;
+  if (k === 'right') return uiLang === 'ar' ? -1 : 1;
   if (k === 'up') return -cols;
   if (k === 'down') return cols;
   return 0;
@@ -1595,6 +2205,8 @@ const MI = {
   view: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14"/>',
   tafsir: '<path d="M20 4H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3v4l4.5-4H20a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1z"/><path d="M8 8h8M8 11.5h5"/>',
   theme: '<path d="M21 12.9A9 9 0 1 1 11.1 3a7 7 0 0 0 9.9 9.9z"/>',
+  lang: '<path d="M3 5h9M7.5 5c0 4-1.8 6.6-4.5 8.5M6 9.5c1 2.6 3.2 4.7 6 5.8"/>' +
+        '<path d="M14.5 20l3.6-9 3.5 9M15.8 17h4.4"/>',
   listen: '<path d="M3 16v-4a9 9 0 0 1 18 0v4M3 13h4v8H5a2 2 0 0 1-2-2zM21 13h-4v8h2a2 2 0 0 1 2-2z"/>',
   play: '<path d="M6 4v16l13-8z" fill="currentColor"/>',
   pause: '<path d="M8 5v14M16 5v14" stroke-width="4"/>',
@@ -1603,6 +2215,8 @@ const MI = {
   install: '<path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 19h16"/>',
   heart: '<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>',
   highlight: '<path d="m4 15 9-9 5 5-9 9H4zM11 8l5 5M13 20h7"/>',
+  tr: '<path d="M3 5h9M7.5 5c0 4-1.8 6.6-4.5 8.5M6 9.5c1 2.6 3.2 4.7 6 5.8"/><path d="M14.5 20l3.6-9 3.5 9M15.8 17h4.4"/>',
+  word: '<path d="M4 5h16M4 11h9M4 17h16"/><path d="M14.8 9v4"/>',
   copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
   bold: '<path d="M6 20V4h6a4 4 0 0 1 0 8H6h7a4 4 0 0 1 0 8z"/>',
@@ -1630,15 +2244,19 @@ function showMenu(active){
     row('goto', 'goto', 'انتقال إلى صفحة', '<em>1–' + NPAGES + '</em>') +
     row('search', 'search', 'بحث عن كلمة') +
     '<div class="sec">العرض</div>' +
-    toggle('spread', 'view', 'عرض صفحتين', !isSingle()) +
+    (studyFlag ? '' : toggle('spread', 'view', 'عرض صفحتين', !isSingle())) +
     toggle('night', 'theme', 'الوضع الليلي', state.night) +
     (!isPhone() || !phoneLandscape() ? toggle('bold', 'bold', 'الخط العريض', state.bold) : '') +
     toggle('pgnum', 'pgnum', 'رقم الصفحة', state.pgnum) +
     (!isPhone() ? toggle('bands', 'view', 'مؤشر الصفحات', state.bands) : '') +
+    '<div class="sec">الترجمة ومعاني الكلمات</div>' +
+    toggle('trShow', 'tr', 'القراءة مع الترجمة', state.trShow) +
+    row('trLang', 'tr', 'لغة الترجمة', '<em>' + (trRow() ? trRow().label : 'بدون') + '</em>') +
     '<div class="sec">العلامات</div>' +
     row('marks', 'marks', 'العلامات المرجعية', '<em>' + state.bookmarks.size + '</em>') +
     row('ayahs', 'mark', 'الآيات المظللة', '<em>' + savedAyahs.size + '</em>') +
     '<div class="sec">المزيد</div>' +
+    row('lang', 'lang', 'اللغة', '<em>' + (UI_LOCALES.find(([key]) => key === uiLang) || [])[1] + '</em>') +
     row('update', 'update', 'تحديث التطبيق') +
     // on a phone the download row is always there: Android installs through the
     // browser's prompt, iOS through Share
@@ -1646,7 +2264,7 @@ function showMenu(active){
       ? row('install', 'install', 'تثبيت التطبيق', '<em>تحميل</em>') : '') +
     row('about', 'about', 'معلومات وحقوق الاستخدام') +
     '</div>';
-  openOverlay('menu', 'القائمة', html, 'اختر بندًا بالضغط عليه');
+  openOverlay('menu', 'القائمة', html, hint('اختر بندًا بالضغط عليه'));
   collectItems('.it');
   ov.items.forEach(el => el.onclick = () => pickMenu(el.dataset.act));
 }
@@ -1656,6 +2274,7 @@ function pickMenu(act){
   if (act === 'search') return showSearch();
   if (act === 'mark'){ toggleBookmark(); return showMenu('mark'); }   // keep the label true
   if (act === 'marks') return showMarks();
+  if (act === 'lang') return showLangPicker();
   if (act === 'spread' || act === 'night'){
     if (act === 'spread') toggleMode(); else toggleTheme();
     const row = ov.items.find(el => el.dataset.act === act);
@@ -1676,8 +2295,35 @@ function pickMenu(act){
     row.querySelector('.sw').classList.toggle('on', state[act]);
     return;
   }
+  if (act === 'trLang') return showTrPicker();
+  if (act === 'trShow'){
+    if (!state.trShow && !state.trLang) return showTrPicker(true);
+    studyFlag = state.trShow = !state.trShow;
+    if (studyFlag){
+      state.mode = 'single';
+      state.modeAuto = false;            // the reader chose this view: keep it
+    } else closeWordCard();
+    store.set('trShow', state.trShow);
+    store.set('mode', state.mode);
+    render();
+    return showMenu(act);                // the row's own switch follows the state
+  }
 }
 function toggleTheme(){ state.night = !state.night; updateChrome(); hb(); }
+// the interface language: Arabic is the default, English and Turkish are offered
+// with their own names whatever the current one is
+function showLangPicker(){
+  const html = '<div class="menu">' + UI_LOCALES.map(([key, native]) =>
+    '<button type="button" class="it" data-lang="' + key + '" aria-pressed="' + (uiLang === key) + '">' +
+    '<span class="lbl" lang="' + key + '" data-notr>' + native + '</span>' +
+    (uiLang === key ? '<em>✓</em>' : '') + '</button>').join('') + '</div>';
+  openOverlay('lang', 'لغة التطبيق', html, hint('✕ للإغلاق'));
+  collectItems('.it');
+  ov.items.forEach(el => el.onclick = () => {
+    setLang(el.dataset.lang);
+    showMenu('lang');            // the menu comes back in the chosen language
+  });
+}
 function toggleBold(){
   state.bold = !state.bold;
   document.documentElement.classList.toggle('bold', state.bold);
@@ -1717,7 +2363,7 @@ function showReciters(){
     (o === chosen ? '<em>✓</em>' : '') +
     '<span class="heart' + (fav(o) ? ' on' : '') + '" role="button" aria-pressed="' + fav(o) +
     '" aria-label="تفضيل">' + mi('heart') + '</span></div>').join('') + '</div>';
-  openOverlay('reciters', 'القارئ', html, 'اضغط على القارئ لاختياره · على القلب لتفضيله');
+  openOverlay('reciters', 'القارئ', html, hint('اضغط على القارئ لاختياره · على القلب لتفضيله'));
   ov.sel = Math.max(0, order.indexOf(chosen));
   collectItems('.it');
   ov.items.forEach(el => {
@@ -1736,19 +2382,24 @@ function showAbout(){
   const build = document.querySelector('meta[name="qtv-build"]');
   openOverlay('about', 'معلومات وحقوق الاستخدام',
     '<div class="about">' +
-    '<p><b>نص القرآن:</b> «مصحف المدينة النبوية للنشر الحاسوبي» 3.16 — © مجمع الملك فهد لطباعة المصحف الشريف، ' +
-      'المدينة المنورة — <a class="ltr" href="https://qurancomplex.gov.sa/mushaf-computer-publishing" target="_blank" rel="noopener">qurancomplex.gov.sa</a></p>' +
-    '<p><b>خط المصحف:</b> KFGQPC Uthmanic Script HAFS (v09) — مجمع الملك فهد لطباعة المصحف الشريف.</p>' +
-    '<p><b>ترقيم الصفحات:</b> 604 صفحات على ترتيب مصحف المدينة النبوية.</p>' +
-    '<p>التطبيق يعمل دون إنترنت، بلا إعلانات، بلا حساب، ولا يجمع أي بيانات.</p>' +
-    '<p>نسخة الويب هذه تحصي الزيارات عدًّا مجهولًا: بلا ملفات تعريف ارتباط، بلا عناوين IP، وبلا تعريف بالزائر — ' +
-      '<a class="ltr" href="../privacy.html" target="_blank" rel="noopener">سياسة الخصوصية</a>.</p>' +
-    (build ? '<p>إصدار الصفحة: <span class="ltr">' + build.content + '</span></p>' : '') +
-    (window.__qtvFlash ? '<p>آخر بحث: <span class="ltr">' + window.__qtvFlash.ref + ' · ' +
-      window.__qtvFlash.picked + '/' + window.__qtvFlash.words + ' كلمة · ' +
-      window.__qtvFlash.bands + ' شريط</span></p>' : '') +
+    '<p><b>' + t('نص القرآن:') + '</b> ' + t('«مصحف المدينة النبوية للنشر الحاسوبي» 3.16 — © مجمع الملك فهد لطباعة المصحف الشريف، المدينة المنورة') +
+      ' — <a class="ltr" href="https://qurancomplex.gov.sa/mushaf-computer-publishing" target="_blank" rel="noopener">qurancomplex.gov.sa</a></p>' +
+    '<p><b>' + t('خط المصحف:') + '</b> ' + t('KFGQPC Uthmanic Script HAFS (v09) — مجمع الملك فهد لطباعة المصحف الشريف.') + '</p>' +
+    '<p><b>' + t('ترقيم الصفحات:') + '</b> ' + t('604 صفحات على ترتيب مصحف المدينة النبوية.') + '</p>' +
+    '<p>' + t('التطبيق يعمل دون إنترنت، بلا إعلانات، بلا حساب، ولا يجمع أي بيانات.') + '</p>' +
+    '<p>' + t('نسخة الويب هذه تحصي الزيارات عدًّا مجهولًا: بلا ملفات تعريف ارتباط، بلا عناوين IP، وبلا تعريف بالزائر — ') +
+      '<a class="ltr" href="../privacy.html" target="_blank" rel="noopener">' + t('سياسة الخصوصية') + '</a>.</p>' +
+    '<p><b>' + t('الترجمة:') + '</b> ' + t('حزم من QuranEnc.com تُعاد كما هي، مع اسم الناشر وإصدارها؛ التفاصيل في ') +
+      '<a class="ltr" href="translations/NOTICE.txt" target="_blank" rel="noopener">translations/NOTICE.txt</a>.</p>' +
+    '<p><b>' + t('معاني الكلمات:') + '</b> ' + t('من بيانات الكلمة بكلمة في Quran.com (Quran Foundation) — ') +
+      '<a class="ltr" href="https://quran.com" target="_blank" rel="noopener">quran.com</a>.</p>' +
+    (build ? '<p>' + t('إصدار الصفحة: ') + '<span class="ltr">' + build.content + '</span></p>' : '') +
+    (window.__qtvFlash ? '<p>' + t('آخر بحث: ') + '<span class="ltr">' + window.__qtvFlash.ref + ' · ' +
+      window.__qtvFlash.picked + '/' + window.__qtvFlash.words + t(' كلمة · ') +
+      window.__qtvFlash.bands + t(' شريط') + '</span></p>' : '') +
     '</div>',
-    '✕ للإغلاق');
+    hint('✕ للإغلاق')
+    );
 }
 
 /* ---------- index ---------- */
@@ -1756,11 +2407,11 @@ function showIndex(){
   const here = pageSuras(shownPages());
   let html = '<div class="grid">';
   for (let s = 1; s <= 114; s++){
-    html += '<div class="it" data-s="' + s + '"><span class="nm">' + SURAH_TITLE[s-1] +
-            '</span><span class="n">' + arNum(s) + '</span></div>';
+    html += '<div class="it" data-s="' + s + '"><span class="nm">' + surahName(s) +
+            '</span><span class="n">' + uiNum(s) + '</span></div>';
   }
   html += '</div>';
-  openOverlay('index', 'فهرس السور', html, 'اضغط على السورة للانتقال إليها');
+  openOverlay('index', 'فهرس السور', html, hint('اضغط على السورة للانتقال إليها'));
   ov.sel = Math.max(0, (here[0] || 1) - 1);
   collectItems('.it');
   ov.items.forEach(el => el.onclick = () => jumpSurah(+el.dataset.s));
@@ -1782,8 +2433,8 @@ function pageInRange(v){
 function showGoto(){
   openOverlay('goto', 'انتقال إلى صفحة',
     '<input id="gotoIn" type="number" inputmode="numeric" min="1" max="' + NPAGES +
-      '" placeholder="رقم الصفحة 1–' + NPAGES + '" value="' + state.page + '">',
-    'اكتب رقم الصفحة ثم اضغط «انتقال»');
+      '" placeholder="' + t('رقم الصفحة') + ' 1–' + NPAGES + '" value="' + state.page + '">',
+    hint('اكتب رقم الصفحة ثم اضغط «انتقال»'));
   // a phone number pad has no Enter key, so the dialog carries its own button
   $('#ovBody').insertAdjacentHTML('beforeend', '<button id="gotoGo" type="button">انتقال</button>');
   const inp = $('#gotoIn');
@@ -1815,12 +2466,12 @@ function showMarks(){
     html = '<div class="res">' + list.map(p => {
       const s = AYAH_REF[PAGE_START[p-1]][0];
       return '<div class="it" data-p="' + p + '">' +
-             '<span class="lbl"><span class="r">صفحة ' + arNum(p) + '</span>سورة ' + SURAH_TITLE[s-1] + '</span>' +
+             '<span class="lbl"><span class="r">' + t('صفحة ') + uiNum(p) + '</span>' + surahLabel(s) + '</span>' +
              '<span class="del" data-del="' + p + '" title="حذف العلامة">✕</span></div>';
     }).join('') + '</div>';
   }
-  openOverlay('marks', 'العلامات المرجعية (' + arNum(list.length) + ')', html,
-              'اضغط على العلامة للانتقال · ✕ للحذف');
+  openOverlay('marks', t('العلامات المرجعية') + ' (' + uiNum(list.length) + ')', html,
+              hint('اضغط على العلامة للانتقال · ✕ للحذف'));
   collectItems('.res .it');
   ov.items.forEach(el => el.onclick = () => { closeOverlay(); goPage(+el.dataset.p); });
   document.querySelectorAll('#ovBody .del').forEach(d => {
@@ -1840,9 +2491,11 @@ function toggleBookmark(p = anchorPage()){
 
 /* ---------- search ---------- */
 const NORM_MAP = {'أ':'ا','إ':'ا','آ':'ا','ٱ':'ا','ى':'ي','ئ':'ي','ؤ':'و','ة':'ه','ﻻ':'لا','ﻷ':'لا','ﻹ':'لا','ﻵ':'لا'};
-function norm(s){
+function norm(s, keepHamza, keepShadda){
   let out = '';
   for (const ch of s){
+    if (keepShadda === true && ch === 'ّ'){ out += ch; continue; }
+    if (keepHamza === true && 'أإؤئء'.includes(ch)){ out += 'ء'; continue; }
     const c = NORM_MAP[ch] || ch;
     const code = c.codePointAt(0);
     if (code >= 0x064B && code <= 0x065F) continue;   // harakat
@@ -1851,7 +2504,7 @@ function norm(s){
     if (code === 0x0621) continue;                     // hamza
     out += c;
   }
-  return out.replace(/[^\u0621-\u064A\s]/g, ' ').replace(/\s+/g, ' ')
+  return out.replace(/[^\u0621-\u064Aّ\s]/g, ' ').replace(/\s+/g, ' ')
     // the Uthmani page writes a final ة as وة (الصلوة، الحيوة): one shape for both
     .replace(/اه/g, 'وه').trim();
 }
@@ -1873,21 +2526,160 @@ function normAyahsFold(){
   if (!NORM_FOLD) NORM_FOLD = TEXT.map(foldNorm);
   return NORM_FOLD;
 }
+// Keep hamza when identifying a word; the ordinary substring search drops it.
+function rootWordKey(word){
+  return norm(word.normalize('NFC'), true);
+}
+let rootsByWord, verseWordKeys;
+function rootMatches(input){
+  if (/\s/.test(input)) return null;
+  if (!rootsByWord){
+    rootsByWord = new Map();
+    verseWordKeys = TEXT.map(v => v.split(/\s+/).filter(w => w !== '۩').map(rootWordKey));
+    const add = (word, root) => {
+      if (!rootsByWord.has(word)) rootsByWord.set(word, new Set());
+      rootsByWord.get(word).add(root);
+    };
+    for (const root of Object.keys(ROOT_POSITIONS)){
+      add(rootWordKey(root), root);
+      for (const pos of ROOT_POSITIONS[root]){
+        add(verseWordKeys[Math.floor(pos / 256)][pos % 256], root);
+      }
+    }
+  }
+  const key = rootWordKey(input);
+  let roots = rootsByWord.get(key);
+  const partial = !roots;
+  if (partial){
+    if (key.length < 3) return null;
+    roots = new Set();
+    for (const [word, wordRoots] of rootsByWord){
+      if (!word.includes(key)) continue;
+      for (const root of wordRoots) roots.add(root);
+      // Don't expand an ambiguous fragment into several unrelated word families.
+      if (roots.size > 1) return null;
+    }
+    if (!roots.size) return null;
+  }
+  const direct = new Map(), related = new Map();
+  const matchesWord = partial ? word => word.includes(key) : word => word === key;
+  verseWordKeys.forEach((words, verse) => {
+    const positions = words.flatMap((word, i) => matchesWord(word) ? [i] : []);
+    if (positions.length) direct.set(verse, positions);
+  });
+  for (const root of roots){
+    for (const pos of ROOT_POSITIONS[root]){
+      const verse = Math.floor(pos / 256), word = pos % 256;
+      if (direct.has(verse)) continue;
+      if (!related.has(verse)) related.set(verse, []);
+      related.get(verse).push(word);
+    }
+  }
+  return {direct, partial, related};
+}
+let sensesByWord;
+function senseMatches(input, matches){
+  if (/\s/.test(input)) return new Map();
+  const spelling = word => norm(word.normalize('NFC'), true, true);
+  if (!sensesByWord){
+    sensesByWord = new Map();
+    const add = (key, families, root) => {
+      if (!sensesByWord.has(key)) sensesByWord.set(key, new Map());
+      const senses = sensesByWord.get(key);
+      if (!senses.has(families)) senses.set(families, new Set());
+      if (root) senses.get(families).add(root);
+    };
+    for (const [aliases, families] of RELATED_SENSES){
+      for (const alias of aliases) add(rootWordKey(alias), families);
+      for (const root of Object.keys(families)){
+        const included = new Set(families[root]);
+        for (const pos of ROOT_POSITIONS[root]){
+          const word = TEXT[Math.floor(pos / 256)].split(/\s+/).filter(w => w !== '۩')[pos % 256];
+          const family = included.has(pos) ? families : null;
+          add(rootWordKey(word), family, root);
+          add(spelling(word), family, root);
+        }
+      }
+    }
+  }
+  const related = new Map();
+  let senses = sensesByWord.get(spelling(input));
+  if (!senses && matches?.partial){
+    senses = new Map();
+    for (const [verse, positions] of matches.direct){
+      for (const position of positions){
+        const candidate = sensesByWord.get(verseWordKeys[verse][position]);
+        // Expand only when every matching word points to the same checked meaning.
+        if (!candidate || candidate.size !== 1 || candidate.has(null)) return related;
+        for (const [families, roots] of candidate){
+          if (!senses.has(families)) senses.set(families, new Set());
+          if (senses.size > 1) return related;
+          for (const root of roots) senses.get(families).add(root);
+        }
+      }
+    }
+  }
+  if (!senses || senses.size !== 1 || senses.has(null)) return related;
+  for (const [families, roots] of senses){
+    for (const [root, positions] of Object.entries(families)){
+      if (roots.has(root)) continue;
+      for (const pos of positions){
+        const verse = Math.floor(pos / 256), word = pos % 256;
+        if (matches && (matches.direct.has(verse) || matches.related.has(verse))) continue;
+        if (!related.has(verse)) related.set(verse, []);
+        related.get(verse).push(word);
+      }
+    }
+  }
+  return related;
+}
+// Find whole display words overlapped by a normalized text match, including phrases.
+function textMatchPositions(text, query, normalize){
+  const ranges = [];
+  let joined = '';
+  text.split(/\s+/).filter(w => w !== '۩').forEach((word, i) => {
+    const key = normalize(word);
+    if (!key) return;
+    if (joined) joined += ' ';
+    const start = joined.length;
+    joined += key;
+    ranges.push([start, joined.length, i]);
+  });
+  const positions = new Set();
+  for (let start = joined.indexOf(query); start !== -1; start = joined.indexOf(query, start + 1)){
+    for (const [from, to, i] of ranges){
+      if (from >= start + query.length) break;
+      if (to > start) positions.add(i);
+    }
+  }
+  return positions;
+}
 function showSearch(){
   openOverlay('search', 'بحث في القرآن',
-    '<input id="srch" type="text" placeholder="اكتب كلمة (مثال: الرحمن)" autocomplete="off" autocorrect="off" spellcheck="false">' +
-    '<div id="resWrap" style="margin-top:14px"></div>',
-    'اكتب كلمة ثم Enter · اضغط على النتيجة للانتقال');
+    '<div class="searchContent"><input id="srch" type="text" aria-label="بحث في القرآن" placeholder="اكتب كلمة (مثال: الرحمن)" autocomplete="off" autocorrect="off" spellcheck="false">' +
+    '<div id="resWrap"></div></div>',
+    hint('اكتب كلمة ثم Enter · اضغط على النتيجة للانتقال'));
   const inp = $('#srch');
   inp.focus();
   let results = [];
-  let searchTerm = '';
+  let searchTerm = '', nextSection = 0;
   const run = () => {
     searchTerm = inp.value.trim();
     const q = norm(inp.value);
     const wrap = $('#resWrap');
-    if (q.length < 2){ wrap.innerHTML = '<div class="empty">اكتب حرفين على الأقل</div>'; results = []; ov.items = []; return; }
+    nextSection = 0;
+    if (q.length < 2){ wrap.innerHTML = '<div class="empty">' + t('اكتب حرفين على الأقل') + '</div>'; results = []; ov.items = []; return; }
+    const matches = rootMatches(searchTerm);
+    const bySense = senseMatches(searchTerm, matches);
+    const senseGroup = () => resultGroup(t('كلمات ذات صلة'), bySense);
+    if (matches){
+      wrap.innerHTML = resultGroup(matches.partial ? t('تطابق جزئي') : t('تطابق تام'), matches.direct) +
+        resultGroup(t('من الجذر نفسه'), matches.related) + senseGroup();
+      bindResults(i => matches.direct.get(i) || matches.related.get(i) || bySense.get(i));
+      return;
+    }
     const N = normAyahs();
+    let normalize = norm;
     results = [];
     for (let i = 0; i < TOTAL && results.length < 400; i++){
       if (N[i].indexOf(q) !== -1) results.push(i);
@@ -1895,6 +2687,7 @@ function showSearch(){
     if (!results.length){
       const ql = looseNorm(inp.value);
       if (ql.length >= 2){
+        normalize = looseNorm;
         const L = normAyahsLoose();
         for (let i = 0; i < TOTAL && results.length < 400; i++){
           if (L[i].indexOf(ql) !== -1) results.push(i);
@@ -1904,33 +2697,83 @@ function showSearch(){
     if (!results.length){
       const qf = foldNorm(inp.value);
       if (qf.length >= 2){
+        normalize = foldNorm;
         const F = normAyahsFold();
         for (let i = 0; i < TOTAL && results.length < 400; i++){
           if (F[i].indexOf(qf) !== -1) results.push(i);
         }
       }
     }
-    if (!results.length){ wrap.innerHTML = '<div class="empty">لا نتائج</div>'; ov.items = []; return; }
-    let html = '<div class="res">';
-    for (const i of results){
-      const r = AYAH_REF[i];
-      let t = TEXT[i];
-      if (t.length > 130) t = t.slice(0, 130) + '…';
-      html += '<div class="it" data-i="' + i + '"><span class="r">' + arNum(r[0]) + ':' + arNum(r[1]) + '</span>' + t + '</div>';
-    }
-    html += '</div>';
-    wrap.innerHTML = html;
-    ov.items = Array.from(wrap.querySelectorAll('.it'));
-    ov.sel = 0; paint(ov.items);
-    ov.items.forEach(el => el.onclick = () => jumpAyah(+el.dataset.i, searchTerm));
+    for (const verse of results) bySense.delete(verse);
+    if (!results.length && !bySense.size){ wrap.innerHTML = '<div class="empty">' + t('لا نتائج') + '</div>'; ov.items = []; return; }
+    const query = normalize(searchTerm);
+    const rows = results.map(i => resultRow(i, textMatchPositions(TEXT[i], query, normalize)));
+    wrap.innerHTML = resultSection(t('نتائج البحث'), rows.length, '<div class="res">' + rows.join('') + '</div>') + senseGroup();
+    bindResults(i => bySense.get(i) || searchTerm);
   };
+  function resultGroup(title, verses){
+    if (!verses.size) return '';
+    // one block per surah, its own count, so a repeated word shows where it repeats
+    const bySura = new Map();
+    for (const i of [...verses.keys()].sort((a, b) => a - b)){
+      const sura = AYAH_REF[i][0];
+      if (!bySura.has(sura)) bySura.set(sura, []);
+      bySura.get(sura).push(i);
+    }
+    const blocks = [...bySura].map(([sura, list]) =>
+      '<div class="sura"><div class="suraHead">' + t('عدد النتائج في ') + '<span class="suraName">' + surahLabel(sura) +
+      '</span>: <span class="suraCount">' + uiNum(list.length) +
+      '</span></div><div class="res">' +
+      list.map(i => resultRow(i, verses.get(i), true)).join('') + '</div></div>').join('');
+    return resultSection(title, verses.size, blocks);
+  }
+  function resultSection(title, count, body){
+    const id = 'searchSection' + nextSection++;
+    return '<section><div class="secHead"><h3 aria-labelledby="' + id + '-title"><button type="button" class="secToggle" aria-expanded="true" aria-controls="' + id + '" aria-labelledby="' + id + '-title" aria-describedby="' + id + '-count">' +
+      '<span class="secLabel"><span class="secTitle" id="' + id + '-title">' + title + '</span><span class="secMeta" id="' + id + '-count">' + t('عدد النتائج: ') + '<span class="secCount">' + uiNum(count) + '</span></span></span>' +
+      '<span class="secChevron" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="m5 8 5 5 5-5" stroke="currentColor" stroke-width="2"/></svg></span></button></h3></div>' +
+      '<div id="' + id + '" class="secBody">' + body + '</div></section>';
+  }
+  function resultRow(i, positions, inSura){
+    const r = AYAH_REF[i], marked = new Set(positions);
+    let wordIndex = 0;
+    const text = TEXT[i].replace(/\S+/g, word => word !== '۩' && marked.has(wordIndex++)
+      ? '<mark>' + word + '</mark>' : word);
+    // inside a surah block the block header already names the surah
+    const where = inSura ? '' : surahLabel(r[0]) + ' · ';
+    return '<button type="button" class="it" data-i="' + i + '"><span class="ref">' + where +
+      '<bdi dir="ltr" class="r">' + uiNum(r[0]) + ':' + uiNum(r[1]) +
+      '</bdi></span><span class="lbl">' + text + '</span></button>';
+  }
+  function bindResults(termForVerse){
+    const wrap = $('#resWrap');
+    function collect(selected){
+      ov.items = Array.from(wrap.querySelectorAll('.secToggle, .secBody:not([hidden]) .it'));
+      ov.sel = Math.max(0, ov.items.indexOf(selected));
+      paint(ov.items);
+    }
+    wrap.querySelectorAll('.secToggle, .it').forEach(el => {
+      el.onfocus = () => { ov.sel = ov.items.indexOf(el); paint(ov.items); };
+      if (el.matches('.secToggle')){
+        el.onclick = () => {
+          const panel = document.getElementById(el.getAttribute('aria-controls'));
+          panel.hidden = !panel.hidden;
+          el.setAttribute('aria-expanded', String(!panel.hidden));
+          collect(el);
+        };
+      } else {
+        el.onclick = () => jumpAyah(+el.dataset.i, termForVerse(+el.dataset.i));
+      }
+    });
+    collect(wrap.querySelector('.it') || wrap.querySelector('.secToggle'));
+  }
   inp.addEventListener('input', run);
   inp.addEventListener('keydown', e => {
     if (e.key === 'ArrowDown'){ e.preventDefault(); e.stopPropagation(); if (ov.items.length) moveSel(1); }
     else if (e.key === 'ArrowUp'){ e.preventDefault(); e.stopPropagation(); if (ov.items.length) moveSel(-1); }
     else if (e.key === 'Enter'){
       e.preventDefault(); e.stopPropagation();
-      if (ov.items.length){ const el = ov.items[ov.sel]; jumpAyah(+(el.dataset.i)); }
+      if (ov.items.length) ov.items[ov.sel].click();
     }
   });
 }
@@ -1965,6 +2808,14 @@ function keyOf(e){
   return map[k] || code[e.keyCode] || (k && k.length === 1 ? k.toLowerCase() : '');
 }
 function changeFont(d){
+  if (studyFlag){
+    const z = Math.min(STUDY_MAX, Math.max(STUDY_MIN, Math.round((curZoom() + d * .06) * 100) / 100));
+    if (z === curZoom()) return;
+    setZoom(z);
+    store.set('zooms', state.zooms);
+    render();
+    return;
+  }
   if (isPhone()){
     if (!phoneLandscape()) return;
     if (isSingle()){
@@ -1996,6 +2847,12 @@ function changeFont(d){
   hb();
 }
 document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'f'){
+    e.preventDefault();
+    if (ov.open && ov.mode === 'search') $('#srch').focus();
+    else showSearch();
+    return;
+  }
   const k = keyOf(e);
   if (!k) return;
 
@@ -2374,6 +3231,16 @@ window.addEventListener('wheel', e => {
   if (ov.open) return;
   if (!$('#playerShade').hidden) return;
   if (phoneScroll()) return;
+  // the study page scrolls first and turns when it has no more to show
+  if (studyFlag){
+    const body = $('#bodyR');
+    const room = body.scrollHeight - body.clientHeight;
+    if (room > 4){
+      const atEnd = body.scrollTop >= room - 2;
+      const atTop = body.scrollTop <= 2;
+      if (!((e.deltaY > 0 && atEnd) || (e.deltaY < 0 && atTop))) return;
+    }
+  }
   if (Date.now() - lastTouchTs < 1000) return;
   const now = Date.now();
   if (now - wheelLock < 450) return;
@@ -2416,14 +3283,14 @@ async function showTafsir(ref){
   const page = ayahPage(flat);
   if (!shownPages().includes(page)) goPage(page);
   let options = '';
-  let hint = '✕ للإغلاق';
+  let foot = hint('✕ للإغلاق');
   options = '<p><label for="tafsirEdition">اختر التفسير: </label><select id="tafsirEdition">' +
     '<option value="kathir">ابن كثير</option><option value="baghawi">البغوي</option>' +
     '<option value="tabari">الطبري</option><option value="muyassar">الميسّر</option>' +
     '<option value="mokhtasar">المختصر</option></select></p>';
-  openOverlay('tafsir', 'تفسير · ' + SURAH_TITLE[s-1] + ' ' + arNum(a),
+  openOverlay('tafsir', t('تفسير') + ' · ' + surahLabel(s) + ' ' + uiNum(a),
     '<div class="about" lang="ar">' + options + '<p data-ayah></p><p data-tafsir-status role="status"></p>' +
-    '<div data-tafsir-text></div><p data-tafsir-source></p></div>', hint);
+    '<div data-tafsir-text></div><p data-tafsir-source></p></div>', foot);
   let initialControl = $('#ovClose');
   prev.disabled = flat === 0;
   next.disabled = flat === AYAH_REF.length - 1;
@@ -2441,12 +3308,12 @@ async function showTafsir(ref){
   async function load(edition){
     const request = ++revision;
     body.replaceChildren();
-    source.textContent = 'مصدر النص: قرطبة';
+    source.textContent = t('مصدر النص: قرطبة');
     source.textContent = {
-      muyassar: 'الناشر: مجمع الملك فهد لطباعة المصحف الشريف · المصدر: Tanzil.net',
-      mokhtasar: 'الناشر: مركز تفسير للدراسات القرآنية · المصدر: QuranEnc.com · الإصدار 1.0.0'
+      muyassar: t('الناشر: مجمع الملك فهد لطباعة المصحف الشريف · المصدر: Tanzil.net'),
+      mokhtasar: t('الناشر: مركز تفسير للدراسات القرآنية · المصدر: QuranEnc.com · الإصدار 1.0.0')
     }[edition] || source.textContent;
-    status.textContent = 'جارٍ تحميل التفسير…';
+    status.textContent = t('جارٍ تحميل التفسير…');
     try {
       const folder = edition === 'kathir' ? '' : edition + '/';
       const res = await fetch('tafsir/' + folder + s + '.json');
@@ -2454,12 +3321,12 @@ async function showTafsir(ref){
       const entries = await res.json();
       if (!body.isConnected || revision !== request) return;
       const matches = entries.filter(([first, last]) => first <= a && last >= a);
-      if (!matches.length) { status.textContent = 'لا يتوفر تفسير لهذه الآية.'; return; }
+      if (!matches.length) { status.textContent = t('لا يتوفر تفسير لهذه الآية.'); return; }
       for (const [first, last, text] of matches){
         if (first !== last){
           const p = document.createElement('p');
           const range = document.createElement('b');
-          range.textContent = 'الآيات ' + arNum(first) + '–' + arNum(last);
+          range.textContent = t('الآيات ') + uiNum(first) + '–' + uiNum(last);
           p.append(range); body.append(p);
         }
         for (const paragraph of text){
@@ -2472,7 +3339,7 @@ async function showTafsir(ref){
     } catch (error) {
       if (!status.isConnected || revision !== request) return;
       console.warn('Could not load tafsir', edition, ref, error);
-      status.textContent = 'تعذّر تحميل التفسير. تحقّق من اتصالك بالإنترنت وحاول مجددًا.';
+      status.textContent = t('تعذّر تحميل التفسير. تحقّق من اتصالك بالإنترنت وحاول مجددًا.');
     }
   }
   picker.addEventListener('change', () => {
@@ -2480,6 +3347,590 @@ async function showTafsir(ref){
     load(picker.value);
   });
   return load(picker.value);
+}
+
+/* ---------- translation packs and word meanings (web only) ---------- */
+const PACK_CACHE = 'qtv-packs-v1';   // the pack cache the service worker reads first
+const TR = {
+  index: null,          // translations/index.json
+  langs: [], words: [],
+  packs: {},            // language -> {surah: {v, a:[[text, footnote]]}}
+  gloss: {},            // word language -> {surah: [[[gloss, transliteration]] | null]}
+  asked: new Set(),     // 'lang/surah' fetches already started
+  wAsked: new Set(),
+  failed: new Set(),    // a key that will not be retried until the next reload
+  busy: {}              // language -> true while its pack downloads
+};
+let studyPage = 0;      // the page the study scroll was last reset for
+
+const trRow = () => TR.langs.find(row => row.key === state.trLang) || null;
+const langLabel = row => !row ? '' : t(row.label);
+const wordRow = () => TR.words.find(row => row.key === wordIso()) || null;
+const wordIso = () => {
+  // the reader picks the language of the meanings; «لغة الترجمة» follows the ayah
+  // translation, and Arabic is the last resort — never a language nobody chose
+  if (state.wordLang && state.wordLang !== 'auto') return state.wordLang;
+  const row = trRow();
+  return row && row.iso ? row.iso : 'ar';
+};
+const wordLangLabel = () => state.wordLang === 'auto'
+  ? t('لغة الترجمة') : langLabel(wordRow()) || t('العربية');
+const escHTML = value => String(value).replace(/[&<>"]/g,
+  c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const fmtSize = bytes => bytes >= 1048576
+  ? uiNum((bytes / 1048576).toFixed(1)) + ' ' + t('م.ب')
+  : uiNum(Math.max(1, Math.round(bytes / 1024))) + ' ' + t('ك.ب');
+
+function trAyah(s, a){
+  const pack = TR.packs[state.trLang] && TR.packs[state.trLang][s];
+  return pack && pack.a ? pack.a[a - 1] || null : null;
+}
+function glossAyah(s, a){
+  const pack = TR.gloss[wordIso()] && TR.gloss[wordIso()][s];
+  return Array.isArray(pack) ? pack[a - 1] : null;
+}
+// The source points later words of a phrase back to its first explanation.
+function wordPair(s, a, index){
+  let entry = glossAyah(s, a);
+  let pair = entry?.[index];
+  if (wordIso() !== 'ar') return pair;
+  while (pair?.[0] === 'راجِعْ التَفْسيرَ في السَّطْرِ السَّابِقِ'){
+    if (--index < 0){
+      if (--a < 1) return null;
+      entry = glossAyah(s, a);
+      index = (entry?.length || 0) - 1;
+    }
+    while (index >= 0 && !entry?.[index]) index--;
+    pair = entry?.[index];
+  }
+  return pair;
+}
+/* The Arabic source explains the word inside its phrase and writes it as
+   «phrase: meaning» («ادعوا الله: ادعوه باسمه الله»). A tapped word shows the
+   meaning alone; a phrase of other words keeps its head, since that names it. */
+const bareAr = s => String(s || '')
+  .replace(/[\u064B-\u065F\u0670\u0640\u06D6-\u06ED]/g, '')
+  .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+  .replace(/[ء\s]/g, '');
+function arGloss(text, word){
+  const raw = String(text || '');
+  if (raw.indexOf(':') < 0) return raw;
+  const clauses = [];
+  for (const part of raw.split('،')){
+    const cut = part.indexOf(':');
+    if (cut > 0 && cut < part.length - 1) clauses.push({head: part.slice(0, cut), body: part.slice(cut + 1)});
+    else if (clauses.length) clauses[clauses.length - 1].body += '،' + part;
+    else clauses.push({head: null, body: part});
+  }
+  const target = bareAr(word);
+  // a word may carry a prefixed particle the phrase does not repeat (وَٱبۡتَغِ)
+  const forms = /^[وف]/.test(target) && target.length > 2 ? [target, target.slice(1)] : [target];
+  const fits = head => {
+    const h = bareAr(head);
+    if (h.length < 2) return false;
+    return forms.some(t => h === t || h.startsWith(t) || t.startsWith(h)
+      || h.includes(t) || t.includes(h));
+  };
+  const hit = clauses.filter(c => c.head && fits(c.head))
+    .sort((a, b) => bareAr(b.head).length - bareAr(a.head).length)[0];
+  return hit && hit.body.trim() ? hit.body.trim() : raw;
+}
+// the source numbers its footnotes in the text; each marker becomes a small note
+// that carries its own explanation, so the sentence reads whole without a second line
+function trMarkup(row){
+  const notes = {};
+  for (const note of String(row[1] || '').match(/\[\d+\][\s\S]*?(?=\[\d+\]|$)/g) || []){
+    const match = note.match(/^\[(\d+)\]/);
+    if (match) notes[match[1]] = note.trim();
+  }
+  return escHTML(row[0]).replace(/\[(\d+)\]/g, (all, n) => notes[n]
+    ? '<span class="fn" tabindex="0" role="note" title="' + escHTML(notes[n]) +
+      '" aria-label="' + escHTML(notes[n]) + '">' + arNum(+n) + '</span>'
+    : all);
+}
+function trLine(s, a){
+  const row = trAyah(s, a);
+  if (!row) return '';
+  const meta = trRow();
+  return '<span class="tr" data-tr="' + s + ':' + a + '" dir="' + (meta ? meta.dir : 'ltr') +
+    '" lang="' + (meta ? meta.iso : 'en') + '">' + trMarkup(row) + '</span>';
+}
+function studyNotice(pages){
+  if (!TR.index) return state.trShow ? '<p class="study-note">' + t('جارٍ تحميل قائمة الترجمات…') + '</p>' : '';
+  if (!state.trShow || !state.trLang) return '';
+  const missing = pageSuras(pages).filter(s => !trAyah(s, 1));
+  if (!missing.length) return '';
+  const lost = missing.every(s => TR.failed.has(state.trLang + '/' + s));
+  return '<p class="study-note' + (lost ? ' err' : '') + '">' + (lost
+    ? t('تعذّر تحميل الترجمة — تحقّق من الاتصال أو نزّل الحزمة من القائمة.')
+    : t('جارٍ تحميل الترجمة…')) + '</p>';
+}
+
+async function loadTrIndex(){
+  if (TR.index) return TR.index;
+  try {
+    const res = await fetch('translations/index.json', {cache: 'no-cache'});
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    TR.index = data;
+    TR.langs = data.languages || [];
+    TR.words = data.words || [];
+    const needsLayout = studyFlag;
+    if (state.trLang && !TR.langs.some(row => row.key === state.trLang)){
+      state.trLang = '';
+      state.trShow = false;
+      studyFlag = false;
+    }
+    if (needsLayout) render();
+  } catch (error){
+    console.warn('Could not read the translation catalogue', error);
+  }
+  return TR.index;
+}
+
+// the surahs the study view holds, for the page it is showing
+function ensureStudy(pages){
+  const suras = pageSuras(pages);
+  if (state.trShow && state.trLang){
+    for (const s of suras){
+      const key = state.trLang + '/' + s;
+      if (trAyah(s, 1) || TR.asked.has(key) || TR.failed.has(key)) continue;
+      TR.asked.add(key);
+      fetch('translations/' + key + '.json')
+        .then(res => res.ok ? res.json() : Promise.reject(new Error('HTTP ' + res.status)))
+        .then(pack => {
+          (TR.packs[state.trLang] || (TR.packs[state.trLang] = {}))[s] = pack;
+          render();
+        })
+        .catch(error => { TR.failed.add(key); console.warn('Translation unavailable', key, error); render(); });
+    }
+  }
+}
+function ensureWordPack(iso, s, key){
+  if (TR.wAsked.has(key)) return;
+  TR.wAsked.add(key);
+  fetch('words/' + iso + '/' + s + '.json' + (iso === 'ar' ? '?v=2' : ''))
+    .then(res => res.ok ? res.json() : Promise.reject(new Error('HTTP ' + res.status)))
+    .then(pack => {
+      (TR.gloss[iso] || (TR.gloss[iso] = {}))[s] = pack;
+    })
+    .catch(error => {
+      TR.failed.add(key);
+      console.warn('Word meanings unavailable', key, error);
+    })
+    .then(() => {
+      if (wordIso() === iso && state.lastWord?.ref.startsWith(s + ':')) refreshWordCard();
+    });
+}
+
+function studySize(){
+  const width = document.documentElement.clientWidth;
+  const base = width < 420 ? 21 : width < 700 ? 24 : width < 980 ? 27 : 30;
+  return Math.max(14, Math.round(base * curZoom()));
+}
+function studyFit(){
+  const pages = shownPages();
+  ensureStudy(pages);
+  if (studyPage !== state.page){
+    studyPage = state.page;
+    $('#bodyR').scrollTop = 0;
+    closeWordCard();
+  }
+  setFs(studySize());
+  refreshWordCard();
+  state.fRef = state.fsPx;
+  paintSavedAyahs();
+  updateChrome();
+}
+function startStudy(){
+  studyFlag = state.trShow = true;
+  state.mode = 'single';
+  state.modeAuto = false;               // the reader chose the study view: keep it
+  store.set('trLang', state.trLang);
+  store.set('trShow', true);
+  store.set('mode', state.mode);
+}
+function stopStudy(){
+  studyFlag = state.trShow = false;
+  store.set('trShow', false);
+  closeWordCard();
+}
+// the study view is a mode of its own: the chip names it and carries the ✕, so a
+// reader who only wanted to look never has to hunt for the switch that turned it on
+const studyExit = document.createElement('button');
+studyExit.id = 'studyExit';
+studyExit.type = 'button';
+studyExit.hidden = true;
+studyExit.innerHTML = '<span class="lbl"></span><span class="x" aria-hidden="true">✕</span>';
+studyExit.onclick = () => { stopStudy(); render(); };
+const studyLanguage = document.createElement('button');
+studyLanguage.id = 'studyLanguage';
+studyLanguage.type = 'button';
+studyLanguage.hidden = true;
+studyLanguage.textContent = t('تغيير لغة الترجمة');
+studyLanguage.onclick = () => showTrPicker();
+const studyControls = document.createElement('div');
+studyControls.id = 'studyControls';
+studyControls.hidden = true;
+studyControls.append(studyExit, studyLanguage);
+$('#pageR').prepend(studyControls);
+const studyHeader = $('header');
+const positionStudyControls = () => studyControls.style.setProperty('--reader-header-height', studyHeader.offsetHeight + 'px');
+positionStudyControls();
+if (window.ResizeObserver) new ResizeObserver(positionStudyControls).observe(studyHeader);
+else window.addEventListener('resize', positionStudyControls);
+function studyLabel(){
+  return t('الترجمة · ') + langLabel(trRow());
+}
+
+/* the meaning card: the tapped word, how it reads, and what it means */const wordCard = document.createElement('div');
+wordCard.id = 'wordCard';
+wordCard.hidden = true;
+wordCard.setAttribute('role', 'group');
+wordCard.setAttribute('aria-label', t('معنى الكلمة'));
+const wordLangButton = document.createElement('button');
+wordLangButton.type = 'button';
+wordLangButton.id = 'wordLangChip';
+wordLangButton.setAttribute('aria-haspopup', 'dialog');
+wordLangButton.onclick = () => {
+  wordPickerReturn = state.lastWord;
+  showWordLangPicker();
+  $('#ovClose').focus();
+};
+document.body.append(wordLangButton);
+document.body.append(wordCard);
+let wordTap = null, wordPickerReturn = null;
+state.lastWord = null;      // the word the reader last asked about, ref + index
+function closeWordCard(){
+  if (wordCard.hidden) return;
+  wordCard.hidden = true;
+  wordLangButton.classList.remove('on');
+  if (wordTap) wordTap.classList.remove('on');
+  wordTap = null;
+}
+function findReaderWord(ref, index){
+  return reading.querySelector('[data-wr="' + ref + '"][data-w="' + index + '"]');
+}
+function refreshWordCard(){
+  if (wordCard.hidden || !state.lastWord) return;
+  const {ref, index} = state.lastWord;
+  const anchor = findReaderWord(ref, index);
+  if (anchor) showWordCard(ref, index, anchor);
+  else closeWordCard();
+}
+function showWordCard(ref, index, anchor){
+  const [s, a] = String(ref || '').split(':').map(Number);
+  const flat = AYAH_REF.findIndex(([ss, aa]) => ss === s && aa === a);
+  if (flat < 0) return;
+  const word = TEXT[flat].split(' ')[index] || '';
+  const entry = glossAyah(s, a);
+  const pair = wordPair(s, a, index);
+  const iso = wordIso(), key = 'w/' + iso + '/' + s;
+  ensureWordPack(iso, s, key);
+  const loaded = Boolean(TR.gloss[iso] && TR.gloss[iso][s]);
+  closeAyahActions();
+  state.lastWord = {ref: s + ':' + a, index};
+  // Keep the fallback for an incomplete or unavailable entry in a loaded pack.
+  if (loaded && !pair?.[0]) return showAyahWordList(ref, index, !entry);
+  const focused = document.activeElement === wordLangButton;
+  const answer = document.createElement('div');
+  answer.setAttribute('role', 'status');
+  const head = document.createElement('span');
+  head.className = 'ar';
+  head.lang = 'ar';
+  head.textContent = word;
+  wordLangButton.textContent = wordLangLabel();
+  wordLangButton.setAttribute('aria-label', t('تغيير لغة معاني الكلمات: ') + wordLangButton.textContent);
+  if (pair?.[0]){
+    if (pair[1]){
+      const ro = document.createElement('span');
+      ro.className = 'ro';
+      ro.dir = 'ltr';
+      ro.textContent = pair[1];
+      answer.append(ro);
+    }
+    const gl = document.createElement('span');
+    gl.className = 'gl';
+    gl.dir = 'auto';
+    gl.textContent = iso === 'ar' ? arGloss(pair[0], word) : (pair[0] || '');
+    answer.append(gl);
+  } else {
+    const no = document.createElement('span');
+    no.className = 'no';
+    no.textContent = t(TR.failed.has(key) ? 'تعذّر تحميل معاني الكلمات — تحقّق من الاتصال.'
+      : 'جارٍ تحميل المعاني…');
+    answer.append(no);
+  }
+  const rf = document.createElement('span');
+  rf.className = 'rf';
+  rf.textContent = surahLabel(s) + ' · ' + ayahLabel(a);
+  wordCard.replaceChildren(head, answer, rf);
+  if (wordTap) wordTap.classList.remove('on');
+  wordTap = anchor;
+  wordTap.classList.add('on');
+  wordCard.hidden = false;
+  wordLangButton.classList.add('on');
+  positionWordCard(anchor);
+  if (focused && !wordCard.hidden) wordLangButton.focus({preventScroll:true});
+}
+function wordIsVisible(anchor, rect){
+  const viewport = anchor.closest('.pgbody').getBoundingClientRect();
+  return rect.bottom > Math.max(0, viewport.top) && rect.top < Math.min(innerHeight, viewport.bottom) &&
+    rect.right > Math.max(0, viewport.left) && rect.left < Math.min(innerWidth, viewport.right);
+}
+function positionWordCard(anchor){
+  const rect = anchor.getBoundingClientRect();
+  if (!wordIsVisible(anchor, rect)){
+    closeWordCard();
+    return;
+  }
+  const box = wordCard.getBoundingClientRect();
+  const left = Math.max(8, Math.min(innerWidth - box.width - 8,
+    rect.left + rect.width / 2 - box.width / 2));
+  const above = rect.top - 18;
+  const below = innerHeight - rect.bottom - 18;
+  const placeAbove = box.height <= above || (box.height > below && above >= below);
+  const top = placeAbove ? Math.max(8, rect.top - box.height - 10)
+    : Math.min(innerHeight - box.height - 8, rect.bottom + 10);
+  wordCard.style.left = Math.round(left) + 'px';
+  wordCard.style.top = Math.round(top) + 'px';
+  // the language chip clings to the card's free corner: above it, else below it
+  const chipHeight = wordLangButton.offsetHeight || 40;
+  const chipAbove = Math.round(top) - chipHeight - 6;
+  wordLangButton.style.left = Math.round(left) + 'px';
+  wordLangButton.style.top = (chipAbove >= 8 ? chipAbove
+    : Math.min(innerHeight - chipHeight - 8, Math.round(top + box.height + 6))) + 'px';
+}
+document.addEventListener('pointerdown', e => {
+  if (wordCard.hidden) return;
+  if (wordCard.contains(e.target) || wordLangButton.contains(e.target) ||
+      e.target.closest?.('[data-w]')) return;
+  closeWordCard();
+}, true);
+window.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || wordCard.hidden) return;
+  e.preventDefault();
+  e.stopPropagation();
+  closeWordCard();
+}, true);
+window.addEventListener('resize', () => closeWordCard());
+// Keep the answer beside the selected word until it scrolls out of view.
+$('#spread').addEventListener('scroll', () => {
+  if (wordTap) positionWordCard(wordTap);
+}, {capture:true, passive:true});
+// a lost connection is not a permanent answer: the next attempt may find the pack
+window.addEventListener('online', () => {
+  if (!TR.failed.size) return;
+  TR.failed.clear();
+  TR.asked.clear();
+  TR.wAsked.clear();
+  render();
+});
+
+/* In print the menu opens from a specific glyph; in translation view it can open from the ayah number. */
+function showAyahWords(ref, selectedIndex){
+  const index = selectedIndex ?? (state.lastWord?.ref === ref ? state.lastWord.index : 0);
+  const anchor = findReaderWord(ref, index);
+  if (!anchor) return;
+  if (!wordIsVisible(anchor, anchor.getBoundingClientRect())) anchor.scrollIntoView({block:'center', behavior:'instant'});
+  showWordCard(ref, index, anchor);
+}
+
+/* no saved meaning for the tapped word: the whole ayah, with a line saying why */
+function showAyahWordList(ref, asked, noAyah){
+  const [s, a] = String(ref).split(':').map(Number);
+  const flat = AYAH_REF.findIndex(([ss, aa]) => ss === s && aa === a);
+  if (flat < 0) return;
+  closeWordCard();
+  const words = TEXT[flat].split(' ');
+  const rows = words.map((word, n) => {
+    if (word === '۩') return '';
+    const pair = wordPair(s, a, n) || ['', ''];
+    const meaning = pair[0] && wordIso() === 'ar' ? arGloss(pair[0], word) : pair[0];
+    return '<div class="wrow' + (n === asked ? ' on' : '') + '" data-w="' + n + '"' +
+      (n === asked ? ' aria-current="true"' : '') + '>' +
+      '<span class="ar" lang="ar">' + escHTML(word) + '</span>' +
+      '<span class="mn" dir="auto">' + escHTML(meaning || '—') +
+      (pair[1] ? '<small dir="ltr">' + escHTML(pair[1]) + '</small>' : '') + '</span></div>';
+  }).join('');
+  openOverlay('ayah-words', t('معاني الكلمات · ') + surahLabel(s) + ' ' + uiNum(a),
+    '<p class="trnote">' + (noAyah
+      ? t('لا تتوفر معاني كلمات هذه الآية بعد — وهذه كلماتها.')
+      : t('لا يوجد معنى محفوظ لهذه الكلمة بعد — وهذه معاني كلمات الآية.')) + '</p>' +
+    '<div class="wlist">' + rows + '</div>', hint('✕ للإغلاق'));
+}
+
+/* the picker: one row per language, its publisher and size, and its pack state */
+function showTrPicker(){
+  if (!TR.index){
+    openOverlay('translations', 'الترجمة',
+      '<p class="trnote">جارٍ تحميل قائمة الترجمات…</p>', hint('✕ للإغلاق'));
+    loadTrIndex().then(showTrPicker);
+    return;
+  }
+  const packs = store.get('trPacks', {});
+  const none = '<div class="trp' + (state.trLang ? '' : ' cur') + '" data-lang="" role="button"' +
+    ' tabindex="0" aria-pressed="' + !state.trLang + '">' +
+    '<span class="t1">بدون ترجمة</span><span class="t2">النص العربي وحده</span><span class="st"></span></div>';
+  const rows = TR.langs.map(lang => {
+    const on = lang.key === state.trLang;
+    const saved = packs[lang.key];
+    return '<div class="trp' + (on ? ' cur' : '') + '" data-lang="' + lang.key + '" role="button"' +
+      ' tabindex="0" aria-pressed="' + on + '">' +
+      '<span class="t1">' + escHTML(langLabel(lang)) +
+        (lang.native && lang.native !== langLabel(lang) ? ' <small dir="ltr" data-notr>' + escHTML(lang.native) + '</small>' : '') + '</span>' +
+      '<span class="t2"><bdi dir="auto">' + escHTML(lang.publisher) + '</bdi> · ' +
+      '<bdi dir="ltr">' + fmtSize(lang.bytes) + '</bdi>' +
+      ' · ' + t('الإصدار ') + '<bdi dir="ltr">' + escHTML(lang.version) + '</bdi></span>' +
+      '<span class="st" data-st="' + lang.key + '">' + t(saved ? 'منزّلة على الجهاز' : 'تُحفَظ عند قراءتها') + '</span>' +
+      '<button type="button" class="dl" data-dl="' + lang.key + '"' + (TR.busy[lang.key] ? ' disabled' : '') + '>' +
+      t(saved ? 'حذف' : 'تنزيل') + '</button></div>';
+  }).join('');
+  openOverlay('translations', 'الترجمة',
+    '<p class="trnote">' + t('تظهر الترجمة تحت كل آية في عرض الصفحة الواحدة. «تنزيل» يحفظ سور اللغة كلها على الجهاز لتُقرأ دون اتصال. لغة معاني الكلمات تُختار من القائمة: الترجمة ومعاني الكلمات ← لغة معاني الكلمات.') + '</p>' +
+    '<div class="trlist">' + none + rows + '</div>', hint('اختر لغة', '✕ للإغلاق'));
+  const body = $('#ovBody');
+  body.querySelectorAll('.trp').forEach(el => {
+    const pick = () => pickTr(el.dataset.lang);
+    el.addEventListener('click', e => { if (!e.target.closest('.dl')) pick(); });
+    el.addEventListener('keydown', e => {
+      if (e.target.closest('.dl')) return;        // the pack button has its own keys
+      if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); pick(); }
+    });
+  });
+  body.querySelectorAll('[data-dl]').forEach(button => {
+    button.addEventListener('click', e => { e.stopPropagation(); togglePack(button.dataset.dl); });
+  });
+  collectItems('.trp');
+}
+function pickTr(key){
+  state.trLang = key || '';
+  state.trShow = Boolean(key);
+  if (key){
+    startStudy();
+    ayahNotice(t('الترجمة: ') + (langLabel(trRow()) || key));
+  } else {
+    state.trShow = false;
+    studyFlag = state.trShow;
+    store.set('trLang', '');
+    store.set('trShow', false);
+  }
+  closeOverlay();
+  render();
+}
+
+/* which language the word meanings are shown in — Arabic, the translation's
+   language, or any pack that carries a gloss for the words */
+function showWordLangPicker(){
+  if (!TR.index){
+    openOverlay('word-langs', 'لغة معاني الكلمات',
+      '<p class="trnote">جارٍ تحميل القائمة…</p>', hint('✕ للإغلاق'));
+    loadTrIndex().then(index => {
+      if (!ov.open || ov.mode !== 'word-langs') return;
+      if (index) showWordLangPicker();
+      else $('#ovBody .trnote').textContent = t('تعذّر تحميل قائمة اللغات — تحقّق من الاتصال.');
+    });
+    return;
+  }
+  const row = (key, label, note, chosen) =>
+    '<div class="trp' + (chosen ? ' cur' : '') + '" data-wordlang="' + key + '" role="button"' +
+    ' tabindex="0" aria-pressed="' + chosen + '">' +
+    '<span class="t1">' + escHTML(label) + '</span>' +
+    '<span class="t2">' + escHTML(note) + '</span><span class="st"></span></div>';
+  const auto = row('auto', t('لغة الترجمة'),
+    t('تتبع اللغة المختارة للترجمة') + ' — ' + (langLabel(trRow()) || t('الإنجليزية')),
+    state.wordLang === 'auto');
+  const words = [...TR.words].sort((a, b) => Number(b.key === 'ar') - Number(a.key === 'ar'));
+  const rows = words.map(item => row(item.key, langLabel(item),
+    '<bdi dir="auto">' + escHTML(item.publisher) + '</bdi>' +
+    (item.ayahs ? ' · ' + t('آية') + ' ' + '<bdi dir="ltr">' + uiNum(item.ayahs) + '</bdi>' : '') +
+    (item.license ? ' · <bdi dir="ltr">' + escHTML(item.license) + '</bdi>' : ''),
+    state.wordLang === item.key)).join('');
+  openOverlay('word-langs', 'لغة معاني الكلمات',
+    '<p class="trnote">' + t('تُعرض معاني الكلمات بهذه اللغة عند الضغط على كلمة. العربية تشرح الكلمة بالعربية، وبقية اللغات تترجمها.') + '</p>' +
+    '<div class="trlist">' + auto + rows + '</div>', hint('اختر لغة', '✕ للإغلاق'));
+  const body = $('#ovBody');
+  body.querySelectorAll('.trp').forEach(el => {
+    const pick = () => {
+      state.wordLang = el.dataset.wordlang;
+      store.set('wordLang', state.wordLang);
+      store.set('wordLangV', 2);      // a pick the reader made: kept across builds
+      closeOverlay();
+      ayahNotice(t('معاني الكلمات: ') + wordLangLabel());
+    };
+    el.addEventListener('click', pick);
+    el.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); pick(); }
+    });
+  });
+  collectItems('.trp');
+}
+// a pack is every surah of the language, kept in the cache the reader reads from;
+// the page fills it itself, so the download does not depend on the worker controlling it
+async function downloadPack(key, progress){
+  const cache = 'caches' in window ? await caches.open(PACK_CACHE) : null;
+  const queue = [];
+  for (let s = 1; s <= 114; s++) queue.push('translations/' + key + '/' + s + '.json');
+  const total = queue.length;
+  let done = 0;
+  const work = async () => {
+    while (queue.length){
+      const url = new URL(queue.shift(), location.href).href;
+      const res = await fetch(url, {cache: 'reload'});
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      if (cache) await cache.put(url, res.clone());
+      await res.arrayBuffer();
+      progress(++done, total);
+    }
+  };
+  await Promise.all([work(), work(), work(), work()]);
+}
+async function deletePack(key){
+  if ('caches' in window){
+    const cache = await caches.open(PACK_CACHE);
+    for (let s = 1; s <= 114; s++)
+      await cache.delete(new URL('translations/' + key + '/' + s + '.json', location.href).href);
+  }
+  const packs = store.get('trPacks', {});
+  delete packs[key];
+  store.set('trPacks', packs);
+}
+async function togglePack(key){
+  const state_ = $('[data-st="' + key + '"]');
+  const packs = store.get('trPacks', {});
+  if (packs[key]){
+    if (state_) state_.textContent = t('جارٍ الحذف…');
+    await deletePack(key);
+    ayahNotice(t('حُذفت الحزمة من الجهاز'));
+    showTrPicker();
+    return;
+  }
+  if (TR.busy[key]) return;
+  if (!('caches' in window)){
+    if (state_) state_.textContent = t('التنزيل غير مدعوم في هذا المتصفح');
+    return;
+  }
+  TR.busy[key] = true;
+  const button = $('[data-dl="' + key + '"]');
+  if (button) button.disabled = true;
+  if (state_) state_.textContent = 'جارٍ التنزيل…';
+  try {
+    await downloadPack(key, (done, total) => {
+      if (state_) state_.textContent = t('جارٍ التنزيل · ') + uiNum(done) + '/' + uiNum(total);
+    });
+    const saved = store.get('trPacks', {});
+    saved[key] = {at: Date.now(), n: 114};
+    store.set('trPacks', saved);
+    ayahNotice(t('تم تنزيل الترجمة للاستخدام دون اتصال'));
+    showTrPicker();
+  } catch (error){
+    console.warn('Pack download failed', key, error);
+    if (state_) state_.textContent = t('تعذّر التنزيل — أعد المحاولة');
+  } finally {
+    TR.busy[key] = false;
+    const again = $('[data-dl="' + key + '"]');
+    if (again) again.disabled = false;
+  }
 }
 
 const reading = $('#spread');
@@ -2495,7 +3946,7 @@ const selectedRefs = new Set();
 let recitingRef = null;
 function ayahNotice(text){
   clearTimeout(feedbackTimer);
-  ayahFeedback.textContent = text;
+  ayahFeedback.textContent = t(text);
   feedbackTimer = setTimeout(() => { ayahFeedback.textContent = ''; }, 2200);
 }
 
@@ -2503,15 +3954,19 @@ const ayahActions = document.createElement('div');
 ayahActions.id = 'ayahActions';
 ayahActions.hidden = true;
 ayahActions.setAttribute('role', 'group');
-ayahActions.setAttribute('aria-label', 'خيارات الآية');
-ayahActions.innerHTML = [
-  ['copy', 'copy', 'نسخ'], ['tafsir', 'index', 'تفسير'], ['listen', 'listen', 'استماع'],
-  ['save', 'highlight', 'تظليل'], ['close', 'close', 'إغلاق']
-].map(([act, icon, label]) => '<button type="button" class="' + (act === 'close' ? 'dismiss' : '') +
-  '" data-ayah-action="' + act + '" aria-label="' + label + '">' + mi(icon) +
-  (act === 'close' ? '' : label) + '</button>').join('');
+ayahActions.setAttribute('aria-label', t('خيارات الآية'));
+function buildAyahActions(){
+  ayahActions.innerHTML = [
+    ['copy', 'copy', 'نسخ'], ['tafsir', 'index', 'تفسير'], ['listen', 'listen', 'استماع'],
+    ['words', 'word', 'معاني'], ['save', 'highlight', 'تظليل'], ['close', 'close', 'إغلاق']
+  ].map(([act, icon, label]) => '<button type="button" class="' + (act === 'close' ? 'dismiss' : '') +
+    '" data-ayah-action="' + act + '" aria-label="' + t(label) + '">' + mi(icon) +
+    (act === 'close' ? '' : t(label)) + '</button>').join('');
+}
+buildAyahActions();
+document.addEventListener('qtv-lang', buildAyahActions);
 document.body.append(ayahActions);
-let selectedAyah = null;
+let selectedAyah = null, selectedWordIndex;
 function closeAyahActions(restoreFocus = false){
   const anchor = selectedAyah;
   selectedAyah = null;
@@ -2522,13 +3977,15 @@ function closeAyahActions(restoreFocus = false){
     focusable?.focus({preventScroll:true});
   }
 }
-function openAyahActions(word, x, y, keyboard = false){
-  if (selectedAyah === word && !ayahActions.hidden){
+function openAyahActions(word, x, y, keyboard = false, selectedWord = word){
+  const index = selectedWord.dataset.w === undefined ? undefined : Number(selectedWord.dataset.w);
+  if (selectedAyah === word && selectedWordIndex === index && !ayahActions.hidden){
     closeAyahActions(keyboard);
     return;
   }
   bandHide();
   selectedAyah = word;
+  selectedWordIndex = index;
   ayahActions.querySelector('[data-ayah-action="save"]').setAttribute('aria-pressed', String(savedAyahs.has(word.dataset.r)));
   ayahActions.hidden = false;
   const boxes = Array.from(word.getClientRects());
@@ -2611,6 +4068,7 @@ ayahActions.addEventListener('click', async e => {
   const ref = selectedAyah.dataset.r;
   if (action.dataset.ayahAction === 'listen') return openRecitation(ref);
   if (action.dataset.ayahAction === 'tafsir') return showTafsir(ref);
+  if (action.dataset.ayahAction === 'words') return showAyahWords(ref, selectedWordIndex);
   if (action.dataset.ayahAction === 'save'){
     action.setAttribute('aria-pressed', String(toggleAyahHighlight(ref)));
     return;
@@ -2704,11 +4162,19 @@ window.addEventListener('click', e => {
     e.preventDefault(); e.stopImmediatePropagation(); return;
   }
   if (ayahActions.contains(e.target) || ov.open) return;
+  // in the study view a tap on a word is a question about that word; the ayah's
+  // own number still opens the ayah actions, and the hint under it says so
+  const tapped = e.target.closest?.('#spread [data-w]');
+  if (studyFlag && tapped && Date.now() - swipeDoneTs >= 500){
+    e.stopPropagation();
+    showWordCard(tapped.dataset.wr, Number(tapped.dataset.w), tapped);
+    return;
+  }
   const word = e.target.closest?.('#spread [data-r]');
   if (word && Date.now() - swipeDoneTs >= 500){
     e.stopPropagation();
     if (selectedRefs.size) selectPassage(word.dataset.r);
-    else openAyahActions(word, e.clientX, e.clientY);
+    else openAyahActions(word, e.clientX, e.clientY, false, tapped || word);
   } else closeAyahActions();
 }, true);
 let swipeDoneTs = 0;      // the click a drag may still emit is not a second turn
@@ -2732,6 +4198,7 @@ window.addEventListener('pointerup', e => {
   if (Math.max(ax, ay) < 42) return;
   swipeDoneTs = Date.now();
   if (phoneScroll() && ay >= ax) return;
+  if (studyFlag && ay >= ax) return;    // a vertical drag scrolls the study page
   if (ax > ay) step(dx > 0 ? 1 : -1);   // an Arabic page turns to the right
   else step(dy < 0 ? 1 : -1);
 }, {passive:true});
@@ -2753,7 +4220,7 @@ window.addEventListener('touchmove', e => {
   const t = e.touches[0];
   const ax = Math.abs(t.clientX - swipe.x), ay = Math.abs(t.clientY - swipe.y);
   if (Math.max(ax, ay) <= 8) return;
-  if (phoneScroll() && ay >= ax){
+  if ((phoneScroll() || studyFlag) && ay >= ax){
     swipe.on = false;
     swipeDoneTs = Date.now();
     return;
@@ -2770,7 +4237,7 @@ window.addEventListener('touchend', e => {
   const ax = Math.abs(dx), ay = Math.abs(dy);
   if (Math.max(ax, ay) < 42) return;                  // below this it is a tap
   swipeDoneTs = Date.now();
-  if (phoneScroll() && ay >= ax) return;
+  if ((phoneScroll() || studyFlag) && ay >= ax) return;
   if (ax > ay) step(dx > 0 ? 1 : -1);   // an Arabic page turns to the right
   else step(dy < 0 ? 1 : -1);
 }, {passive:true});
@@ -2788,20 +4255,26 @@ window.addEventListener('popstate', () => {
 });
 
 </script>
-<script src="recitation.js?v=75"></script>
+<script src="recitation.js?v=76"></script>
 <script>
 
 /* boot */
+// the interface language applies to the chrome before the first page is drawn
+document.documentElement.lang = uiLang;
+document.documentElement.dir = uiLang === 'ar' ? 'rtl' : 'ltr';
+document.title = t('القرآن الكريم');
+trNode(document.body);
 render();
 hb();
 wakeUI();
+loadTrIndex();
 // webfonts change text metrics: refit once they are ready
 if (document.fonts && document.fonts.ready){
   document.fonts.ready.then(() => { state.f2 = 0; render(); hb(); });
 }
 setInterval(() => {
   const d = new Date();
-  $('#clock').textContent = arNum(d.getHours()).padStart(2,'٠') + ':' + String(arNum(d.getMinutes())).padStart(2,'٠');
+  $('#clock').textContent = padNum(d.getHours()) + ':' + padNum(d.getMinutes());
 }, 20000);
 </script>
 
@@ -2847,6 +4320,7 @@ setInterval(() => {
   var small = matchMedia('(max-width:1024px) and (pointer:coarse)');
   var nudge = document.getElementById('nudge');
   if (!nudge) return;
+  trNode(nudge);                        // the reader's interface language
   var KEY = 'qtv.installDismissed', WAIT = 30 * 864e5;
   var standalone = ['standalone', 'fullscreen', 'minimal-ui', 'window-controls-overlay']
     .some(function(m){ return matchMedia('(display-mode:' + m + ')').matches; }) ||
@@ -2856,8 +4330,8 @@ setInterval(() => {
   var go = document.getElementById('nudgeGo');
   if (ios){
     nudge.classList.add('ios-nudge');
-    document.getElementById('nudgeSub').textContent = 'أضف القارئ إلى شاشتك الرئيسية من قائمة المشاركة.';
-    go.textContent = 'عرض الخطوات';
+    document.getElementById('nudgeSub').textContent = t('أضف القارئ إلى شاشتك الرئيسية من قائمة المشاركة.');
+    go.textContent = t('عرض الخطوات');
   }
   var deferred = null, done = false, shown = false;
   var installed = function(){ return done || standalone; };
@@ -2910,9 +4384,10 @@ setInterval(() => {
     hide(false);
     refreshMenu();
     if (/Android/i.test(navigator.userAgent)){
-      openOverlay('about', 'تم تثبيت التطبيق',
-        '<div class="about"><p>افتح تطبيق <b>القرآن الكريم</b> من الشاشة الرئيسية أو من قائمة تطبيقات جهازك.</p></div>',
-        '✕ للإغلاق');
+      openOverlay('about', t('تم تثبيت التطبيق'),
+        '<div class="about"><p>' + t('افتح تطبيق') + ' <b>' + t('القرآن الكريم') + '</b> ' +
+        t('من الشاشة الرئيسية أو من قائمة تطبيقات جهازك.') + '</p></div>',
+        hint('✕ للإغلاق'));
     }
   });
   window.qtvInstall = function(){
@@ -2923,18 +4398,22 @@ setInterval(() => {
     closeOverlay();
     if (prompt){ prompt.prompt(); return; }
     // no prompt: iOS and the Android browsers that keep install in their own menu
-    openOverlay('about', 'تثبيت التطبيق',
+    openOverlay('about', t('تثبيت التطبيق'),
       '<div class="about">' + (ios
-        ? '<div class="ios-install"><p>يمكنك تثبيت القارئ من <b>Safari</b> أو <b>Chrome</b> على الآيفون والآيباد، دون App Store.</p>' +
+        ? '<div class="ios-install"><p>' + t('يمكنك تثبيت القارئ من') + ' <b>Safari</b> ' + t('أو') + ' <b>Chrome</b> ' +
+          t('على الآيفون والآيباد، دون App Store.') + '</p>' +
           '<ol role="list"><li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V2m-4 4 4-4 4 4M8 9H5v13h14V9h-3"/></svg>' +
-          'اضغط زر <b>المشاركة</b> (<bdi lang="en">Share</bdi>) في المتصفح نفسه: في <b>Safari</b> تجده في شريط الأدوات أو قائمة الصفحة، وفي <b>Chrome</b> بجوار شريط العنوان.</li>' +
+          t('اضغط زر') + ' <b>' + t('المشاركة') + '</b> (<bdi lang="en">Share</bdi>) ' +
+          t('في المتصفح نفسه: في') + ' <b>Safari</b> ' + t('تجده في شريط الأدوات أو قائمة الصفحة، وفي') +
+          ' <b>Chrome</b> ' + t('بجوار شريط العنوان.') + '</li>' +
           '<li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 12h8m-4-4v8"/></svg>' +
-          'مرّر في قائمة المشاركة واختر <b>إضافة إلى الشاشة الرئيسية</b> (<bdi lang="en">Add to Home Screen</bdi>).</li>' +
-          '<li>فعّل <b>فتح كتطبيق ويب</b> (<bdi lang="en">Open as Web App</bdi>) إن ظهر، ثم اضغط <b>إضافة</b> وافتح أيقونة «القرآن الكريم» من شاشتك الرئيسية.</li></ol>' +
-          '<p>لا يظهر الخيار في Chrome؟ افتح الصفحة نفسها في Safari وجرّب من هناك.</p></div>'
-        : '<p>من قائمة المتصفح ⋮ اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</p>') +
-      '<p>بعد التثبيت يفتح كتطبيق مستقل، ويقرأ دون إنترنت لما حملته.</p></div>',
-      '✕ للإغلاق');
+          t('مرّر في قائمة المشاركة واختر') + ' <b>' + t('إضافة إلى الشاشة الرئيسية') + '</b> (<bdi lang="en">Add to Home Screen</bdi>).</li>' +
+          '<li>' + t('فعّل') + ' <b>' + t('فتح كتطبيق ويب') + '</b> (<bdi lang="en">Open as Web App</bdi>) ' +
+          t('إن ظهر، ثم اضغط') + ' <b>' + t('إضافة') + '</b> ' + t('وافتح أيقونة «القرآن الكريم» من شاشتك الرئيسية.') + '</li></ol>' +
+          '<p>' + t('لا يظهر الخيار في Chrome؟ افتح الصفحة نفسها في Safari وجرّب من هناك.') + '</p></div>'
+        : '<p>' + t('من قائمة المتصفح ⋮ اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».') + '</p>') +
+      '<p>' + t('بعد التثبيت يفتح كتطبيق مستقل، ويقرأ دون إنترنت لما حملته.') + '</p></div>',
+      hint('✕ للإغلاق'));
   };
   go.onclick = window.qtvInstall;
   document.getElementById('nudgeX').onclick = function(){ hide(true); };
@@ -2966,6 +4445,7 @@ setInterval(() => {
 (function(){
   var b = document.getElementById('upd');
   if (!b) return;
+  trNode(b);                            // the reader's interface language
   window.qtvUpdateReady = function(){
     var n = document.getElementById('nudge');
     if (n) n.classList.remove('on');      // one offer at a time
