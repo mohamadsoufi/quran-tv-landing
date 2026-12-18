@@ -504,7 +504,9 @@
       display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
     header .mid .cnt{display:none}
     header #sizePill{display:none !important}
-    header #juzNo{font-size:12px;padding:3px 9px}
+    header .right{display:flex;align-items:center;gap:4px}
+    header :is(#bmMark,#juzNo){font-size:12px;line-height:16px;padding:3px 9px}
+    header #bmMark .ico{margin-inline-end:0}
     /* single page: lead with the surah name at the top-right of the screen */
     html.single header .mid{text-align:start}
     footer{padding:0 10px}
@@ -524,7 +526,6 @@
     html.phone-paper .pgno{bottom:0;font-size:min(11px, 1.8vh);line-height:1}
     html.phone-paper.phone-scroll #spread{display:block;overflow:auto;overscroll-behavior:contain;
       touch-action:pan-y pinch-zoom}
-    html.single.phone-paper.phone-scroll #spread{touch-action:auto}
     html.single.phone-paper.phone-scroll .pgbody{padding-top:16px}
     @media (orientation:landscape){
       html.single.phone-paper .flow{width:min(100%,var(--phone-column,100%));align-self:center}
@@ -621,7 +622,7 @@
 <link rel="icon" href="icons/icon-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v78">
+<meta name="qtv-build" content="qtv-v79">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2674,7 +2675,7 @@ window.addEventListener('pointerup', e => {
   const ax = Math.abs(dx), ay = Math.abs(dy);
   if (Math.max(ax, ay) < 42) return;
   swipeDoneTs = Date.now();
-  if (phoneScroll() && (isSingle() || ay >= ax)) return;
+  if (phoneScroll() && ay >= ax) return;
   if (ax > ay) step(dx > 0 ? 1 : -1);   // an Arabic page turns to the right
   else step(dy < 0 ? 1 : -1);
 }, {passive:true});
@@ -2688,7 +2689,7 @@ window.addEventListener('touchstart', e => {
   swipe.on = true; swipe.x = t.clientX; swipe.y = t.clientY; swipe.t = Date.now();
   bandHide();
 }, {passive:true});
-// In the zoomed spread, let the browser own vertical scrolling.
+// In scrollable layouts, let the browser own vertical scrolling.
 window.addEventListener('touchmove', e => {
   lastTouchTs = Date.now();
   if (!swipe.on) return;
@@ -2696,7 +2697,7 @@ window.addEventListener('touchmove', e => {
   const t = e.touches[0];
   const ax = Math.abs(t.clientX - swipe.x), ay = Math.abs(t.clientY - swipe.y);
   if (Math.max(ax, ay) <= 8) return;
-  if (phoneScroll() && (isSingle() || ay >= ax)){
+  if (phoneScroll() && ay >= ax){
     swipe.on = false;
     swipeDoneTs = Date.now();
     return;
@@ -2713,7 +2714,7 @@ window.addEventListener('touchend', e => {
   const ax = Math.abs(dx), ay = Math.abs(dy);
   if (Math.max(ax, ay) < 42) return;                  // below this it is a tap
   swipeDoneTs = Date.now();
-  if (phoneScroll() && (isSingle() || ay >= ax)) return;
+  if (phoneScroll() && ay >= ax) return;
   if (ax > ay) step(dx > 0 ? 1 : -1);   // an Arabic page turns to the right
   else step(dy < 0 ? 1 : -1);
 }, {passive:true});
