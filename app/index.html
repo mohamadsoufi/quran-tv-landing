@@ -813,7 +813,7 @@ try { var qtvLang = localStorage.getItem('qtv.lang');
 <link rel="icon" href="icons/icon-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v116">
+<meta name="qtv-build" content="qtv-v117">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -3883,13 +3883,15 @@ function showWordLangPicker(){
     });
     return;
   }
+  // the note is HTML: the words rows wrap each value in <bdi> so a Latin
+  // publisher and an Arabic one both read in their own direction
   const row = (key, label, note, chosen) =>
     '<div class="trp' + (chosen ? ' cur' : '') + '" data-wordlang="' + key + '" role="button"' +
     ' tabindex="0" aria-pressed="' + chosen + '">' +
     '<span class="t1">' + escHTML(label) + '</span>' +
-    '<span class="t2">' + escHTML(note) + '</span><span class="st"></span></div>';
+    '<span class="t2">' + note + '</span><span class="st"></span></div>';
   const auto = row('auto', t('لغة الترجمة'),
-    t('تتبع اللغة المختارة للترجمة') + ' — ' + (langLabel(trRow()) || t('الإنجليزية')),
+    escHTML(t('تتبع اللغة المختارة للترجمة') + ' — ' + (langLabel(trRow()) || t('الإنجليزية'))),
     state.wordLang === 'auto');
   const words = [...TR.words].sort((a, b) => Number(b.key === 'ar') - Number(a.key === 'ar'));
   const rows = words.map(item => row(item.key, langLabel(item),
