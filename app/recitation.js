@@ -3,7 +3,7 @@
 // MP3Quran pairs each complete recording with millisecond offsets for its ayat.
 const {openRecitation, selectPassage} = (() => {
   const panel = $('#player'), reciter = $('#reciter'), status = $('#trackStatus');
-  const first = $('#rangeStart'), last = $('#rangeEnd'), repeats = $('#repeatCount'), sleepTimer = $('#sleepTimer');
+  const first = $('#rangeStart'), last = $('#rangeEnd'), repeats = $('#repeatCount'), sleepTimer = $('#sleepTimer'), speeds = $('#speedRate');
   const play = $('#playRange'), stop = $('#stopAudio'), download = $('#downloadAudio');
   const audio = new Audio();
   const folders = {
@@ -31,9 +31,23 @@ const {openRecitation, selectPassage} = (() => {
   if (Object.hasOwn(folders, saved)) reciter.value = saved;
 
   let surah, selected, scope, count = 1, track, times, localUrl, timer, pass, current;
-  let mode = 'idle', generation = 0, sleepMinutes = 0, sleepTimeout = null;
+  let mode = 'idle', generation = 0, sleepMinutes = 0, sleepTimeout = null, rate = 1;
   const downloading = new Set();
   const cache = async () => window.caches.open('qtv-audio-v1');
+
+  // the chosen speed survives reopening like the reciter does, and load() pulls
+  // playbackRate back to defaultPlaybackRate, so both carry the rate
+  const savedRate = +store.get('rate', 1);
+  if ([1, 1.25, 1.5, 2].includes(savedRate)) rate = savedRate;
+  function applyRate(){
+    audio.defaultPlaybackRate = audio.playbackRate = rate;
+    // recitation must keep its pitch at speed, whatever the engine calls it
+    if ('preservesPitch' in audio) audio.preservesPitch = true;
+    if ('webkitPreservesPitch' in audio) audio.webkitPreservesPitch = true;
+  }
+  applyRate();
+  for (const button of speeds.querySelectorAll('button'))
+    button.setAttribute('aria-pressed', +button.value === rate);
 
   $('#headphones').innerHTML = mi('listen');
   const shade = $('#playerShade');
@@ -57,9 +71,10 @@ const {openRecitation, selectPassage} = (() => {
     play.setAttribute('aria-label', label);
     play.disabled = mode === 'loading';
     stop.disabled = mode === 'idle';
-    status.textContent = message || (track.offline ? 'السورة محفوظة على الجهاز' : 'تشغيل عبر الإنترنت · MP3Quran');
+    status.textContent = message || (track?.offline ? 'السورة محفوظة على الجهاز' : 'تشغيل عبر الإنترنت · MP3Quran');
     $('#trackVoice').textContent = reciter.selectedOptions[0].text + (count === 1 ? '' : ' · ×' + (count ? arNum(count) : '∞'));
-    if (mode === 'idle' && panel.classList.contains('compact')){
+    const rb = $('#reciterBtn'); if (rb) rb.textContent = reciter.selectedOptions[0].text;
+    if (mode === 'idle' && surah && panel.classList.contains('compact')){
       $('#trackName').textContent = SURAH_TITLE[surah-1] + ' · ' + (scope === 'all' ? 'كاملة' :
         arNum(first.value) + (first.value === last.value ? '' : ' إلى ' + arNum(last.value)));
     }
@@ -100,6 +115,14 @@ const {openRecitation, selectPassage} = (() => {
     if (!e.target.value) return;
     setSleep(+e.target.value);
     armSleep();
+  };
+  speeds.onclick = e => {
+    if (!e.target.value || +e.target.value === rate) return;
+    rate = +e.target.value;
+    for (const button of speeds.querySelectorAll('button'))
+      button.setAttribute('aria-pressed', button === e.target);
+    applyRate();
+    store.set('rate', rate);
   };
   $('#track').onclick = () => layout();
   function highlight(ayah){

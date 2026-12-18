@@ -320,7 +320,7 @@
   #player button:active{opacity:.72}
   #player button:hover{filter:brightness(.93)}
   #player :focus-visible{outline:2px solid var(--green);outline-offset:1px}
-  #player .playerTop,#player .voice,#player .transport,#repeatCount,#sleepTimer,#rangeFields:not([hidden]){
+  #player .playerTop,#player .voice,#player .transport,#repeatCount,#sleepTimer,#speedRate,#rangeFields:not([hidden]){
     display:flex;align-items:center;justify-content:space-between;gap:10px}
   #playerTitle{font-size:19px}
   #player #playerClose{width:44px;border-radius:50%;background:var(--sub);color:var(--muted)}
@@ -333,10 +333,10 @@
   #player .choices{display:flex;padding:4px;background:var(--sub);border-radius:14px}
   #scope button{flex:1;padding:0 2px;font-size:14px}
   #scope [aria-pressed=true]{background:var(--sheet);box-shadow:0 1px 5px #0002;color:var(--green);font-weight:bold}
-  #repeatCount span,#sleepTimer span{margin-inline-end:auto}
+  #repeatCount span,#sleepTimer span,#speedRate span{margin-inline-end:auto}
   #repeatCount button{width:46px;background:var(--sub);font-size:19px}
-  #sleepTimer button{background:var(--sub);font-size:14px;padding:0 10px}
-  #repeatCount [aria-pressed=true],#sleepTimer [aria-pressed=true]{color:var(--green);background:var(--soft);box-shadow:inset 0 0 0 1.5px var(--green)}
+  #sleepTimer button,#speedRate button{background:var(--sub);font-size:14px;padding:0 10px}
+  #repeatCount [aria-pressed=true],#sleepTimer [aria-pressed=true],#speedRate [aria-pressed=true]{color:var(--green);background:var(--soft);box-shadow:inset 0 0 0 1.5px var(--green)}
   #player #playRange{background:#146552;color:white;flex:1;font-weight:600;min-height:50px;border-radius:15px}
   #player #stopAudio{background:var(--sub);min-height:50px}
   #player #miniClose{display:none;min-width:44px}
@@ -356,7 +356,7 @@
   #player.compact #playRange span{display:none}
   @media (max-width:365px){
     #player:not(.compact){padding-inline:12px;font-size:14px}
-    #player .voice,#repeatCount,#sleepTimer{gap:5px}
+    #player .voice,#repeatCount,#sleepTimer,#speedRate{gap:5px}
     #scope button,#player #downloadAudio{font-size:12px}
     #headphones{display:none}
   }
@@ -369,7 +369,21 @@
   #ayahFeedback:not(:empty){position:fixed;z-index:19;bottom:72px;left:50%;transform:translateX(-50%);
     padding:8px 12px;border-radius:8px;background:#141a21;color:#f4efe4}
   html.listening #ayahFeedback:not(:empty){bottom:calc(var(--player-height) + 60px)}
+  #ov[data-mode="reciters"] .panel{width:min(900px,86vw)}
+  #ov[data-mode="reciters"] .res .it{display:flex;align-items:center;gap:10px;width:100%;
+    text-align:start;color:inherit;font-family:inherit;background:transparent;cursor:pointer;
+    min-height:52px;font-size:22px}
+  #ov[data-mode="reciters"] .res .it em{font-style:normal;color:var(--accent);font-size:20px}
+  #ov[data-mode="reciters"] .res .it .heart{flex:none;display:inline-flex;align-items:center;
+    justify-content:center;width:44px;height:44px;border-radius:50%;color:var(--muted)}
+  #ov[data-mode="reciters"] .res .it .heart svg{width:22px;height:22px}
+  #ov[data-mode="reciters"] .res .it .heart.on{color:var(--green)}
+  #ov[data-mode="reciters"] .res .it .heart.on svg{fill:currentColor}
   html.listening #nudge,html.listening #upd{display:none}
+  #player #reciter{display:none}
+  #reciterBtn{flex:1;min-width:0;text-align:start;color:inherit;font:inherit;font-size:15px;
+    background:none;border:0;padding:0;cursor:pointer;white-space:nowrap;overflow:hidden;
+    text-overflow:ellipsis}
   #ayahActions button{-webkit-tap-highlight-color:transparent}
   #ayahActions button:hover,#ayahActions button[aria-pressed="true"]{background:#ffffff20}
   #ayahActions button:focus-visible,#spread [data-r]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -472,7 +486,9 @@
       display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
     header .mid .cnt{display:none}
     header #sizePill{display:none !important}
-    header #pgno{font-size:12px;padding:3px 9px}
+    header #juzNo{font-size:12px;padding:3px 9px}
+    /* single page: lead with the surah name at the top-right of the screen */
+    html.single header .mid{text-align:start}
     footer{padding:0 10px}
     footer .grp{display:none}
     footer .grp.zoom{display:flex}
@@ -587,7 +603,7 @@
 <link rel="icon" href="icons/icon-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v73">
+<meta name="qtv-build" content="qtv-v77">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -624,7 +640,7 @@ if ('serviceWorker' in navigator) addEventListener('load', function(){
   <div class="right">
     <span class="pill" id="bmMark" style="display:none"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><span>محفوظة</span></span>
     <span class="pill" id="sizePill">حجم ١٠٠٪</span>
-    <span class="pill" id="pgno">صفحة <bdi dir="ltr">١–٢</bdi> من <bdi>٦٠٤</bdi></span>
+    <span class="pill" id="juzNo">الجزء ١</span>
   </div>
 </header>
 
@@ -759,7 +775,9 @@ if ('serviceWorker' in navigator) addEventListener('load', function(){
         <option value="96">يحيى حوا</option>
         <option value="97">يوسف الشويعي</option>
         <option value="193">يوسف بن نوح أحمد</option>
-      </select></label>
+      </select>
+      <button type="button" id="reciterBtn" aria-label="اختيار القارئ"></button>
+      </label>
       <button id="downloadAudio"></button>
     </div>
     <div class="choices" id="scope" role="group" aria-label="ما تريد سماعه">
@@ -784,6 +802,13 @@ if ('serviceWorker' in navigator) addEventListener('load', function(){
       <button value="30" aria-pressed="false" aria-label="٣٠ دقيقة">٣٠ د</button>
       <button value="60" aria-pressed="false" aria-label="ساعة واحدة">١ س</button>
       <button value="120" aria-pressed="false" aria-label="ساعتان">٢ س</button>
+    </div>
+    <div id="speedRate" role="group" aria-label="سرعة التلاوة">
+      <span>السرعة</span>
+      <button value="1" aria-pressed="true" aria-label="السرعة العادية">١</button>
+      <button value="1.25" aria-pressed="false" aria-label="سرعة ١٫٢٥">١٫٢٥</button>
+      <button value="1.5" aria-pressed="false" aria-label="سرعة ١٫٥">١٫٥</button>
+      <button value="2" aria-pressed="false" aria-label="السرعة المضاعفة">٢</button>
     </div>
   </div>
   <div class="transport">
@@ -1243,8 +1268,9 @@ function updateChrome(){
   $('#title').innerHTML = suras.map(s2 => 'سورة ' + SURAH_TITLE[s2-1])
     .join('<span class="sep">·</span>') +
     (suras.length === 1 ? '<span class="cnt">· ' + arNum(SURAH_COUNT[suras[0]-1]) + ' آية</span>' : '');
-  $('#pgno').innerHTML = 'صفحة <bdi dir="ltr">' + pages.map(arNum).join('–') +
-    '</bdi> من <bdi>' + arNum(NPAGES) + '</bdi>';
+  const juzat = [...new Set(pages.map(juzOf))];
+  $('#juzNo').textContent = juzat.length === 2 ?
+    'الجزءان ' + arNum(juzat[0]) + ' و' + arNum(juzat[1]) : 'الجزء ' + arNum(juzat[0]);
   const marked = state.bookmarks.has(anchorPage());
   $('#bmMark').style.display = marked ? '' : 'none';
   const ref = state.fRef || state.f2;
@@ -1526,6 +1552,7 @@ const MI = {
   stop: '<rect x="5" y="5" width="14" height="14" rx="1" fill="currentColor"/>',
   remove: '<path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/>',
   install: '<path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 19h16"/>',
+  heart: '<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>',
   highlight: '<path d="m4 15 9-9 5 5-9 9H4zM11 8l5 5M13 20h7"/>',
   copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
   bold: '<path d="M6 20V4h6a4 4 0 0 1 0 8H6h7a4 4 0 0 1 0 8z"/>',
@@ -1601,6 +1628,53 @@ function toggleBold(){
 }
 
 /* ---------- settings ---------- */
+function recFavs(){
+  return store.get('recFavs', []);
+}
+function toggleRecFav(v){
+  const favs = recFavs();
+  const i = favs.indexOf(v);
+  if (i >= 0) favs.splice(i, 1); else favs.unshift(v);   // the newest heart leads
+  store.set('recFavs', favs);
+  // the row keeps its place while the list is open: the hearts reorder the next open
+  const row = ov.items.find(el => el.dataset.v === v);
+  const h = row && row.querySelector('.heart');
+  if (h){
+    h.classList.toggle('on', i < 0);
+    h.setAttribute('aria-pressed', i < 0);
+  }
+}
+// the reciter list the reader opens: hearted reciters lead (newest first), then
+// the chosen one, then the rest; the heart on each row toggles without picking
+function showReciters(){
+  const sel = $('#reciter');
+  const opts = Array.from(sel.options);
+  const favs = recFavs().filter(v => opts.some(o => o.value === v));
+  const fav = o => favs.includes(o.value);
+  const chosen = opts.find(o => o.value === sel.value);
+  const head = favs.length ? favs.map(v => opts.find(o => o.value === v))
+    : chosen ? [chosen] : [];
+  const order = head.concat(opts.filter(o => !head.includes(o)));
+  const html = '<div class="res">' + order.map(o =>
+    '<div class="it" data-v="' + o.value + '" tabindex="0"><span class="lbl">' + o.textContent + '</span>' +
+    (o === chosen ? '<em>✓</em>' : '') +
+    '<span class="heart' + (fav(o) ? ' on' : '') + '" role="button" aria-pressed="' + fav(o) +
+    '" aria-label="تفضيل">' + mi('heart') + '</span></div>').join('') + '</div>';
+  openOverlay('reciters', 'القارئ', html, 'اضغط على القارئ لاختياره · على القلب لتفضيله');
+  ov.sel = Math.max(0, order.indexOf(chosen));
+  collectItems('.it');
+  ov.items.forEach(el => {
+    el.onclick = () => {
+      sel.value = el.dataset.v;
+      sel.dispatchEvent(new Event('change', {bubbles:true}));
+      closeOverlay();
+      sel.focus();
+    };
+    el.querySelector('.heart').onclick = e => { e.stopPropagation(); toggleRecFav(el.dataset.v); };
+  });
+}
+// the web has no native select: the reader opens the same list from the player row
+$('#reciterBtn').onclick = () => showReciters();
 function showAbout(){
   const build = document.querySelector('meta[name="qtv-build"]');
   openOverlay('about', 'معلومات وحقوق الاستخدام',
@@ -1808,6 +1882,15 @@ function ayahPage(flat){
   for (let i = 0; i < NPAGES; i++){ if (PAGE_START[i] <= flat) pg = i + 1; else break; }
   return pg;
 }
+/* each juz opens at its ayah (the Hizb table's every-8th quarter); the page it lands
+   on follows this mushaf's own page map, so the chip always matches the printed book */
+const JUZ_START = [[1,1],[2,142],[2,253],[3,93],[4,24],[4,148],[5,82],[6,111],[7,88],[8,41],
+  [9,93],[11,6],[12,53],[15,1],[17,1],[18,75],[21,1],[23,1],[25,21],[27,56],[29,46],
+  [33,31],[36,28],[39,32],[41,47],[46,1],[51,31],[58,1],[67,1],[78,1]];
+let juzPages;
+const juzOf = page => (juzPages ||
+  (juzPages = JUZ_START.map(([s, a]) => ayahPage(SURAH_FIRST[s-1] + a - 1))))
+  .filter(p => p <= page).length || 1;
 function jumpAyah(flat, term){
   const r = AYAH_REF[flat];
   closeOverlay();
@@ -1882,6 +1965,11 @@ document.addEventListener('keydown', e => {
     if (document.activeElement === closeBtn){
       if (k === 'ok'){ e.preventDefault(); closeOverlay(); return; }
       if (k === 'down' || k === 'left' || k === 'right'){ e.preventDefault(); closeBtn.blur(); paint(ov.items); return; }
+      return;
+    }
+    if (ov.mode === 'reciters' && (k === 'left' || k === 'right')){
+      e.preventDefault();
+      toggleRecFav(ov.items[ov.sel].dataset.v);
       return;
     }
     const d = overlayStep(k);
@@ -2610,7 +2698,7 @@ window.addEventListener('popstate', () => {
 });
 
 </script>
-<script src="recitation.js?v=73"></script>
+<script src="recitation.js?v=75"></script>
 <script>
 
 /* boot */
