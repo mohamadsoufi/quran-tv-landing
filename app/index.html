@@ -684,12 +684,6 @@ try { var qtvLang = localStorage.getItem('qtv.lang');
     html.phone-paper.phone-scroll .pgbody{padding-bottom:0}
     html.phone-paper.phone-scroll .pgno{position:static;padding:4px 0 10px}
     html.phone-paper.phone-scroll #pageL{margin-top:6px}
-    /* two stacked pages: room for the bars, and every page keeps the printed height
-       even when its lines are short, so the pair reads as a book and not as two screens */
-    @media (max-width:599px) and (orientation:portrait){
-      html.phone-paper.phone-scroll:not(.single) #spread{padding-top:52px;padding-bottom:56px}
-      html.phone-paper.phone-scroll:not(.single) .page{min-height:calc(var(--phone-row) * 15)}
-    }
     footer #bMinus .ico,footer #bPlus .ico{width:19px;height:19px}
     /* the menu stays one tap away on a phone, in either orientation */
     footer #bMenu{display:inline-flex;height:38px;min-width:46px;padding:0 11px}
@@ -744,13 +738,6 @@ try { var qtvLang = localStorage.getItem('qtv.lang');
   }
   @media (max-width:480px){
     .grid{grid-template-columns:repeat(2,1fr)}
-  }
-  /* upright phone, two pages picked: stack them - each page keeps the screen's full
-     width and the printed lines, so the spread reads before the phone is turned */
-  @media (max-width:599px) and (orientation:portrait){
-    html:not(.single):not(.phone-scroll) #spread{flex-direction:column;gap:6px}
-    html:not(.single):not(.phone-scroll) #spread .page{margin:0;border:1px solid var(--frame);border-radius:4px;
-      background:linear-gradient(180deg,var(--page),var(--page2))}
   }
   /* English and Turkish read left to right: the chrome follows the interface
      language while the mushaf keeps its Arabic page and its own direction */
@@ -826,7 +813,7 @@ try { var qtvLang = localStorage.getItem('qtv.lang');
 <link rel="icon" href="icons/icon-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v113">
+<meta name="qtv-build" content="qtv-v115">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1108,6 +1095,7 @@ const UI_ROWS = [
 ['بحث عن كلمة', 'Search a word', 'Kelime ara'],
 ['العرض', 'Display', 'Görünüm'],
 ['عرض صفحتين', 'Two pages', 'İki sayfa'],
+['أدر الهاتف لعرض صفحتين', 'Rotate your phone to see two pages', 'İki sayfayı görmek için telefonu çevirin'],
 ['الوضع الليلي', 'Night mode', 'Gece modu'],
 ['الخط العريض', 'Bold text', 'Kalın yazı'],
 ['رقم الصفحة', 'Page number', 'Sayfa numarası'],
@@ -1338,6 +1326,12 @@ const UI_ROWS = [
 ['. يتطلب تشغيل التسجيلات غير المحفوظة اتصالًا بالإنترنت.', '. Playing a recording that is not saved needs a connection.', '. Kaydedilmemiş bir kaydı oynatmak bağlantı gerektirir.'],
 ['قراءة المصحف متاحة دون إنترنت. بلا إعلانات، ولا يتطلب حسابًا.', 'The mushaf reads offline. No ads, no account.', 'Mushaf çevrimdışı okunur. Reklam yok, hesap gerekmez.'],
 ['التطبيق يعمل دون إنترنت، بلا إعلانات، بلا حساب، ولا يجمع أي بيانات.', 'The app works offline, with no ads, no account and no data collection.', 'Uygulama çevrimdışı çalışır; reklam yok, hesap yok, veri toplanmaz.'],
+/* the web copy's About names the opt-in counters: a TV has none, so these rows
+   stay out of its bundle (the TV build rejects the statistics label by name) */
+['التطبيق يعمل دون إنترنت، بلا إعلانات، بلا حساب، ولا يجمع بيانات شخصية.', 'The app works offline, with no ads, no account, and collects no personal data.', 'Uygulama çevrimdışı çalışır; reklam yok, hesap yok, kişisel veri toplanmaz.'],
+['يُحصى فتح القارئ عدًّا مجهولًا للجميع: وضع الفتح والإصدار، ويُشتق البلد من عنوان الطلب ثم يُهمل العنوان. وتفعيل «إحصاءات استخدام مجهولة» من القائمة يضيف عدادات النتيجة فقط: التلاوة والتنزيل والتثبيت والتحديث — بلا موضع قراءة ولا بحث ولا تعريف بالزائر — ',
+  'The reader being opened is counted anonymously for everyone: the launch mode and the build, and the country is derived from the request address, which is then dropped. Turning on «Anonymous usage statistics» in the menu adds outcome counters only: recitation, download, install and update — no reading position, no search text, no identification of the reader — ',
+  'Okuyucunun açılması herkes için anonim sayılır: açılış biçimi ve sürüm; ülke istek adresinden çıkarılır ve adres hemen silinir. Menüden «Anonim kullanım istatistikleri» açılırsa yalnızca sonuç sayaçları eklenir: tilavet, indirme, kurulum ve güncelleme — okuma konumu yok, arama metni yok, okuyucu kimliği yok — '],
 ['سياسة الخصوصية', 'Privacy policy', 'Gizlilik politikası'],
 ['حزم من QuranEnc.com تُعاد كما هي، مع اسم الناشر وإصدارها؛ التفاصيل في ', 'Packs from QuranEnc.com, republished unaltered with the publisher and the version; the details are in ', 'QuranEnc.com paketleri, yayıncı ve sürüm bilgisiyle değiştirilmeden yayımlanır; ayrıntılar: '],
 ['من بيانات الكلمة بكلمة في Quran.com (Quran Foundation) — ', 'From the word-by-word data on Quran.com (Quran Foundation) — ', 'Quran.com (Quran Foundation) kelime kelime verilerinden — '],
@@ -1735,11 +1729,13 @@ function maxFit(){
   }
   return best;
 }
-const isSingle = () => state.mode === 'single';
-const curZoom = () => state.zooms[state.mode];
-const setZoom = z => { state.zooms[state.mode] = z; };
+let portraitPhone = () => false;
+portraitPhone = () => matchMedia('(max-width: 599px) and (orientation: portrait)').matches;
+const isSingle = () => state.mode === 'single' || portraitPhone();
+const curZoom = () => state.zooms[isSingle() ? 'single' : 'spread'];
+const setZoom = z => { state.zooms[isSingle() ? 'single' : 'spread'] = z; };
 function toggleMode(){
-  state.mode = isSingle() ? 'spread' : 'single';
+  state.mode = state.mode === 'single' ? 'spread' : 'single';
   state.modeAuto = false;               // the reader picked it: remember it from now on
   if (!isSingle()) phoneZoom = false;   // two pages means the spread, not one page at a time
   if (studyFlag) stopStudy();          // the printed spread is the way out of the study view
@@ -1767,11 +1763,7 @@ const phoneScroll = () => document.documentElement.classList.contains('phone-scr
 function fitPhonePaper(pages){
   const spread = $('#spread');
   const landscape = isSingle() && phoneLandscape();
-  const stacked = !isSingle() && !phoneLandscape() && innerWidth < 600;
   const lineCount = LINES[pages[0] - 1].length;
-  // Both pages are stacked in the scroll view, so each one fills the screen the way a
-  // single page does: every printed line takes its share instead of three rows
-  // stretching over the whole panel with the type lost inside them.
   const rowsPerPage = Math.max(lineCount, isSingle() ? 0 : LINES[pages[1] - 1]?.length || 0);
   // Leave room for the folio (up to 11px plus 14px of padding).
   let row = (spread.clientHeight - 25) / rowsPerPage;
@@ -1795,12 +1787,6 @@ function fitPhonePaper(pages){
     }
   }
   let fs = Math.min(widthFit, row * .75);
-  if (stacked && Number.isFinite(widthFit)){
-    // the printed line fills the width and the page keeps the print's own line height,
-    // so the two stacked pages read as a spread instead of one stretched screen each
-    fs = widthFit;
-    row = fs * 1.5;
-  }
   if (landscape && phoneLandscapeZoom > 0 && Number.isFinite(widthFit)){
     fs += (widthFit - fs) * phoneLandscapeZoom / LANDSCAPE_ZOOM_MAX;
     row = Math.max(row, fs * 1.44 + 2);
@@ -1834,11 +1820,7 @@ function render(){
   const pages = shownPages();
   const phone = isPhone();
   const landscape = phone && phoneLandscape();
-  // only a narrow portrait phone cannot hold the spread: it stacks the two pages.
-  // Everywhere else the spread is shown whole, and + zooms a landscape one to a page
-  const stacked = !single && !landscape && innerWidth < 600;
-  const scroll = phone && (single ? landscape && phoneLandscapeZoom > 0
-    : stacked || (landscape && phoneZoom));
+  const scroll = landscape && (single ? phoneLandscapeZoom > 0 : phoneZoom);
   document.documentElement.classList.toggle('phone-portrait', phone && !landscape);
   const paper = phone && !studyFlag && (single || scroll);
   if (paper && !qcfReady(pages)){
@@ -2038,9 +2020,7 @@ function hb(){}   // the web page has no host to report to
 /* ---------- navigation ---------- */
 function goPage(p, highlightRef, term){
   state.page = Math.min(NPAGES, Math.max(1, p));
-  // the stacked portrait spread scrolls like a single page, so a jump must scroll there too
-  const highlightInPaper = isPhone() && !studyFlag &&
-    (isSingle() || phoneZoom || (!phoneLandscape() && innerWidth < 600));
+  const highlightInPaper = isPhone() && !studyFlag && (isSingle() || phoneZoom);
   phoneHighlight = highlightInPaper && highlightRef ? {ref: highlightRef, term} : null;
   render();
   if (!highlightInPaper)
@@ -2303,7 +2283,8 @@ function showMenu(active){
     row('goto', 'goto', 'انتقال إلى صفحة', '<em>1–' + NPAGES + '</em>') +
     row('search', 'search', 'بحث عن كلمة') +
     '<div class="sec">العرض</div>' +
-    (studyFlag ? '' : toggle('spread', 'view', 'عرض صفحتين', !isSingle())) +
+    (studyFlag ? '' : toggle('spread', 'view', 'عرض صفحتين', state.mode === 'spread') +
+      (portraitPhone() ? '<div class="sec">' + t('أدر الهاتف لعرض صفحتين') + '</div>' : '')) +
     toggle('night', 'theme', 'الوضع الليلي', state.night) +
     (!isPhone() || !phoneLandscape() ? toggle('bold', 'bold', 'الخط العريض', state.bold) : '') +
     toggle('pgnum', 'pgnum', 'رقم الصفحة', state.pgnum) +
@@ -2340,7 +2321,7 @@ function pickMenu(act){
   if (act === 'spread' || act === 'night'){
     if (act === 'spread') toggleMode(); else toggleTheme();
     const row = ov.items.find(el => el.dataset.act === act);
-    const on = act === 'spread' ? !isSingle() : state.night;
+    const on = act === 'spread' ? state.mode === 'spread' : state.night;
     row.setAttribute('aria-checked', String(on));
     row.querySelector('.sw').classList.toggle('on', on);
     return;
