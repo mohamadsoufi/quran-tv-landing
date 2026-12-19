@@ -903,7 +903,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v141">
+<meta name="qtv-build" content="qtv-v142">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -5136,7 +5136,7 @@ setInterval(() => {
   var KEY = 'qtv.installDismissed', WAIT = 30 * 864e5;
   var standalone = ['standalone', 'fullscreen', 'minimal-ui', 'window-controls-overlay']
     .some(function(m){ return matchMedia('(display-mode:' + m + ')').matches; }) ||
-    navigator.standalone === true || document.referrer.indexOf('android-app://') === 0;
+    navigator.standalone === true;
   var ios = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
             (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var go = document.getElementById('nudgeGo');
@@ -5205,14 +5205,23 @@ setInterval(() => {
         hint('✕ للإغلاق'));
     }
   });
-  window.qtvInstall = function(){
+  window.qtvInstall = async function(){
     if (installed()) return;
     var prompt = deferred;
     deferred = null;
-    hide(true, 'accepted');
+    hide(false);
     closeOverlay();
-    if (prompt){ prompt.prompt(); return; }
-    var steps = '<div class="about">' + (ios
+    if (prompt){
+      try {
+        await prompt.prompt();
+        var choice = await prompt.userChoice;
+        if (choice && choice.outcome === 'accepted'){ hide(true, 'accepted'); return; }
+      } catch(e){}
+    }
+    var steps = '<div class="about"><p>' + (uiLang === 'ar'
+      ? 'افتح الرابط في Safari على الآيفون أو Chrome على أندرويد. داخل واتساب أو فيسبوك اختر «فتح في المتصفح» أو انسخ الرابط. إذا تعذر التثبيت، جرّب نافذة عادية خارج التصفح الخاص وتحقق من الاتصال والمساحة المتاحة.'
+      : 'Open this link in Safari on iPhone or Chrome on Android. In WhatsApp or Facebook choose Open in browser or copy the link. If installation fails, try a regular browsing window and check your connection and free storage.') +
+      '</p><p><a dir="ltr" href="https://mohamadsoufi.github.io/quran-tv-landing/app/">https://mohamadsoufi.github.io/quran-tv-landing/app/</a></p>' + (ios
       ? '<div class="ios-install"><p>' + t('يمكنك تثبيت القارئ من') + ' <b>Safari</b> ' + t('أو') + ' <b>Chrome</b> ' +
         t('على الآيفون والآيباد، دون App Store.') + '</p>' +
         '<ol role="list"><li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V2m-4 4 4-4 4 4M8 9H5v13h14V9h-3"/></svg>' +
