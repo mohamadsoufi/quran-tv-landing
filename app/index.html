@@ -895,7 +895,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v135">
+<meta name="qtv-build" content="qtv-v136">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1469,6 +1469,7 @@ const UI_ROWS = [
 ['عرض الخطوات', 'Show the steps', 'Adımları göster'],
 ['تم تثبيت التطبيق', 'The app was installed', 'Uygulama yüklendi'],
 ['جارٍ تجهيز التثبيت…', 'Preparing the install…', 'Kurulum hazırlanıyor…'],
+['التطبيق مثبّت بالفعل على هذا الجهاز.', 'The app is already installed on this device.', 'Uygulama bu cihazda zaten yüklü.'],
 ['افتح تطبيق', 'Open the app', 'Uygulamayı açın'],
 ['من الشاشة الرئيسية أو من قائمة تطبيقات جهازك.', 'from the home screen or from your device’s app list.', 'ana ekrandan veya cihazınızın uygulama listesinden.'],
 ['يمكنك تثبيت القارئ من', 'You can install the reader from', 'Okuyucuyu şuradan yükleyebilirsiniz:'],
@@ -5101,11 +5102,23 @@ setInterval(() => {
     // menu steps stay the fallback if it never does.
     openOverlay('about', t('تثبيت التطبيق'),
       '<div class="about"><p>' + t('جارٍ تجهيز التثبيت…') + '</p></div>', hint('✕ للإغلاق'));
+    var alive = true;
+    // the device may already have the app: Chrome fires no install event then,
+    // so the wait would dead-end. getInstalledRelatedApps (needs the
+    // related_applications manifest entry) tells us and we say so instead.
+    if (navigator.getInstalledRelatedApps){
+      navigator.getInstalledRelatedApps().then(function(apps){
+        if (!alive || !apps || !apps.length) return;
+        alive = false;   // stop the fallback poll from overwriting the answer with menu steps
+        $('#ovBody').innerHTML = '<div class="about"><p>' + t('التطبيق مثبّت بالفعل على هذا الجهاز.') + '</p><p>' +
+          t('افتح تطبيق القرآن الكريم من الشاشة الرئيسية أو من قائمة تطبيقات جهازك.') + '</p></div>';
+      }).catch(function(){});
+    }
     var n = 0;
     (function poll(){
-      if (!ov.open || ov.mode !== 'about') return;   // the reader closed the wait: cancelled
-      if (deferred){ var p = deferred; deferred = null; closeOverlay(); p.prompt(); return; }
-      if (++n > 20){ $('#ovBody').innerHTML = steps; return; }
+      if (!ov.open || ov.mode !== 'about'){ alive = false; return; }   // the reader closed the wait: cancelled
+      if (deferred){ alive = false; var p = deferred; deferred = null; closeOverlay(); p.prompt(); return; }
+      if (++n > 20){ alive = false; $('#ovBody').innerHTML = steps; return; }
       setTimeout(poll, 500);
     })();
   };

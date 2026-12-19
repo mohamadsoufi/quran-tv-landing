@@ -8,6 +8,12 @@
   "start_url": "/quran-tv-landing/app/",
   "scope": "/quran-tv-landing/app/",
   "display": "standalone",
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://mohamadsoufi.github.io/quran-tv-landing/app/"
+    }
+  ],
   "background_color": "#0B0F14",
   "theme_color": "#0B0F14",
   "icons": [
