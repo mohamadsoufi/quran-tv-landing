@@ -2496,7 +2496,7 @@ function showSourceInfo(kind, key){
       message = [row.name, row.publisher, 'Fanar · ITQAN', row.version, row.license,
         uiLang === 'ar' ? 'نُقلت بيانات التفسير العربية كما وردت في حزمة المصدر، مع الحفاظ على النص والهوامش. أُعيد تنظيمها بحسب السور للقراءة دون اتصال بعد تحميلها.' : 'Arabic commentary and supplied notes are preserved from the pinned source package, repackaged by surah. Read sections remain available offline.'
       ].join('\n');
-      links = [['Fanar · ' + row.name, 'https://cms.itqan.dev/gallery/asset/' + row.id],
+      links = [['Fanar · ' + row.name, 'https://cms.itqan.dev/gallery'],
         [row.license, 'https://creativecommons.org/licenses/' + (key === 'saadi' ? 'by-nd' : 'by-nc-nd') + '/4.0/']];
     } else if (key === 'mokhtasar'){
       message = t('الناشر: مركز تفسير للدراسات القرآنية · المصدر: QuranEnc.com · الإصدار 1.0.0') +
