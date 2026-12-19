@@ -909,7 +909,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v145">
+<meta name="qtv-build" content="qtv-v146">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2461,6 +2461,7 @@ function sourceInfoButton(kind, key){
 }
 function showSourceInfo(kind, key){
   let message;
+  let links = [];
   if (kind === 'stats'){
     message = uiLang === 'ar'
       ? 'يساعد هذا الخيار على معرفة نجاح التلاوة والتنزيل والتثبيت والتحديث أو تعثرها لتحسين التطبيق. الخيار معطل افتراضياً ويمكن إيقافه في أي وقت. عند تفعيله تُرسل عدادات نتائج هذه العمليات فقط، دون موضع القراءة أو الآيات أو البحث أو مدة القراءة أو معرّف شخصي. يُحصى فتح القارئ لجميع الزوار مع وضع الفتح والإصدار وزمن الاستعداد. يُستنتج البلد من عنوان الطلب ثم يُهمل العنوان. إعداد «عدم التعقب» يمنع جميع الإحصاءات.'
@@ -2468,15 +2469,38 @@ function showSourceInfo(kind, key){
       ? 'Bu seçenek oynatma, indirme, kurulum ve güncelleme sonuçlarını sayarak uygulamayı geliştirmeye yardımcı olur. Varsayılan olarak kapalıdır ve her zaman kapatılabilir. Okunan yer, âyet, arama, okuma süresi veya kişisel kimlik gönderilmez. Açılış sayısı, uygulama/tarayıcı modu, sürüm ve hazır olma süresi tüm ziyaretçiler için sayılır. Ülke istek adresinden çıkarılır, ardından adres atılır. Do Not Track tüm sayaçları kapatır.'
       : 'This option counts playback, download, installation and update outcomes to help improve the app. It is off by default and can be turned off at any time. It sends no reading position, verses, searches, reading duration or personal identifier. Reader opens, app/browser mode, build and readiness time are counted for all visitors. Country is derived from the request address, then the address is discarded. Do Not Track disables all counters.';
   } else if (kind === 'tafsir'){
-    message = key === 'mokhtasar' ? t('الناشر: مركز تفسير للدراسات القرآنية · المصدر: QuranEnc.com · الإصدار 1.0.0')
-      : key === 'muyassar' ? t('الناشر: مجمع الملك فهد لطباعة المصحف الشريف · المصدر: Tanzil.net')
-      : t('مصدر النص: قرطبة');
+    const titles = {
+      kathir:['تفسير القرآن العظيم — ابن كثير','Tafsir Ibn Kathir','ibn-katheer'],
+      baghawi:['معالم التنزيل — البغوي','Tafsir Al-Baghawi','baghawi'],
+      tabari:['جامع البيان — الطبري','Tafsir Al-Tabari','tabari']
+    };
+    if (key === 'mokhtasar'){
+      message = t('الناشر: مركز تفسير للدراسات القرآنية · المصدر: QuranEnc.com · الإصدار 1.0.0') +
+        (uiLang === 'ar' ? '\nالمختصر في تفسير القرآن الكريم. نُقل التعليق لكل آية من تصدير QuranEnc دون تغيير النص.' : '\nAl-Mukhtasar commentary, repackaged from the QuranEnc export without changing the verse commentary.');
+      links = [['QuranEnc', 'https://quranenc.com/en/browse/arabic_mokhtasar']];
+    } else if (key === 'muyassar'){
+      message = t('الناشر: مجمع الملك فهد لطباعة المصحف الشريف · المصدر: Tanzil.net') +
+        (uiLang === 'ar' ? '\nالتفسير الميسر. نسخة Tanzil، آخر تحديث مسجل ٧ يناير ٢٠١١. أعيد تنظيمها بحسب السور دون تغيير التعليق.' : '\nAl-Tafsir Al-Muyassar. Tanzil edition dated January 7, 2011, repackaged by surah without changing the commentary.');
+      links = [['Tanzil', 'https://tanzil.net/trans/ar.muyassar'],['Tanzil terms','https://tanzil.net/trans/']];
+    } else {
+      const book = titles[key] || titles.kathir;
+      message = (uiLang === 'ar' ? book[0] + '\nالنسخة الرقمية من مشروع قرطبة (Qortoba). حُوّل النص من XHTML إلى فقرات مرتبة بحسب الآيات. ترخيص المستودع MIT، حقوق قرطبة ٢٠٢٠.' :
+        book[1] + '\nDigitized by the Qortoba project. Converted from XHTML into paragraphs grouped by verse range. Repository license MIT, copyright Qortoba 2020.');
+      links = [['Qortoba · ' + (uiLang === 'ar' ? book[0] : book[1]), 'https://github.com/qortoba/tafsirs/tree/ded5ca9d77a98f8930081a25cfabcff9cf3f1d8d/content/' + book[2]],
+        ['MIT license','https://github.com/qortoba/tafsirs/blob/ded5ca9d77a98f8930081a25cfabcff9cf3f1d8d/LICENSE']];
+    }
   } else {
     const row = (kind === 'translation' ? TR.langs : TR.words).find(row => row.key === key);
     if (!row){ message = uiLang === 'ar' ? 'تعذّر تحميل معلومات المصدر. تحقق من الاتصال وأعد المحاولة.' : 'Source information could not be loaded. Check your connection and try again.'; }
     else {
       const url = row.source || (row.publisher === 'Quran.com' ? 'https://quran.com/' : '');
-      message = [langLabel(row), row.publisher, row.version, row.license, url].filter(Boolean).join('\n');
+      message = [langLabel(row), row.publisher,
+        row.version ? (uiLang === 'ar' ? 'الإصدار ' : 'Version ') + row.version : '',
+        row.license || '', kind === 'translation'
+          ? (uiLang === 'ar' ? 'ترجمة معاني الآيات. تتبع الحزمة الناشر والإصدار المذكورين.' : 'Translation of verse meanings, using the publisher and edition listed above.')
+          : (uiLang === 'ar' ? 'معاني الكلمات حسب اللغة المختارة. قد يرد الشرح ضمن عبارة، ويعرضه القارئ بجوار الكلمة.' : 'Word meanings in the selected language. Phrase explanations may be shown beside individual words.')
+      ].filter(Boolean).join('\n');
+      if (url) links = [[row.publisher, url]];
     }
   }
   let dialog = document.querySelector('#sourceDialog');
@@ -2487,6 +2511,21 @@ function showSourceInfo(kind, key){
     document.body.append(dialog);
   }
   dialog.querySelector('[data-source-body]').textContent = message;
+  dialog.querySelectorAll('[data-source-links]').forEach(node => node.remove());
+  if (links.length){
+    const list = document.createElement('p');
+    list.dataset.sourceLinks = '';
+    for (const [label, url] of links){
+      const link = document.createElement('a');
+      link.textContent = label;
+      link.href = url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.style.cssText = 'display:block;color:var(--accent);padding:8px 0;overflow-wrap:anywhere';
+      list.append(link);
+    }
+    dialog.querySelector('[data-source-body]').after(list);
+  }
   dialog.querySelector('button').textContent = uiLang === 'ar' ? 'إغلاق' : uiLang === 'tr' ? 'Kapat' : 'Close';
   dialog.dir = uiLang === 'ar' ? 'rtl' : 'ltr';
   dialog.showModal();
