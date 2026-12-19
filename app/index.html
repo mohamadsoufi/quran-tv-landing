@@ -253,6 +253,10 @@ addEventListener('load', () => { document.documentElement.style.background = '';
      name's descenders reach into the bismillah: give the band one line's air */
   html:not(.phone-paper) .ln.hd{padding-bottom:.4em}
   .ln.hd .sh,.ln.bs .bsm{margin-left:0;margin-right:0}
+  .division-sign{display:inline-block;vertical-align:middle;margin-inline-end:.4em;
+    padding:.15em .35em;border:1px solid currentColor;border-radius:.3em;color:var(--accent);
+    font:600 max(8px,.44em)/1.15 sans-serif;white-space:nowrap;unicode-bidi:isolate;
+    text-align:center;text-align-last:center;word-spacing:normal}
   .hz{color:var(--accent)}
   .shg{display:block;text-align:center;font-size:1em;line-height:1.1}
   .bsg{display:block;text-align:center}
@@ -882,12 +886,31 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 <link rel="icon" href="icons/icon-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v123">
+<meta name="qtv-build" content="qtv-v124">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="القرآن الكريم">
 <script>
+if ('wakeLock' in navigator){
+  let lock = null;
+  let pending = false;
+  async function keepScreenAwake(){
+    if (document.visibilityState !== 'visible' || pending || (lock && !lock.released)) return;
+    pending = true;
+    try {
+      lock = await navigator.wakeLock.request('screen');
+    } catch {
+      // Power policy can deny a request. Try again on the next reader interaction.
+    } finally {
+      pending = false;
+    }
+  }
+  document.addEventListener('visibilitychange', keepScreenAwake);
+  document.addEventListener('pointerdown', keepScreenAwake);
+  document.addEventListener('keydown', keepScreenAwake);
+  window.addEventListener('pageshow', keepScreenAwake);
+}
 /* a new version is checked while the app stays open; when it takes over, a quiet
    banner offers the reload. The menu row «تحديث التطبيق» forces the same check */
 if ('serviceWorker' in navigator) addEventListener('load', function(){
@@ -1640,6 +1663,12 @@ if (store.get('wordLangV', 0) < 2){
 studyFlag = state.trShow;
 
 /* ---------- rendering ---------- */
+function divisionSign(flat){
+  const hizb = divisions.get(flat);
+  if (!hizb) return '';
+  const juz = hizb % 2 ? 'جزء ' + shafNum((hizb + 1) / 2) + '<br>' : '';
+  return '<span class="division-sign" dir="rtl">' + juz + 'حزب ' + shafNum(hizb) + '</span>';
+}
 function surahHeader(s){
   return '<span class="sh">سورة ' + SURAH_TITLE[s-1] +
          '<span class="shc">· ' + shafNum(SURAH_COUNT[s-1]) + ' آية</span></span>';
@@ -1661,7 +1690,7 @@ function pageFlow(pg){
       out += surahHeader(s);
       if (s !== 1 && s !== 9) out += '<span class="bsm">' + BISMILLAH + '</span>';
     }
-    out += '<span class="v" data-r="' + s + ':' + a + '">' + flowWords(i) +
+    out += divisionSign(i) + '<span class="v" data-r="' + s + ':' + a + '">' + flowWords(i) +
            '<span class="m">' + shafNum(a) + '</span></span> ';
     if (studyFlag && state.trShow) out += trLine(s, a);
   }
@@ -1703,6 +1732,7 @@ function pageLines(pg){
       } else {
         const ref = s + ':' + a;
         let attrs = '';
+        if (index === 0) cells += divisionSign(flat);
         while (words[index] === '۩') index++;
         attrs = wordAttrs(ref, index++);
         cells += '<span class="v" data-r="' + ref + '"' + attrs + ' style="font-family:qcf' + f +
@@ -3093,9 +3123,15 @@ function ayahPage(flat){
 }
 /* each juz opens at its ayah (the Hizb table's every-8th quarter); the page it lands
    on follows this mushaf's own page map, so the chip always matches the printed book */
-const JUZ_START = [[1,1],[2,142],[2,253],[3,93],[4,24],[4,148],[5,82],[6,111],[7,88],[8,41],
-  [9,93],[11,6],[12,53],[15,1],[17,1],[18,75],[21,1],[23,1],[25,21],[27,56],[29,46],
-  [33,31],[36,28],[39,32],[41,47],[46,1],[51,31],[58,1],[67,1],[78,1]];
+const HIZB_START = [
+  [1,1],[2,75],[2,142],[2,203],[2,253],[3,15],[3,93],[3,171],[4,24],[4,88],
+  [4,148],[5,27],[5,82],[6,36],[6,111],[7,1],[7,88],[7,171],[8,41],[9,34],
+  [9,93],[10,26],[11,6],[11,84],[12,53],[13,19],[15,1],[16,51],[17,1],[17,99],
+  [18,75],[20,1],[21,1],[22,1],[23,1],[24,21],[25,21],[26,111],[27,56],[28,51],
+  [29,46],[31,22],[33,31],[34,24],[36,28],[37,145],[39,32],[40,41],[41,47],[43,24],
+  [46,1],[48,18],[51,31],[55,1],[58,1],[62,1],[67,1],[72,1],[78,1],[87,1]];
+const JUZ_START = HIZB_START.filter((_, i) => i % 2 === 0);
+const divisions = new Map(HIZB_START.map(([s, a], i) => [SURAH_FIRST[s-1] + a - 1, i + 1]));
 let juzPages;
 const juzOf = page => (juzPages ||
   (juzPages = JUZ_START.map(([s, a]) => ayahPage(SURAH_FIRST[s-1] + a - 1))))
