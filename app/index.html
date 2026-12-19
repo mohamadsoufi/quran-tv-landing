@@ -909,7 +909,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v146">
+<meta name="qtv-build" content="qtv-v147">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2468,6 +2468,14 @@ function showSourceInfo(kind, key){
       : uiLang === 'tr'
       ? 'Bu seçenek oynatma, indirme, kurulum ve güncelleme sonuçlarını sayarak uygulamayı geliştirmeye yardımcı olur. Varsayılan olarak kapalıdır ve her zaman kapatılabilir. Okunan yer, âyet, arama, okuma süresi veya kişisel kimlik gönderilmez. Açılış sayısı, uygulama/tarayıcı modu, sürüm ve hazır olma süresi tüm ziyaretçiler için sayılır. Ülke istek adresinden çıkarılır, ardından adres atılır. Do Not Track tüm sayaçları kapatır.'
       : 'This option counts playback, download, installation and update outcomes to help improve the app. It is off by default and can be turned off at any time. It sends no reading position, verses, searches, reading duration or personal identifier. Reader opens, app/browser mode, build and readiness time are counted for all visitors. Country is derived from the request address, then the address is discarded. Do Not Track disables all counters.';
+  } else if (kind === 'similarities'){
+    message = uiLang === 'ar'
+      ? 'مصدر روابط الآيات المتشابهة هو مجموعة Quran_Mutashabihat_Data من Waqar144، المنشورة تحت CC0 1.0.\nتوفّر المجموعة مراجع الآيات المتشابهة. يحسب التطبيق مواضع اختلاف الكلمات بمقارنة النص العربي بعد تطبيع الحروف وإزالة علامات التشكيل، ثم يستخدمها للتظليل والفراغات في التدريب. نص الآيات من بيانات المصحف المستخدمة في القارئ.'
+      : uiLang === 'tr'
+      ? 'Benzer âyet bağlantıları Waqar144 tarafından yayımlanan Quran_Mutashabihat_Data veri kümesinden gelir (CC0 1.0). Veri kümesi âyet referansları sağlar. Uygulama, normalleştirilmiş Arapça metni karşılaştırarak farklı kelimeleri belirler ve alıştırmalarda vurgular veya gizler. Âyet metni okuyucunun Mushaf verilerinden gelir.'
+      : 'Similar-verse references come from Waqar144’s Quran_Mutashabihat_Data dataset (CC0 1.0). The dataset supplies verse references. The app compares normalized Arabic words to compute differences, then uses those differences for highlighting and practice blanks. Verse text comes from the Mushaf data used by the reader.';
+    links = [['Quran_Mutashabihat_Data · Waqar144','https://github.com/Waqar144/Quran_Mutashabihat_Data'],
+      ['CC0 1.0','https://creativecommons.org/publicdomain/zero/1.0/']];
   } else if (kind === 'tafsir'){
     const titles = {
       kathir:['تفسير القرآن العظيم — ابن كثير','Tafsir Ibn Kathir','ibn-katheer'],
@@ -5056,7 +5064,7 @@ function renderMut(){
         (mut.pair === MUT_PAIRS.length - 1 ? ' disabled' : '') + '>' + t('التالية') + '</button>' +
     '</div>';
   openOverlay('mutashabih', t('الآيات المتشابهة') + ' · ' + t('الجزء ') + uiNum(pair.juz),
-    html, hint('اضغط الفراغ لكشف الكلمة', '✕ للإغلاق'));
+    sourceInfoButton('similarities') + html, hint('اضغط الفراغ لكشف الكلمة', '✕ للإغلاق'));
   const reveal = () => { if (hasPivot && !mut.revealed){ mut.revealed = true; renderMut(); } };
   $('#mutPrev').onclick = () => {
     if (mut.pair > 0){ mut.pair--; mut.refIsA = true; mut.revealed = false; renderMut(); }
@@ -5106,7 +5114,7 @@ function showMutashabihat(){
     firstPair += targets.length;
   });
   html += '</div>';
-  openOverlay('mutashabih-list', t('الآيات المتشابهة'), html, hint('اضغط على الآية لعرض المتشابهات', '✕ للإغلاق'));
+  openOverlay('mutashabih-list', t('الآيات المتشابهة'), sourceInfoButton('similarities') + html, hint('اضغط على الآية لعرض المتشابهات', '✕ للإغلاق'));
   $('#ovBody').querySelectorAll('[data-pair]').forEach(el =>
     el.onclick = () => openMutPair(+el.dataset.pair, true));
 }
