@@ -28,7 +28,8 @@ const {openRecitation, selectPassage} = (() => {
     97:'yousef-shoaey/r1', 193:'yousef-ahmad/r1'
   };
   const saved = store.get('reciter', '221');
-  if (Object.hasOwn(folders, saved)) reciter.value = saved;
+  // Older webOS engines do not support Object.hasOwn.
+  if (Object.prototype.hasOwnProperty.call(folders, saved)) reciter.value = saved;
 
   let surah, selected, scope, count = 1, track, times, localUrl, timer, pass, current;
   let resumeState = null;
@@ -72,7 +73,7 @@ const {openRecitation, selectPassage} = (() => {
     play.setAttribute('aria-label', label);
     play.disabled = mode === 'loading';
     stop.disabled = mode === 'idle';
-    status.textContent = t(message) || (track?.offline ? t('السورة محفوظة على الجهاز') : t('تشغيل عبر الإنترنت · MP3Quran'));
+    status.textContent = t(message) || (track && track.offline ? t('السورة محفوظة على الجهاز') : t('تشغيل عبر الإنترنت · MP3Quran'));
     $('#trackVoice').textContent = reciter.selectedOptions[0].text + (count === 1 ? '' : ' · ×' + (count ? uiNum(count) : '∞'));
     const rb = $('#reciterBtn'); if (rb) rb.textContent = reciter.selectedOptions[0].text;
     if (mode === 'idle' && surah && panel.classList.contains('compact')){
@@ -85,7 +86,7 @@ const {openRecitation, selectPassage} = (() => {
     for (const button of $('#scope').children) button.setAttribute('aria-pressed', button.value === value);
     $('#rangeFields').hidden = value !== 'range';
     first.value = value === 'all' ? 1 : selected;
-    last.value = value === 'all' ? track.count : value === 'range' ? (end ?? Math.min(selected + 1,track.count)) : selected;
+    last.value = value === 'all' ? track.count : value === 'range' ? (end == null ? Math.min(selected + 1,track.count) : end) : selected;
     reset();
   }
   $('#scope').onclick = e => {
@@ -134,8 +135,10 @@ const {openRecitation, selectPassage} = (() => {
     if (ayah){
       const page = ayahPage(SURAH_FIRST[surah-1] + ayah - 1);
       if (!shownPages().includes(page)) goPage(page);
-      if (typeof phoneScroll === 'function' && phoneScroll())
-        reading.querySelector('[data-r="' + recitingRef + '"]')?.scrollIntoView({block:'nearest'});
+      if (typeof phoneScroll === 'function' && phoneScroll()){
+        const word = reading.querySelector('[data-r="' + recitingRef + '"]');
+        if (word) word.scrollIntoView({block:'nearest'});
+      }
     }
     paintSavedAyahs();
   }
@@ -404,7 +407,7 @@ const {openRecitation, selectPassage} = (() => {
   };
   function openRecitation(ref, end){
     if (typeof closeAyahActions === 'function') closeAyahActions();
-    const resume = resumeState?.ref === ref ? resumeState : null;
+    const resume = resumeState && resumeState.ref === ref ? resumeState : null;
     resumeState = null;
     if (track) reset();
     const [s,a] = ref.split(':').map(Number);
@@ -415,8 +418,8 @@ const {openRecitation, selectPassage} = (() => {
     first.innerHTML = last.innerHTML = Array.from({length:SURAH_COUNT[s-1]}, (_,i) =>
       '<option value="' + (i+1) + '">' + arNum(i+1) + '</option>').join('');
     if (!track || track.surah !== s) selectTrack();
-    chooseScope(resume?.scope || (end > a ? 'range' : 'one'), resume?.last || end);
-    if (resume?.scope === 'range'){
+    chooseScope((resume && resume.scope) || (end > a ? 'range' : 'one'), (resume && resume.last) || end);
+    if (resume && resume.scope === 'range'){
       first.value = String(resume.first);
       last.value = String(resume.last);
     }

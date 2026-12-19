@@ -3,10 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script>/* the interface language is remembered: set it before the first paint */
+<script>/* language and night mode are remembered: set both before the first paint,
+   so the TV shows dark paper straight away instead of flashing a white page */
 try { var qtvLang = localStorage.getItem('qtv.lang');
   if (qtvLang === 'en' || qtvLang === 'tr'){ document.documentElement.lang = qtvLang; document.documentElement.dir = 'ltr'; }
-} catch (e){}</script>
+} catch (e){}
+/* night is the reader's own default: the page opens dark on every launch, even
+   when an older session saved the light theme */
+document.documentElement.classList.add('night');
+document.documentElement.style.background = '#0b0d11';
+addEventListener('load', () => { document.documentElement.style.background = ''; });</script>
 <title>القرآن الكريم</title>
 <style>
   @font-face{
@@ -105,11 +111,6 @@ try { var qtvLang = localStorage.getItem('qtv.lang');
   footer{bottom:0;height:52px;padding:0 16px;font-size:13px;letter-spacing:.2px;direction:rtl;gap:12px;border-top:1px solid rgba(255,255,255,.06)}
   footer .grp{display:flex;gap:8px;align-items:center}
   /* the TV shows the same bar from three metres away: give the buttons room to breathe */
-  @media (min-width:1300px){
-    footer{gap:30px;padding:0 26px}
-    footer .grp{gap:18px}
-    footer button{min-width:70px;padding:0 16px}
-  }
   .ico{width:15px;height:15px;flex:0 0 auto}
   #bMinus .ico,#bPlus .ico{width:20px;height:20px}
   html:not(.single) #bPlus,html:not(.single) #bMinus{display:none}
@@ -478,7 +479,8 @@ try { var qtvLang = localStorage.getItem('qtv.lang');
   #player #stopAudio{background:var(--sub);min-height:50px}
   #player #miniClose{display:none;min-width:44px}
   #player.compact #stopAudio:disabled + #miniClose{display:inline-flex}
-  #player #stopAudio:disabled,#player:not(.compact) #track,#player.compact :is(.playerTop,.playerOptions,#trackStatus){display:none}
+  #player #stopAudio:disabled,#player:not(.compact) #track,
+  #player.compact .playerTop,#player.compact .playerOptions,#player.compact #trackStatus{display:none}
   #trackStatus{display:block;color:var(--muted);text-align:center;margin-top:8px;font-size:12px}
   #player.compact{padding:8px 12px max(8px,env(safe-area-inset-bottom));border-top:1px solid var(--line)}
   #player .transport{max-width:620px;margin:auto}
@@ -509,8 +511,8 @@ try { var qtvLang = localStorage.getItem('qtv.lang');
   #ov[data-mode="reciters"] .panel{width:min(900px,86vw)}
   #ov[data-mode="reciters"] .res .it{display:flex;align-items:center;gap:10px;width:100%;
     text-align:start;color:inherit;font-family:inherit;background:transparent;cursor:pointer;
-    min-height:52px;font-size:22px}
-  #ov[data-mode="reciters"] .res .it em{font-style:normal;color:var(--accent);font-size:20px}
+    min-height:60px;font-size:24px}
+  #ov[data-mode="reciters"] .res .it em{font-style:normal;color:var(--accent);font-size:22px}
   #ov[data-mode="reciters"] .res .it .heart{flex:none;display:inline-flex;align-items:center;
     justify-content:center;width:44px;height:44px;border-radius:50%;color:var(--muted)}
   #ov[data-mode="reciters"] .res .it .heart svg{width:22px;height:22px}
@@ -603,7 +605,14 @@ try { var qtvLang = localStorage.getItem('qtv.lang');
   .res .it.sel{border-color:var(--accent);background:rgba(200,164,92,.16)}
   .res .it .r{font-family:-apple-system,system-ui,sans-serif;font-size:12px;color:var(--accent);margin-inline-end:8px}
   .searchContent{max-width:60rem;margin-inline:auto}
+  .searchOptions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-block-start:8px}
+  .searchOptions[hidden]{display:none}
+  .searchOption{min-height:48px;padding:8px 12px;color:inherit;background:transparent;
+    border:1px solid #3a4b5a;border-radius:8px;font:inherit;cursor:pointer}
+  .searchOption[aria-pressed=true]{border-color:var(--accent);background:rgba(200,164,92,.14)}
+  .searchOption.sel,.searchOption:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
   #resWrap{margin-top:16px}
+  #resWrap .searchHit{content-visibility:auto;contain-intrinsic-block-size:auto 104px}
   #resWrap .it{width:100%;min-height:48px;padding:8px 12px;background:transparent;color:inherit;text-align:start;
     font-size:clamp(22px, 2vw, 30px);line-height:1.85;cursor:pointer;overflow-wrap:anywhere;
     flex-direction:column;align-items:flex-start;gap:4px}
@@ -625,6 +634,12 @@ try { var qtvLang = localStorage.getItem('qtv.lang');
   #resWrap .sura + .sura{margin-top:8px;border-top:1px solid #2b3a47}
   #resWrap .suraHead{padding-inline:12px}
   #resWrap .suraName{color:#e6edf3;font-weight:700}
+  #resWrap .searchWhy{margin-inline-start:12px;min-height:48px;padding:8px 12px;color:#b8c7d3;
+    background:transparent;border:1px solid #3a4b5a;border-radius:8px;font:inherit;cursor:pointer}
+  #resWrap .searchWhy.sel,#resWrap .searchWhy:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+  #resWrap .searchEvidence{margin:8px 12px;padding:12px;border-inline-start:2px solid var(--accent);line-height:1.6}
+  #resWrap .searchEvidence p{margin:0}
+  #resWrap .searchEvidence p + p{margin-top:4px}
   .empty{padding:26px;text-align:center;color:#7f93a5;font-size:16px}
 
   input[type=text],input[type=number]{width:100%;font-size:24px;padding:12px 16px;border-radius:10px;
@@ -749,6 +764,60 @@ try { var qtvLang = localStorage.getItem('qtv.lang');
   #ov[data-mode="lang"] .it{appearance:none;width:100%;color:inherit;background:rgba(255,255,255,.055);
     font-family:inherit;cursor:pointer;min-height:56px;font-size:22px;border:2px solid transparent}
   #ov[data-mode="lang"] .it[aria-pressed="true"]{border-color:var(--accent);background:rgba(200,164,92,.16)}
+  #ayahActions button[hidden]{display:none}
+  /* the similar-verse comparison: two verses side by side, differing words
+     shown on the reference and blanked on the verse to recall */
+  #ov[data-mode="mutashabih"] .panel{width:min(1280px,96vw)}
+  #ov[data-mode="mutashabih-list"] .panel{width:min(900px,94vw)}
+  #ov[data-mode="mutashabih-list"] .pbody{max-height:none}
+  .mut-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .mut-card{min-width:0;padding:14px 18px;border-radius:12px;border:1px solid #2b3a47;
+    background:rgba(255,255,255,.045)}
+  .mut-test{border-color:rgba(200,164,92,.45);background:rgba(200,164,92,.07)}
+  .mut-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;
+    font-size:15px;color:#c9d5df}
+  .mut-tag{padding:2px 9px;border-radius:999px;font-size:12px;color:#21180a;background:var(--accent)}
+  .mut-test .mut-tag{background:#8fa1b0}
+  .mut-text{margin:0;direction:rtl;text-align:start;font-family:'Mushaf',serif;
+    font-size:clamp(24px,2.4vw,34px);line-height:2.15;color:var(--ink);overflow-wrap:anywhere}
+  .mut-pivot{padding:0 .12em;border-radius:6px;background:rgba(200,164,92,.3);
+    box-shadow:inset 0 -2px var(--accent)}
+  .mut-blank{display:inline-block;min-width:3.2em;height:1.55em;margin:0 .08em;padding:0 .5em;
+    border-radius:999px;border:1.5px dashed var(--accent);background:rgba(200,164,92,.1);
+    color:var(--accent);font:15px/1 -apple-system,system-ui,sans-serif;vertical-align:middle;
+    cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .mut-blank:hover,.mut-blank:focus-visible{background:rgba(200,164,92,.28);outline:2px solid var(--accent);outline-offset:2px}
+  .mut-ctx{margin:8px 0 0;direction:rtl;text-align:start;font-family:'Mushaf',serif;
+    font-size:clamp(16px,1.5vw,22px);line-height:1.95;color:#8fa1b0}
+  .mut-ctx-label{display:block;font:-apple-system,system-ui,sans-serif;font-size:12px;color:#7f93a5}
+  .mut-note{margin:0;padding:8px 12px;border-radius:10px;text-align:center;font-size:15px;color:#c9d5df;
+    background:rgba(255,255,255,.05)}
+  .mut-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:2px}
+  .mut-btn{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid #3a4b5a;
+    background:rgba(255,255,255,.06);color:#e6edf3;font:inherit;font-size:16px;cursor:pointer}
+  .mut-btn.primary{border-color:var(--accent);background:rgba(200,164,92,.2);color:#fff}
+  .mut-btn:hover,.mut-btn:focus-visible{background:rgba(200,164,92,.28);outline:2px solid var(--accent);outline-offset:2px}
+  .mut-btn:disabled{opacity:.4;cursor:default;pointer-events:none}
+  .mut-list .mut-sec{padding:12px 8px 2px;font-size:13px;color:#7f93a5}
+  .mut-list .mut-row{appearance:none;width:100%;display:flex;align-items:center;justify-content:space-between;
+    gap:12px;min-height:48px;padding:9px 12px;border-radius:9px;border:2px solid transparent;
+    background:rgba(255,255,255,.045);color:inherit;text-align:start;font-family:inherit;cursor:pointer}
+  .mut-list .mut-row:hover,.mut-list .mut-row:focus-visible{border-color:var(--accent);
+    background:rgba(200,164,92,.14);outline:none}
+  .mut-list .mut-row b{font-weight:700;color:#e6edf3;margin-inline-end:8px}
+  .mut-snip{font-family:'Mushaf',serif;font-size:18px;color:#b8c7d3}
+  .mut-meta{flex:0 0 auto;font-style:normal;font-size:13px;color:var(--accent);
+    min-width:26px;height:26px;line-height:26px;text-align:center;border-radius:999px;
+    background:rgba(200,164,92,.16)}
+  @media (max-width:820px),(max-height:520px){
+    .mut-grid{grid-template-columns:1fr;gap:8px}
+    .mut-card{padding:10px 12px}
+    .mut-head{font-size:13px;margin-bottom:4px}
+    .mut-text{font-size:22px;line-height:1.95}
+    .mut-btn{min-height:40px;font-size:14px;padding:0 12px}
+    .mut-snip{font-size:15px}
+    .mut-list .mut-row{min-height:42px;padding:7px 10px}
+  }
 </style>
 <!-- the web copy only: flag + an optional anonymous counter, off until the reader turns it on -->
 <script>window.QTV_WEB = true; window.QTV_STATS_URL = 'https://omarchy.tail69fcfe.ts.net:10000/q/e';</script>
@@ -813,7 +882,7 @@ try { var qtvLang = localStorage.getItem('qtv.lang');
 <link rel="icon" href="icons/icon-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v117">
+<meta name="qtv-build" content="qtv-v123">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1062,6 +1131,7 @@ if ('serviceWorker' in navigator) addEventListener('load', function(){
 </div></div>
 
 <script src="data.js"></script>
+<script src="mutashabihat.js"></script>
 <script>
 'use strict';
 const $ = s => document.querySelector(s);
@@ -1093,6 +1163,18 @@ const UI_ROWS = [
 ['الفهرس', 'Index', 'Dizin'],
 ['انتقال إلى صفحة', 'Go to a page', 'Sayfaya git'],
 ['بحث عن كلمة', 'Search a word', 'Kelime ara'],
+['الآيات المتشابهة', 'Similar verses', 'Benzer âyetler'],
+['متشابهات', 'Similar', 'Benzer'],
+['المرجعية', 'Reference', 'Referans'],
+['اختبر نفسك', 'Recall it', 'Hatırla'],
+['اكشف الكلمات', 'Reveal words', 'Kelimeleri göster'],
+['السابقة', 'Previous', 'Önceki'],
+['التالية', 'Next', 'Sonraki'],
+['الآيتان متطابقتان لفظًا — ميّزهما بسياقهما', 'The two verses read the same — tell them apart by their context', 'İki âyet aynı okunuyor — bağlamından ayırın'],
+['كلمة مخفية — اضغط لكشفها', 'Hidden word — tap to reveal', 'Gizli kelime — göstermek için dokun'],
+['مع ما بعدها', 'With what follows', 'Sonrasıyla'],
+['اضغط الفراغ لكشف الكلمة', 'Tap a blank to reveal the word', 'Kelimeleri göstermek için boşluğa dokunun'],
+['اضغط على الآية لعرض المتشابهات', 'Tap a verse to see its similar verses', 'Benzer âyetleri görmek için bir âyete dokunun'],
 ['العرض', 'Display', 'Görünüm'],
 ['عرض صفحتين', 'Two pages', 'İki sayfa'],
 ['أدر الهاتف لعرض صفحتين', 'Rotate your phone to see two pages', 'İki sayfayı görmek için telefonu çevirin'],
@@ -1161,11 +1243,35 @@ const UI_ROWS = [
 ['لا توجد علامات بعد — اضغط «علامة» على أي صفحة', 'No bookmarks yet — press “Bookmark” on any page', 'Henüz işaret yok — bir sayfada «İşaret»e basın'],
 ['حذف العلامة', 'Remove the bookmark', 'İşareti kaldır'],
 ['بحث في القرآن', 'Search the Qur’an', 'Kur’ân’da ara'],
-['اكتب كلمة (مثال: الرحمن)', 'Type a word (e.g. Ar-Rahman)', 'Bir kelime yazın (örn. Rahmân)'],
+['اكتب كلمة (مثال: الرحمن، الصلاة، الجنة)', 'Type a word (e.g. Ar-Rahman, As-Salah, Al-Jannah)', 'Bir kelime yazın (örn. Rahmân, Salât, Cennet)'],
 ['اكتب حرفين على الأقل', 'Type at least two letters', 'En az iki harf yazın'],
 ['لا نتائج', 'No results', 'Sonuç yok'],
 ['كلمات ذات صلة', 'Related words', 'İlgili kelimeler'],
+['لماذا ظهرت هذه الآية؟', 'Why did this verse match?', 'Bu ayet neden eşleşti?'],
+['الكلمات المطابقة: ', 'Matched words: ', 'Eşleşen kelimeler: '],
+['المصدر: مدونة القرآن العربية', 'Source: Quranic Arabic Corpus', 'Kaynak: Quranic Arabic Corpus'],
+['المصدر: معاني كلمات القرآن (فَنار)', 'Source: Qur’an word meanings (Fanar)', 'Kaynak: Kur’an kelime anlamları (Fanar)'],
+['صلة في المعنى من فهرس التطبيق، وليست تطابقًا حرفيًا.', 'Related by meaning in the app’s index, not an exact text match.', 'Uygulamanın dizininde anlamca ilişkili; birebir metin eşleşmesi değil.'],
+['معنى الكلمة في سياق الآية: ', 'Word meaning in this verse: ', 'Kelimenin bu ayetteki anlamı: '],
 ['تطابق تام', 'Exact match', 'Tam eşleşme'],
+['تصريفات الكلمة', 'Inflections', 'Kelimenin çekimleri'],
+['نفس الجذر', 'Same root', 'Aynı kökten'],
+['كلمات متقاربة بالمعنى', 'Similar meanings', 'Yakın anlamlı kelimeler'],
+['معانٍ مرتبطة بالسياق', 'Contextual matches', 'Bağlamsal eşleşmeler'],
+['فئات البحث', 'Search categories', 'Arama kategorileri'],
+['ترتيب نتائج المعنى', 'Sort meaning results', 'Anlam sonuçlarını sırala'],
+['الأكثر صلة', 'Most relevant', 'En alakalı'],
+['ترتيب المصحف', 'Mushaf order', 'Mushaf sırası'],
+['اختر المعنى', 'Choose a meaning', 'Anlam seçin'],
+['اختر الصيغة', 'Choose a lemma', 'Sözlük biçimini seçin'],
+['اختر الجذر', 'Choose a root', 'Kök seçin'],
+['الصيغة المعجمية: ', 'Dictionary form: ', 'Sözlük biçimi: '],
+['الجذر: ', 'Root: ', 'Kök: '],
+['عرض المزيد', 'Show more', 'Daha fazla göster'],
+['معنى مرتبط', 'Related meaning', 'İlgili anlam'],
+['ارتباط بالسياق', 'Contextual association', 'Bağlamsal ilişki'],
+['معنى أعمّ', 'Broader meaning', 'Daha geniş anlam'],
+['معنى أخصّ', 'Narrower meaning', 'Daha dar anlam'],
 ['تطابق جزئي', 'Partial match', 'Kısmi eşleşme'],
 ['من الجذر نفسه', 'Same root', 'Aynı kökten'],
 ['نتائج البحث', 'Search results', 'Arama sonuçları'],
@@ -1500,7 +1606,7 @@ const state = {
   pgnum: store.get('pgnum', true),      // page number under each page
   zooms: store.get('zooms', null),      // remembered size per layout
   bold: store.get('bold', false),
-  night: store.get('night', false),
+  night: true,                        // the reader is dark by default on every launch
   bookmarks: new Set(store.get('bm', DEFAULT_BOOKMARKS)),
   f2: 0,                               // two-page fit size, measured per viewport
   f2cap: 0,                            // single-page size cap, measured once per page
@@ -1670,20 +1776,22 @@ function markShortLines(){
     const flow = b.firstElementChild;
     const colw = flow.clientWidth;
     if (!colw) continue;
-    for (const ln of flow.querySelectorAll('.ln')){
-      if (ln.classList.contains('hd') || ln.classList.contains('bs')) continue;
-      if (ln.classList.contains('ctr')) continue;   // the opening pages are centred on purpose
-      // measured from scratch on every pass: a class left over from the size search
-      // would centre a row the print justifies
+    const lines = Array.from(flow.querySelectorAll('.ln:not(.hd):not(.bs):not(.ctr)'));
+    // Batch writes around the width reads so the TV lays out the column once.
+    for (const ln of lines){
       ln.classList.remove('last');
       ln.style.textAlign = 'right';
       ln.style.textAlignLast = 'right';
+    }
+    const short = lines.map(ln => {
       rng.selectNodeContents(ln);
-      const w = rng.getBoundingClientRect().width;
+      return rng.getBoundingClientRect().width < colw * 0.75;
+    });
+    lines.forEach((ln, i) => {
       ln.style.textAlign = '';
       ln.style.textAlignLast = '';
-      if (w < colw * 0.75) ln.classList.add('last');
-    }
+      if (short[i]) ln.classList.add('last');
+    });
   }
 }
 function fits(){
@@ -1702,26 +1810,34 @@ function fits(){
   };
   return !over($('#bodyR')) && !over($('#bodyL'));
 }
-// largest font at or below `want` that still fits: asking for the reader's size
-// first means the common case costs one layout instead of a whole search
-function fitAtMost(want){
-  setFs(want);
-  if (fits()) return want;
-  let a = 6, b = want, best = 6;
-  while (a <= b){
-    const mid = (a + b) >> 1;
-    setFs(mid);
-    if (fits()){ best = mid; a = mid + 1; } else b = mid - 1;
-  }
-  return best;
-}
 // largest font at which the visible pages still fit whole. The search ceiling comes
 // from the page box, not a constant: a 4K/8K panel needs a far bigger glyph than a
 // 1080p one, and a fixed cap would stop short of filling it
-function maxFit(){
+function maxFit(estimate = 0){
   const box = $('#bodyR');
   const room = box ? Math.round(box.clientHeight) : 0;
   let a = 6, b = Math.max(120, room), best = 6;
+  if (estimate >= a && estimate <= b){
+    // Adjacent spreads are usually within a few pixels; bracket the answer before searching.
+    const guess = Math.floor(estimate);
+    setFs(guess);
+    if (fits()){
+      best = guess;
+      a = guess + 1;
+      const upper = Math.min(b, guess + 4);
+      if (upper > guess){
+        setFs(upper);
+        if (fits()){ best = upper; a = upper + 1; }
+        else b = upper - 1;
+      }
+    } else {
+      b = guess - 1;
+      const lower = Math.max(a, guess - 4);
+      setFs(lower);
+      if (fits()){ best = lower; a = lower + 1; }
+      else b = lower - 1;
+    }
+  }
   while (a <= b){
     const mid = (a + b) >> 1;
     setFs(mid);
@@ -1888,7 +2004,7 @@ function fitReader(){
   // two-column reference size: the font at which a spread fills the screen
   if (!state.f2 || !single){
     document.documentElement.classList.remove('single');
-    state.f2 = maxFit();
+    state.f2 = maxFit(state.f2);
     document.documentElement.classList.toggle('single', single);
   }
   let fs;
@@ -1904,9 +2020,8 @@ function fitReader(){
     fs = Math.min(Math.max(6, Math.round(state.fRef * curZoom())), state.f2cap);
   } else {
     state.fRef = state.f2;
-    // fixed printed lines cannot reflow, so every spread is capped to what its own
-    // two pages can hold at the asked size
-    fs = fitAtMost(Math.max(6, state.f2));
+    // maxFit just measured these same two pages in spread layout.
+    fs = state.f2;
   }
   setFs(fs);
   if (!single){ fillLines(); markShortLines(); }
@@ -1996,7 +2111,7 @@ function updateChrome(){
   placeBands();
   if (hold.raf) return;                 // the loop persists once it stops, not per page
   store.set('page', state.page); if (!state.modeAuto) store.set('mode', state.mode); store.set('zooms', state.zooms);
-  store.set('night', state.night); store.set('bold', state.bold);
+  store.set('bold', state.bold);
   store.set('bands', state.bands); store.set('pgnum', state.pgnum);
 }
 /* the stacks are the thickness of the book at the page's own edge. Pinned to the
@@ -2209,10 +2324,10 @@ function collectItems(sel){
   ov.items = Array.from($('#ovBody').querySelectorAll(sel));
   paint(ov.items);
 }
-function paint(items){
+function paint(items, scroll = true){
   items.forEach((el,i) => el.classList.toggle('sel', i === ov.sel));
   const el = items[ov.sel];
-  if (el && el.scrollIntoView) el.scrollIntoView({block:'nearest'});
+  if (scroll && el && el.scrollIntoView) el.scrollIntoView({block:'nearest'});
 }
 function moveSel(d){
   if (!ov.items.length) return;
@@ -2223,7 +2338,13 @@ function moveSel(d){
 // grid overlays follow the screen: left goes left, down goes a row down
 function overlayStep(k){
   const cols = ov.mode === 'index' ? 6 : 1;
-  if (cols === 1) return k === 'up' ? -1 : k === 'down' ? 1 : 0;
+  if (cols === 1){
+    // a list is one column: left/right walk it too, since the LG remote has no
+    // focus engine that moves between rows beyond up/down
+    if (k === 'up' || k === 'right') return -1;
+    if (k === 'down' || k === 'left') return 1;
+    return 0;
+  }
   // the columns run right to left in Arabic, left to right in English and Turkish
   if (k === 'left') return uiLang === 'ar' ? 1 : -1;
   if (k === 'right') return uiLang === 'ar' ? -1 : 1;
@@ -2262,6 +2383,7 @@ const MI = {
   pgnum: '<rect x="4" y="6" width="16" height="12" rx="2"/><path d="M10 11l2-1v4m-2 0h4"/>',
   about: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/>',
   update: '<path d="M20 11.5A8 8 0 1 0 12 20"/><path d="M20 5.5v6h-6"/>',
+  mut: '<rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/><path d="M10 12h4"/>',
   gear: '<path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.5.5 0 0 0 .12-.61l-1.92-3.32a.5.5 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.5.5 0 0 0-.59.22L2.74 8.87c-.12.22-.08.48.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.5.5 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.03-1.58zM12 15.6a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2z"/>'
 };
 const mi = k => k === 'gear'
@@ -2282,9 +2404,10 @@ function showMenu(active){
     row('index', 'index', 'الفهرس — السور', '<em>114</em>') +
     row('goto', 'goto', 'انتقال إلى صفحة', '<em>1–' + NPAGES + '</em>') +
     row('search', 'search', 'بحث عن كلمة') +
+    row('mutashabih', 'mut', 'الآيات المتشابهة', '<em>' + MUT_PAIRS.length + '</em>') +
     '<div class="sec">العرض</div>' +
-    (studyFlag ? '' : toggle('spread', 'view', 'عرض صفحتين', state.mode === 'spread') +
-      (portraitPhone() ? '<div class="sec">' + t('أدر الهاتف لعرض صفحتين') + '</div>' : '')) +
+    (studyFlag ? '' : toggle('spread', 'view', 'عرض صفحتين', state.mode === 'spread')) +
+    (portraitPhone() ? '<div class="sec">' + t('أدر الهاتف لعرض صفحتين') + '</div>' : '') +
     toggle('night', 'theme', 'الوضع الليلي', state.night) +
     (!isPhone() || !phoneLandscape() ? toggle('bold', 'bold', 'الخط العريض', state.bold) : '') +
     toggle('pgnum', 'pgnum', 'رقم الصفحة', state.pgnum) +
@@ -2327,6 +2450,7 @@ function pickMenu(act){
     return;
   }
   if (act === 'ayahs') return showSavedAyahs();
+  if (act === 'mutashabih') return showMutashabihat();
   if (act === 'install'){ qtvInstall(); return; }
   if (act === 'update'){ qtvUpdate(); return; }
   if (act === 'stats'){
@@ -2542,11 +2666,9 @@ function toggleBookmark(p = anchorPage()){
 
 /* ---------- search ---------- */
 const NORM_MAP = {'أ':'ا','إ':'ا','آ':'ا','ٱ':'ا','ى':'ي','ئ':'ي','ؤ':'و','ة':'ه','ﻻ':'لا','ﻷ':'لا','ﻹ':'لا','ﻵ':'لا'};
-function norm(s, keepHamza, keepShadda){
+function norm(s){
   let out = '';
   for (const ch of s){
-    if (keepShadda === true && ch === 'ّ'){ out += ch; continue; }
-    if (keepHamza === true && 'أإؤئء'.includes(ch)){ out += 'ء'; continue; }
     const c = NORM_MAP[ch] || ch;
     const code = c.codePointAt(0);
     if (code >= 0x064B && code <= 0x065F) continue;   // harakat
@@ -2566,123 +2688,204 @@ function looseNorm(s){ return norm(s).replace(/ا/g, ''); }
 function foldNorm(s){ return norm(s).replace(/(.)\1+/g, '$1'); }
 let NORM_CACHE = null, NORM_LOOSE = null, NORM_FOLD = null;
 function normAyahs(){
-  if (!NORM_CACHE) NORM_CACHE = TEXT.map(norm);
+  if (!NORM_CACHE) NORM_CACHE = QURAN_SEARCH.normalizedAyahs;
   return NORM_CACHE;
 }
 function normAyahsLoose(){
-  if (!NORM_LOOSE) NORM_LOOSE = TEXT.map(looseNorm);
+  if (!NORM_LOOSE) NORM_LOOSE = normAyahs().map(text => text.replace(/ا/g, ''));
   return NORM_LOOSE;
 }
 function normAyahsFold(){
-  if (!NORM_FOLD) NORM_FOLD = TEXT.map(foldNorm);
+  if (!NORM_FOLD) NORM_FOLD = normAyahs().map(text => text.replace(/(.)\1+/g, '$1'));
   return NORM_FOLD;
 }
-// Keep hamza when identifying a word; the ordinary substring search drops it.
-function rootWordKey(word){
-  return norm(word.normalize('NFC'), true);
+const SEARCH_TITLES = ['تطابق تام', 'تصريفات الكلمة', 'نفس الجذر', 'كلمات متقاربة بالمعنى', 'معانٍ مرتبطة بالسياق'];
+const SEARCH_RELATIONS = ['', 'معنى مرتبط', 'ارتباط بالسياق', 'معنى أعمّ', 'معنى أخصّ'];
+const SEARCH_ALL = (1 << SEARCH_TITLES.length) - 1;
+const SEARCH_LETTERS = {'ٱ':'ا','أ':'ء','إ':'ء','ؤ':'ء','ئ':'ء','آ':'ء','ى':'ي','ٔ':'ء','ٕ':'ء','ۡ':'ْ'};
+function searchWordKey(word, vocalized){
+  const text = word.replace(/ـ/g, '').normalize('NFKC').replace(/[ٱأإؤئآىٕٔۡ]/g, ch => SEARCH_LETTERS[ch]);
+  return text.replace(vocalized ? /[^ء-غف-ْٰ]/g : /[^ء-غف-يّ]/g, '');
 }
-let rootsByWord, verseWordKeys;
-function rootMatches(input){
-  if (/\s/.test(input)) return null;
-  if (!rootsByWord){
-    rootsByWord = new Map();
-    verseWordKeys = TEXT.map(v => v.split(/\s+/).filter(w => w !== '۩').map(rootWordKey));
-    const add = (word, root) => {
-      if (!rootsByWord.has(word)) rootsByWord.set(word, new Set());
-      rootsByWord.get(word).add(root);
-    };
-    for (const root of Object.keys(ROOT_POSITIONS)){
-      add(rootWordKey(root), root);
-      for (const pos of ROOT_POSITIONS[root]){
-        add(verseWordKeys[Math.floor(pos / 256)][pos % 256], root);
-      }
-    }
-  }
-  const key = rootWordKey(input);
-  let roots = rootsByWord.get(key);
-  const partial = !roots;
-  if (partial){
-    if (key.length < 3) return null;
-    roots = new Set();
-    for (const [word, wordRoots] of rootsByWord){
-      if (!word.includes(key)) continue;
-      for (const root of wordRoots) roots.add(root);
-      // Don't expand an ambiguous fragment into several unrelated word families.
-      if (roots.size > 1) return null;
-    }
-    if (!roots.size) return null;
-  }
-  const direct = new Map(), related = new Map();
-  const matchesWord = partial ? word => word.includes(key) : word => word === key;
-  verseWordKeys.forEach((words, verse) => {
-    const positions = words.flatMap((word, i) => matchesWord(word) ? [i] : []);
-    if (positions.length) direct.set(verse, positions);
+function searchPostings(index, shadda, key, specified, preferred = {}){
+  const direct = preferred[key] || index[key] || [];
+  if (specified || !shadda[key]) return direct;
+  const all = direct.slice();
+  for (const variant of shadda[key]) for (const pos of preferred[variant] || index[variant]) all.push(pos);
+  return all;
+}
+function searchSegments(pos){
+  const index = QURAN_SEARCH;
+  return index.analyses[index.grammar[Math.floor(pos / 256)][pos % 256]];
+}
+function searchMorphology(pos){
+  const index = QURAN_SEARCH;
+  return searchSegments(pos).map(id => {
+    const [form, tag, feature, root, lemma] = index.segments[id];
+    return {form, tag, features: index.features[feature],
+      root: root < 0 ? null : index.roots[root][0], lemma: lemma < 0 ? null : index.lemmas[lemma][0]};
   });
-  for (const root of roots){
-    for (const pos of ROOT_POSITIONS[root]){
-      const verse = Math.floor(pos / 256), word = pos % 256;
-      if (direct.has(verse)) continue;
-      if (!related.has(verse)) related.set(verse, []);
-      related.get(verse).push(word);
-    }
-  }
-  return {direct, partial, related};
 }
-let sensesByWord;
-function senseMatches(input, matches){
-  if (/\s/.test(input)) return new Map();
-  const spelling = word => norm(word.normalize('NFC'), true, true);
-  if (!sensesByWord){
-    sensesByWord = new Map();
-    const add = (key, families, root) => {
-      if (!sensesByWord.has(key)) sensesByWord.set(key, new Map());
-      const senses = sensesByWord.get(key);
-      if (!senses.has(families)) senses.set(families, new Set());
-      if (root) senses.get(families).add(root);
-    };
-    for (const [aliases, families] of RELATED_SENSES){
-      for (const alias of aliases) add(rootWordKey(alias), families);
-      for (const root of Object.keys(families)){
-        const included = new Set(families[root]);
-        for (const pos of ROOT_POSITIONS[root]){
-          const word = TEXT[Math.floor(pos / 256)].split(/\s+/).filter(w => w !== '۩')[pos % 256];
-          const family = included.has(pos) ? families : null;
-          add(rootWordKey(word), family, root);
-          add(spelling(word), family, root);
+function searchQuery(input, options = {}){
+  const index = QURAN_SEARCH, semantic = index.semantic, hits = new Map(), senses = new Set();
+  const normalized = norm(input), key = searchWordKey(input), vocalized = searchWordKey(input, true);
+  const spaced = /\s/.test(input.trim());
+  const spacedRoot = /^\S(?:\s+\S){2,3}$/.test(input.trim()) && index.rootKeys[key];
+  const phrase = spaced && !spacedRoot;
+  const short = key.replace(/ّ/g, '').length < 2;
+  const enabled = options.enabled == null ? SEARCH_ALL : options.enabled;
+  const explicitShadda = key.includes('ّ') || /[َُِْ]/.test(vocalized) && !!index.vocalized[vocalized];
+  let partial = false, choices = [], rootChoices = [], lemmaChoices = [];
+  const add = (pos, rank, relation = 0, strength = 0) => {
+    const verse = Math.floor(pos / 256), word = pos % 256;
+    let hit = hits.get(verse);
+    if (!hit) hits.set(verse, hit = {rank, strength, words: new Map(), relations: new Set()});
+    if (rank < hit.rank) hit.strength = strength;
+    else if (rank === hit.rank) hit.strength = Math.max(hit.strength, strength);
+    hit.rank = Math.min(hit.rank, rank);
+    const previous = hit.words.get(word);
+    hit.words.set(word, (previous || 0) | (1 << rank));
+    if (relation) hit.relations.add(relation);
+  };
+  if (!phrase && key){
+    const exactVowels = vocalized !== key && index.vocalized[vocalized];
+    const surface = spacedRoot ? [] : exactVowels ||
+      searchPostings(index.tokens, index.tokenShadda, key, explicitShadda, index.preferredTokens);
+    const forms = spacedRoot || exactVowels || short ? [] :
+      searchPostings(index.forms, index.formShadda, key, explicitShadda);
+    const literalRoots = index.rootKeys[key] || [];
+    const aliases = explicitShadda ? [] : semantic.aliases[key.replace(/ّ/g, '')] || [];
+    let direct = surface;
+    const lemmaIds = new Set(), roots = new Set();
+    let seed = direct.length ? direct : forms;
+    if (!seed.length && !literalRoots.length && !aliases.length && key.replace(/ّ/g, '').length >= 2){
+      partial = true;
+      const bare = key.replace(/ّ/g, '');
+      direct = [];
+      for (const token in index.tokens){
+        if ((explicitShadda ? token : token.replace(/ّ/g, '')).includes(explicitShadda ? key : bare)){
+          for (const pos of index.tokens[token]) direct.push(pos);
         }
       }
+      seed = direct;
     }
-  }
-  const related = new Map();
-  let senses = sensesByWord.get(spelling(input));
-  if (!senses && matches?.partial){
-    senses = new Map();
-    for (const [verse, positions] of matches.direct){
-      for (const position of positions){
-        const candidate = sensesByWord.get(verseWordKeys[verse][position]);
-        // Expand only when every matching word points to the same checked meaning.
-        if (!candidate || candidate.size !== 1 || candidate.has(null)) return related;
-        for (const [families, roots] of candidate){
-          if (!senses.has(families)) senses.set(families, new Set());
-          if (senses.size > 1) return related;
-          for (const root of roots) senses.get(families).add(root);
+    if (!short && seed.length){
+      if (!direct.length){
+        for (const form of [key].concat(explicitShadda ? [] : index.formShadda[key] || [])){
+          for (const lemma of index.formLemmas[form] || []) lemmaIds.add(lemma);
+        }
+        for (const lemma of lemmaIds){
+          const root = index.lemmas[lemma][1];
+          if (root >= 0) roots.add(root);
+        }
+      } else {
+        for (const pos of direct){
+          for (const id of searchSegments(pos)){
+            const segment = index.segments[id];
+            if (segment[4] >= 0) lemmaIds.add(segment[4]);
+            if (segment[3] >= 0) roots.add(segment[3]);
+          }
         }
       }
+    } else if (!short){
+      for (const id of literalRoots) roots.add(id);
+      if (literalRoots.length) seed = [].concat(...literalRoots.map(id => index.roots[id][1]));
     }
+    if (!partial && !spacedRoot && literalRoots.length && !explicitShadda){
+      for (const id of literalRoots) roots.add(id);
+    }
+
+    const uncovered = seed.some(pos => !semantic.atWord[pos]);
+    for (const pos of seed) for (const id of semantic.atWord[pos] || []) senses.add(id);
+    for (const id of aliases) senses.add(id);
+    if (senses.size > 1 || senses.size === 1 && uncovered){
+      choices = [...senses].sort((a, b) => a - b);
+    }
+    const sense = options.sense != null && choices.includes(options.sense) ? options.sense :
+      senses.size === 1 && !choices.length ? senses.values().next().value : null;
+    let senseOnly = positions => positions;
+    if (sense != null && choices.length){
+      senseOnly = positions => positions.filter(pos => (semantic.atWord[pos] || []).includes(sense));
+    }
+    for (const pos of direct) add(pos, 0);
+
+    // A fragment never silently selects among roots. Require all its matching
+    // occurrences to agree, or leave expansion to an explicit root choice.
+    if (roots.size > 1 ||
+        (partial && seed.some(pos => !searchSegments(pos).some(id => index.segments[id][3] >= 0)))){
+      rootChoices = [...roots].sort((a, b) => a - b);
+    }
+    if (lemmaIds.size > 1 && !partial){
+      lemmaChoices = [...lemmaIds].sort((a, b) => a - b);
+    }
+    const selectedLemma = lemmaChoices.includes(options.lemma) ? options.lemma : null;
+    const expandLemmas = selectedLemma != null ? [selectedLemma] : partial && roots.size !== 1 ? [] : lemmaIds;
+    if (forms.length && !direct.length && selectedLemma == null){
+      for (const pos of senseOnly(forms)) add(pos, 1);
+    }
+    for (const id of expandLemmas){
+      for (const pos of senseOnly(index.lemmas[id][2])) add(pos, 1);
+    }
+    const selectedRoot = rootChoices.includes(options.root) ? options.root : null;
+    const expandRoots = selectedRoot != null ? [selectedRoot] : selectedLemma != null ?
+      [index.lemmas[selectedLemma][1]].filter(id => id >= 0) : rootChoices.length ? [] : roots;
+    for (const id of expandRoots){
+      for (const pos of senseOnly(index.roots[id][1])) add(pos, 2);
+    }
+    if (sense != null){
+      addSense(sense, seed.length > 0 && !seed.some(pos => semantic.atWord[pos] &&
+        semantic.concepts[sense][1].includes(pos)) ? 2 : 0);
+    }
+    if (!direct.length && !forms.length && !literalRoots.length && normalized.length >= 2 &&
+        !key.includes('ء') && !explicitShadda) addText();
+  } else if (normalized.length >= 2){
+    const aliases = semantic.aliases[key.replace(/ّ/g, '')] || [];
+    if (aliases.length === 1) addSense(aliases[0], 0);
+    addText();
   }
-  if (!senses || senses.size !== 1 || senses.has(null)) return related;
-  for (const [families, roots] of senses){
-    for (const [root, positions] of Object.entries(families)){
-      if (roots.has(root)) continue;
-      for (const pos of positions){
-        const verse = Math.floor(pos / 256), word = pos % 256;
-        if (matches && (matches.direct.has(verse) || matches.related.has(verse))) continue;
-        if (!related.has(verse)) related.set(verse, []);
-        related.get(verse).push(word);
+
+  function addSense(id, sourceRelation){
+    const [, core, contextual, links] = semantic.concepts[id];
+    for (const pos of core) add(pos, sourceRelation ? 4 : 3, sourceRelation, sourceRelation ? 60 : 100);
+    for (const pos of contextual) add(pos, 4, 2, 40);
+    for (const [relation, target, scope, strength] of links){
+      const [, core, contextual] = semantic.concepts[target];
+      const linkedRelation = relation || sourceRelation;
+      const score = sourceRelation ? Math.min(strength, 60) : strength;
+      if (scope){
+        for (const pos of scope) add(pos, linkedRelation ? 4 : 3, linkedRelation, score);
+        continue;
       }
+      for (const pos of core) add(pos, linkedRelation ? 4 : 3, linkedRelation, score);
+      for (const pos of contextual) add(pos, 4, 2, Math.min(score, 40));
     }
   }
-  return related;
+
+  function addText(){
+    for (const [normalize, cached] of [[norm, normAyahs], [looseNorm, normAyahsLoose], [foldNorm, normAyahsFold]]){
+      const query = normalize(input);
+      if (query.length < 2) continue;
+      const ayahs = cached();
+      let found = 0;
+      for (let verse = 0; verse < ayahs.length && found < 400; verse++){
+        if (!ayahs[verse].includes(query)) continue;
+        found++;
+        for (const word of textMatchPositions(TEXT[verse], query, normalize)) add(verse * 256 + word, 0);
+      }
+      if (found) { partial = true; break; }
+    }
+  }
+  const groups = SEARCH_TITLES.map(() => []);
+  for (const verse of [...hits.keys()].sort((a, b) => a - b)){
+    const rank = hits.get(verse).rank;
+    if (enabled & (1 << rank)) groups[rank].push(verse);
+  }
+  if (options.sort !== 1){
+    for (const group of groups.slice(3)){
+      group.sort((a, b) => hits.get(b).strength - hits.get(a).strength || a - b);
+    }
+  }
+  return {hits, groups, partial, phrase, choices, lemmaChoices, rootChoices, short};
 }
 // Find whole display words overlapped by a normalized text match, including phrases.
 function textMatchPositions(text, query, normalize){
@@ -2705,126 +2908,181 @@ function textMatchPositions(text, query, normalize){
   }
   return positions;
 }
+const escHTML = value => String(value).replace(/[&<>"]/g,
+  c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 function showSearch(){
   openOverlay('search', 'بحث في القرآن',
-    '<div class="searchContent"><input id="srch" type="text" aria-label="بحث في القرآن" placeholder="اكتب كلمة (مثال: الرحمن)" autocomplete="off" autocorrect="off" spellcheck="false">' +
-    '<div id="resWrap"></div></div>',
+    '<div class="searchContent"><input id="srch" type="text" aria-label="بحث في القرآن" placeholder="اكتب كلمة (مثال: الرحمن، الصلاة، الجنة)" autocomplete="off" autocorrect="off" spellcheck="false">' +
+    '<div id="searchOptions"></div><div id="resWrap"></div></div>',
     hint('اكتب كلمة ثم Enter · اضغط على النتيجة للانتقال'));
-  const inp = $('#srch');
+  const inp = $('#srch'), wrap = $('#resWrap'), controls = $('#searchOptions'), index = QURAN_SEARCH;
   inp.focus();
-  let results = [];
-  let searchTerm = '', nextSection = 0;
-  const run = () => {
-    searchTerm = inp.value.trim();
-    const q = norm(inp.value);
-    const wrap = $('#resWrap');
-    nextSection = 0;
-    if (q.length < 2){ wrap.innerHTML = '<div class="empty">' + t('اكتب حرفين على الأقل') + '</div>'; results = []; ov.items = []; return; }
-    const matches = rootMatches(searchTerm);
-    const bySense = senseMatches(searchTerm, matches);
-    const senseGroup = () => resultGroup(t('كلمات ذات صلة'), bySense);
-    if (matches){
-      wrap.innerHTML = resultGroup(matches.partial ? t('تطابق جزئي') : t('تطابق تام'), matches.direct) +
-        resultGroup(t('من الجذر نفسه'), matches.related) + senseGroup();
-      bindResults(i => matches.direct.get(i) || matches.related.get(i) || bySense.get(i));
-      return;
-    }
-    const N = normAyahs();
-    let normalize = norm;
-    results = [];
-    for (let i = 0; i < TOTAL && results.length < 400; i++){
-      if (N[i].indexOf(q) !== -1) results.push(i);
-    }
-    if (!results.length){
-      const ql = looseNorm(inp.value);
-      if (ql.length >= 2){
-        normalize = looseNorm;
-        const L = normAyahsLoose();
-        for (let i = 0; i < TOTAL && results.length < 400; i++){
-          if (L[i].indexOf(ql) !== -1) results.push(i);
-        }
-      }
-    }
-    if (!results.length){
-      const qf = foldNorm(inp.value);
-      if (qf.length >= 2){
-        normalize = foldNorm;
-        const F = normAyahsFold();
-        for (let i = 0; i < TOTAL && results.length < 400; i++){
-          if (F[i].indexOf(qf) !== -1) results.push(i);
-        }
-      }
-    }
-    for (const verse of results) bySense.delete(verse);
-    if (!results.length && !bySense.size){ wrap.innerHTML = '<div class="empty">' + t('لا نتائج') + '</div>'; ov.items = []; return; }
-    const query = normalize(searchTerm);
-    const rows = results.map(i => resultRow(i, textMatchPositions(TEXT[i], query, normalize)));
-    wrap.innerHTML = resultSection(t('نتائج البحث'), rows.length, '<div class="res">' + rows.join('') + '</div>') + senseGroup();
-    bindResults(i => bySense.get(i) || searchTerm);
-  };
-  function resultGroup(title, verses){
-    if (!verses.size) return '';
-    // one block per surah, its own count, so a repeated word shows where it repeats
-    const bySura = new Map();
-    for (const i of [...verses.keys()].sort((a, b) => a - b)){
-      const sura = AYAH_REF[i][0];
-      if (!bySura.has(sura)) bySura.set(sura, []);
-      bySura.get(sura).push(i);
-    }
-    const blocks = [...bySura].map(([sura, list]) =>
-      '<div class="sura"><div class="suraHead">' + t('عدد النتائج في ') + '<span class="suraName">' + surahLabel(sura) +
-      '</span>: <span class="suraCount">' + uiNum(list.length) +
-      '</span></div><div class="res">' +
-      list.map(i => resultRow(i, verses.get(i), true)).join('') + '</div></div>').join('');
-    return resultSection(title, verses.size, blocks);
+  const options = {enabled: SEARCH_ALL, sort: 0}, collapsed = new Set(), limits = [];
+  const firstPageSize = 12, nextPageSize = 32;
+  let state, filtersOpen = false;
+  function option(kind, value, label, active){
+    return '<button type="button" class="searchOption" data-kind="' + kind + '" data-value="' + value +
+      '" aria-pressed="' + active + '">' + escHTML(label) + '</button>';
   }
-  function resultSection(title, count, body){
-    const id = 'searchSection' + nextSection++;
-    return '<section><div class="secHead"><h3 aria-labelledby="' + id + '-title"><button type="button" class="secToggle" aria-expanded="true" aria-controls="' + id + '" aria-labelledby="' + id + '-title" aria-describedby="' + id + '-count">' +
-      '<span class="secLabel"><span class="secTitle" id="' + id + '-title">' + title + '</span><span class="secMeta" id="' + id + '-count">' + t('عدد النتائج: ') + '<span class="secCount">' + uiNum(count) + '</span></span></span>' +
+  function choiceGroup(label, kind, choices, getLabel){
+    if (!choices.length) return '';
+    return '<div class="searchOptions" role="group" aria-label="' + t(label) + '"><span>' + t(label) + '</span>' +
+      choices.map(id => option(kind, id, getLabel(id), options[kind] === id)).join('') + '</div>';
+  }
+  function collect(selected){
+    ov.items = Array.from($('#ovBody').querySelectorAll('button')).filter(el => !el.closest('[hidden]'));
+    ov.sel = Math.max(0, ov.items.indexOf(selected));
+    paint(ov.items, false);
+  }
+  function renderSearch(focus){
+    controls.innerHTML = state.short && !state.hits.size ? '' :
+      '<button type="button" class="searchOption" id="searchFilterToggle" aria-controls="searchFilters" aria-expanded="' +
+      filtersOpen + '">' + t('فئات البحث') + '</button>' +
+      '<div id="searchFilters" class="searchOptions" role="group" aria-label="' + t('فئات البحث') + '"' +
+      (filtersOpen ? '' : ' hidden') + '>' +
+      SEARCH_TITLES.map((title, rank) => option('enabled', rank, t(title), !!(options.enabled & (1 << rank)))).join('') + '</div>' +
+      choiceGroup('اختر المعنى', 'sense', state.choices, id => index.semantic.concepts[id][0]) +
+      choiceGroup('اختر الصيغة', 'lemma', state.lemmaChoices, id => index.lemmas[id][0]) +
+      choiceGroup('اختر الجذر', 'root', state.rootChoices, id => index.roots[id][0]) +
+      choiceGroup('ترتيب نتائج المعنى', 'sort', state.groups.slice(3).some(group => group.length) ? [0, 1] : [],
+        id => t(id ? 'ترتيب المصحف' : 'الأكثر صلة'));
+    wrap.innerHTML = state.groups.map(resultGroup).join('') || '<div class="empty">' +
+      t(state.short && !state.hits.size ? 'اكتب حرفين على الأقل' : 'لا نتائج') + '</div>';
+    bindResults(focus);
+  }
+  function resultGroup(verses, rank){
+    if (!verses.length) return '';
+    const title = rank === 0 && state.partial ? 'تطابق جزئي' : SEARCH_TITLES[rank];
+    const limit = limits[rank] || firstPageSize;
+    const shown = verses.slice(0, limit);
+    let blocks = '';
+    if (state.phrase && rank === 0 || rank >= 3 && options.sort === 0) {
+      blocks = '<div class="res">' + shown.map(i => resultRow(i, false)).join('') + '</div>';
+    } else {
+      let start = 0;
+      while (start < shown.length){
+        const sura = AYAH_REF[shown[start]][0];
+        let end = start + 1;
+        while (end < verses.length && AYAH_REF[verses[end]][0] === sura) end++;
+        blocks += '<div class="sura"><div class="suraHead">' + t('عدد النتائج في ') + '<span class="suraName">' + surahLabel(sura) +
+          '</span>: <span class="suraCount">' + uiNum(end - start) +
+          '</span></div><div class="res">' +
+          shown.slice(start, end).map(i => resultRow(i, true)).join('') + '</div></div>';
+        start = end;
+      }
+    }
+    const id = 'searchSection' + rank;
+    const expanded = !collapsed.has(id);
+    const more = verses.length > limit ? '<button type="button" class="searchOption" data-more="' + rank + '">' +
+      t('عرض المزيد') + '</button>' : '';
+    return '<section data-rank="' + rank + '"><div class="secHead"><h3 aria-labelledby="' + id + '-title"><button type="button" class="secToggle" aria-expanded="' + expanded + '" aria-controls="' + id + '" aria-labelledby="' + id + '-title" aria-describedby="' + id + '-count">' +
+      '<span class="secLabel"><span class="secTitle" id="' + id + '-title">' + t(title) + '</span><span class="secMeta" id="' + id + '-count">' + t('عدد النتائج: ') + '<span class="secCount">' + uiNum(verses.length) + '</span></span></span>' +
       '<span class="secChevron" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="m5 8 5 5 5-5" stroke="currentColor" stroke-width="2"/></svg></span></button></h3></div>' +
-      '<div id="' + id + '" class="secBody">' + body + '</div></section>';
+      '<div id="' + id + '" class="secBody"' + (expanded ? '' : ' hidden') + '>' + blocks + more + '</div></section>';
   }
-  function resultRow(i, positions, inSura){
-    const r = AYAH_REF[i], marked = new Set(positions);
+  function resultRow(i, inSura){
+    const r = AYAH_REF[i], marked = state.hits.get(i).words;
     let wordIndex = 0;
-    const text = TEXT[i].replace(/\S+/g, word => word !== '۩' && marked.has(wordIndex++)
-      ? '<mark>' + word + '</mark>' : word);
+    const text = TEXT[i].replace(/\S+/g, word => {
+      if (word === '۩' || !marked.has(wordIndex++)) return word;
+      return '<mark>' + word + '</mark>';
+    });
     // inside a surah block the block header already names the surah
     const where = inSura ? '' : surahLabel(r[0]) + ' · ';
-    return '<button type="button" class="it" data-i="' + i + '"><span class="ref">' + where +
+    return '<div class="searchHit"><button type="button" class="it" data-i="' + i + '"><span class="ref">' + where +
       '<bdi dir="ltr" class="r">' + uiNum(r[0]) + ':' + uiNum(r[1]) +
-      '</bdi></span><span class="lbl">' + text + '</span></button>';
+      '</bdi></span><span class="lbl">' + text + '</span></button>' +
+      '<button type="button" class="searchWhy" data-why="' + i + '" aria-expanded="false" aria-controls="searchEvidence' + i + '">' +
+      t('لماذا ظهرت هذه الآية؟') + '</button>' +
+      '<div class="searchEvidence" id="searchEvidence' + i + '" hidden></div></div>';
   }
-  function bindResults(termForVerse){
-    const wrap = $('#resWrap');
-    function collect(selected){
-      ov.items = Array.from(wrap.querySelectorAll('.secToggle, .secBody:not([hidden]) .it'));
-      ov.sel = Math.max(0, ov.items.indexOf(selected));
-      paint(ov.items);
+  function matchEvidence(i){
+    const [s, a] = AYAH_REF[i], {rank, words, relations} = state.hits.get(i);
+    const reason = rank === 0 && state.partial ? 'تطابق جزئي' : SEARCH_TITLES[rank];
+    const matched = TEXT[i].split(/\s+/).filter(w => w !== '۩').filter((_, slot) => words.has(slot));
+    // Verbatim Fanar excerpts for the reviewed contextual links, keyed by ayah and word position.
+    const gloss = {
+      '23:110': [7, 'تَسْخَرونَ'], '43:47': [6, 'يَسْخَرونَ'],
+      '83:29': [7, 'يَسْخَرونَ'], '83:30': [3, 'يُشِيرونَ إِليهم استِهزاءً']
+    }[s + ':' + a];
+    let evidence = '<p><strong>' + t(reason) + '</strong></p>';
+    evidence += '<p>' + t('الكلمات المطابقة: ') + '<bdi lang="ar">' + escHTML(matched.join('، ')) + '</bdi></p>';
+    if (rank === 1 || rank === 2){
+      const lemmas = new Set(), roots = new Set();
+      for (const [slot, mask] of words){
+        if (!(mask & 6)) continue;
+        for (const word of searchMorphology(i * 256 + slot)){
+          if (word.lemma) lemmas.add(word.lemma);
+          if (word.root) roots.add(word.root);
+        }
+      }
+      if (lemmas.size) evidence += '<p>' + t('الصيغة المعجمية: ') + escHTML([...lemmas].join('، ')) + '</p>';
+      if (roots.size) evidence += '<p>' + t('الجذر: ') + escHTML([...roots].join('، ')) + '</p>';
+      evidence += '<p>' + t('المصدر: مدونة القرآن العربية') + '</p>';
     }
-    wrap.querySelectorAll('.secToggle, .it').forEach(el => {
+    if (rank >= 3){
+      evidence += '<p>' + t('صلة في المعنى من فهرس التطبيق، وليست تطابقًا حرفيًا.') + '</p>';
+      if (relations.size) evidence += '<p>' + [...relations].map(id => t(SEARCH_RELATIONS[id])).join(' · ') + '</p>';
+    }
+    if (gloss && (words.get(gloss[0]) & 16)) evidence += '<p>' + t('معنى الكلمة في سياق الآية: ') +
+      '<bdi lang="ar">' + escHTML(gloss[1]) + '</bdi></p><p>' + t('المصدر: معاني كلمات القرآن (فَنار)') + '</p>';
+    return evidence;
+  }
+  function bindResults(focus){
+    $('#ovBody').querySelectorAll('button').forEach(el => {
       el.onfocus = () => { ov.sel = ov.items.indexOf(el); paint(ov.items); };
-      if (el.matches('.secToggle')){
-        el.onclick = () => {
+      el.onclick = () => {
+        const {i, why, kind, value, more} = el.dataset;
+        if (i != null){
+          jumpAyah(+i, [...state.hits.get(+i).words.keys()]);
+        } else if (kind){
+          const id = +value;
+          if (kind === 'enabled') options.enabled ^= 1 << id;
+          else if (kind === 'sort') options.sort = id;
+          else {
+            const selected = options[kind] === id ? null : id;
+            options.sense = options.lemma = options.root = null;
+            options[kind] = selected;
+          }
+          state = searchQuery(inp.value, options);
+          renderSearch('[data-kind="' + kind + '"][data-value="' + id + '"]');
+        } else if (more != null){
+          const limit = limits[more] || firstPageSize;
+          limits[more] = limit + nextPageSize;
+          renderSearch('[data-i="' + state.groups[more][limit] + '"]');
+        } else {
           const panel = document.getElementById(el.getAttribute('aria-controls'));
           panel.hidden = !panel.hidden;
           el.setAttribute('aria-expanded', String(!panel.hidden));
+          if (el.id === 'searchFilterToggle') filtersOpen = !panel.hidden;
+          else if (el.matches('.secToggle')){
+            if (panel.hidden) collapsed.add(panel.id);
+            else collapsed.delete(panel.id);
+          } else if (!panel.hidden && !panel.innerHTML){
+            panel.innerHTML = matchEvidence(+why);
+          }
           collect(el);
-        };
-      } else {
-        el.onclick = () => jumpAyah(+el.dataset.i, termForVerse(+el.dataset.i));
-      }
+        }
+      };
     });
-    collect(wrap.querySelector('.it') || wrap.querySelector('.secToggle'));
+    const target = focus && $('#ovBody').querySelector(focus);
+    collect(target || wrap.querySelector('.it'));
+    if (target) target.focus();
   }
-  inp.addEventListener('input', run);
+  inp.addEventListener('input', () => {
+    options.sense = options.lemma = options.root = null;
+    collapsed.clear();
+    limits.length = 0;
+    state = searchQuery(inp.value, options);
+    renderSearch();
+  });
   inp.addEventListener('keydown', e => {
     if (e.key === 'ArrowDown'){ e.preventDefault(); e.stopPropagation(); if (ov.items.length) moveSel(1); }
     else if (e.key === 'ArrowUp'){ e.preventDefault(); e.stopPropagation(); if (ov.items.length) moveSel(-1); }
     else if (e.key === 'Enter'){
       e.preventDefault(); e.stopPropagation();
-      if (ov.items.length) ov.items[ov.sel].click();
+      const first = wrap.querySelector('.secBody:not([hidden]) .it');
+      if (first) first.click();
     }
   });
 }
@@ -2961,8 +3219,8 @@ document.addEventListener('keydown', e => {
     return;
   }
 
-  // a toolbar button holds focus: OK presses it, back drops the focus; arrows are
-  // left to the shared handling below so they never do two things at once
+  // a toolbar button holds focus: OK presses it, back drops the focus; left/right
+  // walk the bar, so the LG remote can cross it the way Android TV's focus engine does
   if (ae && ae.tagName === 'BUTTON'){
     if (k === 'ok'){ e.preventDefault(); ae.click(); return; }
     if (k === 'back'){ e.preventDefault(); ae.blur(); hideChrome(); return; }   // back leaves the bar
@@ -2975,16 +3233,21 @@ document.addEventListener('keydown', e => {
     return;
   }
 
-  // bar on screen: the arrows walk it · bar hidden: they turn pages
+  // pages live on left/right: a focused toolbar button never takes them away
   if (k === 'left' || k === 'right'){
     e.preventDefault();
-    if (barVisible()) barStep(k === 'left' ? 1 : -1);
-    else pageKey(k === 'left' ? 1 : -1);
+    if (barVisible()){ if (ae && ae.blur) ae.blur(); hideChrome(); }
+    pageKey(k === 'left' ? 1 : -1);
     return;
   }
-  // up/down only bring the bar back; they never move the focus
+  // up/down show the bar and walk it; walking off either end hides it again
   if ((k === 'up' || k === 'down') && phoneScroll() && ae === $('#spread')) return;
-  if (k === 'up' || k === 'down'){ e.preventDefault(); if (!barVisible()) wakeUI(); return; }
+  if (k === 'up' || k === 'down'){
+    e.preventDefault();
+    if (!barVisible()) wakeUI();
+    else barWalk(k === 'down' ? 1 : -1);
+    return;
+  }
   if (k === 'ok'){ e.preventDefault(); toggleChrome(); return; }
   if (k === 'b'){ toggleBookmark(); return; }
   if (k === 'n'){ toggleTheme(); return; }
@@ -3053,7 +3316,7 @@ let lastKeyTs = 0, lastPageKeyTs = 0;
 function isChromeTarget(target){
   let selector = 'header, footer';
   selector += ', #ayahActions';
-  return !!target.closest?.(selector);
+  return !!(target.closest && target.closest(selector));
 }
 window.addEventListener('mousedown', () => wakeUI('mouse'), {passive:true});
 window.addEventListener('wheel', () => wakeUI('mouse'), {passive:true});
@@ -3063,6 +3326,7 @@ window.addEventListener('keydown', e => {
   const k = keyOf(e);
   if (k === 'left' || k === 'right'){ lastPageKeyTs = lastKeyTs; return; }  // page turns stay clean
   if (k === 'ok' || k === 'back') return;        // the handlers above own those presses
+  if (k === 'up' || k === 'down') return;        // up/down own the bar: waking it here would undo a walk-off hide
   wakeUI('key');
 }, {passive:true});
 // a TV remote can report pointer moves while it sits still, so only a real move wakes the chrome
@@ -3225,7 +3489,7 @@ window.addEventListener('pointermove', e => {
 // a click on the page-edge stack opens the page the preview named
 window.addEventListener('click', e => {
   if (ov.open || !e.target.isConnected) return;
-  if (e.target.closest?.('header,footer,#player,#playerShade,#ov,#bandTip,#nudge')) return;
+  if (e.target.closest && e.target.closest('header,footer,#player,#playerShade,#ov,#bandTip,#nudge')) return;
   const side = edgeSide(e.clientX);
   if (!side) return;
   const p = Math.min(NPAGES, Math.max(1, edgePick(side, e.clientX)));
@@ -3234,20 +3498,29 @@ window.addEventListener('click', e => {
 });
 window.addEventListener('click', e => {
   if (!isPhone() || ov.open || !e.target.isConnected || Date.now() - swipeDoneTs < 500) return;
-  if (e.target.closest?.('header,footer,#player,#playerShade,#ov,#bandTip,#nudge')) return;
+  if (e.target.closest && e.target.closest('header,footer,#player,#playerShade,#ov,#bandTip,#nudge')) return;
   const quarter = innerWidth / 4;
   if (e.clientX > quarter && e.clientX < innerWidth - quarter) toggleChrome();
 });
 
-/* toolbar focus: with the bar on screen left/right walks it, OK presses */
+/* toolbar focus: up/down enters and walks the bar, OK presses, walking off an end leaves it */
 function barVisible(){ return !document.documentElement.classList.contains('ui-hidden'); }
-function barStep(dir){
+function barWalk(dir, wrap){
+  // offsetParent is null for everything inside a fixed footer, so it cannot tell a
+  // hidden size button from a visible one; a rendered box can
   const btns = Array.from(document.querySelectorAll('footer button:not(:disabled)'))
-    .filter(b => b.offsetParent !== null);   // hidden size buttons stay out of the walk
-  if (!btns.length) return;
+    .filter(b => b.getClientRects().length > 0);   // hidden size buttons stay out of the walk
+  if (!btns.length){ hideChrome(); return; }
   const at = btns.indexOf(document.activeElement);
   // nothing focused yet: come in from the end the arrow is leading away from
-  const next = at < 0 ? (dir > 0 ? 0 : btns.length - 1) : (at + dir + btns.length) % btns.length;
+  let next = at < 0 ? (dir > 0 ? 0 : btns.length - 1) : at + dir;
+  // left/right loop around the bar, so the remote never falls out of the buttons
+  if (wrap && next !== at) next = (next + btns.length) % btns.length;
+  if (next < 0 || next >= btns.length){       // walked off the bar: back to the page
+    if (document.activeElement) document.activeElement.blur();
+    hideChrome();
+    return;
+  }
   btns[next].focus();
   wakeUI('key');
 }
@@ -3264,6 +3537,9 @@ $('#bList').onclick = () => showMarks();
 $('#bMinus').onclick = () => changeFont(-1);
 $('#bPlus').onclick = () => changeFont(1);
 $('#bView').onclick = () => toggleMode();
+$('#bIndex').insertAdjacentHTML('afterbegin', mi('index'));
+$('#bSearch').insertAdjacentHTML('afterbegin', mi('search'));
+$('#bGoto').insertAdjacentHTML('afterbegin', mi('goto'));
 $('#bSettings').onclick = () => showMenu();
 $('#bTheme').onclick = () => toggleTheme();
 // clicking a button keeps it focused (D-pad then walks the bar); clicking the page gives the arrows back
@@ -3313,11 +3589,12 @@ function appendTafsirText(paragraph, text){
   // Parentheses also hold commentary, so color only the editions’ explicit verse quotes.
   const quotes = /﴿([^﴿﴾]+)﴾|\{([^{}]+?)(\s*\(\d+:\d+\))?\}/g;
   let end = 0;
-  for (const match of text.matchAll(quotes)){
+  let match;
+  while ((match = quotes.exec(text)) !== null){
     paragraph.append(text.slice(end, match.index), match[0][0]);
     const ayah = document.createElement('span');
     ayah.className = 'tafsir-ayah';
-    ayah.textContent = match[1] ?? match[2];
+    ayah.textContent = match[1] === undefined ? match[2] : match[1];
     paragraph.append(ayah, (match[3] || '') + match[0].slice(-1));
     end = match.index + match[0].length;
   }
@@ -3358,7 +3635,7 @@ async function showTafsir(ref){
   let revision = 0;
   async function load(edition){
     const request = ++revision;
-    body.replaceChildren();
+    body.textContent = '';
     source.textContent = t('مصدر النص: قرطبة');
     source.textContent = {
       muyassar: t('الناشر: مجمع الملك فهد لطباعة المصحف الشريف · المصدر: Tanzil.net'),
@@ -3426,8 +3703,6 @@ const wordIso = () => {
 };
 const wordLangLabel = () => state.wordLang === 'auto'
   ? t('لغة الترجمة') : langLabel(wordRow()) || t('العربية');
-const escHTML = value => String(value).replace(/[&<>"]/g,
-  c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 const fmtSize = bytes => bytes >= 1048576
   ? uiNum((bytes / 1048576).toFixed(1)) + ' ' + t('م.ب')
   : uiNum(Math.max(1, Math.round(bytes / 1024))) + ' ' + t('ك.ب');
@@ -4013,7 +4288,8 @@ ayahActions.setAttribute('aria-label', t('خيارات الآية'));
 function buildAyahActions(){
   ayahActions.innerHTML = [
     ['copy', 'copy', 'نسخ'], ['tafsir', 'index', 'تفسير'], ['listen', 'listen', 'استماع'],
-    ['words', 'word', 'معاني'], ['save', 'highlight', 'تظليل'], ['close', 'close', 'إغلاق']
+    ['mutashabih', 'mut', 'متشابهات'], ['words', 'word', 'معاني'], ['save', 'highlight', 'تظليل'],
+    ['close', 'close', 'إغلاق']
   ].map(([act, icon, label]) => '<button type="button" class="' + (act === 'close' ? 'dismiss' : '') +
     '" data-ayah-action="' + act + '" aria-label="' + t(label) + '">' + mi(icon) +
     (act === 'close' ? '' : t(label)) + '</button>').join('');
@@ -4042,6 +4318,8 @@ function openAyahActions(word, x, y, keyboard = false, selectedWord = word){
   selectedAyah = word;
   selectedWordIndex = index;
   ayahActions.querySelector('[data-ayah-action="save"]').setAttribute('aria-pressed', String(savedAyahs.has(word.dataset.r)));
+  // «متشابهات» is offered only where the dataset has a twin for this ayah
+  ayahActions.querySelector('[data-ayah-action="mutashabih"]').hidden = mutPairForRef(word.dataset.r) < 0;
   ayahActions.hidden = false;
   const boxes = Array.from(word.getClientRects());
   const box = boxes.find(b => x >= b.left && x <= b.right && y >= b.top && y <= b.bottom) || boxes[0];
@@ -4056,7 +4334,13 @@ function openAyahActions(word, x, y, keyboard = false, selectedWord = word){
 function paintSavedAyahs(){
   reading.querySelectorAll('.ayah-band').forEach(band => band.remove());
   if (!savedAyahs.size && !selectedRefs.size && !recitingRef) return;
-  for (const host of reading.querySelectorAll('.ln, .flow:not(:has(.ln))')){
+  // Chrome 68 (the LG engine) has no has-selector, so list the hosts explicitly:
+  // printed lines, plus any reflowed flow that carries no printed lines
+  const hosts = [...reading.querySelectorAll('.ln')];
+  for (const flow of reading.querySelectorAll('.flow')){
+    if (!flow.querySelector('.ln')) hosts.push(flow);
+  }
+  for (const host of hosts){
     const base = host.getBoundingClientRect();
     const lineHeight = parseFloat(getComputedStyle(host).lineHeight);
     let run = null;
@@ -4093,10 +4377,14 @@ function paintSavedAyahs(){
 }
 
 function showSavedAyahs(){
-  const items = AYAH_REF.flatMap(([s, a], i) => savedAyahs.has(s + ':' + a)
-    ? ['<button type="button" class="it" data-flat="' + i + '"><b>' + SURAH_TITLE[s-1] + ' ' + arNum(a) + '</b> ' + TEXT[i] + '</button>'] : []);
+  const items = [];
+  AYAH_REF.forEach(([s, a], i) => {
+    if (savedAyahs.has(s + ':' + a))
+      items.push('<button type="button" class="it" data-flat="' + i + '"><b>' + SURAH_TITLE[s-1] + ' ' + arNum(a) + '</b> ' + TEXT[i] + '</button>');
+  });
+  let foot = '✕ للإغلاق';
   openOverlay('ayahs', 'الآيات المظللة', items.length ? '<div class="res">' + items.join('') + '</div>'
-    : '<p class="about">لا توجد آيات مظللة.</p>', '✕ للإغلاق');
+    : '<p class="about">لا توجد آيات مظللة.</p>', foot);
   collectItems('.it');
   ov.items.forEach(el => el.onclick = () => jumpAyah(+el.dataset.flat));
 }
@@ -4123,6 +4411,7 @@ ayahActions.addEventListener('click', async e => {
   const ref = selectedAyah.dataset.r;
   if (action.dataset.ayahAction === 'listen') return openRecitation(ref);
   if (action.dataset.ayahAction === 'tafsir') return showTafsir(ref);
+  if (action.dataset.ayahAction === 'mutashabih') return openMutashabihatForRef(ref);
   if (action.dataset.ayahAction === 'words') return showAyahWords(ref, selectedWordIndex);
   if (action.dataset.ayahAction === 'save'){
     action.setAttribute('aria-pressed', String(toggleAyahHighlight(ref)));
@@ -4297,6 +4586,148 @@ window.addEventListener('touchend', e => {
   else step(dy < 0 ? 1 : -1);
 }, {passive:true});
 window.addEventListener('touchcancel', () => { swipe.on = false; }, {passive:true});
+
+/* ---------- similar verses (المتشابهات) ----------
+   Pairs come from Waqar144/Quran_Mutashabihat_Data (CC0); build-mutashabihat.py
+   precomputes the word spans that tell each pair apart, so the screen only
+   renders them. Each pair is shown side by side: the reference keeps the
+   differing words in gold, the verse to recall hides them behind blanks that
+   open on a tap — attempt first, then check. */
+const MUT_PAIRS = [];
+const MUT_BY_AYAH = new Map();     // flat ayah index -> first pair that contains it
+MUTASHABIHAT.forEach(entry => {
+  const [sf, sc, targets, ctx, juz] = entry;
+  for (const t of targets){
+    const [tf, tc, rs, rt] = t;
+    const i = MUT_PAIRS.length;
+    MUT_PAIRS.push({a: sf, ac: sc, b: tf, bc: tc, rs, rt, ctx, juz});
+    for (let k = sf; k < sf + sc; k++) if (!MUT_BY_AYAH.has(k)) MUT_BY_AYAH.set(k, i);
+    for (let k = tf; k < tf + tc; k++) if (!MUT_BY_AYAH.has(k)) MUT_BY_AYAH.set(k, i);
+  }
+});
+function mutPairForFlat(flat){
+  return MUT_BY_AYAH.has(flat) ? MUT_BY_AYAH.get(flat) : -1;
+}
+function mutPairForRef(ref){
+  const [s, a] = ref.split(':').map(Number);
+  const flat = AYAH_REF.findIndex(r => r[0] === s && r[1] === a);
+  return flat < 0 ? -1 : mutPairForFlat(flat);
+}
+function mutContains(first, count, flat){ return flat >= first && flat < first + count; }
+function mutInRuns(runs, i){
+  for (let k = 0; k < runs.length; k += 2) if (i >= runs[k] && i < runs[k + 1]) return true;
+  return false;
+}
+function mutAyahHeader(first, count){
+  const [s, a] = AYAH_REF[first];
+  if (count === 1) return surahLabel(s) + ' ' + uiNum(a);
+  const last = AYAH_REF[first + count - 1][1];
+  return surahLabel(s) + ' ' + uiNum(a) + '–' + uiNum(last);
+}
+function mutVerseHtml(first, count, runs, blank){
+  let offset = 0, html = '';
+  for (let k = 0; k < count; k++){
+    const words = TEXT[first + k].split(' ');
+    html += '<p class="mut-text" lang="ar" dir="rtl" data-notr>';
+    words.forEach((w, i) => {
+      if (i) html += ' ';
+      const gi = offset + i;
+      if (!mutInRuns(runs, gi)) html += w;
+      else if (blank) html += '<button type="button" class="mut-blank" data-mut-reveal aria-label="' +
+        t('كلمة مخفية — اضغط لكشفها') + '">•••</button>';
+      else html += '<span class="mut-pivot">' + w + '</span>';
+    });
+    html += '</p>';
+    offset += words.length;
+  }
+  return html;
+}
+function mutCtxHtml(first, count){
+  const next = first + count;
+  if (next >= TEXT.length) return '';
+  return '<p class="mut-ctx" lang="ar" dir="rtl" data-notr>' +
+    '<span class="mut-ctx-label">' + t('مع ما بعدها') + '</span>' + TEXT[next] + '</p>';
+}
+const mut = {pair: 0, refIsA: true, revealed: false};
+function renderMut(){
+  const pair = MUT_PAIRS[mut.pair];
+  const refFirst = mut.refIsA ? pair.a : pair.b, refCount = mut.refIsA ? pair.ac : pair.bc;
+  const refRuns = mut.refIsA ? pair.rs : pair.rt;
+  const testFirst = mut.refIsA ? pair.b : pair.a, testCount = mut.refIsA ? pair.bc : pair.ac;
+  const testRuns = mut.refIsA ? pair.rt : pair.rs;
+  const hasPivot = testRuns.length > 0;
+  const html =
+    '<div class="mut-grid">' +
+      '<section class="mut-card mut-ref" aria-label="' + t('المرجعية') + '">' +
+        '<div class="mut-head"><span class="mut-tag">' + t('المرجعية') + '</span>' +
+          mutAyahHeader(refFirst, refCount) + '</div>' +
+        mutVerseHtml(refFirst, refCount, refRuns, false) +
+        (pair.ctx ? mutCtxHtml(refFirst, refCount) : '') +
+      '</section>' +
+      '<section class="mut-card mut-test" aria-label="' + t('اختبر نفسك') + '">' +
+        '<div class="mut-head"><span class="mut-tag">' + t('اختبر نفسك') + '</span>' +
+          mutAyahHeader(testFirst, testCount) + '</div>' +
+        mutVerseHtml(testFirst, testCount, testRuns, hasPivot && !mut.revealed) +
+        (pair.ctx ? mutCtxHtml(testFirst, testCount) : '') +
+      '</section>' +
+    '</div>' +
+    (hasPivot ? '' : '<p class="mut-note">' + t('الآيتان متطابقتان لفظًا — ميّزهما بسياقهما') + '</p>') +
+    '<div class="mut-actions">' +
+      '<button type="button" class="mut-btn" id="mutPrev"' + (mut.pair === 0 ? ' disabled' : '') + '>' +
+        t('السابقة') + '</button>' +
+      '<button type="button" class="mut-btn primary" id="mutReveal"' +
+        (hasPivot && !mut.revealed ? '' : ' disabled') + '>' + t('اكشف الكلمات') + '</button>' +
+      '<button type="button" class="mut-btn" id="mutNext"' +
+        (mut.pair === MUT_PAIRS.length - 1 ? ' disabled' : '') + '>' + t('التالية') + '</button>' +
+    '</div>';
+  openOverlay('mutashabih', t('الآيات المتشابهة') + ' · ' + t('الجزء ') + uiNum(pair.juz),
+    html, hint('اضغط الفراغ لكشف الكلمة', '✕ للإغلاق'));
+  const reveal = () => { if (hasPivot && !mut.revealed){ mut.revealed = true; renderMut(); } };
+  $('#mutPrev').onclick = () => {
+    if (mut.pair > 0){ mut.pair--; mut.refIsA = true; mut.revealed = false; renderMut(); }
+  };
+  $('#mutNext').onclick = () => {
+    if (mut.pair < MUT_PAIRS.length - 1){ mut.pair++; mut.refIsA = true; mut.revealed = false; renderMut(); }
+  };
+  $('#mutReveal').onclick = reveal;
+  $('#ovBody').querySelectorAll('[data-mut-reveal]').forEach(b => b.onclick = reveal);
+}
+function openMutPair(i, refIsA){
+  if (i < 0 || i >= MUT_PAIRS.length) return;
+  mut.pair = i;
+  mut.refIsA = refIsA !== false;
+  mut.revealed = false;
+  renderMut();
+}
+function openMutashabihatForRef(ref){
+  const [s, a] = ref.split(':').map(Number);
+  const flat = AYAH_REF.findIndex(r => r[0] === s && r[1] === a);
+  const i = flat < 0 ? -1 : mutPairForFlat(flat);
+  if (i < 0) return;
+  const p = MUT_PAIRS[i];
+  openMutPair(i, mutContains(p.a, p.ac, flat));
+}
+function showMutashabihat(){
+  let html = '<div class="res mut-list">', lastJuz = 0, firstPair = 0;
+  MUTASHABIHAT.forEach(entry => {
+    const [sf, sc, targets, , juz] = entry;
+    if (juz !== lastJuz){
+      lastJuz = juz;
+      html += '<div class="mut-sec">' + t('الجزء ') + uiNum(juz) + '</div>';
+    }
+    const [s, a] = AYAH_REF[sf];
+    const snippet = TEXT[sf].split(' ').slice(0, 5).join(' ') + ' …';
+    html += '<button type="button" class="it mut-row" data-pair="' + firstPair + '">' +
+      '<span class="lbl"><b>' + surahLabel(s) + ' ' + uiNum(a) + '</b>' +
+      '<span class="mut-snip" lang="ar" data-notr>' + snippet + '</span></span>' +
+      '<em class="mut-meta">' + uiNum(targets.length) + '</em></button>';
+    firstPair += targets.length;
+  });
+  html += '</div>';
+  openOverlay('mutashabih-list', t('الآيات المتشابهة'), html, hint('اضغط على الآية لعرض المتشابهات', '✕ للإغلاق'));
+  $('#ovBody').querySelectorAll('[data-pair]').forEach(el =>
+    el.onclick = () => openMutPair(+el.dataset.pair, true));
+}
 
 /* back button on the remote closes overlays instead of leaving the page */
 history.pushState({root:1}, '');
