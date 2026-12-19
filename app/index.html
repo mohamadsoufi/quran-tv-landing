@@ -254,6 +254,9 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   html:not(.phone-paper) .ln.hd{padding-bottom:.4em}
   .ln.hd .sh,.ln.bs .bsm{margin-left:0;margin-right:0}
   .hz{color:var(--accent)}
+  .source-info{font:20px/1.2 sans-serif;color:var(--accent);background:transparent;border:0;padding:8px;cursor:pointer}
+  #sourceDialog{max-width:min(560px,85vw);max-height:80vh;overflow:auto;background:var(--page);color:var(--ink);border:1px solid var(--accent);border-radius:12px;padding:24px;font:18px/1.7 sans-serif}
+  #sourceDialog::backdrop{background:#0009}
   .app-share img{display:block;width:min(264px,100%);height:auto;margin:0 auto;background:white}
   .app-share textarea{box-sizing:border-box;width:100%;min-height:145px;font:inherit;color:inherit;background:transparent;border:1px solid var(--accent);border-radius:8px;padding:10px}
   .app-share .it{width:100%;margin-top:10px}
@@ -906,7 +909,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v143">
+<meta name="qtv-build" content="qtv-v144">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2451,6 +2454,51 @@ const MI = {
 const mi = k => k === 'gear'
   ? '<svg class="ico mi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' + MI.gear + '</svg>'
   : '<svg class="ico mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + MI[k] + '</svg>';
+function sourceInfoButton(kind, key){
+  return '<button type="button" class="source-info" data-source-kind="' + kind +
+    '" data-source-key="' + escHTML(key || '') + '" aria-label="' +
+    (uiLang === 'ar' ? 'معلومات المصدر' : uiLang === 'tr' ? 'Kaynak bilgisi' : 'Source information') + '">ⓘ</button>';
+}
+function showSourceInfo(kind, key){
+  let message;
+  if (kind === 'stats'){
+    message = uiLang === 'ar'
+      ? 'يساعد هذا الخيار على معرفة نجاح التلاوة والتنزيل والتثبيت والتحديث أو تعثرها لتحسين التطبيق. الخيار معطل افتراضياً ويمكن إيقافه في أي وقت. عند تفعيله تُرسل عدادات نتائج هذه العمليات فقط، دون موضع القراءة أو الآيات أو البحث أو مدة القراءة أو معرّف شخصي. يُحصى فتح القارئ لجميع الزوار مع وضع الفتح والإصدار وزمن الاستعداد. يُستنتج البلد من عنوان الطلب ثم يُهمل العنوان. إعداد «عدم التعقب» يمنع جميع الإحصاءات.'
+      : uiLang === 'tr'
+      ? 'Bu seçenek oynatma, indirme, kurulum ve güncelleme sonuçlarını sayarak uygulamayı geliştirmeye yardımcı olur. Varsayılan olarak kapalıdır ve her zaman kapatılabilir. Okunan yer, âyet, arama, okuma süresi veya kişisel kimlik gönderilmez. Açılış sayısı, uygulama/tarayıcı modu, sürüm ve hazır olma süresi tüm ziyaretçiler için sayılır. Ülke istek adresinden çıkarılır, ardından adres atılır. Do Not Track tüm sayaçları kapatır.'
+      : 'This option counts playback, download, installation and update outcomes to help improve the app. It is off by default and can be turned off at any time. It sends no reading position, verses, searches, reading duration or personal identifier. Reader opens, app/browser mode, build and readiness time are counted for all visitors. Country is derived from the request address, then the address is discarded. Do Not Track disables all counters.';
+  } else if (kind === 'tafsir'){
+    message = key === 'mokhtasar' ? t('الناشر: مركز تفسير للدراسات القرآنية · المصدر: QuranEnc.com · الإصدار 1.0.0')
+      : key === 'muyassar' ? t('الناشر: مجمع الملك فهد لطباعة المصحف الشريف · المصدر: Tanzil.net')
+      : t('مصدر النص: قرطبة');
+  } else {
+    const row = (kind === 'translation' ? TR.langs : TR.words).find(row => row.key === key);
+    if (!row){ message = uiLang === 'ar' ? 'تعذّر تحميل معلومات المصدر. تحقق من الاتصال وأعد المحاولة.' : 'Source information could not be loaded. Check your connection and try again.'; }
+    else {
+      const url = row.source || (row.publisher === 'Quran.com' ? 'https://quran.com/' : '');
+      message = [langLabel(row), row.publisher, row.version, row.license, url].filter(Boolean).join('\n');
+    }
+  }
+  let dialog = document.querySelector('#sourceDialog');
+  if (!dialog){
+    dialog = document.createElement('dialog');
+    dialog.id = 'sourceDialog';
+    dialog.innerHTML = '<div style="white-space:pre-wrap;overflow-wrap:anywhere" data-source-body></div><form method="dialog"><button autofocus>OK</button></form>';
+    document.body.append(dialog);
+  }
+  dialog.querySelector('[data-source-body]').textContent = message;
+  dialog.querySelector('button').textContent = uiLang === 'ar' ? 'إغلاق' : uiLang === 'tr' ? 'Kapat' : 'Close';
+  dialog.dir = uiLang === 'ar' ? 'rtl' : 'ltr';
+  dialog.showModal();
+}
+document.addEventListener('click', event => {
+  const button = event.target.closest('[data-source-kind]');
+  if (!button) return;
+  event.preventDefault();
+  event.stopPropagation();
+  showSourceInfo(button.dataset.sourceKind, button.dataset.sourceKey);
+}, true);
+
 function showMenu(active){
   let rowTag = 'div';
   const row = (act, icon, label, extra) =>
@@ -2487,6 +2535,7 @@ function showMenu(active){
     // the counter is off until this row is turned on: fixed outcome labels only
     toggle('stats', 'gear', 'إحصاءات استخدام مجهولة',
       !!(window.qtvStatsOn && window.qtvStatsOn())) +
+    '<div style="padding:0 12px 12px;font-size:14px">' + (uiLang === 'ar' ? 'عدادات نجاح العمليات لتحسين التطبيق. اختياري، ومعطّل افتراضياً.' : uiLang === 'tr' ? 'Uygulamayı geliştirmek için isteğe bağlı sonuç sayaçları. Varsayılan olarak kapalı.' : 'Optional outcome counts to improve the app. Off by default.') + sourceInfoButton('stats') + '</div>' +
     // on a phone the download row is always there: Android installs through the
     // browser's prompt, iOS through Share
     (typeof qtvShowInstall === 'function' && qtvShowInstall()
@@ -3794,6 +3843,7 @@ async function showTafsir(ref){
       muyassar: t('الناشر: مجمع الملك فهد لطباعة المصحف الشريف · المصدر: Tanzil.net'),
       mokhtasar: t('الناشر: مركز تفسير للدراسات القرآنية · المصدر: QuranEnc.com · الإصدار 1.0.0')
     }[edition] || source.textContent;
+    source.insertAdjacentHTML('beforeend', sourceInfoButton('tafsir', edition));
     status.textContent = t('جارٍ تحميل التفسير…');
     try {
       const folder = edition === 'kathir' ? '' : edition + '/';
@@ -3932,7 +3982,7 @@ function trLine(s, a){
   if (!row) return '';
   const meta = trRow();
   return '<span class="tr" data-tr="' + s + ':' + a + '" dir="' + (meta ? meta.dir : 'ltr') +
-    '" lang="' + (meta ? meta.iso : 'en') + '">' + trMarkup(row) + '</span>';
+    '" lang="' + (meta ? meta.iso : 'en') + '">' + trMarkup(row) + sourceInfoButton('translation', state.trLang) + '</span>';
 }
 function studyNotice(pages){
   if (!TR.index) return state.trShow ? '<p class="study-note">' + t('جارٍ تحميل قائمة الترجمات…') + '</p>' : '';
@@ -4155,7 +4205,9 @@ function showWordCard(ref, index, anchor){
   const rf = document.createElement('span');
   rf.className = 'rf';
   rf.textContent = surahLabel(s) + ' · ' + ayahLabel(a);
-  wordCard.replaceChildren(head, answer, rf);
+  const info = document.createElement('span');
+  info.innerHTML = sourceInfoButton('word', iso);
+  wordCard.replaceChildren(head, answer, rf, info);
   if (wordTap) wordTap.classList.remove('on');
   wordTap = anchor;
   wordTap.classList.add('on');
@@ -4253,7 +4305,7 @@ function showAyahWordList(ref, asked, noAyah){
     '<p class="trnote">' + (noAyah
       ? t('لا تتوفر معاني كلمات هذه الآية بعد — وهذه كلماتها.')
       : t('لا يوجد معنى محفوظ لهذه الكلمة بعد — وهذه معاني كلمات الآية.')) + '</p>' +
-    '<div class="wlist">' + rows + '</div>', hint('✕ للإغلاق'));
+    sourceInfoButton('word', wordIso()) + '<div class="wlist">' + rows + '</div>', hint('✕ للإغلاق'));
 }
 
 /* the picker: one row per language, its publisher and size, and its pack state */
@@ -4275,7 +4327,7 @@ function showTrPicker(){
       ' tabindex="0" aria-pressed="' + on + '">' +
       '<span class="t1">' + escHTML(langLabel(lang)) +
         (lang.native && lang.native !== langLabel(lang) ? ' <small dir="ltr" data-notr>' + escHTML(lang.native) + '</small>' : '') + '</span>' +
-      '<span class="t2"><bdi dir="auto">' + escHTML(lang.publisher) + '</bdi> · ' +
+      sourceInfoButton('translation', lang.key) + '<span class="t2"><bdi dir="auto">' + escHTML(lang.publisher) + '</bdi> · ' +
       '<bdi dir="ltr">' + fmtSize(lang.bytes) + '</bdi>' +
       ' · ' + t('الإصدار ') + '<bdi dir="ltr">' + escHTML(lang.version) + '</bdi></span>' +
       '<span class="st" data-st="' + lang.key + '">' + t(saved ? 'منزّلة على الجهاز' : 'تُحفَظ عند قراءتها') + '</span>' +
@@ -4288,9 +4340,9 @@ function showTrPicker(){
   const body = $('#ovBody');
   body.querySelectorAll('.trp').forEach(el => {
     const pick = () => pickTr(el.dataset.lang);
-    el.addEventListener('click', e => { if (!e.target.closest('.dl')) pick(); });
+    el.addEventListener('click', e => { if (!e.target.closest('.dl,.source-info')) pick(); });
     el.addEventListener('keydown', e => {
-      if (e.target.closest('.dl')) return;        // the pack button has its own keys
+      if (e.target.closest('.dl,.source-info')) return;        // the pack button has its own keys
       if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); pick(); }
     });
   });
@@ -4334,7 +4386,7 @@ function showWordLangPicker(){
     '<div class="trp' + (chosen ? ' cur' : '') + '" data-wordlang="' + key + '" role="button"' +
     ' tabindex="0" aria-pressed="' + chosen + '">' +
     '<span class="t1">' + escHTML(label) + '</span>' +
-    '<span class="t2">' + note + '</span><span class="st"></span></div>';
+    '<span class="t2">' + note + '</span>' + sourceInfoButton('word', key === 'auto' ? wordIso() : key) + '<span class="st"></span></div>';
   const auto = row('auto', t('لغة الترجمة'),
     escHTML(t('تتبع اللغة المختارة للترجمة') + ' — ' + (langLabel(trRow()) || t('الإنجليزية'))),
     state.wordLang === 'auto');
@@ -4358,6 +4410,7 @@ function showWordLangPicker(){
     };
     el.addEventListener('click', pick);
     el.addEventListener('keydown', e => {
+      if (e.target.closest('.source-info')) return;
       if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); pick(); }
     });
   });
