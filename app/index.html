@@ -254,6 +254,10 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   html:not(.phone-paper) .ln.hd{padding-bottom:.4em}
   .ln.hd .sh,.ln.bs .bsm{margin-left:0;margin-right:0}
   .hz{color:var(--accent)}
+  .stats-help{display:flex;align-items:center;gap:8px;margin:0 18px 8px;padding:0 0 12px;
+    color:#9aaab8;font-size:13px;line-height:1.6;border-bottom:1px solid #26313b}
+  .stats-help span{flex:1;min-width:0}
+  .stats-help .source-info{flex:0 0 44px}
   .source-info{pointer-events:auto;min-width:44px;min-height:44px;font:20px/1.2 sans-serif;color:var(--accent);background:transparent;border:0;padding:8px;cursor:pointer}
   #sourceDialog{max-width:min(560px,85vw);max-height:80vh;overflow:auto;background:var(--page);color:var(--ink);border:1px solid var(--accent);border-radius:12px;padding:24px;font:18px/1.7 sans-serif}
   #sourceDialog::backdrop{background:#0009}
@@ -909,7 +913,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v147">
+<meta name="qtv-build" content="qtv-v148">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2582,7 +2586,7 @@ function showMenu(active){
     // the counter is off until this row is turned on: fixed outcome labels only
     toggle('stats', 'gear', 'إحصاءات استخدام مجهولة',
       !!(window.qtvStatsOn && window.qtvStatsOn())) +
-    '<div style="padding:0 12px 12px;font-size:14px">' + (uiLang === 'ar' ? 'عدادات نجاح العمليات لتحسين التطبيق. اختياري، ومعطّل افتراضياً.' : uiLang === 'tr' ? 'Uygulamayı geliştirmek için isteğe bağlı sonuç sayaçları. Varsayılan olarak kapalı.' : 'Optional outcome counts to improve the app. Off by default.') + sourceInfoButton('stats') + '</div>' +
+    '<div class="stats-help"><span>' + (uiLang === 'ar' ? 'عدادات نجاح العمليات لتحسين التطبيق. اختياري، ومعطّل افتراضياً.' : uiLang === 'tr' ? 'Uygulamayı geliştirmek için isteğe bağlı sonuç sayaçları. Varsayılan olarak kapalı.' : 'Optional outcome counts to improve the app. Off by default.') + '</span>' + sourceInfoButton('stats') + '</div>' +
     // on a phone the download row is always there: Android installs through the
     // browser's prompt, iOS through Share
     (typeof qtvShowInstall === 'function' && qtvShowInstall()
