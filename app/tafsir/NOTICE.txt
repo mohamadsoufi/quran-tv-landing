@@ -40,3 +40,17 @@ QuranEnc, keep up with its latest edition, and do not show inappropriate ads.
 Before release, check https://quranenc.com/api/v1/translations/updates?key=arabic_mokhtasar
 and confirm public redistribution with the rights holder; mokhtasr.com’s own terms cover
 personal non-commercial reuse of material from its site/app only.
+
+Additional Arabic tafsir packages obtained through ITQAN Fanar quran-pm.
+Text and separately supplied notes are preserved, repackaged by surah.
+Al-Saadi, Dar Ibn al-Jawzi edition. Digital publisher Tafsir Center.
+Package tafsir-alsaadi 1.0.0. CC-BY-ND 4.0.
+https://cms.itqan.dev/gallery/asset/6
+https://creativecommons.org/licenses/by-nd/4.0/
+Al-Jami Al-Wajeez. Publisher Muqra website.
+Package al-jami-al-wajeez-tafsir 1.0.0. CC-BY-NC-ND 4.0.
+https://cms.itqan.dev/gallery/asset/186
+Al-Mokhtasar seventh edition. Publisher Dar Al-Mokhtasar.
+Package al-mokhtasar 7.1.0. CC-BY-NC-ND 4.0.
+https://cms.itqan.dev/gallery/asset/183
+https://creativecommons.org/licenses/by-nc-nd/4.0/

@@ -913,7 +913,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v148">
+<meta name="qtv-build" content="qtv-v149">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2458,6 +2458,11 @@ const MI = {
 const mi = k => k === 'gear'
   ? '<svg class="ico mi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' + MI.gear + '</svg>'
   : '<svg class="ico mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + MI[k] + '</svg>';
+const ITQAN_TAFSIR = {
+  saadi:{name:'تفسير السعدي — ط ابن الجوزي',publisher:'مركز تفسير',version:'1.0.0',license:'CC-BY-ND 4.0',id:6,slug:'tafsir-alsaadi'},
+  wajeez:{name:'الجامع الوجيز في تفسير آي الكتاب العزيز',publisher:'موقع مقرأ',version:'1.0.0',license:'CC-BY-NC-ND 4.0',id:186,slug:'al-jami-al-wajeez-tafsir'},
+  mokhtasar7:{name:'المختصر — الطبعة السابعة',publisher:'دار المختصر',version:'7.1.0',license:'CC-BY-NC-ND 4.0',id:183,slug:'al-mokhtasar'}
+};
 function sourceInfoButton(kind, key){
   return '<button type="button" class="source-info" data-source-kind="' + kind +
     '" data-source-key="' + escHTML(key || '') + '" aria-label="' +
@@ -2486,7 +2491,14 @@ function showSourceInfo(kind, key){
       baghawi:['معالم التنزيل — البغوي','Tafsir Al-Baghawi','baghawi'],
       tabari:['جامع البيان — الطبري','Tafsir Al-Tabari','tabari']
     };
-    if (key === 'mokhtasar'){
+    if (ITQAN_TAFSIR[key]){
+      const row = ITQAN_TAFSIR[key];
+      message = [row.name, row.publisher, 'Fanar · ITQAN', row.version, row.license,
+        uiLang === 'ar' ? 'نُقلت بيانات التفسير العربية كما وردت في حزمة المصدر، مع الحفاظ على النص والهوامش. أُعيد تنظيمها بحسب السور للقراءة دون اتصال بعد تحميلها.' : 'Arabic commentary and supplied notes are preserved from the pinned source package, repackaged by surah. Read sections remain available offline.'
+      ].join('\n');
+      links = [['Fanar · ' + row.name, 'https://cms.itqan.dev/gallery/asset/' + row.id],
+        [row.license, 'https://creativecommons.org/licenses/' + (key === 'saadi' ? 'by-nd' : 'by-nc-nd') + '/4.0/']];
+    } else if (key === 'mokhtasar'){
       message = t('الناشر: مركز تفسير للدراسات القرآنية · المصدر: QuranEnc.com · الإصدار 1.0.0') +
         (uiLang === 'ar' ? '\nالمختصر في تفسير القرآن الكريم. نُقل التعليق لكل آية من تصدير QuranEnc دون تغيير النص.' : '\nAl-Mukhtasar commentary, repackaged from the QuranEnc export without changing the verse commentary.');
       links = [['QuranEnc', 'https://quranenc.com/en/browse/arabic_mokhtasar']];
@@ -3870,7 +3882,8 @@ async function showTafsir(ref){
   options = '<p><label for="tafsirEdition">اختر التفسير: </label><select id="tafsirEdition">' +
     '<option value="kathir">ابن كثير</option><option value="baghawi">البغوي</option>' +
     '<option value="tabari">الطبري</option><option value="muyassar">الميسّر</option>' +
-    '<option value="mokhtasar">المختصر</option></select></p>';
+    '<option value="mokhtasar">المختصر</option>' +
+    Object.entries(ITQAN_TAFSIR).map(([key,row]) => '<option value="' + key + '">' + row.name + '</option>').join('') + '</select></p>';
   openOverlay('tafsir', t('تفسير') + ' · ' + surahLabel(s) + ' ' + uiNum(a),
     '<div class="about" lang="ar">' + options + '<p data-ayah></p><p data-tafsir-status role="status"></p>' +
     '<div data-tafsir-text></div><p data-tafsir-source></p></div>', foot);
@@ -3896,6 +3909,10 @@ async function showTafsir(ref){
       muyassar: t('الناشر: مجمع الملك فهد لطباعة المصحف الشريف · المصدر: Tanzil.net'),
       mokhtasar: t('الناشر: مركز تفسير للدراسات القرآنية · المصدر: QuranEnc.com · الإصدار 1.0.0')
     }[edition] || source.textContent;
+    if (ITQAN_TAFSIR[edition]){
+      const meta = ITQAN_TAFSIR[edition];
+      source.textContent = meta.publisher + ' · Fanar / ITQAN · ' + meta.version;
+    }
     source.insertAdjacentHTML('beforeend', sourceInfoButton('tafsir', edition));
     status.textContent = t('جارٍ تحميل التفسير…');
     try {
