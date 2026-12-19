@@ -254,6 +254,9 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   html:not(.phone-paper) .ln.hd{padding-bottom:.4em}
   .ln.hd .sh,.ln.bs .bsm{margin-left:0;margin-right:0}
   .hz{color:var(--accent)}
+  .app-share img{display:block;width:min(264px,100%);height:auto;margin:0 auto;background:white}
+  .app-share textarea{box-sizing:border-box;width:100%;min-height:145px;font:inherit;color:inherit;background:transparent;border:1px solid var(--accent);border-radius:8px;padding:10px}
+  .app-share .it{width:100%;margin-top:10px}
   .division-sign{color:var(--accent);margin-inline-end:.12em;font-family:'Mushaf',serif}
   #divisionNotice{position:fixed;bottom:calc(68px + env(safe-area-inset-bottom,0px));left:50%;
     transform:translateX(-50%);z-index:20;pointer-events:none;padding:.45em 1em;
@@ -903,7 +906,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v142">
+<meta name="qtv-build" content="qtv-v143">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2427,6 +2430,7 @@ const MI = {
   pause: '<path d="M8 5v14M16 5v14" stroke-width="4"/>',
   stop: '<rect x="5" y="5" width="14" height="14" rx="1" fill="currentColor"/>',
   remove: '<path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/>',
+  share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/>',
   install: '<path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 19h16"/>',
   heart: '<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>',
   highlight: '<path d="m4 15 9-9 5 5-9 9H4zM11 8l5 5M13 20h7"/>',
@@ -2478,6 +2482,7 @@ function showMenu(active){
     row('ayahs', 'mark', 'الآيات المظللة', '<em>' + savedAyahs.size + '</em>') +
     '<div class="sec">المزيد</div>' +
     row('lang', 'lang', 'اللغة', '<em>' + (UI_LOCALES.find(([key]) => key === uiLang) || [])[1] + '</em>') +
+    row('share', 'share', uiLang === 'ar' ? 'مشاركة التطبيق' : uiLang === 'tr' ? 'Uygulamayı paylaş' : 'Share the app') +
     row('update', 'update', 'تحديث التطبيق') +
     // the counter is off until this row is turned on: fixed outcome labels only
     toggle('stats', 'gear', 'إحصاءات استخدام مجهولة',
@@ -2493,6 +2498,7 @@ function showMenu(active){
   ov.items.forEach(el => el.onclick = () => pickMenu(el.dataset.act));
 }
 function pickMenu(act){
+  if (act === 'share') return showAppShare();
   if (act === 'index') return showIndex();
   if (act === 'goto') return showGoto();
   if (act === 'search') return showSearch();
@@ -2561,6 +2567,48 @@ function toggleBold(){
   state.bold = !state.bold;
   document.documentElement.classList.toggle('bold', state.bold);
   render(); hb();
+}
+
+function showAppShare(){
+  const url = 'https://mohamadsoufi.github.io/quran-tv-landing/app/';
+  const words = {
+    ar:['مشاركة التطبيق','مشاركة سريعة','نسخ الرسالة والرابط','تم النسخ',
+      'أشارك معك تطبيق القرآن الكريم — مصحف المدينة. اقرأ القرآن من هاتفك أو المتصفح، وأضفه إلى الشاشة الرئيسية للفتح كتطبيق. افتح الرابط في Safari على الآيفون أو Chrome على أندرويد.',
+      'امسح الرمز لفتح التطبيق','انسخ الرسالة أدناه وأرسلها.'],
+    en:['Share the app','Quick share','Copy message and link','Copied',
+      'Here is the Qur’an reader — Madinah Mushaf. Read on your phone or in your browser, and add it to your home screen to open as an app. Open the link in Safari on iPhone or Chrome on Android.',
+      'Scan to open the app','Copy the message below and send it.'],
+    tr:['Uygulamayı paylaş','Hızlı paylaş','Mesajı ve bağlantıyı kopyala','Kopyalandı',
+      'Kur’ân okuyucusu — Medine Mushafı. Telefonda veya tarayıcıda okuyabilir, uygulama olarak açmak için ana ekranınıza ekleyebilirsiniz. Bağlantıyı iPhone’da Safari, Android’de Chrome ile açın.',
+      'Uygulamayı açmak için tarayın','Aşağıdaki mesajı kopyalayıp gönderin.']
+  }[uiLang] || [];
+  const text = words[4] + '\n\n' + url;
+  openOverlay('share', words[0], '<div class="about app-share">' +
+    '<img src="share-qr.png" width="264" height="264" alt="' + words[5] + '">' +
+    '<p>' + words[5] + '</p><textarea id="appShareText" readonly aria-label="' + words[2] + '"></textarea>' +
+    '<button class="it" id="appShareGo">' + words[1] + '</button>' +
+    '<button class="it" id="appShareCopy">' + words[2] + '</button>' +
+    '<p id="appShareStatus" role="status"></p></div>', hint('✕ للإغلاق'));
+  const field = $('#appShareText');
+  field.value = text;
+  function selectMessage(){
+    field.focus();
+    field.select();
+    field.setSelectionRange(0, field.value.length);
+    $('#appShareStatus').textContent = words[6];
+  }
+  $('#appShareCopy').onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+      $('#appShareStatus').textContent = words[3];
+    } catch { selectMessage(); }
+  };
+  $('#appShareGo').onclick = async () => {
+    if (!navigator.share){ $('#appShareCopy').click(); return; }
+    try { await navigator.share({title:words[0], text}); }
+    catch (error){ if (error.name !== 'AbortError') selectMessage(); }
+  };
+  collectItems('.app-share .it');
 }
 
 /* ---------- settings ---------- */
