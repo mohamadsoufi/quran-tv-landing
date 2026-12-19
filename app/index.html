@@ -708,6 +708,9 @@ addEventListener('load', () => { document.documentElement.style.background = '';
       background:linear-gradient(180deg,var(--page),var(--page2));pointer-events:none;
       box-shadow:0 0 8px var(--frame);
       transform:translate3d(calc(var(--swipe-x) - var(--swipe-side)),0,0)}
+    /* after the finger lifts the paper keeps gliding, so the turn never snaps */
+    #spread.settling #pageR,#spread.settling .phone-swipe-preview{
+      transition:transform var(--swipe-dur,180ms) cubic-bezier(.2,.62,.35,1)}
     html.phone-paper.phone-scroll #spread{display:block;overflow:auto;overscroll-behavior:contain;
       touch-action:pan-y pinch-zoom}
     html.single.phone-paper.phone-scroll .pgbody{padding-top:16px}
@@ -900,7 +903,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v139">
+<meta name="qtv-build" content="qtv-v141">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -4667,14 +4670,47 @@ window.addEventListener('pointerup', e => {
 }, {passive:true});
 window.addEventListener('pointercancel', () => { drag.on = false; }, {passive:true});
 // Fit the neighbor once; subsequent moves only translate the two pages.
-let swipePaper = null;
-function resetPaperSwipe(){
-  if (!swipePaper) return;
-  swipePaper.preview?.remove();
-  reading.classList.remove('swiping');
+let swipePaper = null, settleTimer = 0;
+function finishPaperSwipe(paper){
+  if (!paper || paper.finished) return;
+  paper.finished = true;
+  clearTimeout(settleTimer); settleTimer = 0;
+  reading.classList.remove('swiping', 'settling');
   reading.style.removeProperty('--swipe-x');
   reading.style.removeProperty('--swipe-side');
-  swipePaper = null;
+  reading.style.removeProperty('--swipe-dur');
+  if (swipePaper === paper) swipePaper = null;
+  paper.preview?.remove();
+  paper.preview = null;
+  if (paper.turnTo != null && anchorPage() === paper.page) goPage(paper.turnTo);
+}
+function resetPaperSwipe(){ if (swipePaper) finishPaperSwipe(swipePaper); }
+// On release the paper keeps gliding from where the finger left it; the turn is drawn when it lands.
+function settlePaperSwipe(paper, turn, dx){
+  const width = paper.width;
+  const dir = Math.sign(dx) || Math.sign(paper.dx) || 1;
+  let target = paper.page + dir;
+  if (target < 1 || target > NPAGES) turn = false;
+  if (!paper.preview){
+    if (turn) paper.turnTo = target;
+    finishPaperSwipe(paper);
+    return;
+  }
+  const to = turn ? dir * width : 0;
+  const from = Math.max(-width, Math.min(width, paper.dx));
+  const remaining = Math.abs(to - from);
+  const dur = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0
+    : Math.min(240, Math.max(130, Math.round(remaining * .5)));
+  if (turn) paper.turnTo = target;
+  if (!dur || remaining < 1){
+    finishPaperSwipe(paper);
+    return;
+  }
+  reading.classList.add('settling');
+  reading.style.setProperty('--swipe-dur', dur + 'ms');
+  void reading.offsetWidth;               // the glide starts from the last finger position
+  reading.style.setProperty('--swipe-x', to + 'px');
+  settleTimer = setTimeout(() => finishPaperSwipe(paper), dur + 40);
 }
 function movePaperSwipe(paper){
   const dx = paper.dx;
@@ -4750,18 +4786,18 @@ window.addEventListener('touchmove', e => {
 window.addEventListener('touchend', e => {
   lastTouchTs = Date.now();
   const paper = swipePaper;
-  resetPaperSwipe();
-  if (!swipe.on) return;
+  if (!swipe.on){ resetPaperSwipe(); return; }
   swipe.on = false;
   const t = e.changedTouches[0];
   const dx = t.clientX - swipe.x, dy = t.clientY - swipe.y;
   if (paper?.active){
     swipeDoneTs = Date.now();
     const target = paper.page + Math.sign(dx);
-    if (!ov.open && anchorPage() === paper.page && Math.abs(dx) >= 42 && target >= 1 && target <= NPAGES)
-      goPage(target);
+    settlePaperSwipe(paper, !ov.open && anchorPage() === paper.page && Math.abs(dx) >= 42
+      && target >= 1 && target <= NPAGES, dx);
     return;
   }
+  resetPaperSwipe();
   if (Date.now() - swipe.t > 900) return;             // a slow drag is reading, not turning
   const ax = Math.abs(dx), ay = Math.abs(dy);
   if (Math.max(ax, ay) < 42) return;                  // below this it is a tap
@@ -4781,9 +4817,10 @@ window.addEventListener('resize', cancelPaperSwipe);
 /* ---------- similar verses (المتشابهات) ----------
    Pairs come from Waqar144/Quran_Mutashabihat_Data (CC0); build-mutashabihat.py
    precomputes the word spans that tell each pair apart, so the screen only
-   renders them. Each pair is shown side by side: the reference keeps the
-   differing words in gold, the verse to recall hides them behind blanks that
-   open on a tap — attempt first, then check. */
+   renders them. Each pair is shown side by side, each verse framed by the ayah
+   before and after it: the reference keeps the differing words in gold, the
+   verse to recall hides them behind blanks that open one tap at a time, or all
+   at once from the button. */
 const MUT_PAIRS = [];
 const MUT_BY_AYAH = new Map();     // flat ayah index -> first pair that contains it
 MUTASHABIHAT.forEach(entry => {
@@ -4824,7 +4861,8 @@ function mutVerseHtml(first, count, runs, blank){
       if (i) html += ' ';
       const gi = offset + i;
       if (!mutInRuns(runs, gi)) html += w;
-      else if (blank) html += '<button type="button" class="mut-blank" data-mut-reveal aria-label="' +
+      else if (blank) html += '<button type="button" class="mut-blank" data-mut-reveal data-mut-flat="' +
+        (first + k) + '" data-mut-i="' + i + '" aria-label="' +
         t('كلمة مخفية — اضغط لكشفها') + '">•••</button>';
       else html += '<span class="mut-pivot">' + w + '</span>';
     });
@@ -4838,10 +4876,10 @@ function mutCtxHtml(flat, label){
   return '<p class="mut-ctx" lang="ar" dir="rtl" data-notr>' +
     '<span class="mut-ctx-label">' + t(label) + '</span>' + TEXT[flat] + '</p>';
 }
-function mutVerseWithContext(first, count, runs, blank, ctx){
-  return (ctx ? mutCtxHtml(first - 1, 'مع ما قبلها') : '') +
+function mutVerseWithContext(first, count, runs, blank){
+  return mutCtxHtml(first - 1, 'مع ما قبلها') +
     mutVerseHtml(first, count, runs, blank) +
-    (ctx ? mutCtxHtml(first + count, 'مع ما بعدها') : '');
+    mutCtxHtml(first + count, 'مع ما بعدها');
 }
 const mut = {pair: 0, refIsA: true, revealed: false};
 function renderMut(){
@@ -4856,12 +4894,12 @@ function renderMut(){
       '<section class="mut-card mut-ref" aria-label="' + t('المرجعية') + '">' +
         '<div class="mut-head"><span class="mut-tag">' + t('المرجعية') + '</span>' +
           mutAyahHeader(refFirst, refCount) + '</div>' +
-        mutVerseWithContext(refFirst, refCount, refRuns, false, pair.ctx) +
+        mutVerseWithContext(refFirst, refCount, refRuns, false) +
       '</section>' +
       '<section class="mut-card mut-test" aria-label="' + t('اختبر نفسك') + '">' +
         '<div class="mut-head"><span class="mut-tag">' + t('اختبر نفسك') + '</span>' +
           mutAyahHeader(testFirst, testCount) + '</div>' +
-        mutVerseWithContext(testFirst, testCount, testRuns, hasPivot && !mut.revealed, pair.ctx) +
+        mutVerseWithContext(testFirst, testCount, testRuns, hasPivot && !mut.revealed) +
       '</section>' +
     '</div>' +
     (hasPivot ? '' : '<p class="mut-note">' + t('الآيتان متطابقتان لفظًا — ميّزهما بسياقهما') + '</p>') +
@@ -4883,7 +4921,14 @@ function renderMut(){
     if (mut.pair < MUT_PAIRS.length - 1){ mut.pair++; mut.refIsA = true; mut.revealed = false; renderMut(); }
   };
   $('#mutReveal').onclick = reveal;
-  $('#ovBody').querySelectorAll('[data-mut-reveal]').forEach(b => b.onclick = reveal);
+  /* a tap opens the one word it sits on; the button above opens the rest */
+  $('#ovBody').querySelectorAll('[data-mut-reveal]').forEach(b => b.onclick = () => {
+    const word = TEXT[+b.dataset.mutFlat].split(' ')[+b.dataset.mutI];
+    const span = document.createElement('span');
+    span.className = 'mut-pivot';
+    span.textContent = word;
+    b.replaceWith(span);
+  });
 }
 function openMutPair(i, refIsA){
   if (i < 0 || i >= MUT_PAIRS.length) return;
