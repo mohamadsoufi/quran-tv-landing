@@ -703,6 +703,12 @@ addEventListener('load', () => { document.documentElement.style.background = '';
     html.phone-paper .ln{height:var(--phone-row)}
     html.phone-paper .shg{line-height:inherit}
     html.phone-paper .pgno{bottom:0;font-size:min(11px, 1.8vh);line-height:1}
+    html.single.phone-portrait.phone-paper #spread{position:relative;overflow:clip;touch-action:pinch-zoom}
+    #spread.swiping #pageR{transform:translate3d(var(--swipe-x),0,0)}
+    .phone-swipe-preview{position:absolute;inset:0;margin:0;border:0;border-radius:0;
+      background:linear-gradient(180deg,var(--page),var(--page2));pointer-events:none;
+      box-shadow:0 0 8px var(--frame);
+      transform:translate3d(calc(var(--swipe-x) - var(--swipe-side)),0,0)}
     html.phone-paper.phone-scroll #spread{display:block;overflow:auto;overscroll-behavior:contain;
       touch-action:pan-y pinch-zoom}
     html.single.phone-paper.phone-scroll .pgbody{padding-top:16px}
@@ -895,7 +901,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v136">
+<meta name="qtv-build" content="qtv-v138">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1187,6 +1193,7 @@ const UI_ROWS = [
 ['التالية', 'Next', 'Sonraki'],
 ['الآيتان متطابقتان لفظًا — ميّزهما بسياقهما', 'The two verses read the same — tell them apart by their context', 'İki âyet aynı okunuyor — bağlamından ayırın'],
 ['كلمة مخفية — اضغط لكشفها', 'Hidden word — tap to reveal', 'Gizli kelime — göstermek için dokun'],
+['مع ما قبلها', 'With what precedes', 'Öncesiyle'],
 ['مع ما بعدها', 'With what follows', 'Sonrasıyla'],
 ['اضغط الفراغ لكشف الكلمة', 'Tap a blank to reveal the word', 'Kelimeleri göstermek için boşluğa dokunun'],
 ['اضغط على الآية لعرض المتشابهات', 'Tap a verse to see its similar verses', 'Benzer âyetleri görmek için bir âyete dokunun'],
@@ -1794,9 +1801,9 @@ function fillLines(){
 // a line the print itself leaves short (a surah's final line) should not be stretched
 // across the whole column: measure each line un-justified and centre the ones that are
 // far short of the column width, so every other line stays on the page's two axes
-function markShortLines(){
+function markShortLines(bodies = document.querySelectorAll('.pgbody')){
   const rng = document.createRange();
-  for (const b of document.querySelectorAll('.pgbody')){
+  for (const b of bodies){
     if (b.offsetParent === null) continue;
     const flow = b.firstElementChild;
     const colw = flow.clientWidth;
@@ -1916,7 +1923,7 @@ const phoneLandscape = () => matchMedia('(orientation:landscape)').matches;
 let phoneView = '';
 let phoneHighlight = null;
 const phoneScroll = () => document.documentElement.classList.contains('phone-scroll');
-function fitPhonePaper(pages){
+function measurePhonePaper(pages, flows, column){
   const spread = $('#spread');
   const landscape = isSingle() && phoneLandscape();
   const lineCount = LINES[pages[0] - 1].length;
@@ -1924,13 +1931,13 @@ function fitPhonePaper(pages){
   // Leave room for the folio (up to 11px plus 14px of padding).
   let row = (spread.clientHeight - 25) / rowsPerPage;
   if (isSingle()) row = spread.clientHeight * .98 / lineCount;
-  spread.style.removeProperty('--phone-column');
+  column.style.removeProperty('--phone-column');
   // Measure the printed glyphs without justification, then fit the longest line.
   const probe = 32;
-  setFs(probe);
+  column.style.setProperty('--fs', probe + 'px');
   const rng = document.createRange();
   let widthFit = Infinity, widest = 0;
-  for (const flow of [$('#flowR'), $('#flowL')]){
+  for (const flow of flows){
     for (const ln of flow.querySelectorAll('.ln')){
       ln.style.textAlignLast = 'right';
       rng.selectNodeContents(ln.matches('.hd,.bs') ? ln.firstElementChild : ln);
@@ -1947,10 +1954,15 @@ function fitPhonePaper(pages){
     fs += (widthFit - fs) * phoneLandscapeZoom / LANDSCAPE_ZOOM_MAX;
     row = Math.max(row, fs * 1.44 + 2);
   }
-  spread.style.setProperty('--phone-row', row + 'px');
-  setFs(Math.floor(fs * 10) / 10);
+  column.style.setProperty('--phone-row', row + 'px');
+  fs = Math.floor(fs * 10) / 10;
   // Centre landscape text at its natural measure instead of stretching word gaps.
-  spread.style.setProperty('--phone-column', Math.ceil(widest * state.fsPx / probe + 2) + 'px');
+  column.style.setProperty('--phone-column', Math.ceil(widest * fs / probe + 2) + 'px');
+  column.style.removeProperty('--fs');
+  return fs;
+}
+function fitPhonePaper(pages){
+  setFs(measurePhonePaper(pages, [$('#flowR'), $('#flowL')], $('#spread')));
   markShortLines();
 }
 function render(){
@@ -4655,7 +4667,45 @@ window.addEventListener('pointerup', e => {
   else step(dy < 0 ? 1 : -1);
 }, {passive:true});
 window.addEventListener('pointercancel', () => { drag.on = false; }, {passive:true});
+// Fit the neighbor once; subsequent moves only translate the two pages.
+let swipePaper = null;
+function resetPaperSwipe(){
+  if (!swipePaper) return;
+  swipePaper.preview?.remove();
+  reading.classList.remove('swiping');
+  reading.style.removeProperty('--swipe-x');
+  reading.style.removeProperty('--swipe-side');
+  swipePaper = null;
+}
+function movePaperSwipe(paper){
+  const dx = paper.dx;
+  const next = paper.page + Math.sign(dx);
+  if (!dx || next < 1 || next > NPAGES || !paper.ready){
+    paper.preview?.remove();
+    paper.preview = null;
+    reading.classList.remove('swiping');
+    return;
+  }
+  if (paper.preview?.dataset.page !== String(next)){
+    paper.preview?.remove();
+    const preview = document.createElement('section');
+    preview.className = 'page phone-swipe-preview';
+    preview.dataset.page = next;
+    preview.setAttribute('aria-hidden', 'true');
+    preview.inert = true;
+    preview.innerHTML = '<div class="pgbody"><div class="flow">' + pageLines(next) +
+      '</div></div><div class="pgno">' + arNum(next) + '</div>';
+    reading.append(preview);
+    preview.style.setProperty('--fs', measurePhonePaper([next], [preview.querySelector('.flow')], preview) + 'px');
+    markShortLines([preview.firstElementChild]);
+    paper.preview = preview;
+    reading.style.setProperty('--swipe-side', Math.sign(dx) * paper.width + 'px');
+  }
+  reading.style.setProperty('--swipe-x', Math.max(-paper.width, Math.min(paper.width, dx)) + 'px');
+  reading.classList.add('swiping');
+}
 window.addEventListener('touchstart', e => {
+  resetPaperSwipe();
   swipe.on = false;
   lastTouchTs = Date.now();
   if (e.touches.length > 1 || ov.open) return;         // a pinch is not a swipe
@@ -4663,14 +4713,33 @@ window.addEventListener('touchstart', e => {
   if (tg && tg.closest && tg.closest('header,footer,#player,#playerShade,#ov,#nudge,#bandTip')) return;
   swipe.on = true; swipe.x = t.clientX; swipe.y = t.clientY; swipe.t = Date.now();
   bandHide();
+  if (tg?.closest?.('#spread') && document.documentElement.matches('.single.phone-portrait.phone-paper')){
+    const page = anchorPage();
+    const paper = swipePaper = {page, width:reading.clientWidth, dx:0, ready:false, preview:null};
+    const neighbors = [page - 1, page + 1].filter(p => p >= 1 && p <= NPAGES);
+    ensureQcf(qcfIdsOf(neighbors), () => {
+      if (swipePaper !== paper || !swipe.on) return;
+      paper.ready = true;
+      if (paper.active) movePaperSwipe(paper);
+    });
+  }
 }, {passive:true});
 // In scrollable layouts, let the browser own vertical scrolling.
 window.addEventListener('touchmove', e => {
   lastTouchTs = Date.now();
   if (!swipe.on) return;
-  if (e.touches.length > 1){ swipe.on = false; return; }
+  if (e.touches.length !== 1){ swipe.on = false; resetPaperSwipe(); return; }
   const t = e.touches[0];
-  const ax = Math.abs(t.clientX - swipe.x), ay = Math.abs(t.clientY - swipe.y);
+  const dx = t.clientX - swipe.x;
+  const ax = Math.abs(dx), ay = Math.abs(t.clientY - swipe.y);
+  if (swipePaper && (swipePaper.active || (ax > 8 && ax > ay))){
+    swipePaper.active = true;
+    swipePaper.dx = dx;
+    cancelAyahHold();
+    movePaperSwipe(swipePaper);
+    if (e.cancelable) e.preventDefault();
+    return;
+  }
   if (Math.max(ax, ay) <= 8) return;
   if ((phoneScroll() || studyFlag) && ay >= ax){
     swipe.on = false;
@@ -4681,10 +4750,19 @@ window.addEventListener('touchmove', e => {
 }, {passive:false});
 window.addEventListener('touchend', e => {
   lastTouchTs = Date.now();
+  const paper = swipePaper;
+  resetPaperSwipe();
   if (!swipe.on) return;
   swipe.on = false;
   const t = e.changedTouches[0];
   const dx = t.clientX - swipe.x, dy = t.clientY - swipe.y;
+  if (paper?.active){
+    swipeDoneTs = Date.now();
+    const target = paper.page + Math.sign(dx);
+    if (!ov.open && anchorPage() === paper.page && Math.abs(dx) >= 42 && target >= 1 && target <= NPAGES)
+      goPage(target);
+    return;
+  }
   if (Date.now() - swipe.t > 900) return;             // a slow drag is reading, not turning
   const ax = Math.abs(dx), ay = Math.abs(dy);
   if (Math.max(ax, ay) < 42) return;                  // below this it is a tap
@@ -4693,7 +4771,13 @@ window.addEventListener('touchend', e => {
   if (ax > ay) step(dx > 0 ? 1 : -1);   // an Arabic page turns to the right
   else step(dy < 0 ? 1 : -1);
 }, {passive:true});
-window.addEventListener('touchcancel', () => { swipe.on = false; }, {passive:true});
+function cancelPaperSwipe(){
+  if (swipePaper?.active) swipeDoneTs = Date.now();
+  if (swipePaper) swipe.on = false;
+  resetPaperSwipe();
+}
+window.addEventListener('touchcancel', () => { swipe.on = false; cancelPaperSwipe(); }, {passive:true});
+window.addEventListener('resize', cancelPaperSwipe);
 
 /* ---------- similar verses (المتشابهات) ----------
    Pairs come from Waqar144/Quran_Mutashabihat_Data (CC0); build-mutashabihat.py
@@ -4750,11 +4834,15 @@ function mutVerseHtml(first, count, runs, blank){
   }
   return html;
 }
-function mutCtxHtml(first, count){
-  const next = first + count;
-  if (next >= TEXT.length) return '';
+function mutCtxHtml(flat, label){
+  if (flat < 0 || flat >= TEXT.length) return '';
   return '<p class="mut-ctx" lang="ar" dir="rtl" data-notr>' +
-    '<span class="mut-ctx-label">' + t('مع ما بعدها') + '</span>' + TEXT[next] + '</p>';
+    '<span class="mut-ctx-label">' + t(label) + '</span>' + TEXT[flat] + '</p>';
+}
+function mutVerseWithContext(first, count, runs, blank, ctx){
+  return (ctx ? mutCtxHtml(first - 1, 'مع ما قبلها') : '') +
+    mutVerseHtml(first, count, runs, blank) +
+    (ctx ? mutCtxHtml(first + count, 'مع ما بعدها') : '');
 }
 const mut = {pair: 0, refIsA: true, revealed: false};
 function renderMut(){
@@ -4769,14 +4857,12 @@ function renderMut(){
       '<section class="mut-card mut-ref" aria-label="' + t('المرجعية') + '">' +
         '<div class="mut-head"><span class="mut-tag">' + t('المرجعية') + '</span>' +
           mutAyahHeader(refFirst, refCount) + '</div>' +
-        mutVerseHtml(refFirst, refCount, refRuns, false) +
-        (pair.ctx ? mutCtxHtml(refFirst, refCount) : '') +
+        mutVerseWithContext(refFirst, refCount, refRuns, false, pair.ctx) +
       '</section>' +
       '<section class="mut-card mut-test" aria-label="' + t('اختبر نفسك') + '">' +
         '<div class="mut-head"><span class="mut-tag">' + t('اختبر نفسك') + '</span>' +
           mutAyahHeader(testFirst, testCount) + '</div>' +
-        mutVerseHtml(testFirst, testCount, testRuns, hasPivot && !mut.revealed) +
-        (pair.ctx ? mutCtxHtml(testFirst, testCount) : '') +
+        mutVerseWithContext(testFirst, testCount, testRuns, hasPivot && !mut.revealed, pair.ctx) +
       '</section>' +
     '</div>' +
     (hasPivot ? '' : '<p class="mut-note">' + t('الآيتان متطابقتان لفظًا — ميّزهما بسياقهما') + '</p>') +

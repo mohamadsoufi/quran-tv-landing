@@ -11,7 +11,7 @@
   "related_applications": [
     {
       "platform": "webapp",
-      "url": "https://mohamadsoufi.github.io/quran-tv-landing/app/"
+      "url": "manifest.json"
     }
   ],
   "background_color": "#0B0F14",
