@@ -254,9 +254,15 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   html:not(.phone-paper) .ln.hd{padding-bottom:.4em}
   .ln.hd .sh,.ln.bs .bsm{margin-left:0;margin-right:0}
   .hz{color:var(--accent)}
+  .division-sign{color:var(--accent);margin-inline-end:.12em;font-family:'Mushaf',serif}
+  #divisionNotice{position:fixed;bottom:calc(68px + env(safe-area-inset-bottom,0px));left:50%;
+    transform:translateX(-50%);z-index:20;pointer-events:none;padding:.45em 1em;
+    border-radius:2em;background:#353535;color:white;white-space:nowrap;font-size:15px}
   .shg{display:block;text-align:center;font-size:1em;line-height:1.1}
   .bsg{display:block;text-align:center}
-  .mg{color:var(--ink)}
+  /* the printed medallion carries the ayah number, so it keeps the same gold the
+     single-page reader gives the number instead of taking the page ink */
+  .mg{color:var(--accent)}
   /* bold mode thickens the verse text, and synthetic bold fills in the fine digits
      inside the printed rosettes and the surah's verse figures until they close up */
   .mg,.m{font-weight:400}
@@ -341,14 +347,15 @@ addEventListener('load', () => { document.documentElement.style.background = '';
     background:#141a21;color:#f4efe4;border:1px solid var(--accent);box-shadow:0 12px 30px #0007;
     direction:rtl;font-family:-apple-system,system-ui,sans-serif}
   #wordCard[hidden]{display:none}
-  /* the language control floats beside the card, never inside it: the card itself
-     lets every tap reach the words it covers */
-  #wordLangChip{position:fixed;z-index:19;display:none;min-height:40px;padding:0 12px;
+  /* the language and close chips float beside the card, never inside it: the card
+     itself lets every tap reach the words it covers */
+  #wordLangChip,#wordCloseChip{position:fixed;z-index:19;display:none;min-height:40px;padding:0 12px;
     border:1px solid var(--accent);border-radius:20px;background:#141a21;color:var(--accent);
     font:13px/1 -apple-system,system-ui,sans-serif;cursor:pointer}
-  #wordLangChip.on{display:block}
-  #wordLangChip:hover{background:#1e2731;border-color:#e4c77f;color:#ffd98a}
-  #wordLangChip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  #wordCloseChip{width:40px;padding:0;font-size:15px}
+  #wordLangChip.on,#wordCloseChip.on{display:block}
+  #wordLangChip:hover,#wordCloseChip:hover{background:#1e2731;border-color:#e4c77f;color:#ffd98a}
+  #wordLangChip:focus-visible,#wordCloseChip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   #wordLangChip::after{content:'';display:inline-block;margin-inline-start:7px;
     width:5px;height:5px;border:solid currentColor;border-width:0 1px 1px 0;transform:translateY(-2px) rotate(45deg)}
   #wordCard .ar{display:block;font-family:'Mushaf',serif;font-size:clamp(24px,4vw,32px);
@@ -508,6 +515,11 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   #ayahFeedback:not(:empty){position:fixed;z-index:19;bottom:72px;left:50%;transform:translateX(-50%);
     padding:8px 12px;border-radius:8px;background:#141a21;color:#f4efe4}
   html.listening #ayahFeedback:not(:empty){bottom:calc(var(--player-height) + 60px)}
+  /* the rotate hint carries an animated phone that turns the way the reader should */
+  #ayahFeedback .ico{width:20px;height:20px;margin-inline-end:7px;vertical-align:-4px;
+    animation:rotateNudge 1.2s ease-in-out infinite alternate}
+  @keyframes rotateNudge{from{transform:rotate(0)}to{transform:rotate(90deg)}}
+  @media (prefers-reduced-motion:reduce){#ayahFeedback .ico{animation:none}}
   #ov[data-mode="reciters"] .panel{width:min(900px,86vw)}
   #ov[data-mode="reciters"] .res .it{display:flex;align-items:center;gap:10px;width:100%;
     text-align:start;color:inherit;font-family:inherit;background:transparent;cursor:pointer;
@@ -576,6 +588,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
       background:#9fb0c0;transition:right .15s,background .15s}
   .sw.on{background:rgba(200,164,92,.65)}
   .sw.on:after{right:29px;background:#fff}
+
   html.nobands #pageR{margin-right:0}
   html.nobands #pageL{margin-left:0}
   html.nobands .band{display:none}
@@ -879,10 +892,10 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 
 <!-- the web copy only: can be installed as an app and keeps what was read offline -->
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icons/icon-192.png" sizes="192x192">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v123">
+<meta name="qtv-build" content="qtv-v133">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1118,8 +1131,10 @@ if ('serviceWorker' in navigator) addEventListener('load', function(){
     <button id="bSettings" title="الإعدادات"><svg class="ico" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" stroke="none"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.5.5 0 0 0 .12-.61l-1.92-3.32a.5.5 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.5.5 0 0 0-.59.22L2.74 8.87c-.12.22-.08.48.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.5.5 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.03-1.58zM12 15.6a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2z"/></svg></button>
   </div>
 </footer>
+<div id="divisionNotice" role="status" hidden></div>
 
-<div id="ov"><div class="panel">
+<div id="ov">
+  <div class="panel">
   <div class="ptitle"><div id="ovTitle">القائمة</div>
     <div id="tafsirNav" role="group" aria-label="أدوات التفسير">
       <button type="button" id="tafsirPrev" class="ovclose" title="الآية السابقة" aria-label="الآية السابقة">&#x2192;</button>
@@ -1520,11 +1535,6 @@ function countLabel(n){
   if (uiLang === 'tr') return n + ' âyet';
   return uiNum(n) + ' آية';
 }
-function juzLabel(juzat){
-  if (juzat.length !== 2) return t('الجزء ') + uiNum(juzat[0]);
-  return uiLang === 'ar' ? 'الجزءان ' + uiNum(juzat[0]) + ' و' + uiNum(juzat[1])
-    : t('الجزء ') + uiNum(juzat[0]) + '–' + uiNum(juzat[1]);
-}
 // an overlay's footer legend: the caller lists its parts, each translates as a whole
 function hint(){
   return Array.from(arguments).map(t).join(' · ');
@@ -1640,6 +1650,9 @@ if (store.get('wordLangV', 0) < 2){
 studyFlag = state.trShow;
 
 /* ---------- rendering ---------- */
+function divisionSign(flat){
+  return quarterAtStart.has(flat) ? '<span class="division-sign">۞</span>' : '';
+}
 function surahHeader(s){
   return '<span class="sh">سورة ' + SURAH_TITLE[s-1] +
          '<span class="shc">· ' + shafNum(SURAH_COUNT[s-1]) + ' آية</span></span>';
@@ -1649,6 +1662,10 @@ function flowWords(i){
   const ref = AYAH_REF[i].join(':');
   return TEXT[i].split(' ').map((word, n) => word === '۩' ? word :
     '<span class="w"' + wordAttrs(ref, n) + '>' + word + '</span>').join(' ');
+}
+function printedAyahMarker(font, code, label = ''){
+  const accessible = label ? ' role="img" aria-label="' + label + '"' : '';
+  return '<span class="mg" style="font-family:qcf' + font + '"' + accessible + '>' + code + '</span>';
 }
 // single-page mode keeps the reflowed reader (text flows to fill the panel)
 function pageFlow(pg){
@@ -1661,8 +1678,8 @@ function pageFlow(pg){
       out += surahHeader(s);
       if (s !== 1 && s !== 9) out += '<span class="bsm">' + BISMILLAH + '</span>';
     }
-    out += '<span class="v" data-r="' + s + ':' + a + '">' + flowWords(i) +
-           '<span class="m">' + shafNum(a) + '</span></span> ';
+    let marker = '<span class="m">' + shafNum(a) + '</span>';
+    out += divisionSign(i) + '<span class="v" data-r="' + s + ':' + a + '">' + flowWords(i) + marker + '</span> ';
     if (studyFlag && state.trShow) out += trLine(s, a);
   }
   return out;
@@ -1673,6 +1690,7 @@ function pageLines(pg){
   const rows = LINES[pg - 1];
   let s = AYAH_REF[PAGE_START[pg - 1]][0], a = AYAH_REF[PAGE_START[pg - 1]][1];
   let flat = PAGE_START[pg - 1], index = 0, words = TEXT[flat].split(' ');
+  let printedHizb = false, atAyahStart = true;
   let out = '';
   for (let li = 0; li < rows.length; li++){
     const toks = rows[li].split(' ');
@@ -1694,15 +1712,20 @@ function pageLines(pg){
     for (const tok of toks){
       const p = tok.split(':'), f = p[0].slice(1), code = '&#x' + p[p.length - 1] + ';';
       if (p[0][0] === 'a'){
-        cells += '<span class="mg" style="font-family:qcf' + f + '">' + code + '</span> ';
+        cells += printedAyahMarker(f, code) + ' ';
         a++;
+        printedHizb = false;
+        atAyahStart = true;
         words = TEXT[++flat]?.split(' ');
         index = 0;
       } else if (p[0][0] === 'h' || p[0][0] === 'j'){
+        if (p[0][0] === 'h') printedHizb = true;
         cells += '<span class="hz" style="font-family:qcf' + f + '">' + code + '</span> ';
       } else {
         const ref = s + ':' + a;
         let attrs = '';
+        if (atAyahStart && !printedHizb) cells += divisionSign(SURAH_FIRST[s-1] + a - 1);
+        atAyahStart = false;
         while (words[index] === '۩') index++;
         attrs = wordAttrs(ref, index++);
         cells += '<span class="v" data-r="' + ref + '"' + attrs + ' style="font-family:qcf' + f +
@@ -1824,6 +1847,11 @@ function maxFit(estimate = 0){
     if (fits()){
       best = guess;
       a = guess + 1;
+      if (a <= b){
+        setFs(a);
+        if (!fits()) return guess;
+        best = a++;
+      }
       const upper = Math.min(b, guess + 4);
       if (upper > guess){
         setFs(upper);
@@ -1854,6 +1882,16 @@ function toggleMode(){
   state.mode = state.mode === 'single' ? 'spread' : 'single';
   state.modeAuto = false;               // the reader picked it: remember it from now on
   if (!isSingle()) phoneZoom = false;   // two pages means the spread, not one page at a time
+  // the phone alone: asking for two pages in portrait says which way to turn,
+  // and landscape is held only while the reader already holds the screen (fullscreen)
+  if (isPhone()){
+    if (state.mode === 'spread'){
+      if (portraitPhone()) ayahNotice('أدر الهاتف لعرض صفحتين', 'rotate', 3000);
+      try { screen.orientation?.lock?.('landscape')?.catch?.(() => {}); } catch (e) {}
+    } else {
+      try { screen.orientation?.unlock?.(); } catch (e) {}
+    }
+  }
   if (studyFlag) stopStudy();          // the printed spread is the way out of the study view
   if (isSingle()) state.zooms.single = 1;
   state.f2 = 0; state.f2cap = 0; render(); hb();
@@ -1952,7 +1990,8 @@ function render(){
   document.documentElement.classList.toggle('phone-scroll', scroll);
   document.documentElement.classList.toggle('nopgnum', !state.pgnum);
   document.documentElement.classList.toggle('bold', state.bold);
-  if (!single && !qcfReady(pages)){
+  let needsPrintedFont = !single;
+  if (needsPrintedFont && !qcfReady(pages)){
     ensureQcf(qcfIdsOf(pages), render);
     return;
   }
@@ -2052,8 +2091,7 @@ function updateChrome(){
   $('#title').innerHTML = suras.map(s2 => surahLabel(s2))
     .join('<span class="sep">·</span>') +
     (suras.length === 1 ? '<span class="cnt">· ' + countLabel(SURAH_COUNT[suras[0]-1]) + '</span>' : '');
-  const juzat = [...new Set(pages.map(juzOf))];
-  $('#juzNo').textContent = juzLabel(juzat);
+  updateDivision(pages);
   const marked = state.bookmarks.has(anchorPage());
   const headMark = $('#headMark');
   headMark.setAttribute('aria-pressed', String(marked));
@@ -2188,10 +2226,11 @@ function pageKey(dir){
 }
 function stopHold(){
   if (!hold.dir) return;
-  if (hold.raf) cancelAnimationFrame(hold.raf);
+  const wasRamping = !!hold.raf;
+  if (wasRamping) cancelAnimationFrame(hold.raf);
   hold.raf = 0; hold.dir = 0;
   document.documentElement.classList.remove('holding');
-  render(); hb();                                     // exact size again, and persist once
+  if (wasRamping){ store.set('page', state.page); hb(); }
 }
 setInterval(() => { if (hold.raf && performance.now() - hold.seen > 300) stopHold(); }, 100);
 function flash(ref, term){
@@ -2383,6 +2422,9 @@ const MI = {
   pgnum: '<rect x="4" y="6" width="16" height="12" rx="2"/><path d="M10 11l2-1v4m-2 0h4"/>',
   about: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/>',
   update: '<path d="M20 11.5A8 8 0 1 0 12 20"/><path d="M20 5.5v6h-6"/>',
+  rotate: '<rect x="8.5" y="2.5" width="7" height="19" rx="1.5"/>' +
+          '<path d="M5 7.5A8.5 8.5 0 0 1 8 4.2"/><path d="M8.4 2 5.2 4.4l3.4 1.4"/>' +
+          '<path d="M19 16.5a8.5 8.5 0 0 1-3 3.3"/><path d="M15.6 22l3.2-2.4-3.4-1.4"/>',
   mut: '<rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/><path d="M10 12h4"/>',
   gear: '<path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.5.5 0 0 0 .12-.61l-1.92-3.32a.5.5 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.5.5 0 0 0-.59.22L2.74 8.87c-.12.22-.08.48.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.5.5 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.03-1.58zM12 15.6a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2z"/>'
 };
@@ -2487,7 +2529,7 @@ function pickMenu(act){
 function toggleTheme(){ state.night = !state.night; updateChrome(); hb(); }
 // the interface language: Arabic is the default, English and Turkish are offered
 // with their own names whatever the current one is
-function showLangPicker(){
+function showLangPicker(fromSettings = false){
   const html = '<div class="menu">' + UI_LOCALES.map(([key, native]) =>
     '<button type="button" class="it" data-lang="' + key + '" aria-pressed="' + (uiLang === key) + '">' +
     '<span class="lbl" lang="' + key + '" data-notr>' + native + '</span>' +
@@ -2553,9 +2595,10 @@ function showReciters(){
 }
 // the web has no native select: the reader opens the same list from the player row
 $('#reciterBtn').onclick = () => showReciters();
-function showAbout(){
+function showAbout(fromSettings = false){
   const build = document.querySelector('meta[name="qtv-build"]');
-  openOverlay('about', 'معلومات وحقوق الاستخدام',
+  let mode = 'about';
+  openOverlay(mode, 'معلومات وحقوق الاستخدام',
     '<div class="about">' +
     '<p><b>' + t('نص القرآن:') + '</b> ' + t('«مصحف المدينة النبوية للنشر الحاسوبي» 3.16 — © مجمع الملك فهد لطباعة المصحف الشريف، المدينة المنورة') +
       ' — <a class="ltr" href="https://qurancomplex.gov.sa/mushaf-computer-publishing" target="_blank" rel="noopener">qurancomplex.gov.sa</a></p>' +
@@ -3091,15 +3134,56 @@ function ayahPage(flat){
   for (let i = 0; i < NPAGES; i++){ if (PAGE_START[i] <= flat) pg = i + 1; else break; }
   return pg;
 }
-/* each juz opens at its ayah (the Hizb table's every-8th quarter); the page it lands
-   on follows this mushaf's own page map, so the chip always matches the printed book */
-const JUZ_START = [[1,1],[2,142],[2,253],[3,93],[4,24],[4,148],[5,82],[6,111],[7,88],[8,41],
-  [9,93],[11,6],[12,53],[15,1],[17,1],[18,75],[21,1],[23,1],[25,21],[27,56],[29,46],
-  [33,31],[36,28],[39,32],[41,47],[46,1],[51,31],[58,1],[67,1],[78,1]];
-let juzPages;
-const juzOf = page => (juzPages ||
-  (juzPages = JUZ_START.map(([s, a]) => ayahPage(SURAH_FIRST[s-1] + a - 1))))
-  .filter(p => p <= page).length || 1;
+// Rubʿ al-hizb boundaries from AlQuran Cloud /v1/meta, aligned to this print at 15:49.
+const quarterStarts = [
+  [1,1],[2,26],[2,44],[2,60],[2,75],[2,92],[2,106],[2,124],[2,142],[2,158],
+  [2,177],[2,189],[2,203],[2,219],[2,233],[2,243],[2,253],[2,263],[2,272],[2,283],
+  [3,15],[3,33],[3,52],[3,75],[3,93],[3,113],[3,133],[3,153],[3,171],[3,186],
+  [4,1],[4,12],[4,24],[4,36],[4,58],[4,74],[4,88],[4,100],[4,114],[4,135],
+  [4,148],[4,163],[5,1],[5,12],[5,27],[5,41],[5,51],[5,67],[5,82],[5,97],
+  [5,109],[6,13],[6,36],[6,59],[6,74],[6,95],[6,111],[6,127],[6,141],[6,151],
+  [7,1],[7,31],[7,47],[7,65],[7,88],[7,117],[7,142],[7,156],[7,171],[7,189],
+  [8,1],[8,22],[8,41],[8,61],[9,1],[9,19],[9,34],[9,46],[9,60],[9,75],
+  [9,93],[9,111],[9,122],[10,11],[10,26],[10,53],[10,71],[10,90],[11,6],[11,24],
+  [11,41],[11,61],[11,84],[11,108],[12,7],[12,30],[12,53],[12,77],[12,101],[13,5],
+  [13,19],[13,35],[14,10],[14,28],[15,1],[15,49],[16,1],[16,30],[16,51],[16,75],
+  [16,90],[16,111],[17,1],[17,23],[17,50],[17,70],[17,99],[18,17],[18,32],[18,51],
+  [18,75],[18,99],[19,22],[19,59],[20,1],[20,55],[20,83],[20,111],[21,1],[21,29],
+  [21,51],[21,83],[22,1],[22,19],[22,38],[22,60],[23,1],[23,36],[23,75],[24,1],
+  [24,21],[24,35],[24,53],[25,1],[25,21],[25,53],[26,1],[26,52],[26,111],[26,181],
+  [27,1],[27,27],[27,56],[27,82],[28,12],[28,29],[28,51],[28,76],[29,1],[29,26],
+  [29,46],[30,1],[30,31],[30,54],[31,22],[32,11],[33,1],[33,18],[33,31],[33,51],
+  [33,60],[34,10],[34,24],[34,46],[35,15],[35,41],[36,28],[36,60],[37,22],[37,83],
+  [37,145],[38,21],[38,52],[39,8],[39,32],[39,53],[40,1],[40,21],[40,41],[40,66],
+  [41,9],[41,25],[41,47],[42,13],[42,27],[42,51],[43,24],[43,57],[44,17],[45,12],
+  [46,1],[46,21],[47,10],[47,33],[48,18],[49,1],[49,14],[50,27],[51,31],[52,24],
+  [53,26],[54,9],[55,1],[56,1],[56,75],[57,16],[58,1],[58,14],[59,11],[60,7],
+  [62,1],[63,4],[65,1],[66,1],[67,1],[68,1],[69,1],[70,19],[72,1],[73,20],
+  [75,1],[76,19],[78,1],[80,1],[82,1],[84,1],[87,1],[90,1],[94,1],[100,9]].map(([s,a]) => SURAH_FIRST[s-1] + a - 1);
+const quarterAtStart = new Set(quarterStarts);
+let lastQuarter = -1, divisionTimer;
+function updateDivision(pages){
+  // Include a boundary even when its verse falls halfway down a displayed page.
+  const last = PAGE_START[pages[pages.length-1]];
+  const end = last === undefined ? TOTAL : last;
+  const next = quarterStarts.findIndex(start => start >= end);
+  const q = (next < 0 ? quarterStarts.length : next) - 1;
+  const fraction = {
+    ar:['الحزب','ربع الحزب','نصف الحزب','ثلاثة أرباع الحزب'],
+    en:['Hizb','¼ Hizb','½ Hizb','¾ Hizb'],
+    tr:['Hizip','¼ Hizip','½ Hizip','¾ Hizip']
+  }[uiLang] || ['Hizb','¼ Hizb','½ Hizb','¾ Hizb'];
+  const label = t('الجزء ') + uiNum(Math.floor(q/8)+1) + (uiLang === 'ar' ? '، ' : ', ')
+    + fraction[q%4] + ' ' + uiNum(Math.floor(q/4)+1);
+  $('#juzNo').textContent = label;
+  if (q === lastQuarter) return;
+  lastQuarter = q;
+  const notice = $('#divisionNotice');
+  notice.textContent = label;
+  notice.hidden = false;
+  clearTimeout(divisionTimer);
+  divisionTimer = setTimeout(() => { notice.hidden = true; }, 1000);
+}
 function jumpAyah(flat, term){
   const r = AYAH_REF[flat];
   closeOverlay();
@@ -3240,12 +3324,17 @@ document.addEventListener('keydown', e => {
     pageKey(k === 'left' ? 1 : -1);
     return;
   }
-  // up/down show the bar and walk it; walking off either end hides it again
+  // Either vertical arrow enters the toolbar; subsequent arrows walk its buttons.
   if ((k === 'up' || k === 'down') && phoneScroll() && ae === $('#spread')) return;
   if (k === 'up' || k === 'down'){
     e.preventDefault();
-    if (!barVisible()) wakeUI();
-    else barWalk(k === 'down' ? 1 : -1);
+    if (barVisible() && ae && ae.closest('footer button')) barWalk(k === 'down' ? 1 : -1);
+    else {
+      wakeUI('key');
+      const menu = $('#bMenu');
+      if (menu.getClientRects().length){ menu.focus(); return; }
+      barWalk(1);
+    }
     return;
   }
   if (k === 'ok'){ e.preventDefault(); toggleChrome(); return; }
@@ -3924,6 +4013,15 @@ wordLangButton.onclick = () => {
   $('#ovClose').focus();
 };
 document.body.append(wordLangButton);
+/* the close chip mirrors the language one: same pill, the card's other corner */
+const wordCloseButton = document.createElement('button');
+wordCloseButton.type = 'button';
+wordCloseButton.id = 'wordCloseChip';
+wordCloseButton.textContent = '✕';
+wordCloseButton.title = t('إغلاق');
+wordCloseButton.setAttribute('aria-label', t('إغلاق'));
+wordCloseButton.onclick = () => closeWordCard();
+document.body.append(wordCloseButton);
 document.body.append(wordCard);
 let wordTap = null, wordPickerReturn = null;
 state.lastWord = null;      // the word the reader last asked about, ref + index
@@ -3931,6 +4029,7 @@ function closeWordCard(){
   if (wordCard.hidden) return;
   wordCard.hidden = true;
   wordLangButton.classList.remove('on');
+  wordCloseButton.classList.remove('on');
   if (wordTap) wordTap.classList.remove('on');
   wordTap = null;
 }
@@ -3967,6 +4066,8 @@ function showWordCard(ref, index, anchor){
   head.textContent = word;
   wordLangButton.textContent = wordLangLabel();
   wordLangButton.setAttribute('aria-label', t('تغيير لغة معاني الكلمات: ') + wordLangButton.textContent);
+  wordCloseButton.title = t('إغلاق');
+  wordCloseButton.setAttribute('aria-label', t('إغلاق'));
   if (pair?.[0]){
     if (pair[1]){
       const ro = document.createElement('span');
@@ -3996,6 +4097,7 @@ function showWordCard(ref, index, anchor){
   wordTap.classList.add('on');
   wordCard.hidden = false;
   wordLangButton.classList.add('on');
+  wordCloseButton.classList.add('on');
   positionWordCard(anchor);
   if (focused && !wordCard.hidden) wordLangButton.focus({preventScroll:true});
 }
@@ -4020,17 +4122,21 @@ function positionWordCard(anchor){
     : Math.min(innerHeight - box.height - 8, rect.bottom + 10);
   wordCard.style.left = Math.round(left) + 'px';
   wordCard.style.top = Math.round(top) + 'px';
-  // the language chip clings to the card's free corner: above it, else below it
+  // the chips cling to the card's free edge: above it, else below it.
+  // the language chip takes the card's left corner, the close chip its right
   const chipHeight = wordLangButton.offsetHeight || 40;
   const chipAbove = Math.round(top) - chipHeight - 6;
+  const chipTop = chipAbove >= 8 ? chipAbove
+    : Math.min(innerHeight - chipHeight - 8, Math.round(top + box.height + 6));
   wordLangButton.style.left = Math.round(left) + 'px';
-  wordLangButton.style.top = (chipAbove >= 8 ? chipAbove
-    : Math.min(innerHeight - chipHeight - 8, Math.round(top + box.height + 6))) + 'px';
+  wordLangButton.style.top = chipTop + 'px';
+  wordCloseButton.style.left = Math.round(left + box.width - (wordCloseButton.offsetWidth || 40)) + 'px';
+  wordCloseButton.style.top = chipTop + 'px';
 }
 document.addEventListener('pointerdown', e => {
   if (wordCard.hidden) return;
   if (wordCard.contains(e.target) || wordLangButton.contains(e.target) ||
-      e.target.closest?.('[data-w]')) return;
+      wordCloseButton.contains(e.target) || e.target.closest?.('[data-w]')) return;
   closeWordCard();
 }, true);
 window.addEventListener('keydown', e => {
@@ -4274,10 +4380,10 @@ let feedbackTimer;
 // Temporary playback selection is independent of persistent highlights.
 const selectedRefs = new Set();
 let recitingRef = null;
-function ayahNotice(text){
+function ayahNotice(text, icon, ms = 2200){
   clearTimeout(feedbackTimer);
-  ayahFeedback.textContent = t(text);
-  feedbackTimer = setTimeout(() => { ayahFeedback.textContent = ''; }, 2200);
+  ayahFeedback.innerHTML = (icon ? mi(icon) : '') + escHTML(t(text));
+  feedbackTimer = setTimeout(() => { ayahFeedback.textContent = ''; }, ms);
 }
 
 const ayahActions = document.createElement('div');
@@ -4753,6 +4859,94 @@ trNode(document.body);
 render();
 hb();
 wakeUI();
+/* Keep the reader awake with the platform API, or try silent video where unavailable. */
+(function(){
+  let lock = null;
+  let pending = false;
+  let video = null;
+  let videoWanted = false;
+  const hasWakeLock = () => !!(navigator.wakeLock && typeof navigator.wakeLock.request === 'function');
+
+  function stopVideo(){
+    if (!video) return;
+    try { video.pause(); } catch (e){}
+    if (video.parentNode) video.parentNode.removeChild(video);
+    video = null;
+  }
+  function ensureVideo(){
+    if (video) return video;
+    if (!document.body) return null;
+    video = document.createElement('video');
+    video.muted = true;
+    video.defaultMuted = true;
+    video.volume = 0;
+    video.loop = true;
+    video.playsInline = true;
+    video.setAttribute('muted', '');
+    video.setAttribute('playsinline', '');
+    video.setAttribute('webkit-playsinline', '');
+    video.setAttribute('aria-hidden', 'true');
+    video.style.cssText = 'position:fixed;width:2px;height:2px;left:-10px;top:-10px;' +
+      'opacity:0;pointer-events:none;';
+    for (const [file, type] of [['wake.webm', 'video/webm'], ['wake.mp4', 'video/mp4']]){
+      const source = document.createElement('source');
+      source.src = file;
+      source.type = type;
+      video.appendChild(source);
+    }
+    video.addEventListener('pause', () => {
+      if (videoWanted && document.visibilityState === 'visible') setTimeout(playVideo, 300);
+    });
+    document.body.appendChild(video);
+    return video;
+  }
+  function playVideo(){
+    if (!videoWanted || document.visibilityState !== 'visible') return;
+    const v = ensureVideo();
+    if (!v) return;
+    try {
+      const played = v.play();
+      if (played && played.catch) played.catch(() => {});
+    } catch (e){}
+  }
+  function startVideo(){
+    videoWanted = true;
+    playVideo();
+  }
+  function keepScreenAwake(){
+    if (document.visibilityState !== 'visible') return;
+    if (hasWakeLock()){
+      if (pending || (lock && !lock.released)) return;
+      pending = true;
+      navigator.wakeLock.request('screen').then(held => {
+        pending = false;
+        lock = held;
+        videoWanted = false;
+        stopVideo();
+        held.addEventListener('release', () => {
+          lock = null;
+          setTimeout(keepScreenAwake, 0);
+        });
+      }, () => {
+        pending = false;
+        startVideo();
+      });
+      return;
+    }
+    startVideo();
+  }
+
+  document.addEventListener('visibilitychange', keepScreenAwake);
+  document.addEventListener('pointerdown', keepScreenAwake);
+  document.addEventListener('keydown', keepScreenAwake);
+  window.addEventListener('pageshow', keepScreenAwake);
+  window.addEventListener('load', keepScreenAwake);
+  window.addEventListener('focus', keepScreenAwake);
+  if (document.readyState === 'loading')
+    document.addEventListener('DOMContentLoaded', keepScreenAwake);
+  else keepScreenAwake();
+})();
+
 loadTrIndex();
 // webfonts change text metrics: refit once they are ready
 if (document.fonts && document.fonts.ready){
@@ -4791,7 +4985,7 @@ setInterval(() => {
   .ios-install svg{width:24px;height:24px;margin-inline-end:4px;vertical-align:middle;color:var(--accent)}
 </style>
 <div id="nudge" role="dialog" aria-label="تثبيت التطبيق">
-  <img src="icons/icon-192.png" alt="" width="40" height="40">
+  <img src="icons/lg-book-192.png" alt="" width="40" height="40">
   <div class="ntx">
     <b>ثبّت القرآن على جهازك</b>
     <span id="nudgeSub">يفتح كتطبيق مستقل، ويقرأ دون إنترنت لما حملته.</span>
