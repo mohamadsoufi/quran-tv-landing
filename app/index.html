@@ -441,20 +441,19 @@ addEventListener('load', () => { document.documentElement.style.background = '';
     #ayahActions{width:min(360px,calc(100vw - 16px))}
   }
   .ayah-band{position:absolute;z-index:0;background:var(--hl);border-radius:6px;pointer-events:none}
-  .ayah-band.reciting{background:rgba(35,180,146,.27);box-shadow:inset 0 -2px #269e82}
+  .ayah-band.reciting{background:rgba(237,203,131,.26);box-shadow:inset 0 -2px #c8a45c}
   .ayah-band.selecting{background:rgba(60,151,219,.23);box-shadow:inset 0 -2px #388ec1}
   #player #selectionBar,#player.selecting .transport{display:none}
   #player.selecting #selectionBar{display:flex;align-items:center;gap:6px;max-width:620px;margin:auto}
   #selectionBar div{flex:1}
   #selectionBar small{display:block;color:var(--muted)}
-  #player #listenSelection{background:#146552;color:white;padding:0 12px}
+  #player #listenSelection{background:var(--gold);color:#141a20;font-weight:600;padding:0 12px}
   #player #cancelSelection{min-width:44px;background:var(--sub)}
   #playerShade:not([hidden]){position:fixed;inset:0;background:#101b2170;z-index:16}
-  #player{--sheet:#fffcf5;--sub:#f1eee5;--green:#146552;--soft:#dfefe6;--muted:#586861;--line:#deded3;
-    background:var(--sheet);color:var(--ink);font:15px/1.45 system-ui;direction:rtl;text-align:start;
-    padding:16px 18px max(12px,env(safe-area-inset-bottom));z-index:17;flex:none}
-  html.night #player{--sheet:#151e25;--sub:#222f39;--green:#86dcc2;--soft:#1c403c;
-    --muted:#afc0c6;--line:#36434a;color-scheme:dark}
+  /* the same navy-and-gold the LG sheet and the app's overlays use, in both themes */
+  #player{--sheet:#161d24;--sub:#232c36;--gold:#edcb83;--soft:#392f22;--muted:#93a0ac;--line:#2c3742;
+    background:var(--sheet);color:#f4eddd;font:15px/1.45 system-ui;direction:rtl;text-align:start;
+    padding:16px 18px max(12px,env(safe-area-inset-bottom));z-index:17;flex:none;color-scheme:dark}
   #player:not(.compact){position:fixed;bottom:0;inset-inline:0;width:min(100%,480px);margin:auto;
     border-radius:24px 24px 0 0;box-shadow:0 -6px 36px #0002;max-height:94%;overflow:auto;overscroll-behavior:contain}
   #player button,#player select{font:inherit;color:inherit;background:transparent;
@@ -464,7 +463,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   #player button{-webkit-tap-highlight-color:transparent}
   #player button:active{opacity:.72}
   #player button:hover{filter:brightness(.93)}
-  #player :focus-visible{outline:2px solid var(--green);outline-offset:1px}
+  #player :focus-visible{outline:2px solid var(--gold);outline-offset:1px}
   #player .playerTop,#player .voice,#player .transport,#repeatCount,#sleepTimer,#speedRate,#rangeFields:not([hidden]){
     display:flex;align-items:center;justify-content:space-between;gap:10px}
   #playerTitle{font-size:19px}
@@ -472,17 +471,17 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   #player .playerOptions{display:grid;gap:14px;margin:12px 0 18px}
   #player label{display:flex;align-items:center;flex:1;gap:6px;min-width:0;padding-inline:10px 6px;
     border-radius:12px;background:var(--sub)}
-  #headphones{display:flex;color:var(--green)}
+  #headphones{display:flex;color:var(--gold)}
   #player select{min-width:0;flex:1;padding:0}
-  #player #downloadAudio{color:var(--green);font-size:14px;padding:0 4px}
+  #player #downloadAudio{color:var(--gold);font-size:14px;padding:0 4px}
   #player .choices{display:flex;padding:4px;background:var(--sub);border-radius:14px}
   #scope button{flex:1;padding:0 2px;font-size:14px}
-  #scope [aria-pressed=true]{background:var(--sheet);box-shadow:0 1px 5px #0002;color:var(--green);font-weight:bold}
+  #scope [aria-pressed=true]{background:var(--sheet);box-shadow:0 1px 5px #0002;color:var(--gold);font-weight:bold}
   #repeatCount span,#sleepTimer span,#speedRate span{margin-inline-end:auto}
   #repeatCount button{width:46px;background:var(--sub);font-size:19px}
   #sleepTimer button,#speedRate button{background:var(--sub);font-size:14px;padding:0 10px}
-  #repeatCount [aria-pressed=true],#sleepTimer [aria-pressed=true],#speedRate [aria-pressed=true]{color:var(--green);background:var(--soft);box-shadow:inset 0 0 0 1.5px var(--green)}
-  #player #playRange{background:#146552;color:white;flex:1;font-weight:600;min-height:50px;border-radius:15px}
+  #repeatCount [aria-pressed=true],#sleepTimer [aria-pressed=true],#speedRate [aria-pressed=true]{color:var(--gold);background:var(--soft);box-shadow:inset 0 0 0 1.5px var(--gold)}
+  #player #playRange{background:var(--gold);color:#141a20;flex:1;font-weight:600;min-height:50px;border-radius:15px}
   #player #stopAudio{background:var(--sub);min-height:50px}
   #player #miniClose{display:none;min-width:44px}
   #player.compact #stopAudio:disabled + #miniClose{display:inline-flex}
@@ -495,7 +494,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   #track small,#trackName{display:block;overflow:hidden;text-overflow:ellipsis}
   #track small{color:var(--muted);font-size:12px}
   #track>span{min-width:0}
-  #track:before{content:'';width:8px;height:8px;transform:rotate(45deg);border:solid var(--green);
+  #track:before{content:'';width:8px;height:8px;transform:rotate(45deg);border:solid var(--gold);
     border-width:2px 0 0 2px;margin:6px;flex:none}
   #player.compact #playRange,#player.compact #stopAudio{flex:none;min-height:46px}
   #player.compact #playRange{border-radius:50%;width:46px}
@@ -528,7 +527,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   #ov[data-mode="reciters"] .res .it .heart{flex:none;display:inline-flex;align-items:center;
     justify-content:center;width:44px;height:44px;border-radius:50%;color:var(--muted)}
   #ov[data-mode="reciters"] .res .it .heart svg{width:22px;height:22px}
-  #ov[data-mode="reciters"] .res .it .heart.on{color:var(--green)}
+  #ov[data-mode="reciters"] .res .it .heart.on{color:var(--accent)}
   #ov[data-mode="reciters"] .res .it .heart.on svg{fill:currentColor}
   html.listening #nudge,html.listening #upd{display:none}
   #player #reciter{display:none}
@@ -901,7 +900,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v138">
+<meta name="qtv-build" content="qtv-v139">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
