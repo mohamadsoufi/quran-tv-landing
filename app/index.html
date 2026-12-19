@@ -3353,6 +3353,7 @@ function changeFont(d){
   hb();
 }
 document.addEventListener('keydown', e => {
+  if (document.querySelector('#sourceDialog[open]')) return;
   if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'f'){
     e.preventDefault();
     if (ov.open && ov.mode === 'search') $('#srch').focus();
@@ -3524,6 +3525,7 @@ window.addEventListener('mousedown', () => wakeUI('mouse'), {passive:true});
 window.addEventListener('wheel', () => wakeUI('mouse'), {passive:true});
 window.addEventListener('touchstart', () => wakeUI('touch'), {passive:true});
 window.addEventListener('keydown', e => {
+  if (document.querySelector('#sourceDialog[open]')) return;
   lastKeyTs = Date.now();
   const k = keyOf(e);
   if (k === 'left' || k === 'right'){ lastPageKeyTs = lastKeyTs; return; }  // page turns stay clean
@@ -4256,6 +4258,7 @@ document.addEventListener('pointerdown', e => {
   closeWordCard();
 }, true);
 window.addEventListener('keydown', e => {
+  if (document.querySelector('#sourceDialog[open]')) return;
   if (e.key !== 'Escape' || wordCard.hidden) return;
   e.preventDefault();
   e.stopPropagation();
@@ -4679,6 +4682,7 @@ ayahActions.addEventListener('click', async e => {
   }
 });
 window.addEventListener('keydown', e => {
+  if (document.querySelector('#sourceDialog[open]')) return;
   if (selectedRefs.size && !ov.open && e.key === 'Escape'){
     e.preventDefault(); e.stopPropagation(); $('#cancelSelection').click(); return;
   }
