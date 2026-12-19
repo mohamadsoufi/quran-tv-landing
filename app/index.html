@@ -895,7 +895,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v134">
+<meta name="qtv-build" content="qtv-v135">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1468,6 +1468,7 @@ const UI_ROWS = [
 ['أضف القارئ إلى شاشتك الرئيسية من قائمة المشاركة.', 'Add the reader to your home screen from the Share menu.', 'Okuyucuyu Paylaş menüsünden ana ekranınıza ekleyin.'],
 ['عرض الخطوات', 'Show the steps', 'Adımları göster'],
 ['تم تثبيت التطبيق', 'The app was installed', 'Uygulama yüklendi'],
+['جارٍ تجهيز التثبيت…', 'Preparing the install…', 'Kurulum hazırlanıyor…'],
 ['افتح تطبيق', 'Open the app', 'Uygulamayı açın'],
 ['من الشاشة الرئيسية أو من قائمة تطبيقات جهازك.', 'from the home screen or from your device’s app list.', 'ana ekrandan veya cihazınızın uygulama listesinden.'],
 ['يمكنك تثبيت القارئ من', 'You can install the reader from', 'Okuyucuyu şuradan yükleyebilirsiniz:'],
@@ -5080,23 +5081,33 @@ setInterval(() => {
     hide(true, 'accepted');
     closeOverlay();
     if (prompt){ prompt.prompt(); return; }
-    // no prompt: iOS and the Android browsers that keep install in their own menu
+    var steps = '<div class="about">' + (ios
+      ? '<div class="ios-install"><p>' + t('يمكنك تثبيت القارئ من') + ' <b>Safari</b> ' + t('أو') + ' <b>Chrome</b> ' +
+        t('على الآيفون والآيباد، دون App Store.') + '</p>' +
+        '<ol role="list"><li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V2m-4 4 4-4 4 4M8 9H5v13h14V9h-3"/></svg>' +
+        t('اضغط زر') + ' <b>' + t('المشاركة') + '</b> (<bdi lang="en">Share</bdi>) ' +
+        t('في المتصفح نفسه: في') + ' <b>Safari</b> ' + t('تجده في شريط الأدوات أو قائمة الصفحة، وفي') +
+        ' <b>Chrome</b> ' + t('بجوار شريط العنوان.') + '</li>' +
+        '<li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 12h8m-4-4v8"/></svg>' +
+        t('مرّر في قائمة المشاركة واختر') + ' <b>' + t('إضافة إلى الشاشة الرئيسية') + '</b> (<bdi lang="en">Add to Home Screen</bdi>).</li>' +
+        '<li>' + t('فعّل') + ' <b>' + t('فتح كتطبيق ويب') + '</b> (<bdi lang="en">Open as Web App</bdi>) ' +
+        t('إن ظهر، ثم اضغط') + ' <b>' + t('إضافة') + '</b> ' + t('وافتح أيقونة «القرآن الكريم» من شاشتك الرئيسية.') + '</li></ol>' +
+        '<p>' + t('لا يظهر الخيار في Chrome؟ افتح الصفحة نفسها في Safari وجرّب من هناك.') + '</p></div>'
+      : '<p>' + t('من قائمة المتصفح ⋮ اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».') + '</p>') +
+      '<p>' + t('بعد التثبيت يفتح كتطبيق مستقل، ويقرأ دون إنترنت لما حملته.') + '</p></div>';
+    if (ios){ openOverlay('about', t('تثبيت التطبيق'), steps, hint('✕ للإغلاق')); return; }
+    // Android with no prompt yet: Chrome may still be about to offer the install.
+    // Prepare it and open the browser's own sheet the moment it arrives; the
+    // menu steps stay the fallback if it never does.
     openOverlay('about', t('تثبيت التطبيق'),
-      '<div class="about">' + (ios
-        ? '<div class="ios-install"><p>' + t('يمكنك تثبيت القارئ من') + ' <b>Safari</b> ' + t('أو') + ' <b>Chrome</b> ' +
-          t('على الآيفون والآيباد، دون App Store.') + '</p>' +
-          '<ol role="list"><li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V2m-4 4 4-4 4 4M8 9H5v13h14V9h-3"/></svg>' +
-          t('اضغط زر') + ' <b>' + t('المشاركة') + '</b> (<bdi lang="en">Share</bdi>) ' +
-          t('في المتصفح نفسه: في') + ' <b>Safari</b> ' + t('تجده في شريط الأدوات أو قائمة الصفحة، وفي') +
-          ' <b>Chrome</b> ' + t('بجوار شريط العنوان.') + '</li>' +
-          '<li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 12h8m-4-4v8"/></svg>' +
-          t('مرّر في قائمة المشاركة واختر') + ' <b>' + t('إضافة إلى الشاشة الرئيسية') + '</b> (<bdi lang="en">Add to Home Screen</bdi>).</li>' +
-          '<li>' + t('فعّل') + ' <b>' + t('فتح كتطبيق ويب') + '</b> (<bdi lang="en">Open as Web App</bdi>) ' +
-          t('إن ظهر، ثم اضغط') + ' <b>' + t('إضافة') + '</b> ' + t('وافتح أيقونة «القرآن الكريم» من شاشتك الرئيسية.') + '</li></ol>' +
-          '<p>' + t('لا يظهر الخيار في Chrome؟ افتح الصفحة نفسها في Safari وجرّب من هناك.') + '</p></div>'
-        : '<p>' + t('من قائمة المتصفح ⋮ اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».') + '</p>') +
-      '<p>' + t('بعد التثبيت يفتح كتطبيق مستقل، ويقرأ دون إنترنت لما حملته.') + '</p></div>',
-      hint('✕ للإغلاق'));
+      '<div class="about"><p>' + t('جارٍ تجهيز التثبيت…') + '</p></div>', hint('✕ للإغلاق'));
+    var n = 0;
+    (function poll(){
+      if (!ov.open || ov.mode !== 'about') return;   // the reader closed the wait: cancelled
+      if (deferred){ var p = deferred; deferred = null; closeOverlay(); p.prompt(); return; }
+      if (++n > 20){ $('#ovBody').innerHTML = steps; return; }
+      setTimeout(poll, 500);
+    })();
   };
   go.onclick = window.qtvInstall;
   document.getElementById('nudgeX').onclick = function(){ hide(true, 'dismissed'); };
