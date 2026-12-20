@@ -12,6 +12,7 @@ try { var qtvLang = localStorage.getItem('qtv.lang');
 try {
   var qtvTheme = JSON.parse(localStorage.getItem('qtv.theme'));
   if (qtvTheme === 'green' || qtvTheme === 'white') document.documentElement.classList.add(qtvTheme);
+  else if (qtvTheme === 'black'){ document.documentElement.classList.add('night'); document.documentElement.classList.add('black'); }
   else if (qtvTheme !== 'sepia') document.documentElement.classList.add('night');
 } catch (e) { document.documentElement.classList.add('night'); }
 document.documentElement.style.background = '#0b0d11';
@@ -101,7 +102,8 @@ addEventListener('load', () => { document.documentElement.style.background = '';
     --hl:rgba(169,140,78,.35);
   }
   /* reading-friendly papers beside the dark one: the room stays dark, the page takes the tint */
-  html.green{--page:#e7eee2;--page2:#dfe8d9;--ink:#232b20}
+  /* the true-black paper: the night chrome, a pure black page */
+  html.black{--page:#000;--page2:#06090c}
   html.white{--page:#fbfaf6;--page2:#f3f1ea;--ink:#1c1c1e}
   *{box-sizing:border-box; -webkit-user-select:none; user-select:none}
   /* nothing to scroll, and a drag must never turn into pull-to-refresh */
@@ -1397,6 +1399,7 @@ const UI_ROWS = [
 ['الوضع الليلي', 'Night mode', 'Gece modu'],
 ['لون الخلفية', 'Background colour', 'Arka plan rengi'],
 ['ليلي', 'Dark', 'Koyu'],
+['أسود', 'Black', 'Siyah'],
 ['ورقي', 'Sepia', 'Sepya'],
 ['أخضر', 'Green', 'Yeşil'],
 ['فاتح', 'Bright', 'Açık'],
@@ -1870,7 +1873,7 @@ if (!state.zooms){                       // migrate the old single zoom value
   state.zooms = { spread: Math.min(1, z), single: z };
 }
 if (state.mode !== 'single') state.mode = 'spread';
-state.night = state.theme === 'dark';   // the toolbar and the remote still speak night/day
+state.night = state.theme === 'dark' || state.theme === 'black';   // the toolbar and the remote still speak night/day
 state.zooms.spread = 1;   // the printed spread has no zoom
 state.zooms.single = Math.min(3, Math.max(ZMIN, state.zooms.single || 1));
 state.page = Math.min(NPAGES, Math.max(1, state.page));
@@ -2386,6 +2389,7 @@ function updateChrome(){
     if (lbl) lbl.textContent = marked ? t('محفوظة') : t('علامة');
   }
   document.documentElement.classList.toggle('night', state.night);
+  document.documentElement.classList.toggle('black', state.theme === 'black');
   document.documentElement.classList.toggle('green', state.theme === 'green');
   document.documentElement.classList.toggle('white', state.theme === 'white');
   document.documentElement.classList.toggle('bold', state.bold);
@@ -2712,6 +2716,7 @@ const mi = k => k === 'gear'
 // the paper tints the menu offers; each swatch carries its page colour
 const PAPERS = [
   ['dark',  'ليلي', '#10151b'],
+  ['black', 'أسود', '#000000'],
   ['sepia', 'ورقي', '#f6efdd'],
   ['green', 'أخضر', '#e7eee2'],
   ['white', 'فاتح', '#fbfaf6']
@@ -2857,7 +2862,7 @@ function pickMenu(act){
 function setTheme(key){
   if (key !== 'dark'){ state.lightTheme = key; store.set('lightTheme', key); }
   state.theme = key;
-  state.night = key === 'dark';
+  state.night = key === 'dark' || key === 'black';
   store.set('theme', key);
   updateChrome(); hb();
   // move the ring on the open sheet's swatches without rebuilding the menu
