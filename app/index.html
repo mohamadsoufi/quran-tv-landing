@@ -472,16 +472,16 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   html.night .panel{background:#0a0e13}
   /* settings and bookmarks are detail screens: 90 % of the screen, centred */
   #ov[data-mode="settings"] .panel,
-  #ov[data-mode="marks"] .panel{width:90vw;height:90vh;max-height:none}
+  #ov[data-mode="marks"] .panel, #ov[data-mode="visited"] .panel{width:90vw;height:90vh;max-height:none}
   #ov[data-mode="settings"] .pbody,
-  #ov[data-mode="marks"] .pbody{flex:1 1 auto;display:flex;flex-direction:column;padding:22px 30px}
+  #ov[data-mode="marks"] .pbody, #ov[data-mode="visited"] .pbody{flex:1 1 auto;display:flex;flex-direction:column;padding:22px 30px}
   #ov[data-mode="settings"] .pbody{justify-content:flex-start}
   #ov[data-mode="settings"] .menu{width:100%}
   #ov[data-mode="settings"] .menu .it,
-  #ov[data-mode="marks"] .res .it{font-size:26px;padding:20px 26px}
-  #ov[data-mode="marks"] .res .it{line-height:1.5}
-  #ov[data-mode="marks"] .res .it .r{font-size:15px;margin-inline-end:12px}
-  #ov[data-mode="marks"] .res .del{width:48px;height:44px;font-size:20px}
+  #ov[data-mode="marks"] .res .it, #ov[data-mode="visited"] .res .it{font-size:26px;padding:20px 26px}
+  #ov[data-mode="marks"] .res .it, #ov[data-mode="visited"] .res .it{line-height:1.5}
+  #ov[data-mode="marks"] .res .it .r, #ov[data-mode="visited"] .res .it .r{font-size:15px;margin-inline-end:12px}
+  #ov[data-mode="marks"] .res .del, #ov[data-mode="visited"] .res .del{width:48px;height:44px;font-size:20px}
   #ov[data-mode="settings"] .sw{width:64px;height:32px;border-radius:16px}
   #ov[data-mode="settings"] .sw:after{width:26px;height:26px}
   #ov[data-mode="settings"] .sw.on:after{right:35px}
@@ -802,6 +802,8 @@ addEventListener('load', () => { document.documentElement.style.background = '';
     footer .grp.zoom{display:flex}
     footer #bPageMark{display:inline-flex;height:38px;min-width:46px;padding:0 11px}
     footer #bPageMark .ico{width:19px;height:19px}
+    footer #bHistory .ico{width:19px;height:19px}
+    footer #bHistory{display:inline-flex;height:38px;min-width:46px;padding:0 11px}
     header #headMark{display:none}
     footer .grp.zoom > :not(#bMinus):not(#bPlus){display:none}
     html:not(.single):not(.phone-portrait) footer #bMinus,html:not(.single):not(.phone-portrait) footer #bPlus{display:inline-flex}
@@ -846,9 +848,9 @@ addEventListener('load', () => { document.documentElement.style.background = '';
     .panel{width:calc(100% - 16px);max-height:calc(100% - 16px);border-radius:12px}
     #ov[data-mode="tafsir"]{align-items:flex-start;padding-top:4px}
     #ov[data-mode="settings"] .panel,
-    #ov[data-mode="marks"] .panel{width:calc(100% - 16px);height:auto;max-height:calc(100% - 16px)}
+    #ov[data-mode="marks"] .panel, #ov[data-mode="visited"] .panel{width:calc(100% - 16px);height:auto;max-height:calc(100% - 16px)}
     #ov[data-mode="settings"] .pbody,
-    #ov[data-mode="marks"] .pbody{padding:8px 10px}
+    #ov[data-mode="marks"] .pbody, #ov[data-mode="visited"] .pbody{padding:8px 10px}
     .ptitle{padding:8px 12px;font-size:15px;gap:10px}
     .ovclose{width:34px;height:34px;font-size:16px;border-radius:9px}
     .pbody{padding:8px 10px}
@@ -858,7 +860,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
     .menu .it .mi{width:18px;height:18px;margin-inline-end:9px}
     .menu .it em{font-size:11px}
     #ov[data-mode="settings"] .menu .it,
-    #ov[data-mode="marks"] .res .it{font-size:15px;padding:10px 12px}
+    #ov[data-mode="marks"] .res .it, #ov[data-mode="visited"] .res .it{font-size:15px;padding:10px 12px}
     #ov[data-mode="settings"] .sw,
     #ov[data-mode="menu"] .sw{width:42px;height:23px;border-radius:12px}
     #ov[data-mode="settings"] .sw:after,
@@ -869,7 +871,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
     .grid .it .nm{font-size:16px}
     .res .it{padding:8px 10px;font-size:15px;line-height:1.6}
     .res .it .r{font-size:11px}
-    #ov[data-mode="marks"] .res .del{width:34px;height:30px;font-size:14px}
+    #ov[data-mode="marks"] .res .del, #ov[data-mode="visited"] .res .del{width:34px;height:30px;font-size:14px}
     .about{font-size:14px;line-height:1.8;padding:2px 2px}
     .about p{margin:0 0 10px}
     input[type=text],input[type=number]{font-size:16px;padding:9px 12px}  /* 16 px also keeps iOS from zooming in */
@@ -883,7 +885,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
     .menu .it{padding:6px 12px;font-size:14px}
     .menu .sec{font-size:10px;padding:4px 8px 0}
     #ov[data-mode="settings"] .menu .it,
-    #ov[data-mode="marks"] .res .it{padding:7px 12px;font-size:14px}
+    #ov[data-mode="marks"] .res .it, #ov[data-mode="visited"] .res .it{padding:7px 12px;font-size:14px}
     .grid .it{padding:6px 8px}
     .hint{padding:3px 12px 6px;font-size:10px}
     footer #bMenu{display:inline-flex;height:38px;min-width:46px;padding:0 11px}
@@ -1070,7 +1072,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v158">
+<meta name="qtv-build" content="qtv-v160">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1306,6 +1308,9 @@ if ('serviceWorker' in navigator) addEventListener('load', function(){
             aria-label="علامة مرجعية لهذه الصفحة" title="علامة مرجعية لهذه الصفحة">
       <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
     </button>
+    <button id="bHistory" title="آخر الزيارات" aria-label="آخر الزيارات">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v4.5l3 2"/></svg>
+    </button>
   </div>
   <div class="grp tv-primary">
     <button id="bIndex">الفهرس</button>
@@ -1467,6 +1472,9 @@ const UI_ROWS = [
 ['انتقال', 'Go', 'Git'],
 ['لا توجد علامات بعد — اضغط «علامة» على أي صفحة', 'No bookmarks yet — press “Bookmark” on any page', 'Henüz işaret yok — bir sayfada «İşaret»e basın'],
 ['حذف العلامة', 'Remove the bookmark', 'İşareti kaldır'],
+['حذف من آخر الزيارات', 'Remove from recently read', 'Son okunanlardan kaldır'],
+['لا توجد زيارات بعد — البقاء في أي صفحة نصف دقيقة يضيفها هنا', 'Nothing yet — stay on a page for half a minute and it lands here', 'Henüz yok — bir sayfada yarım dakika kal'],
+['آخر الزيارات', 'Recently read', 'Son okunanlar'],
 ['بحث في القرآن', 'Search the Qur’an', 'Kur’ân’da ara'],
 ['اكتب كلمة (مثال: الرحمن، الصلاة، الجنة)', 'Type a word (e.g. Ar-Rahman, As-Salah, Al-Jannah)', 'Bir kelime yazın (örn. Rahmân, Salât, Cennet)'],
 ['اكتب حرفين على الأقل', 'Type at least two letters', 'En az iki harf yazın'],
@@ -1861,6 +1869,7 @@ const state = {
   lightTheme: store.get('lightTheme', 'sepia'),  // the tint the day/night button returns to
   night: true,                        // kept for the toolbar and the remote: theme === 'dark'
   bookmarks: new Set(store.get('bm', DEFAULT_BOOKMARKS)),
+  visited: store.get('visited', []),   // pages dwelled on ≥ 30 s, newest first, ten at most
   f2: 0,                               // two-page fit size, measured per viewport
   f2cap: 0,                            // single-page size cap, measured once per page
   capKey: '',                          // page + viewport the cap was measured for
@@ -2681,6 +2690,7 @@ const MI = {
   search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/>',
   mark: '<path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>',
   marks: '<path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/><path d="M3 4v14"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7.5v4.5l3 2"/>',
   view: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14"/>',
   tafsir: '<path d="M20 4H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3v4l4.5-4H20a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1z"/><path d="M8 8h8M8 11.5h5"/>',
   theme: '<path d="M21 12.9A9 9 0 1 1 11.1 3a7 7 0 0 0 9.9 9.9z"/>',
@@ -2772,6 +2782,7 @@ function showMenu(active){
     ].join('')) +
     card('العلامات', [
       row('marks', 'marks', 'العلامات المرجعية', '<em>' + uiNum(state.bookmarks.size) + '</em>'),
+      row('visited', 'clock', 'آخر الزيارات', '<em>' + uiNum(state.visited.length) + '</em>'),
       row('ayahs', 'mark', 'الآيات المظللة', '<em>' + uiNum(savedAyahs.size) + '</em>'),
     ].join('')) +
     card('المزيد', [
@@ -2807,6 +2818,7 @@ function pickMenu(act){
   if (act === 'search') return showSearch();
   if (act === 'mark'){ toggleBookmark(); return showMenu('mark'); }   // keep the label true
   if (act === 'marks') return showMarks();
+  if (act === 'visited') return showVisited();
   if (act === 'lang') return showLangPicker();
   if (act === 'theme'){
     // the row itself steps through the tints; a swatch inside picks one directly
@@ -3097,6 +3109,58 @@ function toggleBookmark(p = anchorPage()){
   if (state.bookmarks.has(p)) state.bookmarks.delete(p); else state.bookmarks.add(p);
   store.set('bm', Array.from(state.bookmarks));
   updateChrome(); hb();
+}
+
+/* ---------- last visited: pages the reader stayed on for half a minute ---------- */
+const VISIT_MS = 30000, VISIT_MAX = 10;   // a page joins after 30 s of reading, the list keeps ten
+function noteVisit(p){
+  // a sequential turn continues the streak: the page takes its predecessor's place,
+  // so reading 11 → 12 → 13 keeps only 13, while a jump keeps the far page
+  const step = isSingle() ? 1 : 2;
+  const head = state.visited[0];
+  state.visited = (head === p - step || head === p + step)
+    ? [p].concat(state.visited.slice(1))
+    : [p].concat(state.visited.filter(v => v !== p));
+  state.visited = state.visited.slice(0, VISIT_MAX);
+  store.set('visited', state.visited);
+}
+// one tick per second: dwell accrues while the page is visible; the page joins the list
+// the moment it crosses half a minute, so the list already shows the page being read
+let visitPage = anchorPage(), visitAcc = 0, visitDone = false;
+function visitTick(){
+  if (document.hidden) return;
+  const cur = anchorPage();
+  if (cur !== visitPage){ visitPage = cur; visitAcc = 0; visitDone = false; return; }
+  if (visitDone) return;
+  visitAcc += (window.__qtvVisitStep || 1000);
+  if (visitAcc >= VISIT_MS){ visitDone = true; noteVisit(visitPage); }
+}
+setInterval(visitTick, 1000);
+window.__visitTick = visitTick;   // the regression test drives the dwell clock
+function showVisited(){
+  const list = state.visited.slice(0, VISIT_MAX);
+  let html;
+  if (!list.length){
+    html = '<div class="empty">لا توجد زيارات بعد — البقاء في أي صفحة نصف دقيقة يضيفها هنا</div>';
+  } else {
+    html = '<div class="res">' + list.map(p => {
+      const s = AYAH_REF[PAGE_START[p-1]][0];
+      return '<div class="it" data-p="' + p + '">' +
+             '<span class="lbl"><span class="r">' + t('صفحة ') + uiNum(p) + '</span>' + surahLabel(s) + '</span>' +
+             '<span class="del" data-del="' + p + '" title="' + t('حذف من آخر الزيارات') + '">✕</span></div>';
+    }).join('') + '</div>';
+  }
+  openOverlay('visited', t('آخر الزيارات') + ' (' + uiNum(list.length) + ')', html,
+              hint('اضغط على العلامة للانتقال · ✕ للحذف'));
+  collectItems('.res .it');
+  ov.items.forEach(el => el.onclick = () => { closeOverlay(); goPage(+el.dataset.p); });
+  document.querySelectorAll('#ovBody .del').forEach(d => {
+    d.onclick = e => { e.stopPropagation(); removeVisit(+d.dataset.del); showVisited(); };
+  });
+}
+function removeVisit(p){
+  state.visited = state.visited.filter(v => v !== p);
+  store.set('visited', state.visited);
 }
 
 /* ---------- search ---------- */
@@ -3683,10 +3747,10 @@ document.addEventListener('keydown', e => {
       if (el && el.onclick) el.onclick();
       return;
     }
-    if ((k === 'b' || k === 'delete') && ov.mode === 'marks' && ov.items.length){
+    if ((k === 'b' || k === 'delete') && (ov.mode === 'marks' || ov.mode === 'visited') && ov.items.length){
       e.preventDefault();
-      removeBookmark(+ov.items[ov.sel].dataset.p);
-      showMarks();
+      const p = +ov.items[ov.sel].dataset.p;
+      if (ov.mode === 'visited'){ removeVisit(p); showVisited(); } else { removeBookmark(p); showMarks(); }
       return;
     }
     return;
@@ -4016,6 +4080,7 @@ function barWalk(dir, wrap){
 /* toolbar (works with the magic-remote pointer, no keyboard focus needed) */
 $('#bMenu').onclick = () => showMenu();
 $('#bPageMark').onclick = () => toggleBookmark();
+$('#bHistory').onclick = () => showVisited();
 $('#bIndex').onclick = () => showIndex();
 $('#title').onclick = () => showIndex();
 $('#bSearch').onclick = () => showSearch();
@@ -5491,7 +5556,8 @@ if (linkedAyahPage) state.page = linkedAyahPage;
 
 /* Installed readers leave the app on Back; browser tabs keep page-turn history.
    In both modes an open sheet owns a separate entry and closes first. */
-const installedReader = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const installedReader = matchMedia('(display-mode: fullscreen)').matches ||
+  matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 let webRestoring = false;
 let webPendingClose = false;
 history.replaceState({page: state.page}, '');

@@ -7,7 +7,7 @@
   "dir": "rtl",
   "start_url": "/quran-tv-landing/app/",
   "scope": "/quran-tv-landing/app/",
-  "display": "standalone",
+  "display": "fullscreen",
   "related_applications": [
     {
       "platform": "webapp",
