@@ -1208,7 +1208,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v172">
+<meta name="qtv-build" content="qtv-v173">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1236,16 +1236,6 @@ if ('serviceWorker' in navigator) addEventListener('load', function(){
 </script>
 </head>
 <body>
-<style>
-  #qtvLaunch{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;
-    background:#0b0d11;pointer-events:none}
-  #qtvLaunch img{width:min(86vw,82vh,640px);height:auto}
-</style>
-<div id="qtvLaunch" aria-hidden="true">
-  <img src="icons/quran-splash.png" alt="" width="800" height="800" fetchpriority="high">
-</div>
-<script>addEventListener('load', function(){ document.getElementById('qtvLaunch').remove(); }, {once:true});</script>
-
 
 <header>
   <div class="left">

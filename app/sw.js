@@ -3,7 +3,7 @@
    it is drawn, so precaching all 48 faces (~36 MB) is not forced on anyone.
    Translation packs get their own cache, so a new build never wipes a pack the
    reader downloaded. Bump CACHE whenever index.html or data.js changes. */
-const CACHE = 'qtv-v172';
+const CACHE = 'qtv-v173';
 const PACKS = 'qtv-packs-v1';
 const ROOT = new URL('./', self.location).pathname;
 const PAGE = new URL('./index.html', self.location).href;
@@ -14,7 +14,7 @@ const SHELL = ['./index.html', './data.js', './mutashabihat.js', './recitation.j
                './icons/lg-book-192.png', './icons/lg-book-512.png', './icons/lg-book-180.png',
                 './icons/lg-book-maskable-192.png', './icons/lg-book-maskable-512.png',
                 './icons/quran-launch.png', './icons/quran-launch-maskable-192.png',
-                './icons/quran-launch-maskable-512.png', './icons/quran-splash.png']
+                './icons/quran-launch-maskable-512.png']
   .map(u => new URL(u, self.location).href);
 
 self.addEventListener('install', e => {
