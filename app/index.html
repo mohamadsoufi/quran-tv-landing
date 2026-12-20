@@ -368,24 +368,31 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   #wordCard .rf .src{pointer-events:auto;color:inherit;text-decoration:underline;
     text-underline-offset:2px}
   #wordCard .rf .src:hover,#wordCard .rf .src:focus-visible{color:#e4c77f}
-  /* the share sheet: a QR to open the reader, and a ready message to send.
-     Built from the panel's own metal and paper: gold hairline, deep navy field,
-     one filled action and one outlined — the same shape as the header above it. */
+  #ov .menu .menu-share{width:100%;min-height:60px;margin:4px 0 15px;padding:10px 12px;
+    border:1px solid #625132;background:#211e17;color:#efdbad}
+  #ov .menu .menu-share:is(:hover,:focus-visible){border-color:var(--accent)}
+  #ov .menu .menu-share small{display:block;margin-top:4px;font-size:12px;color:#c7ba9f}
+  .menu-share-arrow{width:8px;height:8px;margin-inline:8px 4px;transform:rotate(45deg);
+    border-block-start:2px solid var(--accent);border-inline-end:2px solid var(--accent)}
+  [dir="rtl"] .menu-share-arrow{transform:rotate(-45deg)}
   .app-share{display:flex;flex-direction:column;align-items:stretch;gap:0}
-  .app-share img{display:block;width:min(196px,52vw);height:auto;margin:2px auto 0;padding:9px;
+  .app-share .share-qr{border-top:1px solid #293440;margin-top:6px;padding-top:18px}
+  .app-share img{display:block;width:132px;height:auto;margin:2px auto 0;padding:9px;
     border-radius:15px;background:#fff;
     box-shadow:0 10px 26px rgba(0,0,0,.45),0 0 0 1px rgba(200,164,92,.55)}
   .app-share p{margin:10px 0 0;text-align:center;font-size:14px;line-height:1.6;color:#9fb0c0}
-  .app-share #appShareText{margin-top:16px;min-height:112px;padding:13px 15px;
+  .app-share details{margin-top:8px;color:#d5c7ac;text-align:start;font-size:14px}
+  .app-share summary{min-height:44px;padding-block:12px;cursor:pointer}
+  .app-share #appShareText{width:100%;min-height:112px;padding:13px 15px;
     border-radius:12px;border:1px solid rgba(200,164,92,.34);
     background:#0d141a;color:#e3ebf2;font:15px/1.8 -apple-system,system-ui,sans-serif;
-    overflow:hidden;resize:none}
+    resize:vertical}
   .app-share #appShareText:focus{outline:none;border-color:var(--accent);
     box-shadow:0 0 0 2px rgba(200,164,92,.22)}
-  .app-share .it{width:100%;margin-top:12px;min-height:50px;border-radius:12px;
+  .app-share .it{width:100%;margin-top:8px;min-height:50px;border-radius:12px;
     font:600 17px/1.2 -apple-system,system-ui,sans-serif;cursor:pointer;
     transition:background .18s ease,border-color .18s ease,color .18s ease}
-  .app-share #appShareGo{margin-top:18px;border:1px solid var(--accent);
+  .app-share #appShareGo{margin-top:6px;border:1px solid var(--accent);
     background:var(--accent);color:#141a20}
   .app-share #appShareGo:hover{background:#dcbb78;border-color:#dcbb78}
   .app-share #appShareGo:active{background:#b8954f}
@@ -393,8 +400,9 @@ addEventListener('load', () => { document.documentElement.style.background = '';
     background:rgba(200,164,92,.06);color:#e4c77f}
   .app-share #appShareCopy:hover{background:rgba(200,164,92,.16);border-color:var(--accent)}
   .app-share #appShareCopy:active{background:rgba(200,164,92,.24)}
-  .app-share .it:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-  .app-share #appShareStatus{min-height:16px;margin-top:10px;font-size:13px;color:#c8a45c}
+  .app-share :is(.it,summary):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .app-share #appShareStatus{margin-top:8px;font-size:13px;color:#c8a45c}
+  .app-share #appShareStatus:empty{margin:0}
   #ov[data-mode="share"] .pbody{padding-bottom:10px}
   /* the source glyph opens a sheet whose ✕ is the card's own close chip */
   .source-info{pointer-events:auto;min-width:44px;min-height:44px;margin-inline-start:4px;
@@ -997,7 +1005,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v152">
+<meta name="qtv-build" content="qtv-v153">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1610,6 +1618,9 @@ const UI_ROWS_WEB = [
 ['اكتب كلمة ثم Enter · اضغط على النتيجة للانتقال', 'Type a word, press Enter · tap a result', 'Kelime yazıp Enter’a basın · sonuca dokunun'],
 ['اضغط على القارئ لاختياره · على القلب لتفضيله', 'Tap a reciter to choose it · the heart favourites it', 'Seçmek için okuyucuya, favorilemek için kalbe dokunun'],
 ['إحصاءات استخدام مجهولة', 'Anonymous usage statistics', 'Anonim kullanım istatistikleri'],
+['مشاركة التطبيق', 'Share the app', 'Uygulamayı paylaş'],
+['أرسل رابط المصحف لمن تحب', 'Send someone a link to the Mushaf', 'Sevdiklerinize Mushaf bağlantısını gönderin'],
+['معاينة الرسالة', 'Preview message', 'Mesajı önizle'],
 ['معلومات المصدر', 'Source information', 'Kaynak bilgisi'],
 ['معاني الكلمات حسب اللغة المختارة. قد يرد الشرح ضمن عبارة، ويعرضه القارئ بجوار الكلمة.',
   'Word meanings in the selected language. Phrase explanations may be shown beside individual words.',
@@ -2605,6 +2616,9 @@ function showMenu(active){
     '">' + mi(icon) + '<span class="lbl">' + label + '</span>' +
     '<span class="sw' + (on ? ' on' : '') + '" aria-hidden="true"></span></' + rowTag + '>';
   const html = '<div class="menu">' +
+    '<button type="button" class="it menu-share" data-act="share">' + mi('share') +
+      '<span class="lbl">مشاركة التطبيق<small>أرسل رابط المصحف لمن تحب</small></span>' +
+      '<span class="menu-share-arrow" aria-hidden="true"></span></button>' +
     '<div class="sec">الفهرس والبحث</div>' +
     row('index', 'index', 'الفهرس — السور', '<em>114</em>') +
     row('goto', 'goto', 'انتقال إلى صفحة', '<em>1–' + NPAGES + '</em>') +
@@ -2626,7 +2640,6 @@ function showMenu(active){
     row('ayahs', 'mark', 'الآيات المظللة', '<em>' + savedAyahs.size + '</em>') +
     '<div class="sec">المزيد</div>' +
     row('lang', 'lang', 'اللغة', '<em>' + (UI_LOCALES.find(([key]) => key === uiLang) || [])[1] + '</em>') +
-    row('share', 'share', 'مشاركة التطبيق') +
     row('update', 'update', 'تحديث التطبيق') +
     // the counter is off until this row is turned on: fixed outcome labels only
     toggle('stats', 'gear', 'إحصاءات استخدام مجهولة',
@@ -2773,31 +2786,26 @@ function showAppShare(){
   const words = {
     ar:['مشاركة التطبيق','مشاركة سريعة','نسخ الرسالة والرابط','تم النسخ',
       'القرآن الكريم على هاتفك — تقرأه مباشرة، دون تنزيل.',
-      'امسح الرمز لفتح التطبيق','انسخ الرسالة أدناه وأرسلها.'],
+      'امسح الرمز لفتح المصحف على جهاز آخر','انسخ الرسالة أدناه وأرسلها.'],
     en:['Share the app','Quick share','Copy message and link','Copied',
       'The Qur’an on your phone — read it straight away, no download.',
-      'Scan to open the app','Copy the message below and send it.'],
+      'Scan to open the Mushaf on another device','Copy the message below and send it.'],
     tr:['Uygulamayı paylaş','Hızlı paylaş','Mesajı ve bağlantıyı kopyala','Kopyalandı',
       'Kur’ân telefonunuzda — doğrudan okuyun, indirmeye gerek yok.',
-      'Uygulamayı açmak için tarayın','Aşağıdaki mesajı kopyalayıp gönderin.']
+      'Mushafı başka bir cihazda açmak için tarayın','Aşağıdaki mesajı kopyalayıp gönderin.']
   }[uiLang] || [];
   const text = words[4] + '\n\n' + url;
   openOverlay('share', words[0], '<div class="about app-share">' +
-    '<img src="share-qr.png" width="264" height="264" alt="' + words[5] + '">' +
-    '<p>' + words[5] + '</p><textarea id="appShareText" readonly aria-label="' + words[2] + '"></textarea>' +
     '<button class="it" id="appShareGo">' + words[1] + '</button>' +
     '<button class="it" id="appShareCopy">' + words[2] + '</button>' +
-    '<p id="appShareStatus" role="status"></p></div>', hint('✕ للإغلاق'));
+    '<p id="appShareStatus" role="status"></p>' +
+    '<details><summary>معاينة الرسالة</summary><textarea id="appShareText" readonly aria-label="' + words[2] + '"></textarea></details>' +
+    '<div class="share-qr"><img src="share-qr.png" width="264" height="264" alt="QR"><p>' + words[5] + '</p></div>' +
+    '</div>', hint('✕ للإغلاق'));
   const field = $('#appShareText');
   field.value = text;
-  // the whole message and the link show at once: the field grows to its content
-  const fit = () => {
-    field.style.height = 'auto';
-    field.style.height = Math.max(field.scrollHeight, 112) + 'px';
-  };
-  fit();
-  addEventListener('resize', fit);
   function selectMessage(){
+    field.closest('details').open = true;
     field.focus();
     field.select();
     field.setSelectionRange(0, field.value.length);
@@ -3475,6 +3483,8 @@ document.addEventListener('keydown', e => {
   const ae = document.activeElement;
   if (ae?.closest('#player')) return;
   if (k !== 'back' && (ae?.id === 'tafsirEdition' || ae?.parentElement?.id === 'tafsirNav')) return;
+  if (k === 'ok' && ae?.matches('.menu-share, .app-share button, .app-share summary')) return;
+  if (k !== 'back' && ae?.id === 'appShareText') return;
   if (ae && ae.tagName === 'INPUT'){
     // typing goes to the field (the TV shows its on-screen keyboard)
     // a backspace belongs to the field at every length; Escape still closes
