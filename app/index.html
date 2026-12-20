@@ -480,6 +480,10 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   #ov[data-mode="settings"] .menu .it,
   #ov[data-mode="marks"] .res .it, #ov[data-mode="visited"] .res .it, #ov[data-mode="playlist"] .res .it{font-size:26px;padding:20px 26px;line-height:1.5}
   #ov[data-mode="marks"] .res .it .r, #ov[data-mode="visited"] .res .it .r, #ov[data-mode="playlist"] .res .it .r{font-size:15px;margin-inline-end:12px}
+  #ov[data-mode="visited"] .res .lbl .sub{display:block;margin-top:3px;
+    font-family:-apple-system,system-ui,sans-serif;font-size:15px;line-height:1.5;color:#93a6b6}
+  #ov[data-mode="visited"] .visit-note{margin:0 0 14px;
+    font:16px/1.8 -apple-system,system-ui,sans-serif;color:#9fb0c0}
   #ov[data-mode="marks"] .res .del, #ov[data-mode="visited"] .res .del, #ov[data-mode="playlist"] .res .del{width:48px;height:44px;font-size:20px}
   #ov[data-mode="settings"] .sw{width:64px;height:32px;border-radius:16px}
   #ov[data-mode="settings"] .sw:after{width:26px;height:26px}
@@ -947,6 +951,8 @@ addEventListener('load', () => { document.documentElement.style.background = '';
     .res .it{padding:8px 10px;font-size:15px;line-height:1.6}
     .res .it .r{font-size:11px}
     #ov[data-mode="marks"] .res .del, #ov[data-mode="visited"] .res .del, #ov[data-mode="playlist"] .res .del{width:34px;height:30px;font-size:14px}
+    #ov[data-mode="visited"] .res .lbl .sub{font-size:12px;margin-top:1px}
+    #ov[data-mode="visited"] .visit-note{margin:0 0 10px;font-size:13px}
     #ov[data-mode="playlist"] .pbody{padding:8px 10px}
     #ov[data-mode="playlist"] .pbody .res{gap:8px}
     #ov[data-mode="playlist"] .pbody .res .lbl{min-height:54px;padding:9px 12px;gap:2px}
@@ -1003,8 +1009,9 @@ addEventListener('load', () => { document.documentElement.style.background = '';
     font-size:15px;color:#c9d5df}
   .mut-tag{padding:2px 9px;border-radius:999px;font-size:12px;color:#21180a;background:var(--accent)}
   .mut-test .mut-tag{background:#8fa1b0}
+  /* the sheet stays dark on every paper, so its text may not follow the page ink */
   .mut-text{margin:0;direction:rtl;text-align:start;font-family:'Mushaf',serif;
-    font-size:clamp(24px,2.4vw,34px);line-height:2.15;color:var(--ink);overflow-wrap:anywhere}
+    font-size:clamp(24px,2.4vw,34px);line-height:2.15;color:#e6edf3;overflow-wrap:anywhere}
   .mut-pivot{padding:0 .12em;border-radius:6px;background:rgba(200,164,92,.3);
     box-shadow:inset 0 -2px var(--accent)}
   .mut-blank{display:inline-block;min-width:3.2em;height:1.55em;margin:0 .08em;padding:0 .5em;
@@ -1020,7 +1027,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   #ov[data-mode="hadith"] .pbody{min-height:0;flex:1 1 auto}
   .hadith-nav{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin:0 0 12px}
   .hadith-nav button{appearance:none;min-height:40px;padding:6px 14px;border-radius:10px;
-    border:1px solid #2f4152;background:rgba(255,255,255,.06);color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
+    border:1px solid #2f4152;background:rgba(255,255,255,.06);color:#e6edf3;font:inherit;font-size:15px;cursor:pointer}
   .hadith-nav button:hover:not(:disabled),.hadith-nav button:focus-visible:not(:disabled){
     border-color:var(--accent);background:rgba(200,164,92,.14);outline:none}
   .hadith-nav button:disabled{opacity:.38;cursor:default}
@@ -1030,7 +1037,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   .hadith-tag{padding:2px 10px;border-radius:999px;font-size:13px;font-weight:600;color:#21180a;background:var(--accent)}
   .hadith-tag.muslim{background:#9eb8a8;color:#0e1d16}
   .hadith-tag.asbab{background:#9bb0c9;color:#0e1824}
-  .hadith-text{margin:0;direction:rtl;text-align:start;font-size:clamp(19px,2vw,24px);line-height:2;color:var(--ink);white-space:pre-line}
+  .hadith-text{margin:0;direction:rtl;text-align:start;font-size:clamp(19px,2vw,24px);line-height:2;color:#e6edf3;white-space:pre-line}
   /* the ruling and a link to the same narration on its published source */
   .hadith-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;margin:8px 0 0;
     font:13px/1.5 -apple-system,system-ui,sans-serif;color:#9fb0c0}
@@ -1154,7 +1161,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v165">
+<meta name="qtv-build" content="qtv-v166">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1561,6 +1568,9 @@ const UI_ROWS = [
 ['لا توجد علامات بعد — اضغط «علامة» على أي صفحة', 'No bookmarks yet — press “Bookmark” on any page', 'Henüz işaret yok — bir sayfada «İşaret»e basın'],
 ['حذف العلامة', 'Remove the bookmark', 'İşareti kaldır'],
 ['حذف من آخر الزيارات', 'Remove from recently read', 'Son okunanlardan kaldır'],
+['سجلُّ قراءتك: تُحفَظ هنا كل صفحة تقرأ فيها نصف دقيقة تلقائيًا — إن نسيتَ وضع علامة، تجد موضعك هنا.',
+ 'Your reading history: any page you stay on for half a minute is saved here automatically — if you forgot to bookmark, your place is waiting here.',
+ 'Okuma geçmişiniz: yarım dakika kaldığınız her sayfa buraya otomatik kaydedilir — işaret koymayı unutsanız bile yeriniz burada sizi bekler.'],
 ['لا توجد زيارات بعد — البقاء في أي صفحة نصف دقيقة يضيفها هنا', 'Nothing yet — stay on a page for half a minute and it lands here', 'Henüz yok — bir sayfada yarım dakika kal'],
 ['آخر الزيارات', 'Recently read', 'Son okunanlar'],
 ['بحث في القرآن', 'Search the Qur’an', 'Kur’ân’da ara'],
@@ -3311,16 +3321,28 @@ function visitTick(){
 }
 setInterval(visitTick, 1000);
 window.__visitTick = visitTick;   // the regression test drives the dwell clock
+// what a visited page holds: the ayahs it spans and the juz it sits in
+function visitDetail(p){
+  const first = PAGE_START[p - 1], last = (p < NPAGES ? PAGE_START[p] : TOTAL) - 1;
+  const [s1, a1] = AYAH_REF[first], [s2, a2] = AYAH_REF[last];
+  const range = s1 === s2 ? t('الآيات ') + uiNum(a1) + '–' + uiNum(a2)
+    : uiNum(s1) + ':' + uiNum(a1) + ' – ' + uiNum(s2) + ':' + uiNum(a2);
+  const q = Math.max(0, quarterStarts.findIndex(start => start > first) - 1);
+  return range + ' · ' + t('الجزء ') + uiNum(Math.floor(q / 8) + 1);
+}
 function showVisited(){
   const list = state.visited.slice(0, VISIT_MAX);
+  const note = '<p class="visit-note">' +
+    t('سجلُّ قراءتك: تُحفَظ هنا كل صفحة تقرأ فيها نصف دقيقة تلقائيًا — إن نسيتَ وضع علامة، تجد موضعك هنا.') + '</p>';
   let html;
   if (!list.length){
-    html = '<div class="empty">لا توجد زيارات بعد — البقاء في أي صفحة نصف دقيقة يضيفها هنا</div>';
+    html = note + '<div class="empty">لا توجد زيارات بعد — البقاء في أي صفحة نصف دقيقة يضيفها هنا</div>';
   } else {
-    html = '<div class="res">' + list.map(p => {
+    html = note + '<div class="res">' + list.map(p => {
       const s = AYAH_REF[PAGE_START[p-1]][0];
       return '<div class="it" data-p="' + p + '">' +
-             '<span class="lbl"><span class="r">' + t('صفحة ') + uiNum(p) + '</span>' + surahLabel(s) + '</span>' +
+             '<span class="lbl"><span class="r">' + t('صفحة ') + uiNum(p) + '</span>' + surahLabel(s) +
+             '<span class="sub">' + visitDetail(p) + '</span></span>' +
              '<span class="del" data-del="' + p + '" title="' + t('حذف من آخر الزيارات') + '">✕</span></div>';
     }).join('') + '</div>';
   }
