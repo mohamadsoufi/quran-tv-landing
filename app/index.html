@@ -628,7 +628,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   .pbody::-webkit-scrollbar{width:10px}
   .pbody::-webkit-scrollbar-thumb{background:#31414f;border-radius:6px}
 
-  .menu{display:flex;flex-direction:column;gap:8px}
+  .menu{display:flex;flex-direction:column;gap:16px}
   .menu .it{padding:14px 18px;border-radius:10px;font-size:19px;display:flex;justify-content:space-between;
             align-items:center;border:2px solid transparent}
   .menu .it.sel{border-color:var(--accent);background:rgba(200,164,92,.14)}
@@ -637,6 +637,35 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   .menu .it .lbl{flex:1 1 auto;text-align:start}
   .menu .it .mi{width:22px;height:22px;flex:0 0 auto;margin-inline-end:12px;color:var(--accent);opacity:.9}
   .menu .it em{font-style:normal;font-size:13px;color:#7f93a5}
+
+  /* the menu as cards: one surface per section, display switches as tiles */
+  .menu .card{background:#121a22;border:1px solid #1f2b36;border-radius:16px;overflow:hidden}
+  html.night .menu .card{background:#0f151c;border-color:#1b2630}
+  .menu .card-h{margin:0;padding:12px 16px 2px;font-size:12.5px;font-weight:600;
+                color:#8fa1b1;letter-spacing:.02em}
+  /* rows inside a card lose the standalone pill and share the card surface */
+  .menu .card > .it{border:0;border-radius:0;min-height:56px;padding:0 16px;font-size:16px}
+  .menu .card > .it + .it{border-top:1px solid #1b2530}
+  .menu .card > .it:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;
+                                  background:rgba(200,164,92,.12)}
+  .menu .card > .it:active{background:rgba(200,164,92,.12)}
+  .menu .card > .it em{font-size:13px}
+  .menu .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 12px 14px}
+  .menu .card .tile{background:#0f161d;border:1px solid #1d2935;border-radius:14px;
+                    min-height:92px;padding:12px 12px 10px;font-size:14.5px;
+                    flex-direction:column;align-items:stretch;justify-content:space-between;gap:10px}
+  /* an odd last tile takes the full width rather than leaving a hole */
+  .menu .card .tile:last-child:nth-child(odd){grid-column:1/-1;min-height:64px;
+                                              flex-direction:row;align-items:center}
+  .menu .tile .tlbl{display:flex;align-items:center;gap:8px;min-width:0}
+  .menu .tile .tlbl .mi{margin-inline-end:0}
+  .menu .tile .sw{align-self:flex-end}
+  .menu .card .tile:last-child:nth-child(odd) .sw{align-self:center}
+  /* the portrait hint under the display tiles */
+  .menu .chint{display:flex;align-items:center;gap:8px;padding:0 16px 14px;font-size:12px;color:#7f93a5}
+  .menu .chint .mi{width:16px;height:16px;flex:none;margin:0;color:var(--accent)}
+  /* the menu reads as one column: a phone-width panel, not the full desktop overlay */
+  #ov[data-mode="menu"] .panel{width:min(680px,92vw)}
   .sw{flex:0 0 auto;width:52px;height:26px;border-radius:13px;background:#33414e;position:relative;
       transition:background .15s}
   .sw:after{content:"";position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;
@@ -719,6 +748,10 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   html.night input{color-scheme:dark}
   .hint{padding:8px 20px 14px;font-size:12px;color:#6d7f8f;font-family:-apple-system,system-ui,sans-serif}
   #bMenu{display:none}
+  /* the page bookmark rides beside the burger on a phone: the header pill is
+     out of reach there, and the burger already owns the reading corner */
+  footer .grp.pagefoot{display:none}
+  footer #bPageMark{display:none}
   html.phone-portrait footer .grp.zoom > #bPlus,html.phone-portrait footer .grp.zoom > #bMinus{display:none}
   /* QCF has no bold face; thicken the ink without changing the printed line widths. */
   html.phone-portrait.bold .ln{font-weight:400}
@@ -741,7 +774,11 @@ addEventListener('load', () => { document.documentElement.style.background = '';
     header #headMark .ico{margin-inline-end:0}
     footer{padding:0 10px}
     footer .grp{display:none}
+    footer .grp.pagefoot{display:flex;gap:6px}
     footer .grp.zoom{display:flex}
+    footer #bPageMark{display:inline-flex;height:38px;min-width:46px;padding:0 11px}
+    footer #bPageMark .ico{width:19px;height:19px}
+    header #headMark{display:none}
     footer .grp.zoom > :not(#bMinus):not(#bPlus){display:none}
     html:not(.single):not(.phone-portrait) footer #bMinus,html:not(.single):not(.phone-portrait) footer #bPlus{display:inline-flex}
     footer #bMinus,footer #bPlus{height:44px;min-width:46px;padding:0 11px}
@@ -783,6 +820,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
     /* overlays on a phone: a panel that fits the screen instead of the TV's
        90 %-of-the-screen board with 26 px rows */
     .panel{width:calc(100% - 16px);max-height:calc(100% - 16px);border-radius:12px}
+    #ov[data-mode="tafsir"]{align-items:flex-start;padding-top:4px}
     #ov[data-mode="settings"] .panel,
     #ov[data-mode="marks"] .panel{width:calc(100% - 16px);height:auto;max-height:calc(100% - 16px)}
     #ov[data-mode="settings"] .pbody,
@@ -929,13 +967,15 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 /* Fixed labels only, and nothing about what is read leaves the page: no page or
    ayah number, no search text, no identifier, no reading time. The reader being
    opened is counted for everyone, anonymously: which door (installed app or
-   browser tab), the build and the time it took to become ready. Everything else
-   (playback, downloads, installs, updates) is counted only after the reader turns
-   on «إحصاءات استخدام مجهولة». Do Not Track silences it all. */
+   browser tab), the build and the time it took to become ready. Outcome counters
+   (playback, downloads, installs, updates) are on by default and stop the moment
+   the reader turns off «إحصاءات استخدام مجهولة» in the menu. Do Not Track
+   silences it all. */
 (function(){
   var KEY = 'qtv.stats', url = window.QTV_STATS_URL;
   function on(){
-    try { return localStorage.getItem(KEY) === '1'; } catch (e){ return false; }
+    // on unless the reader turned it off: an absent key is the default
+    try { return localStorage.getItem(KEY) !== '0'; } catch (e){ return true; }
   }
   function mode(){
     var standalone = false;
@@ -1005,7 +1045,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v153">
+<meta name="qtv-build" content="qtv-v155">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1225,7 +1265,13 @@ if ('serviceWorker' in navigator) addEventListener('load', function(){
 </section>
 
 <footer>
-  <button id="bMenu" title="القائمة" aria-label="القائمة"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <div class="grp pagefoot">
+    <button id="bMenu" title="القائمة" aria-label="القائمة"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    <button type="button" class="headmark" id="bPageMark" aria-pressed="false"
+            aria-label="علامة مرجعية لهذه الصفحة" title="علامة مرجعية لهذه الصفحة">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+    </button>
+  </div>
   <div class="grp tv-primary">
     <button id="bIndex">الفهرس</button>
     <button id="bSearch">بحث</button>
@@ -1573,9 +1619,13 @@ const UI_ROWS = [
 /* the web copy's About names the opt-in counters: a TV has none, so these rows
    stay out of its bundle (the TV build rejects the statistics label by name) */
 ['التطبيق يعمل دون إنترنت، بلا إعلانات، بلا حساب، ولا يجمع بيانات شخصية.', 'The app works offline, with no ads, no account, and collects no personal data.', 'Uygulama çevrimdışı çalışır; reklam yok, hesap yok, kişisel veri toplanmaz.'],
-['يُحصى فتح القارئ عدًّا مجهولًا للجميع: وضع الفتح والإصدار، ويُشتق البلد من عنوان الطلب ثم يُهمل العنوان. وتفعيل «إحصاءات استخدام مجهولة» من القائمة يضيف عدادات النتيجة فقط: التلاوة والتنزيل والتثبيت والتحديث — بلا موضع قراءة ولا بحث ولا تعريف بالزائر — ',
-  'The reader being opened is counted anonymously for everyone: the launch mode and the build, and the country is derived from the request address, which is then dropped. Turning on «Anonymous usage statistics» in the menu adds outcome counters only: recitation, download, install and update — no reading position, no search text, no identification of the reader — ',
-  'Okuyucunun açılması herkes için anonim sayılır: açılış biçimi ve sürüm; ülke istek adresinden çıkarılır ve adres hemen silinir. Menüden «Anonim kullanım istatistikleri» açılırsa yalnızca sonuç sayaçları eklenir: tilavet, indirme, kurulum ve güncelleme — okuma konumu yok, arama metni yok, okuyucu kimliği yok — '],
+['يُحصى فتح القارئ عدًّا مجهولًا للجميع: وضع الفتح والإصدار، ويُشتق البلد من عنوان الطلب ثم يُهمل العنوان. و«إحصاءات استخدام مجهولة» مفعّلة افتراضيًا وتضيف عدادات النتيجة فقط: التلاوة والتنزيل والتثبيت والتحديث — بلا موضع قراءة ولا بحث ولا تعريف بالزائر — ويمكن إيقافها من القائمة — ',
+  'The reader being opened is counted anonymously for everyone: the launch mode and the build, and the country is derived from the request address, which is then dropped. «Anonymous usage statistics» is on by default and adds outcome counters only: recitation, download, install and update — no reading position, no search text, no identification of the reader — and can be turned off in the menu — ',
+  'Okuyucunun açılması herkes için anonim sayılır: açılış biçimi ve sürüm; ülke istek adresinden çıkarılır ve adres hemen silinir. «Anonim kullanım istatistikleri» varsayılan olarak açıktır ve yalnızca sonuç sayaçları ekler: tilavet, indirme, kurulum ve güncelleme — okuma konumu yok, arama metni yok, okuyucu kimliği yok — menüden kapatılabilir — '],
+['عن الإحصاءات', 'About the statistics', 'İstatistikler hakkında'],
+['عدّادات مجهولة لمعرفة ما ينجح وما يتعثر: فتح القارئ (تطبيق مثبّت أو نافذة متصفح، الإصدار، زمن الإقلاع)، ونتيجة تشغيل التلاوة، وتنزيل حزمة الترجمة، والتثبيت، والتحديث. لا يُرسل موضع القراءة ولا الآية ولا نص البحث ولا مدة القراءة ولا أي معرّف. يُستنتج البلد من عنوان الطلب ثم يُهمل العنوان. «عدم التعقب» يوقف كل شيء، ويمكن إيقاف العدّادات من هذا المفتاح في أي وقت.',
+  'Anonymous counters show what works and what fails: the reader opening (installed app or browser tab, build, startup time), recitation outcomes, translation-pack downloads, installation, and updates. No reading position, verse, search text, reading duration, or identifier is sent. Country is derived from the request address, which is then dropped. Do Not Track stops everything, and this switch turns the counters off at any time.',
+  'Anonim sayaçlar neyin çalıştığını ve neyin başarısız olduğunu gösterir: okuyucunun açılması (yüklü uygulama veya tarayıcı sekmesi, sürüm, açılış süresi), tilavet sonuçları, çeviri paketi indirmeleri, kurulum ve güncellemeler. Okuma konumu, âyet, arama metni, okuma süresi veya kimlik gönderilmez. Ülke istek adresinden çıkarılır ve adres hemen silinir. «İzleme Yok» her şeyi durdurur ve bu anahtar sayaçları istediğiniz zaman kapatır.'],
 ['سياسة الخصوصية', 'Privacy policy', 'Gizlilik politikası'],
 ['حزم من QuranEnc.com تُعاد كما هي، مع اسم الناشر وإصدارها؛ التفاصيل في ', 'Packs from QuranEnc.com, republished unaltered with the publisher and the version; the details are in ', 'QuranEnc.com paketleri, yayıncı ve sürüm bilgisiyle değiştirilmeden yayımlanır; ayrıntılar: '],
 ['من بيانات الكلمة بكلمة في Quran.com (Quran Foundation) — ', 'From the word-by-word data on Quran.com (Quran Foundation) — ', 'Quran.com (Quran Foundation) kelime kelime verilerinden — '],
@@ -2166,6 +2216,7 @@ function render(){
   }
   $('#noR').textContent = arNum(pages[0]);
   $('#noL').textContent = pages[1] ? arNum(pages[1]) : '';
+
   if (scroll) spread.tabIndex = 0;
   else spread.removeAttribute('tabindex');
   if (paper){
@@ -2249,6 +2300,13 @@ function updateChrome(){
   headMark.setAttribute('aria-pressed', String(marked));
   headMark.setAttribute('aria-label', (marked ? t('إزالة العلامة المرجعية من الصفحة ')
     : t('علامة مرجعية على الصفحة ')) + uiNum(anchorPage()));
+  const footMark = $('#bPageMark');
+  if (footMark){
+    footMark.setAttribute('aria-pressed', String(marked));
+    footMark.setAttribute('aria-label', (marked ? t('إزالة العلامة المرجعية من الصفحة ')
+      : t('علامة مرجعية على الصفحة ')) + uiNum(anchorPage()));
+    footMark.title = marked ? t('إزالة العلامة المرجعية من الصفحة ') : t('علامة مرجعية لهذه الصفحة');
+  }
   const ref = state.fRef || state.f2;
   // A+ / A− stop being buttons once the page can't take more (or less) text
   const z = curZoom();
@@ -2611,44 +2669,59 @@ function showMenu(active){
     '<' + rowTag + ' class="it" data-act="' + act + '">' + mi(icon) +
     '<span class="lbl">' + label + '</span>' + (extra || '') + '</' + rowTag + '>';
   // an on/off row: the switch on the end shows the state, the row toggles it
-  const toggle = (act, icon, label, on) =>
+  const toggle = (act, icon, label, on, info) =>
     '<' + rowTag + ' class="it" data-act="' + act + '" role="switch" aria-checked="' + (on ? 'true' : 'false') +
-    '">' + mi(icon) + '<span class="lbl">' + label + '</span>' +
+    '">' + mi(icon) + '<span class="lbl">' + label + '</span>' + (info || '') +
+    '<span class="sw' + (on ? ' on' : '') + '" aria-hidden="true"></span></' + rowTag + '>';
+  // one surface per section: the menu reads as a few cards instead of one long list
+  const card = (title, inner) =>
+    '<section class="card"><h2 class="card-h">' + title + '</h2>' + inner + '</section>';
+  // a display option as a tile: icon and label above, its switch at the end of the tile
+  const tile = (act, icon, label, on) =>
+    '<' + rowTag + ' class="it tile" data-act="' + act + '" role="switch" aria-checked="' + (on ? 'true' : 'false') +
+    '"><span class="tlbl">' + mi(icon) + '<span class="lbl">' + label + '</span></span>' +
     '<span class="sw' + (on ? ' on' : '') + '" aria-hidden="true"></span></' + rowTag + '>';
   const html = '<div class="menu">' +
     '<button type="button" class="it menu-share" data-act="share">' + mi('share') +
       '<span class="lbl">مشاركة التطبيق<small>أرسل رابط المصحف لمن تحب</small></span>' +
       '<span class="menu-share-arrow" aria-hidden="true"></span></button>' +
-    '<div class="sec">الفهرس والبحث</div>' +
-    row('index', 'index', 'الفهرس — السور', '<em>114</em>') +
-    row('goto', 'goto', 'انتقال إلى صفحة', '<em>1–' + NPAGES + '</em>') +
-    row('search', 'search', 'بحث عن كلمة') +
-    row('mutashabih', 'mut', 'الآيات المتشابهة', '<em>' + MUT_PAIRS.length + '</em>') +
-    row('hadithList', 'hadith', 'آيات لها أحاديث', '<em data-hadith-count>' + uiNum(hadithRefs.length) + '</em>') +
-    '<div class="sec">العرض</div>' +
-    (studyFlag ? '' : toggle('spread', 'view', 'عرض صفحتين', state.mode === 'spread')) +
-    (portraitPhone() ? '<div class="sec">' + t('أدر الهاتف لعرض صفحتين') + '</div>' : '') +
-    toggle('night', 'theme', 'الوضع الليلي', state.night) +
-    (!isPhone() || !phoneLandscape() ? toggle('bold', 'bold', 'الخط العريض', state.bold) : '') +
-    toggle('pgnum', 'pgnum', 'رقم الصفحة', state.pgnum) +
-    (!isPhone() ? toggle('bands', 'view', 'مؤشر الصفحات', state.bands) : '') +
-    '<div class="sec">الترجمة ومعاني الكلمات</div>' +
-    toggle('trShow', 'tr', 'القراءة مع الترجمة', state.trShow) +
-    row('trLang', 'tr', 'لغة الترجمة', '<em>' + (trRow() ? trRow().label : 'بدون') + '</em>') +
-    '<div class="sec">العلامات</div>' +
-    row('marks', 'marks', 'العلامات المرجعية', '<em>' + state.bookmarks.size + '</em>') +
-    row('ayahs', 'mark', 'الآيات المظللة', '<em>' + savedAyahs.size + '</em>') +
-    '<div class="sec">المزيد</div>' +
-    row('lang', 'lang', 'اللغة', '<em>' + (UI_LOCALES.find(([key]) => key === uiLang) || [])[1] + '</em>') +
-    row('update', 'update', 'تحديث التطبيق') +
-    // the counter is off until this row is turned on: fixed outcome labels only
-    toggle('stats', 'gear', 'إحصاءات استخدام مجهولة',
-      !!(window.qtvStatsOn && window.qtvStatsOn())) +
-    // on a phone the download row is always there: Android installs through the
-    // browser's prompt, iOS through Share
-    (typeof qtvShowInstall === 'function' && qtvShowInstall()
-      ? row('install', 'install', 'تثبيت التطبيق', '<em>تحميل</em>') : '') +
-    row('about', 'about', 'معلومات وحقوق الاستخدام') +
+    card('الفهرس والبحث', [
+      row('index', 'index', 'الفهرس — السور', '<em>114</em>'),
+      row('goto', 'goto', 'انتقال إلى صفحة', '<em>1–' + NPAGES + '</em>'),
+      row('search', 'search', 'بحث عن كلمة'),
+      row('mutashabih', 'mut', 'الآيات المتشابهة', '<em>' + MUT_PAIRS.length + '</em>'),
+      row('hadithList', 'hadith', 'آيات لها أحاديث', '<em data-hadith-count>' + uiNum(hadithRefs.length) + '</em>'),
+    ].join('')) +
+    card('العرض', [
+      '<div class="tiles">',
+      tile('night', 'theme', 'الوضع الليلي', state.night),
+      (!isPhone() || !phoneLandscape() ? tile('bold', 'bold', 'الخط العريض', state.bold) : ''),
+      tile('pgnum', 'pgnum', 'رقم الصفحة', state.pgnum),
+      (studyFlag ? '' : tile('spread', 'view', 'عرض صفحتين', state.mode === 'spread')),
+      (!isPhone() ? tile('bands', 'view', 'مؤشر الصفحات', state.bands) : ''),
+      '</div>',
+      (portraitPhone() ? '<div class="chint">' + mi('rotate') + t('أدر الهاتف لعرض صفحتين') + '</div>' : ''),
+    ].join('')) +
+    card('الترجمة ومعاني الكلمات', [
+      toggle('trShow', 'tr', 'القراءة مع الترجمة', state.trShow),
+      row('trLang', 'tr', 'لغة الترجمة', '<em>' + (trRow() ? trRow().label : 'بدون') + '</em>'),
+    ].join('')) +
+    card('العلامات', [
+      row('marks', 'marks', 'العلامات المرجعية', '<em>' + uiNum(state.bookmarks.size) + '</em>'),
+      row('ayahs', 'mark', 'الآيات المظللة', '<em>' + uiNum(savedAyahs.size) + '</em>'),
+    ].join('')) +
+    card('المزيد', [
+      row('lang', 'lang', 'اللغة', '<em>' + (UI_LOCALES.find(([key]) => key === uiLang) || [])[1] + '</em>'),
+      row('update', 'update', 'تحديث التطبيق'),
+      // on by default; the row turns the fixed-outcome counters off, the ⓘ says what they are
+      toggle('stats', 'gear', 'إحصاءات استخدام مجهولة',
+        !!(window.qtvStatsOn && window.qtvStatsOn()), sourceInfoButton('stats')),
+      // on a phone the download row is always there: Android installs through the
+      // browser's prompt, iOS through Share
+      (typeof qtvShowInstall === 'function' && qtvShowInstall()
+        ? row('install', 'install', 'تثبيت التطبيق', '<em>تحميل</em>') : ''),
+      row('about', 'about', 'معلومات وحقوق الاستخدام'),
+    ].join('')) +
     '</div>';
   openOverlay('menu', 'القائمة', html, hint('اختر بندًا بالضغط عليه'));
   // the list is ready before the menu opens in practice; a cold start fills the count in
@@ -3821,6 +3894,10 @@ window.addEventListener('click', e => {
 window.addEventListener('click', e => {
   if (!isPhone() || ov.open || !e.target.isConnected || Date.now() - swipeDoneTs < 500) return;
   if (e.target.closest && e.target.closest('header,footer,#player,#playerShade,#ov,#bandTip,#nudge')) return;
+  if (!barVisible() && !edgeSide(e.clientX)){
+    wakeUI();
+    return;
+  }
   const quarter = innerWidth / 4;
   if (e.clientX > quarter && e.clientX < innerWidth - quarter) toggleChrome();
 });
@@ -3849,6 +3926,7 @@ function barWalk(dir, wrap){
 
 /* toolbar (works with the magic-remote pointer, no keyboard focus needed) */
 $('#bMenu').onclick = () => showMenu();
+$('#bPageMark').onclick = () => toggleBookmark();
 $('#bIndex').onclick = () => showIndex();
 $('#title').onclick = () => showIndex();
 $('#bSearch').onclick = () => showSearch();
@@ -4248,11 +4326,14 @@ function studyLabel(){
 function sourceInfoButton(kind, key){
   return '<button type="button" class="source-info" data-source-kind="' + kind +
     '" data-source-key="' + escHTML(key || '') + '" aria-label="' +
-    escHTML(t('معلومات المصدر')) + '">ⓘ</button>';
+    escHTML(t(kind === 'stats' ? 'عن الإحصاءات' : 'معلومات المصدر')) + '">ⓘ</button>';
 }
 function showSourceInfo(kind, key){
-  const row = (kind === 'translation' ? TR.langs : TR.words).find(item => item.key === key);
   let message, links = [];
+  if (kind === 'stats'){
+    message = t('عدّادات مجهولة لمعرفة ما ينجح وما يتعثر: فتح القارئ (تطبيق مثبّت أو نافذة متصفح، الإصدار، زمن الإقلاع)، ونتيجة تشغيل التلاوة، وتنزيل حزمة الترجمة، والتثبيت، والتحديث. لا يُرسل موضع القراءة ولا الآية ولا نص البحث ولا مدة القراءة ولا أي معرّف. يُستنتج البلد من عنوان الطلب ثم يُهمل العنوان. «عدم التعقب» يوقف كل شيء، ويمكن إيقاف العدّادات من هذا المفتاح في أي وقت.');
+  } else {
+  const row = (kind === 'translation' ? TR.langs : TR.words).find(item => item.key === key);
   if (!row){
     message = t('تعذّر تحميل معلومات المصدر. تحقق من الاتصال وأعد المحاولة.');
   } else {
@@ -4264,6 +4345,7 @@ function showSourceInfo(kind, key){
     ].filter(Boolean).join('\n');
     const url = row.source || (row.publisher === 'Quran.com' ? 'https://quran.com/' : '');
     if (url) links = [[row.publisher, url]];
+  }
   }
   let dialog = document.querySelector('#sourceDialog');
   if (!dialog){
