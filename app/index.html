@@ -261,6 +261,13 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   .source-info{pointer-events:auto;min-width:44px;min-height:44px;font:20px/1.2 sans-serif;color:var(--accent);background:transparent;border:0;padding:8px;cursor:pointer}
   #sourceDialog{max-width:min(560px,85vw);max-height:80vh;overflow:auto;background:var(--page);color:var(--ink);border:1px solid var(--accent);border-radius:12px;padding:24px;font:18px/1.7 sans-serif}
   #sourceDialog::backdrop{background:#0009}
+  /* the sheet closes with the same gold ✕ as the meaning card */
+  #sourceDialog .source-foot{display:flex;justify-content:flex-end;margin:14px 0 0}
+  #sourceDialog .source-close{width:40px;height:40px;padding:0;border:1px solid var(--accent);
+    border-radius:20px;background:#141a21;color:var(--accent);
+    font:15px/1 -apple-system,system-ui,sans-serif;cursor:pointer}
+  #sourceDialog .source-close:hover{background:#1e2731;border-color:#e4c77f;color:#ffd98a}
+  #sourceDialog .source-close:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   .app-share img{display:block;width:min(264px,100%);height:auto;margin:0 auto;background:white}
   .app-share textarea{box-sizing:border-box;width:100%;min-height:145px;font:inherit;color:inherit;background:transparent;border:1px solid var(--accent);border-radius:8px;padding:10px}
   .app-share .it{width:100%;margin-top:10px}
@@ -2541,7 +2548,8 @@ function showSourceInfo(kind, key){
   if (!dialog){
     dialog = document.createElement('dialog');
     dialog.id = 'sourceDialog';
-    dialog.innerHTML = '<div style="white-space:pre-wrap;overflow-wrap:anywhere" data-source-body></div><form method="dialog"><button autofocus>OK</button></form>';
+    dialog.innerHTML = '<div style="white-space:pre-wrap;overflow-wrap:anywhere" data-source-body></div>' +
+      '<form method="dialog" class="source-foot"><button type="submit" class="source-close" autofocus>✕</button></form>';
     document.body.append(dialog);
   }
   dialog.querySelector('[data-source-body]').textContent = message;
@@ -2560,7 +2568,9 @@ function showSourceInfo(kind, key){
     }
     dialog.querySelector('[data-source-body]').after(list);
   }
-  dialog.querySelector('button').textContent = uiLang === 'ar' ? 'إغلاق' : uiLang === 'tr' ? 'Kapat' : 'Close';
+  const close = dialog.querySelector('.source-close');
+  close.title = uiLang === 'ar' ? 'إغلاق' : uiLang === 'tr' ? 'Kapat' : 'Close';
+  close.setAttribute('aria-label', close.title);
   dialog.dir = uiLang === 'ar' ? 'rtl' : 'ltr';
   dialog.showModal();
 }
