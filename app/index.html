@@ -1070,7 +1070,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v157">
+<meta name="qtv-build" content="qtv-v158">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -5489,13 +5489,14 @@ const linkedAyahFlat = linkedAyah ? AYAH_REF.findIndex(([s, a]) => s + ':' + a =
 const linkedAyahPage = linkedAyahFlat < 0 ? 0 : ayahPage(linkedAyahFlat);
 if (linkedAyahPage) state.page = linkedAyahPage;
 
-/* Back goes back where the reader came from: an open sheet closes first, then every
-   page the reader turned steps back, and only then does the browser leave the reader
-   for whatever page it was opened from. Each page turn owns one history entry. */
+/* Installed readers leave the app on Back; browser tabs keep page-turn history.
+   In both modes an open sheet owns a separate entry and closes first. */
+const installedReader = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 let webRestoring = false;
 let webPendingClose = false;
 history.replaceState({page: state.page}, '');
 function webPushPage(){
+  if (installedReader) return;
   if (webPendingClose){          // the sheet's entry becomes this page, no new one
     webPendingClose = false;
     history.replaceState({page: state.page}, '');
@@ -5510,6 +5511,7 @@ addEventListener('popstate', () => {
   if (ov.open){ closeOverlay(true); return; }
   if (selectedRefs.size){ $('#cancelSelection').click(); return; }
   if (selectedAyah){ closeAyahActions(true); return; }
+  if (installedReader) return;
   const p = (history.state || {}).page;
   if (p && p !== state.page){
     webRestoring = true;
