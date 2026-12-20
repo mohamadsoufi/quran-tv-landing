@@ -79,7 +79,7 @@ const {openRecitation, selectPassage, restorePlace} = (() => {
     const label = t(on ? 'محفوظ في قائمتي' : 'احفظ في قائمتي');
     for (const b of [save, saveFull]){ b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', label); }
     save.title = label;
-    save.innerHTML = mi(on ? 'heartAddCheck' : 'heartAdd');
+    save.innerHTML = mi(on ? 'heartFill' : 'heartAdd');   // the dock shows a red, filled heart once saved
     saveFull.innerHTML = mi(on ? 'heartAddCheck' : 'heartAdd') + '<span>' + label + '</span>';
   }
 
