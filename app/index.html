@@ -559,6 +559,8 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   [data-ayah]{font-family:'Mushaf',serif;color:var(--accent)}
   .tafsir-ayah{color:var(--accent)}
   #ov[data-mode="tafsir"] .panel{width:min(1100px,92vw)}
+  #ov[data-mode="tafsir"]{align-items:flex-start}
+  #ov[data-mode="tafsir"] .panel{margin-block-start:max(8px,env(safe-area-inset-top,0px))}
   #ov[data-mode="tafsir"] .ptitle{flex:0 0 72px;min-height:72px;box-sizing:border-box}
   #ov[data-mode="tafsir"] #tafsirNav{flex:0 0 auto;align-items:center}
   #ov[data-mode="tafsir"] #tafsirNav .ovclose{width:64px;height:64px;min-width:64px;font-size:26px}
