@@ -40,12 +40,13 @@ Word-by-word meanings
 التركية — Quran.com word data (English, Urdu, Indonesian, Turkish).
   Source: https://quran.com
 
-العربية — دار النفائس · بشار أحمد سليمان يونس
-  Word-by-Word Meanings of the Holy Quran's Vocabulary,
-  prepared by Bashir Ahmad Sulaiman Yunus, published by Dar Alnafais.
-  Licence: CC BY-NC-ND — credited here, text unchanged, no
-  advertising in the app. Package: word-by-word-quran-meanings v1.0.0
-  Source: https://cms.itqan.dev/gallery
-  Local supplemental gloss for لو ما (15:7): based on Tafsir al-Tabari,
-  https://quran.com/15:7/tafsirs/ar-tafsir-al-tabari
+العربية — السراج للخضيري · دار النفائس
+  1. «السراج في بيان غريب القرآن» — محمد بن عبد العزيز الخضيري, الأولى، 1429 ه - 2008 م. First source for every word it explains.
+     Data: الموسوعة القرآنية Quranpedia — https://quranpedia.net (dump 2026-12-19).
+     Terms: free to use inside apps and websites; republished
+     here with the credit and the version the dump asks for.
+  2. «معاني كلمات القرآن الكريم كلمة كلمة» — بشير أحمد سليمان يونس, دار النفائس. Fills the words al-Siraj leaves
+     unexplained, unchanged. Licence: CC-BY-NC-ND; package word-by-word-quran-meanings v1.0.0,
+     source: https://cms.itqan.dev/gallery
+  Corrections go to the source; then rerun build-translations.py.
 

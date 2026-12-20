@@ -40,7 +40,6 @@ QuranEnc, keep up with its latest edition, and do not show inappropriate ads.
 Before release, check https://quranenc.com/api/v1/translations/updates?key=arabic_mokhtasar
 and confirm public redistribution with the rights holder; mokhtasr.com’s own terms cover
 personal non-commercial reuse of material from its site/app only.
-
 Additional Arabic tafsir packages obtained through ITQAN Fanar quran-pm.
 Text and separately supplied notes are preserved, repackaged by surah.
 Al-Saadi, Dar Ibn al-Jawzi edition. Digital publisher Tafsir Center.

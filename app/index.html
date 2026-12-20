@@ -254,23 +254,6 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   html:not(.phone-paper) .ln.hd{padding-bottom:.4em}
   .ln.hd .sh,.ln.bs .bsm{margin-left:0;margin-right:0}
   .hz{color:var(--accent)}
-  .stats-help{display:flex;align-items:center;gap:8px;margin:0 18px 8px;padding:0 0 12px;
-    color:#9aaab8;font-size:13px;line-height:1.6;border-bottom:1px solid #26313b}
-  .stats-help span{flex:1;min-width:0}
-  .stats-help .source-info{flex:0 0 44px}
-  .source-info{pointer-events:auto;min-width:44px;min-height:44px;font:20px/1.2 sans-serif;color:var(--accent);background:transparent;border:0;padding:8px;cursor:pointer}
-  #sourceDialog{max-width:min(560px,85vw);max-height:80vh;overflow:auto;background:var(--page);color:var(--ink);border:1px solid var(--accent);border-radius:12px;padding:24px;font:18px/1.7 sans-serif}
-  #sourceDialog::backdrop{background:#0009}
-  /* the sheet closes with the same gold ✕ as the meaning card */
-  #sourceDialog .source-foot{display:flex;justify-content:flex-end;margin:14px 0 0}
-  #sourceDialog .source-close{width:40px;height:40px;padding:0;border:1px solid var(--accent);
-    border-radius:20px;background:#141a21;color:var(--accent);
-    font:15px/1 -apple-system,system-ui,sans-serif;cursor:pointer}
-  #sourceDialog .source-close:hover{background:#1e2731;border-color:#e4c77f;color:#ffd98a}
-  #sourceDialog .source-close:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-  .app-share img{display:block;width:min(264px,100%);height:auto;margin:0 auto;background:white}
-  .app-share textarea{box-sizing:border-box;width:100%;min-height:145px;font:inherit;color:inherit;background:transparent;border:1px solid var(--accent);border-radius:8px;padding:10px}
-  .app-share .it{width:100%;margin-top:10px}
   .division-sign{color:var(--accent);margin-inline-end:.12em;font-family:'Mushaf',serif}
   #divisionNotice{position:fixed;bottom:calc(68px + env(safe-area-inset-bottom,0px));left:50%;
     transform:translateX(-50%);z-index:20;pointer-events:none;padding:.45em 1em;
@@ -358,7 +341,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
      transition:background .15s ease}
   .w:hover{background:rgba(200,164,92,.14)}
   [data-w].on{background:rgba(200,164,92,.45);box-shadow:inset 0 -2px var(--accent);border-radius:5px}
-  /* The source button accepts taps; the rest of the card passes them to the page. */
+  /* Only the language button intercepts taps; the rest of the card passes them to the page. */
   #wordCard{position:fixed;z-index:19;width:min(330px,86vw);max-height:min(66vh,460px);overflow:auto;
     overscroll-behavior:contain;pointer-events:none;padding:12px 15px 13px;border-radius:13px;
     background:#141a21;color:#f4efe4;border:1px solid var(--accent);box-shadow:0 12px 30px #0007;
@@ -381,6 +364,31 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   #wordCard .gl{display:block;margin-top:7px;font-size:18px;line-height:1.45;direction:ltr;text-align:start}
   #wordCard .gl[dir="rtl"]{text-align:start}
   #wordCard .rf{display:block;margin-top:8px;font-size:11px;color:#7f93a5}
+  /* the source stays a link: the info glyph points at the book's own page */
+  #wordCard .rf .src{pointer-events:auto;color:inherit;text-decoration:underline;
+    text-underline-offset:2px}
+  #wordCard .rf .src:hover,#wordCard .rf .src:focus-visible{color:#e4c77f}
+  /* the share sheet: a QR to open the reader, and a ready message to send */
+  .app-share img{display:block;width:min(264px,100%);height:auto;margin:0 auto;background:white}
+  .app-share textarea{box-sizing:border-box;width:100%;min-height:145px;font:inherit;color:inherit;
+    background:transparent;border:1px solid var(--accent);border-radius:8px;padding:10px}
+  .app-share .it{width:100%;margin-top:10px}
+  /* the source glyph opens a sheet whose ✕ is the card's own close chip */
+  .source-info{pointer-events:auto;min-width:44px;min-height:44px;margin-inline-start:4px;
+    font:20px/1.2 sans-serif;color:var(--accent);background:transparent;border:0;padding:8px;cursor:pointer}
+  .source-info:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  #sourceDialog{max-width:min(560px,85vw);max-height:80vh;overflow:auto;background:#141a21;
+    color:#f4efe4;border:1px solid var(--accent);border-radius:13px;padding:22px 24px 16px;
+    font:16px/1.7 -apple-system,system-ui,sans-serif}
+  #sourceDialog::backdrop{background:rgba(0,0,0,.6)}
+  #sourceDialog [data-source-body]{white-space:pre-wrap;overflow-wrap:anywhere}
+  #sourceDialog [data-source-links] a{display:block;color:var(--accent);padding:8px 0;overflow-wrap:anywhere}
+  #sourceDialog .source-foot{display:flex;justify-content:flex-end;margin:14px 0 0}
+  #sourceDialog .source-close{width:40px;height:40px;padding:0;border:1px solid var(--accent);
+    border-radius:20px;background:#141a21;color:var(--accent);
+    font:15px/1 -apple-system,system-ui,sans-serif;cursor:pointer}
+  #sourceDialog .source-close:hover{background:#1e2731;border-color:#e4c77f;color:#ffd98a}
+  #sourceDialog .source-close:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   #wordCard .no{display:block;margin-top:7px;font-size:13px;color:#c9a45c}
   /* the whole ayah, shown when the tapped word has no meaning of its own yet */
   .wlist{display:flex;flex-direction:column;gap:2px}
@@ -566,16 +574,10 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   [data-ayah]{font-family:'Mushaf',serif;color:var(--accent)}
   .tafsir-ayah{color:var(--accent)}
   #ov[data-mode="tafsir"] .panel{width:min(1100px,92vw)}
-  #ov[data-mode="tafsir"]{align-items:flex-start}
-  #ov[data-mode="tafsir"] .panel{margin-block-start:max(8px,env(safe-area-inset-top,0px))}
-  #ov[data-mode="tafsir"] .ptitle{flex:0 0 72px;min-height:72px;box-sizing:border-box}
-  #ov[data-mode="tafsir"] #tafsirNav{flex:0 0 auto;align-items:center}
-  #ov[data-mode="tafsir"] #tafsirNav .ovclose{width:64px;height:64px;min-width:64px;font-size:26px}
-  #ov[data-mode="tafsir"] #tafsirNav .ovclose{font-size:38px;line-height:1;font-family:Arial,sans-serif;font-weight:400}
-  #ov[data-mode="tafsir"] #ovClose{width:64px;height:64px;min-width:64px;font-size:26px}
   #tafsirNav{display:none}
   #ov[data-mode="tafsir"] #tafsirNav{display:flex;gap:8px}
   #ov[data-mode="tafsir"] #ovTitle{flex:1}
+  #ov[data-mode="tafsir"] .ovclose{width:44px;height:44px}
   #tafsirNav button:disabled{opacity:.4;cursor:default;pointer-events:none}
   [data-tafsir-status]:empty{display:none}
   .about [data-tafsir-source]{margin:12px 0 0;font-size:13px;line-height:1.5;color:#9fb0c0}
@@ -755,10 +757,6 @@ addEventListener('load', () => { document.documentElement.style.background = '';
     #ov[data-mode="settings"] .pbody,
     #ov[data-mode="marks"] .pbody{padding:8px 10px}
     .ptitle{padding:8px 12px;font-size:15px;gap:10px}
-    #ov[data-mode="tafsir"] .ptitle{flex-basis:64px;min-height:64px}
-    #ov[data-mode="tafsir"] #tafsirNav .ovclose,
-    #ov[data-mode="tafsir"] #ovClose{width:52px;height:52px;min-width:52px;font-size:24px}
-    #ov[data-mode="tafsir"] #tafsirNav .ovclose{font-size:34px}
     .ovclose{width:34px;height:34px;font-size:16px;border-radius:9px}
     .pbody{padding:8px 10px}
     .menu{gap:5px}
@@ -816,8 +814,10 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   /* the similar-verse comparison: two verses side by side, differing words
      shown on the reference and blanked on the verse to recall */
   #ov[data-mode="mutashabih"] .panel{width:min(1280px,96vw)}
-  #ov[data-mode="mutashabih-list"] .panel{width:min(900px,94vw)}
-  #ov[data-mode="mutashabih-list"] .pbody{max-height:none}
+  #ov[data-mode="mutashabih-list"] .panel,
+  #ov[data-mode="hadith-list"] .panel{width:min(900px,94vw)}
+  #ov[data-mode="mutashabih-list"] .pbody,
+  #ov[data-mode="hadith-list"] .pbody{max-height:none}
   .mut-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .mut-card{min-width:0;padding:14px 18px;border-radius:12px;border:1px solid #2b3a47;
     background:rgba(255,255,255,.045)}
@@ -838,6 +838,31 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   .mut-ctx{margin:8px 0 0;direction:rtl;text-align:start;font-family:'Mushaf',serif;
     font-size:clamp(16px,1.5vw,22px);line-height:1.95;color:#8fa1b0}
   .mut-ctx-label{display:block;font:-apple-system,system-ui,sans-serif;font-size:12px;color:#7f93a5}
+  /* linked hadith & asbab al-nuzul overlay */
+  #ov[data-mode="hadith"] .panel{width:min(980px,94vw);height:86vh}
+  #ov[data-mode="hadith"] .pbody{min-height:0;flex:1 1 auto}
+  .hadith-nav{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin:0 0 12px}
+  .hadith-nav button{appearance:none;min-height:40px;padding:6px 14px;border-radius:10px;
+    border:1px solid #2f4152;background:rgba(255,255,255,.06);color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
+  .hadith-nav button:hover:not(:disabled),.hadith-nav button:focus-visible:not(:disabled){
+    border-color:var(--accent);background:rgba(200,164,92,.14);outline:none}
+  .hadith-nav button:disabled{opacity:.38;cursor:default}
+  .hadith-card{padding:14px 18px;margin:0 0 12px;border-radius:12px;border:1px solid #2b3a47;
+    background:rgba(255,255,255,.045)}
+  .hadith-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px;font-size:14px;color:#c9d5df}
+  .hadith-tag{padding:2px 10px;border-radius:999px;font-size:13px;font-weight:600;color:#21180a;background:var(--accent)}
+  .hadith-tag.muslim{background:#9eb8a8;color:#0e1d16}
+  .hadith-tag.asbab{background:#9bb0c9;color:#0e1824}
+  .hadith-text{margin:0;direction:rtl;text-align:start;font-size:clamp(19px,2vw,24px);line-height:2;color:var(--ink);white-space:pre-line}
+  /* the ruling and a link to the same narration on its published source */
+  .hadith-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;margin:8px 0 0;
+    font:13px/1.5 -apple-system,system-ui,sans-serif;color:#9fb0c0}
+  .hadith-grade{color:#c9d5df}
+  .hadith-verify{display:inline-flex;align-items:center;min-height:44px;padding:0;
+    color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+  .hadith-verify:hover,.hadith-verify:focus-visible{color:#e4c77f}
+  .hadith-verify:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .hadith-note{margin:10px 0 0;font-size:13px;line-height:1.55;color:#9fb0c0}
   .mut-note{margin:0;padding:8px 12px;border-radius:10px;text-align:center;font-size:15px;color:#c9d5df;
     background:rgba(255,255,255,.05)}
   .mut-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:2px}
@@ -930,7 +955,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v149">
+<meta name="qtv-build" content="qtv-v148">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1226,6 +1251,17 @@ const UI_ROWS = [
 ['مع ما بعدها', 'With what follows', 'Sonrasıyla'],
 ['اضغط الفراغ لكشف الكلمة', 'Tap a blank to reveal the word', 'Kelimeleri göstermek için boşluğa dokunun'],
 ['اضغط على الآية لعرض المتشابهات', 'Tap a verse to see its similar verses', 'Benzer âyetleri görmek için bir âyete dokunun'],
+['حديث', 'Hadith', 'Hadis'],
+['الحديث وأسباب النزول', 'Hadith and occasions of revelation', 'Hadis ve nüzul sebepleri'],
+['صحيح البخاري', 'Sahih al-Bukhari', 'Sahîh-i Buhârî'],
+['صحيح مسلم', 'Sahih Muslim', 'Sahîh-i Müslim'],
+['صحيح أسباب النزول', 'Sahih Asbab al-Nuzul', 'Sahîh Esbâb-ı Nüzûl'],
+['الآية السابقة', 'Previous ayah', 'Önceki âyet'],
+['الآية التالية', 'Next ayah', 'Sonraki âyet'],
+['لا توجد روايات مرتبطة بهذه الآية ضمن المجموعة المضمّنة.', 'No narrations are linked to this ayah in the bundled set.', 'Bu âyete bağlı rivayet bu pakette yer almıyor.'],
+['تعذّر تحميل الروايات المرتبطة بهذه الآية.', 'Could not load the narrations for this ayah.', 'Bu âyete ait rivayetler yüklenemedi.'],
+['مختارات غير شاملة: أحاديث من صحيحي البخاري ومسلم تقتبس الآية نصًّا، ومرويات من صحيح أسباب النزول (إبراهيم محمد العلي).', 'Non-exhaustive selection: narrations from Sahih al-Bukhari and Sahih Muslim quoting the ayah verbatim, plus Sahih Asbab al-Nuzul (Ibrahim Muhammad al-Ali).', 'Kapsamlı olmayan seçki: âyeti doğrudan alıntılayan Buhârî ve Müslim rivayetleri ile Sahîh Esbâb-ı Nüzûl (İbrâhim Muhammed el-Alî).'],
+['جارٍ التحميل…', 'Loading…', 'Yükleniyor…'],
 ['العرض', 'Display', 'Görünüm'],
 ['عرض صفحتين', 'Two pages', 'İki sayfa'],
 ['أدر الهاتف لعرض صفحتين', 'Rotate your phone to see two pages', 'İki sayfayı görmek için telefonu çevirin'],
@@ -1252,6 +1288,7 @@ const UI_ROWS = [
 ['تثبيت التطبيق', 'Install the app', 'Uygulamayı yükle'],
 ['تحميل', 'Download', 'İndir'],
 ['معلومات وحقوق الاستخدام', 'About and credits', 'Hakkında ve lisanslar'],
+['المصدر', 'Source', 'Kaynak'],
 ['اللغة', 'Language', 'Dil'],
 ['▲▼ تنقل', '▲▼ navigate', '▲▼ gezin'],
 ['◀▶▲▼ تنقل', '◀▶▲▼ navigate', '◀▶▲▼ gezin'],
@@ -1531,6 +1568,25 @@ const UI_ROWS_WEB = [
 ['اكتب كلمة ثم Enter · اضغط على النتيجة للانتقال', 'Type a word, press Enter · tap a result', 'Kelime yazıp Enter’a basın · sonuca dokunun'],
 ['اضغط على القارئ لاختياره · على القلب لتفضيله', 'Tap a reciter to choose it · the heart favourites it', 'Seçmek için okuyucuya, favorilemek için kalbe dokunun'],
 ['إحصاءات استخدام مجهولة', 'Anonymous usage statistics', 'Anonim kullanım istatistikleri'],
+['معلومات المصدر', 'Source information', 'Kaynak bilgisi'],
+['معاني الكلمات حسب اللغة المختارة. قد يرد الشرح ضمن عبارة، ويعرضه القارئ بجوار الكلمة.',
+  'Word meanings in the selected language. Phrase explanations may be shown beside individual words.',
+  'Seçilen dilde kelime anlamları. Açıklamalar bazen bir ifade içinde gösterilebilir.'],
+['ترجمة معاني الآيات. تتبع الحزمة الناشر والإصدار المذكورين.',
+  'Translation of verse meanings, using the publisher and edition listed above.',
+  'Âyet anlamlarının çevirisi; yukarıda belirtilen yayıncı ve sürüm kullanılır.'],
+['تعذّر تحميل معلومات المصدر. تحقق من الاتصال وأعد المحاولة.',
+  'Source information could not be loaded. Check your connection and try again.',
+  'Kaynak bilgisi yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.'],
+['آيات لها أحاديث', 'Verses with hadith', 'Hadisli âyetler'],
+['اضغط على الآية لعرض أحاديثها', 'Tap a verse to open its hadith', 'Hadislerini açmak için âyete dokunun'],
+['تعذّر تحميل الأحاديث — تحقّق من الاتصال.', 'Could not load the hadith — check your connection.',
+  'Hadisler yüklenemedi — bağlantınızı kontrol edin.'],
+['الحكم: ', 'Grade: ', 'Hüküm: '],
+['صحيح', 'Sahih', 'Sahih'],
+['وفق دراسة صحيح أسباب النزول', 'per Sahih Asbab al-Nuzul', 'Sahih Esbâb-ı Nüzûl çalışmasına göre'],
+['التحقق على Sunnah.com', 'Verify on Sunnah.com', 'Sunnah.com üzerinde doğrula'],
+['الكتاب على Quranpedia', 'Book on Quranpedia', 'Quranpedia’daki kitap'],
 ];
 const UI_LOOKUP = new Map();
 for (const row of UI_ROWS.concat(UI_ROWS_WEB)){
@@ -2454,10 +2510,10 @@ const MI = {
   pause: '<path d="M8 5v14M16 5v14" stroke-width="4"/>',
   stop: '<rect x="5" y="5" width="14" height="14" rx="1" fill="currentColor"/>',
   remove: '<path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/>',
-  share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/>',
   install: '<path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 19h16"/>',
   heart: '<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>',
   highlight: '<path d="m4 15 9-9 5 5-9 9H4zM11 8l5 5M13 20h7"/>',
+  share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/>',
   tr: '<path d="M3 5h9M7.5 5c0 4-1.8 6.6-4.5 8.5M6 9.5c1 2.6 3.2 4.7 6 5.8"/><path d="M14.5 20l3.6-9 3.5 9M15.8 17h4.4"/>',
   word: '<path d="M4 5h16M4 11h9M4 17h16"/><path d="M14.8 9v4"/>',
   copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
@@ -2470,118 +2526,12 @@ const MI = {
           '<path d="M5 7.5A8.5 8.5 0 0 1 8 4.2"/><path d="M8.4 2 5.2 4.4l3.4 1.4"/>' +
           '<path d="M19 16.5a8.5 8.5 0 0 1-3 3.3"/><path d="M15.6 22l3.2-2.4-3.4-1.4"/>',
   mut: '<rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/><path d="M10 12h4"/>',
+  hadith: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H11v16H6.5A2.5 2.5 0 0 0 4 21V5.5z"/><path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H13v16h4.5a2.5 2.5 0 0 1 2.5 2V5.5z"/>',
   gear: '<path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.5.5 0 0 0 .12-.61l-1.92-3.32a.5.5 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.5.5 0 0 0-.59.22L2.74 8.87c-.12.22-.08.48.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.5.5 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.03-1.58zM12 15.6a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2z"/>'
 };
 const mi = k => k === 'gear'
   ? '<svg class="ico mi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' + MI.gear + '</svg>'
   : '<svg class="ico mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + MI[k] + '</svg>';
-const ITQAN_TAFSIR = {
-  saadi:{name:'تفسير السعدي — ط ابن الجوزي',publisher:'مركز تفسير',version:'1.0.0',license:'CC-BY-ND 4.0',id:6,slug:'tafsir-alsaadi'},
-  wajeez:{name:'الجامع الوجيز في تفسير آي الكتاب العزيز',publisher:'موقع مقرأ',version:'1.0.0',license:'CC-BY-NC-ND 4.0',id:186,slug:'al-jami-al-wajeez-tafsir'},
-  mokhtasar7:{name:'المختصر — الطبعة السابعة',publisher:'دار المختصر',version:'7.1.0',license:'CC-BY-NC-ND 4.0',id:183,slug:'al-mokhtasar'}
-};
-function sourceInfoButton(kind, key){
-  return '<button type="button" class="source-info" data-source-kind="' + kind +
-    '" data-source-key="' + escHTML(key || '') + '" aria-label="' +
-    (uiLang === 'ar' ? 'معلومات المصدر' : uiLang === 'tr' ? 'Kaynak bilgisi' : 'Source information') + '">ⓘ</button>';
-}
-function showSourceInfo(kind, key){
-  let message;
-  let links = [];
-  if (kind === 'stats'){
-    message = uiLang === 'ar'
-      ? 'يساعد هذا الخيار على معرفة نجاح التلاوة والتنزيل والتثبيت والتحديث أو تعثرها لتحسين التطبيق. الخيار معطل افتراضياً ويمكن إيقافه في أي وقت. عند تفعيله تُرسل عدادات نتائج هذه العمليات فقط، دون موضع القراءة أو الآيات أو البحث أو مدة القراءة أو معرّف شخصي. يُحصى فتح القارئ لجميع الزوار مع وضع الفتح والإصدار وزمن الاستعداد. يُستنتج البلد من عنوان الطلب ثم يُهمل العنوان. إعداد «عدم التعقب» يمنع جميع الإحصاءات.'
-      : uiLang === 'tr'
-      ? 'Bu seçenek oynatma, indirme, kurulum ve güncelleme sonuçlarını sayarak uygulamayı geliştirmeye yardımcı olur. Varsayılan olarak kapalıdır ve her zaman kapatılabilir. Okunan yer, âyet, arama, okuma süresi veya kişisel kimlik gönderilmez. Açılış sayısı, uygulama/tarayıcı modu, sürüm ve hazır olma süresi tüm ziyaretçiler için sayılır. Ülke istek adresinden çıkarılır, ardından adres atılır. Do Not Track tüm sayaçları kapatır.'
-      : 'This option counts playback, download, installation and update outcomes to help improve the app. It is off by default and can be turned off at any time. It sends no reading position, verses, searches, reading duration or personal identifier. Reader opens, app/browser mode, build and readiness time are counted for all visitors. Country is derived from the request address, then the address is discarded. Do Not Track disables all counters.';
-  } else if (kind === 'similarities'){
-    message = uiLang === 'ar'
-      ? 'مصدر روابط الآيات المتشابهة هو مجموعة Quran_Mutashabihat_Data من Waqar144، المنشورة تحت CC0 1.0.\nتوفّر المجموعة مراجع الآيات المتشابهة. يحسب التطبيق مواضع اختلاف الكلمات بمقارنة النص العربي بعد تطبيع الحروف وإزالة علامات التشكيل، ثم يستخدمها للتظليل والفراغات في التدريب. نص الآيات من بيانات المصحف المستخدمة في القارئ.'
-      : uiLang === 'tr'
-      ? 'Benzer âyet bağlantıları Waqar144 tarafından yayımlanan Quran_Mutashabihat_Data veri kümesinden gelir (CC0 1.0). Veri kümesi âyet referansları sağlar. Uygulama, normalleştirilmiş Arapça metni karşılaştırarak farklı kelimeleri belirler ve alıştırmalarda vurgular veya gizler. Âyet metni okuyucunun Mushaf verilerinden gelir.'
-      : 'Similar-verse references come from Waqar144’s Quran_Mutashabihat_Data dataset (CC0 1.0). The dataset supplies verse references. The app compares normalized Arabic words to compute differences, then uses those differences for highlighting and practice blanks. Verse text comes from the Mushaf data used by the reader.';
-    links = [['Quran_Mutashabihat_Data · Waqar144','https://github.com/Waqar144/Quran_Mutashabihat_Data'],
-      ['CC0 1.0','https://creativecommons.org/publicdomain/zero/1.0/']];
-  } else if (kind === 'tafsir'){
-    const titles = {
-      kathir:['تفسير القرآن العظيم — ابن كثير','Tafsir Ibn Kathir','ibn-katheer'],
-      baghawi:['معالم التنزيل — البغوي','Tafsir Al-Baghawi','baghawi'],
-      tabari:['جامع البيان — الطبري','Tafsir Al-Tabari','tabari']
-    };
-    if (ITQAN_TAFSIR[key]){
-      const row = ITQAN_TAFSIR[key];
-      message = [row.name, row.publisher, 'Fanar · ITQAN', row.version, row.license,
-        uiLang === 'ar' ? 'نُقلت بيانات التفسير العربية كما وردت في حزمة المصدر، مع الحفاظ على النص والهوامش. أُعيد تنظيمها بحسب السور للقراءة دون اتصال بعد تحميلها.' : 'Arabic commentary and supplied notes are preserved from the pinned source package, repackaged by surah. Read sections remain available offline.'
-      ].join('\n');
-      links = [['Fanar · ' + row.name, 'https://cms.itqan.dev/gallery'],
-        [row.license, 'https://creativecommons.org/licenses/' + (key === 'saadi' ? 'by-nd' : 'by-nc-nd') + '/4.0/']];
-    } else if (key === 'mokhtasar'){
-      message = t('الناشر: مركز تفسير للدراسات القرآنية · المصدر: QuranEnc.com · الإصدار 1.0.0') +
-        (uiLang === 'ar' ? '\nالمختصر في تفسير القرآن الكريم. نُقل التعليق لكل آية من تصدير QuranEnc دون تغيير النص.' : '\nAl-Mukhtasar commentary, repackaged from the QuranEnc export without changing the verse commentary.');
-      links = [['QuranEnc', 'https://quranenc.com/en/browse/arabic_mokhtasar']];
-    } else if (key === 'muyassar'){
-      message = t('الناشر: مجمع الملك فهد لطباعة المصحف الشريف · المصدر: Tanzil.net') +
-        (uiLang === 'ar' ? '\nالتفسير الميسر. نسخة Tanzil، آخر تحديث مسجل ٧ يناير ٢٠١١. أعيد تنظيمها بحسب السور دون تغيير التعليق.' : '\nAl-Tafsir Al-Muyassar. Tanzil edition dated January 7, 2011, repackaged by surah without changing the commentary.');
-      links = [['Tanzil', 'https://tanzil.net/trans/ar.muyassar'],['Tanzil terms','https://tanzil.net/trans/']];
-    } else {
-      const book = titles[key] || titles.kathir;
-      message = (uiLang === 'ar' ? book[0] + '\nالنسخة الرقمية من مشروع قرطبة (Qortoba). حُوّل النص من XHTML إلى فقرات مرتبة بحسب الآيات. ترخيص المستودع MIT، حقوق قرطبة ٢٠٢٠.' :
-        book[1] + '\nDigitized by the Qortoba project. Converted from XHTML into paragraphs grouped by verse range. Repository license MIT, copyright Qortoba 2020.');
-      links = [['Qortoba · ' + (uiLang === 'ar' ? book[0] : book[1]), 'https://github.com/qortoba/tafsirs/tree/ded5ca9d77a98f8930081a25cfabcff9cf3f1d8d/content/' + book[2]],
-        ['MIT license','https://github.com/qortoba/tafsirs/blob/ded5ca9d77a98f8930081a25cfabcff9cf3f1d8d/LICENSE']];
-    }
-  } else {
-    const row = (kind === 'translation' ? TR.langs : TR.words).find(row => row.key === key);
-    if (!row){ message = uiLang === 'ar' ? 'تعذّر تحميل معلومات المصدر. تحقق من الاتصال وأعد المحاولة.' : 'Source information could not be loaded. Check your connection and try again.'; }
-    else {
-      const url = row.source || (row.publisher === 'Quran.com' ? 'https://quran.com/' : '');
-      message = [langLabel(row), row.publisher,
-        row.version ? (uiLang === 'ar' ? 'الإصدار ' : 'Version ') + row.version : '',
-        row.license || '', kind === 'translation'
-          ? (uiLang === 'ar' ? 'ترجمة معاني الآيات. تتبع الحزمة الناشر والإصدار المذكورين.' : 'Translation of verse meanings, using the publisher and edition listed above.')
-          : (uiLang === 'ar' ? 'معاني الكلمات حسب اللغة المختارة. قد يرد الشرح ضمن عبارة، ويعرضه القارئ بجوار الكلمة.' : 'Word meanings in the selected language. Phrase explanations may be shown beside individual words.')
-      ].filter(Boolean).join('\n');
-      if (url) links = [[row.publisher, url]];
-    }
-  }
-  let dialog = document.querySelector('#sourceDialog');
-  if (!dialog){
-    dialog = document.createElement('dialog');
-    dialog.id = 'sourceDialog';
-    dialog.innerHTML = '<div style="white-space:pre-wrap;overflow-wrap:anywhere" data-source-body></div>' +
-      '<form method="dialog" class="source-foot"><button type="submit" class="source-close" autofocus>✕</button></form>';
-    document.body.append(dialog);
-  }
-  dialog.querySelector('[data-source-body]').textContent = message;
-  dialog.querySelectorAll('[data-source-links]').forEach(node => node.remove());
-  if (links.length){
-    const list = document.createElement('p');
-    list.dataset.sourceLinks = '';
-    for (const [label, url] of links){
-      const link = document.createElement('a');
-      link.textContent = label;
-      link.href = url;
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-      link.style.cssText = 'display:block;color:var(--accent);padding:8px 0;overflow-wrap:anywhere';
-      list.append(link);
-    }
-    dialog.querySelector('[data-source-body]').after(list);
-  }
-  const close = dialog.querySelector('.source-close');
-  close.title = uiLang === 'ar' ? 'إغلاق' : uiLang === 'tr' ? 'Kapat' : 'Close';
-  close.setAttribute('aria-label', close.title);
-  dialog.dir = uiLang === 'ar' ? 'rtl' : 'ltr';
-  dialog.showModal();
-}
-document.addEventListener('click', event => {
-  const button = event.target.closest('[data-source-kind]');
-  if (!button) return;
-  event.preventDefault();
-  event.stopPropagation();
-  showSourceInfo(button.dataset.sourceKind, button.dataset.sourceKey);
-}, true);
-
 function showMenu(active){
   let rowTag = 'div';
   const row = (act, icon, label, extra) =>
@@ -2598,6 +2548,7 @@ function showMenu(active){
     row('goto', 'goto', 'انتقال إلى صفحة', '<em>1–' + NPAGES + '</em>') +
     row('search', 'search', 'بحث عن كلمة') +
     row('mutashabih', 'mut', 'الآيات المتشابهة', '<em>' + MUT_PAIRS.length + '</em>') +
+    row('hadithList', 'hadith', 'آيات لها أحاديث', '<em data-hadith-count>' + uiNum(hadithRefs.length) + '</em>') +
     '<div class="sec">العرض</div>' +
     (studyFlag ? '' : toggle('spread', 'view', 'عرض صفحتين', state.mode === 'spread')) +
     (portraitPhone() ? '<div class="sec">' + t('أدر الهاتف لعرض صفحتين') + '</div>' : '') +
@@ -2613,12 +2564,11 @@ function showMenu(active){
     row('ayahs', 'mark', 'الآيات المظللة', '<em>' + savedAyahs.size + '</em>') +
     '<div class="sec">المزيد</div>' +
     row('lang', 'lang', 'اللغة', '<em>' + (UI_LOCALES.find(([key]) => key === uiLang) || [])[1] + '</em>') +
-    row('share', 'share', uiLang === 'ar' ? 'مشاركة التطبيق' : uiLang === 'tr' ? 'Uygulamayı paylaş' : 'Share the app') +
+    row('share', 'share', 'مشاركة التطبيق') +
     row('update', 'update', 'تحديث التطبيق') +
     // the counter is off until this row is turned on: fixed outcome labels only
     toggle('stats', 'gear', 'إحصاءات استخدام مجهولة',
       !!(window.qtvStatsOn && window.qtvStatsOn())) +
-    '<div class="stats-help"><span>' + (uiLang === 'ar' ? 'عدادات نجاح العمليات لتحسين التطبيق. اختياري، ومعطّل افتراضياً.' : uiLang === 'tr' ? 'Uygulamayı geliştirmek için isteğe bağlı sonuç sayaçları. Varsayılan olarak kapalı.' : 'Optional outcome counts to improve the app. Off by default.') + '</span>' + sourceInfoButton('stats') + '</div>' +
     // on a phone the download row is always there: Android installs through the
     // browser's prompt, iOS through Share
     (typeof qtvShowInstall === 'function' && qtvShowInstall()
@@ -2626,11 +2576,15 @@ function showMenu(active){
     row('about', 'about', 'معلومات وحقوق الاستخدام') +
     '</div>';
   openOverlay('menu', 'القائمة', html, hint('اختر بندًا بالضغط عليه'));
+  // the list is ready before the menu opens in practice; a cold start fills the count in
+  if (!hadithRefs.length) loadHadithIndex().then(refs => {
+    const count = $('#ovBody [data-hadith-count]');
+    if (count) count.textContent = uiNum(refs.length);
+  });
   collectItems('.it');
   ov.items.forEach(el => el.onclick = () => pickMenu(el.dataset.act));
 }
 function pickMenu(act){
-  if (act === 'share') return showAppShare();
   if (act === 'index') return showIndex();
   if (act === 'goto') return showGoto();
   if (act === 'search') return showSearch();
@@ -2647,7 +2601,9 @@ function pickMenu(act){
   }
   if (act === 'ayahs') return showSavedAyahs();
   if (act === 'mutashabih') return showMutashabihat();
+  if (act === 'hadithList') return showHadithList();
   if (act === 'install'){ qtvInstall(); return; }
+  if (act === 'share') return showAppShare();
   if (act === 'update'){ qtvUpdate(); return; }
   if (act === 'stats'){
     const on = !(window.qtvStatsOn && window.qtvStatsOn());
@@ -2701,48 +2657,6 @@ function toggleBold(){
   render(); hb();
 }
 
-function showAppShare(){
-  const url = 'https://mohamadsoufi.github.io/quran-tv-landing/app/';
-  const words = {
-    ar:['مشاركة التطبيق','مشاركة سريعة','نسخ الرسالة والرابط','تم النسخ',
-      'أشارك معك تطبيق القرآن الكريم — مصحف المدينة. اقرأ القرآن من هاتفك أو المتصفح، وأضفه إلى الشاشة الرئيسية للفتح كتطبيق. افتح الرابط في Safari على الآيفون أو Chrome على أندرويد.',
-      'امسح الرمز لفتح التطبيق','انسخ الرسالة أدناه وأرسلها.'],
-    en:['Share the app','Quick share','Copy message and link','Copied',
-      'Here is the Qur’an reader — Madinah Mushaf. Read on your phone or in your browser, and add it to your home screen to open as an app. Open the link in Safari on iPhone or Chrome on Android.',
-      'Scan to open the app','Copy the message below and send it.'],
-    tr:['Uygulamayı paylaş','Hızlı paylaş','Mesajı ve bağlantıyı kopyala','Kopyalandı',
-      'Kur’ân okuyucusu — Medine Mushafı. Telefonda veya tarayıcıda okuyabilir, uygulama olarak açmak için ana ekranınıza ekleyebilirsiniz. Bağlantıyı iPhone’da Safari, Android’de Chrome ile açın.',
-      'Uygulamayı açmak için tarayın','Aşağıdaki mesajı kopyalayıp gönderin.']
-  }[uiLang] || [];
-  const text = words[4] + '\n\n' + url;
-  openOverlay('share', words[0], '<div class="about app-share">' +
-    '<img src="share-qr.png" width="264" height="264" alt="' + words[5] + '">' +
-    '<p>' + words[5] + '</p><textarea id="appShareText" readonly aria-label="' + words[2] + '"></textarea>' +
-    '<button class="it" id="appShareGo">' + words[1] + '</button>' +
-    '<button class="it" id="appShareCopy">' + words[2] + '</button>' +
-    '<p id="appShareStatus" role="status"></p></div>', hint('✕ للإغلاق'));
-  const field = $('#appShareText');
-  field.value = text;
-  function selectMessage(){
-    field.focus();
-    field.select();
-    field.setSelectionRange(0, field.value.length);
-    $('#appShareStatus').textContent = words[6];
-  }
-  $('#appShareCopy').onclick = async () => {
-    try {
-      await navigator.clipboard.writeText(text);
-      $('#appShareStatus').textContent = words[3];
-    } catch { selectMessage(); }
-  };
-  $('#appShareGo').onclick = async () => {
-    if (!navigator.share){ $('#appShareCopy').click(); return; }
-    try { await navigator.share({title:words[0], text}); }
-    catch (error){ if (error.name !== 'AbortError') selectMessage(); }
-  };
-  collectItems('.app-share .it');
-}
-
 /* ---------- settings ---------- */
 function recFavs(){
   return store.get('recFavs', []);
@@ -2791,6 +2705,47 @@ function showReciters(){
 }
 // the web has no native select: the reader opens the same list from the player row
 $('#reciterBtn').onclick = () => showReciters();
+function showAppShare(){
+  const url = 'https://mohamadsoufi.github.io/quran-tv-landing/app/';
+  const words = {
+    ar:['مشاركة التطبيق','مشاركة سريعة','نسخ الرسالة والرابط','تم النسخ',
+      'أشارك معك تطبيق القرآن الكريم — مصحف المدينة. اقرأ القرآن من هاتفك أو المتصفح، وأضفه إلى الشاشة الرئيسية للفتح كتطبيق. افتح الرابط في Safari على الآيفون أو Chrome على أندرويد.',
+      'امسح الرمز لفتح التطبيق','انسخ الرسالة أدناه وأرسلها.'],
+    en:['Share the app','Quick share','Copy message and link','Copied',
+      'Here is the Qur’an reader — Madinah Mushaf. Read on your phone or in your browser, and add it to your home screen to open as an app. Open the link in Safari on iPhone or Chrome on Android.',
+      'Scan to open the app','Copy the message below and send it.'],
+    tr:['Uygulamayı paylaş','Hızlı paylaş','Mesajı ve bağlantıyı kopyala','Kopyalandı',
+      'Kur’ân okuyucusu — Medine Mushafı. Telefonda veya tarayıcıda okuyabilir, uygulama olarak açmak için ana ekranınıza ekleyebilirsiniz. Bağlantıyı iPhone’da Safari, Android’de Chrome ile açın.',
+      'Uygulamayı açmak için tarayın','Aşağıdaki mesajı kopyalayıp gönderin.']
+  }[uiLang] || [];
+  const text = words[4] + '\n\n' + url;
+  openOverlay('share', words[0], '<div class="about app-share">' +
+    '<img src="share-qr.png" width="264" height="264" alt="' + words[5] + '">' +
+    '<p>' + words[5] + '</p><textarea id="appShareText" readonly aria-label="' + words[2] + '"></textarea>' +
+    '<button class="it" id="appShareGo">' + words[1] + '</button>' +
+    '<button class="it" id="appShareCopy">' + words[2] + '</button>' +
+    '<p id="appShareStatus" role="status"></p></div>', hint('✕ للإغلاق'));
+  const field = $('#appShareText');
+  field.value = text;
+  function selectMessage(){
+    field.focus();
+    field.select();
+    field.setSelectionRange(0, field.value.length);
+    $('#appShareStatus').textContent = words[6];
+  }
+  $('#appShareCopy').onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+      $('#appShareStatus').textContent = words[3];
+    } catch { selectMessage(); }
+  };
+  $('#appShareGo').onclick = async () => {
+    if (!navigator.share){ $('#appShareCopy').click(); return; }
+    try { await navigator.share({title:words[0], text}); }
+    catch (error){ if (error.name !== 'AbortError') selectMessage(); }
+  };
+  collectItems('.app-share .it');
+}
 function showAbout(fromSettings = false){
   const build = document.querySelector('meta[name="qtv-build"]');
   let mode = 'about';
@@ -2805,8 +2760,10 @@ function showAbout(fromSettings = false){
       '<a class="ltr" href="../privacy.html" target="_blank" rel="noopener">' + t('سياسة الخصوصية') + '</a>.</p>' +
     '<p><b>' + t('الترجمة:') + '</b> ' + t('حزم من QuranEnc.com تُعاد كما هي، مع اسم الناشر وإصدارها؛ التفاصيل في ') +
       '<a class="ltr" href="translations/NOTICE.txt" target="_blank" rel="noopener">translations/NOTICE.txt</a>.</p>' +
-    '<p><b>' + t('معاني الكلمات:') + '</b> ' + t('من بيانات الكلمة بكلمة في Quran.com (Quran Foundation) — ') +
-      '<a class="ltr" href="https://quran.com" target="_blank" rel="noopener">quran.com</a>.</p>' +
+    '<p><b>' + t('معاني الكلمات:') + '</b> ' + t('من كتاب «السراج في بيان غريب القرآن» للدكتور محمد بن عبد العزيز الخضيري عبر الموسوعة القرآنية') +
+      ' <a class="ltr" href="https://quranpedia.net" target="_blank" rel="noopener">quranpedia.net</a>' +
+      t('، ويُكمّل ما لم يشرحه كتاب «معاني كلمات القرآن الكريم كلمة كلمة» — دار النفائس (CC BY-NC-ND) عبر Itqan.') +
+      ' <a class="ltr" href="translations/NOTICE.txt" target="_blank" rel="noopener">translations/NOTICE.txt</a></p>' +
     (build ? '<p>' + t('إصدار الصفحة: ') + '<span class="ltr">' + build.content + '</span></p>' : '') +
     (window.__qtvFlash ? '<p>' + t('آخر بحث: ') + '<span class="ltr">' + window.__qtvFlash.ref + ' · ' +
       window.__qtvFlash.picked + '/' + window.__qtvFlash.words + t(' كلمة · ') +
@@ -3436,7 +3393,6 @@ function changeFont(d){
   hb();
 }
 document.addEventListener('keydown', e => {
-  if (document.querySelector('#sourceDialog[open]') || e.target.closest?.('.source-info')) return;
   if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'f'){
     e.preventDefault();
     if (ov.open && ov.mode === 'search') $('#srch').focus();
@@ -3608,7 +3564,6 @@ window.addEventListener('mousedown', () => wakeUI('mouse'), {passive:true});
 window.addEventListener('wheel', () => wakeUI('mouse'), {passive:true});
 window.addEventListener('touchstart', () => wakeUI('touch'), {passive:true});
 window.addEventListener('keydown', e => {
-  if (document.querySelector('#sourceDialog[open]') || e.target.closest?.('.source-info')) return;
   lastKeyTs = Date.now();
   const k = keyOf(e);
   if (k === 'left' || k === 'right'){ lastPageKeyTs = lastKeyTs; return; }  // page turns stay clean
@@ -3888,6 +3843,12 @@ function appendTafsirText(paragraph, text){
   paragraph.append(text.slice(end));
 }
 
+// Arabic tafsir editions obtained through Fanar's ITQAN quran-pm packages
+const ITQAN_TAFSIR = {
+  saadi:{name:'تفسير السعدي — ط ابن الجوزي',publisher:'مركز تفسير',version:'1.0.0',license:'CC-BY-ND 4.0',id:6,slug:'tafsir-alsaadi'},
+  wajeez:{name:'الجامع الوجيز في تفسير آي الكتاب العزيز',publisher:'موقع مقرأ',version:'1.0.0',license:'CC-BY-NC-ND 4.0',id:186,slug:'al-jami-al-wajeez-tafsir'},
+  mokhtasar7:{name:'المختصر — الطبعة السابعة',publisher:'دار المختصر',version:'7.1.0',license:'CC-BY-NC-ND 4.0',id:183,slug:'al-mokhtasar'}
+};
 async function showTafsir(ref){
   const [s, a] = ref.split(':').map(Number);
   const flat = AYAH_REF.findIndex(r => r[0] === s && r[1] === a);
@@ -3903,7 +3864,8 @@ async function showTafsir(ref){
     '<option value="kathir">ابن كثير</option><option value="baghawi">البغوي</option>' +
     '<option value="tabari">الطبري</option><option value="muyassar">الميسّر</option>' +
     '<option value="mokhtasar">المختصر</option>' +
-    Object.entries(ITQAN_TAFSIR).map(([key,row]) => '<option value="' + key + '">' + row.name + '</option>').join('') + '</select></p>';
+    Object.entries(ITQAN_TAFSIR).map(([key,row]) => '<option value="' + key + '">' + row.name + '</option>').join('') +
+    '</select></p>';
   openOverlay('tafsir', t('تفسير') + ' · ' + surahLabel(s) + ' ' + uiNum(a),
     '<div class="about" lang="ar">' + options + '<p data-ayah></p><p data-tafsir-status role="status"></p>' +
     '<div data-tafsir-text></div><p data-tafsir-source></p></div>', foot);
@@ -3933,7 +3895,6 @@ async function showTafsir(ref){
       const meta = ITQAN_TAFSIR[edition];
       source.textContent = meta.publisher + ' · Fanar / ITQAN · ' + meta.version;
     }
-    source.insertAdjacentHTML('beforeend', sourceInfoButton('tafsir', edition));
     status.textContent = t('جارٍ تحميل التفسير…');
     try {
       const folder = edition === 'kathir' ? '' : edition + '/';
@@ -4072,7 +4033,7 @@ function trLine(s, a){
   if (!row) return '';
   const meta = trRow();
   return '<span class="tr" data-tr="' + s + ':' + a + '" dir="' + (meta ? meta.dir : 'ltr') +
-    '" lang="' + (meta ? meta.iso : 'en') + '">' + trMarkup(row) + sourceInfoButton('translation', state.trLang) + '</span>';
+    '" lang="' + (meta ? meta.iso : 'en') + '">' + trMarkup(row) + '</span>';
 }
 function studyNotice(pages){
   if (!TR.index) return state.trShow ? '<p class="study-note">' + t('جارٍ تحميل قائمة الترجمات…') + '</p>' : '';
@@ -4128,7 +4089,7 @@ function ensureStudy(pages){
 function ensureWordPack(iso, s, key){
   if (TR.wAsked.has(key)) return;
   TR.wAsked.add(key);
-  fetch('words/' + iso + '/' + s + '.json' + (iso === 'ar' ? '?v=2' : ''))
+  fetch('words/' + iso + '/' + s + '.json' + (iso === 'ar' ? '?v=3' : ''))
     .then(res => res.ok ? res.json() : Promise.reject(new Error('HTTP ' + res.status)))
     .then(pack => {
       (TR.gloss[iso] || (TR.gloss[iso] = {}))[s] = pack;
@@ -4201,6 +4162,65 @@ else window.addEventListener('resize', positionStudyControls);
 function studyLabel(){
   return t('الترجمة · ') + langLabel(trRow());
 }
+
+/* the source sheet: which pack gave the meaning, who published it and where.
+   It closes with the same gold ✕ as the card, so both sheets read as one UI */
+function sourceInfoButton(kind, key){
+  return '<button type="button" class="source-info" data-source-kind="' + kind +
+    '" data-source-key="' + escHTML(key || '') + '" aria-label="' +
+    escHTML(t('معلومات المصدر')) + '">ⓘ</button>';
+}
+function showSourceInfo(kind, key){
+  const row = (kind === 'translation' ? TR.langs : TR.words).find(item => item.key === key);
+  let message, links = [];
+  if (!row){
+    message = t('تعذّر تحميل معلومات المصدر. تحقق من الاتصال وأعد المحاولة.');
+  } else {
+    message = [langLabel(row), row.publisher,
+      row.version ? t('الإصدار ') + row.version : '', row.license || '',
+      kind === 'translation'
+        ? t('ترجمة معاني الآيات. تتبع الحزمة الناشر والإصدار المذكورين.')
+        : t('معاني الكلمات حسب اللغة المختارة. قد يرد الشرح ضمن عبارة، ويعرضه القارئ بجوار الكلمة.')
+    ].filter(Boolean).join('\n');
+    const url = row.source || (row.publisher === 'Quran.com' ? 'https://quran.com/' : '');
+    if (url) links = [[row.publisher, url]];
+  }
+  let dialog = document.querySelector('#sourceDialog');
+  if (!dialog){
+    dialog = document.createElement('dialog');
+    dialog.id = 'sourceDialog';
+    dialog.innerHTML = '<div data-source-body></div>' +
+      '<form method="dialog" class="source-foot"><button type="submit" class="source-close">✕</button></form>';
+    document.body.append(dialog);
+  }
+  const close = dialog.querySelector('.source-close');
+  close.title = t('إغلاق');
+  close.setAttribute('aria-label', t('إغلاق'));
+  dialog.querySelector('[data-source-body]').textContent = message;
+  dialog.querySelectorAll('[data-source-links]').forEach(node => node.remove());
+  if (links.length){
+    const list = document.createElement('p');
+    list.dataset.sourceLinks = '';
+    for (const [label, url] of links){
+      const link = document.createElement('a');
+      link.textContent = label;
+      link.href = url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      list.append(link);
+    }
+    dialog.querySelector('[data-source-body]').after(list);
+  }
+  dialog.dir = uiLang === 'ar' ? 'rtl' : 'ltr';
+  dialog.showModal();
+}
+document.addEventListener('click', event => {
+  const button = event.target.closest('[data-source-kind]');
+  if (!button) return;
+  event.preventDefault();
+  event.stopPropagation();
+  showSourceInfo(button.dataset.sourceKind, button.dataset.sourceKey);
+}, true);
 
 /* the meaning card: the tapped word, how it reads, and what it means */const wordCard = document.createElement('div');
 wordCard.id = 'wordCard';
@@ -4294,10 +4314,29 @@ function showWordCard(ref, index, anchor){
   }
   const rf = document.createElement('span');
   rf.className = 'rf';
-  rf.textContent = surahLabel(s) + ' · ' + ayahLabel(a);
+  // the Arabic pack mixes two books: name the one this gloss came from, and
+  // let the info glyph open that book's page
+  const source = iso === 'ar' && pair ? (pair[2] || wordRow()?.fallback?.short || '') : '';
+  const meta = wordRow() || {};
+  rf.textContent = surahLabel(s) + ' · ' + ayahLabel(a) + (source ? ' · ' : '');
+  if (source) {
+    const href = (pair[2] && meta.primary ? meta.primary.source : meta.fallback?.source) || '';
+    if (!href) rf.append(source);
+    else {
+      const link = document.createElement('a');
+      link.className = 'src';
+      link.href = href;
+      link.target = '_blank';
+      link.rel = 'noopener';
+      link.setAttribute('aria-label', t('المصدر') + ': ' + source);
+      link.textContent = 'ⓘ ' + source;
+      rf.append(link);
+    }
+  }
   const info = document.createElement('span');
   info.innerHTML = sourceInfoButton('word', iso);
-  wordCard.replaceChildren(head, answer, rf, info);
+  rf.append(info);
+  wordCard.replaceChildren(head, answer, rf);
   if (wordTap) wordTap.classList.remove('on');
   wordTap = anchor;
   wordTap.classList.add('on');
@@ -4396,7 +4435,7 @@ function showAyahWordList(ref, asked, noAyah){
     '<p class="trnote">' + (noAyah
       ? t('لا تتوفر معاني كلمات هذه الآية بعد — وهذه كلماتها.')
       : t('لا يوجد معنى محفوظ لهذه الكلمة بعد — وهذه معاني كلمات الآية.')) + '</p>' +
-    sourceInfoButton('word', wordIso()) + '<div class="wlist">' + rows + '</div>', hint('✕ للإغلاق'));
+    '<div class="wlist">' + rows + '</div>', hint('✕ للإغلاق'));
 }
 
 /* the picker: one row per language, its publisher and size, and its pack state */
@@ -4418,7 +4457,7 @@ function showTrPicker(){
       ' tabindex="0" aria-pressed="' + on + '">' +
       '<span class="t1">' + escHTML(langLabel(lang)) +
         (lang.native && lang.native !== langLabel(lang) ? ' <small dir="ltr" data-notr>' + escHTML(lang.native) + '</small>' : '') + '</span>' +
-      sourceInfoButton('translation', lang.key) + '<span class="t2"><bdi dir="auto">' + escHTML(lang.publisher) + '</bdi> · ' +
+      '<span class="t2"><bdi dir="auto">' + escHTML(lang.publisher) + '</bdi> · ' +
       '<bdi dir="ltr">' + fmtSize(lang.bytes) + '</bdi>' +
       ' · ' + t('الإصدار ') + '<bdi dir="ltr">' + escHTML(lang.version) + '</bdi></span>' +
       '<span class="st" data-st="' + lang.key + '">' + t(saved ? 'منزّلة على الجهاز' : 'تُحفَظ عند قراءتها') + '</span>' +
@@ -4431,9 +4470,9 @@ function showTrPicker(){
   const body = $('#ovBody');
   body.querySelectorAll('.trp').forEach(el => {
     const pick = () => pickTr(el.dataset.lang);
-    el.addEventListener('click', e => { if (!e.target.closest('.dl,.source-info')) pick(); });
+    el.addEventListener('click', e => { if (!e.target.closest('.dl')) pick(); });
     el.addEventListener('keydown', e => {
-      if (e.target.closest('.dl,.source-info')) return;        // the pack button has its own keys
+      if (e.target.closest('.dl')) return;        // the pack button has its own keys
       if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); pick(); }
     });
   });
@@ -4477,7 +4516,7 @@ function showWordLangPicker(){
     '<div class="trp' + (chosen ? ' cur' : '') + '" data-wordlang="' + key + '" role="button"' +
     ' tabindex="0" aria-pressed="' + chosen + '">' +
     '<span class="t1">' + escHTML(label) + '</span>' +
-    '<span class="t2">' + note + '</span>' + sourceInfoButton('word', key === 'auto' ? wordIso() : key) + '<span class="st"></span></div>';
+    '<span class="t2">' + note + '</span><span class="st"></span></div>';
   const auto = row('auto', t('لغة الترجمة'),
     escHTML(t('تتبع اللغة المختارة للترجمة') + ' — ' + (langLabel(trRow()) || t('الإنجليزية'))),
     state.wordLang === 'auto');
@@ -4501,7 +4540,6 @@ function showWordLangPicker(){
     };
     el.addEventListener('click', pick);
     el.addEventListener('keydown', e => {
-      if (e.target.closest('.source-info')) return;
       if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); pick(); }
     });
   });
@@ -4602,8 +4640,8 @@ ayahActions.setAttribute('aria-label', t('خيارات الآية'));
 function buildAyahActions(){
   ayahActions.innerHTML = [
     ['copy', 'copy', 'نسخ'], ['tafsir', 'index', 'تفسير'], ['listen', 'listen', 'استماع'],
-    ['mutashabih', 'mut', 'متشابهات'], ['words', 'word', 'معاني'], ['save', 'highlight', 'تظليل'],
-    ['close', 'close', 'إغلاق']
+    ['mutashabih', 'mut', 'متشابهات'], ['hadith', 'hadith', 'حديث'], ['words', 'word', 'معاني'],
+    ['save', 'highlight', 'تظليل'], ['close', 'close', 'إغلاق']
   ].map(([act, icon, label]) => '<button type="button" class="' + (act === 'close' ? 'dismiss' : '') +
     '" data-ayah-action="' + act + '" aria-label="' + t(label) + '">' + mi(icon) +
     (act === 'close' ? '' : t(label)) + '</button>').join('');
@@ -4634,6 +4672,8 @@ function openAyahActions(word, x, y, keyboard = false, selectedWord = word){
   ayahActions.querySelector('[data-ayah-action="save"]').setAttribute('aria-pressed', String(savedAyahs.has(word.dataset.r)));
   // «متشابهات» is offered only where the dataset has a twin for this ayah
   ayahActions.querySelector('[data-ayah-action="mutashabih"]').hidden = mutPairForRef(word.dataset.r) < 0;
+  // «حديث» is offered only where the bundled set links a narration to this ayah
+  ayahActions.querySelector('[data-ayah-action="hadith"]').hidden = !hasHadith(word.dataset.r);
   ayahActions.hidden = false;
   const boxes = Array.from(word.getClientRects());
   const box = boxes.find(b => x >= b.left && x <= b.right && y >= b.top && y <= b.bottom) || boxes[0];
@@ -4726,6 +4766,7 @@ ayahActions.addEventListener('click', async e => {
   if (action.dataset.ayahAction === 'listen') return openRecitation(ref);
   if (action.dataset.ayahAction === 'tafsir') return showTafsir(ref);
   if (action.dataset.ayahAction === 'mutashabih') return openMutashabihatForRef(ref);
+  if (action.dataset.ayahAction === 'hadith') return showHadith(ref);
   if (action.dataset.ayahAction === 'words') return showAyahWords(ref, selectedWordIndex);
   if (action.dataset.ayahAction === 'save'){
     action.setAttribute('aria-pressed', String(toggleAyahHighlight(ref)));
@@ -4770,7 +4811,6 @@ ayahActions.addEventListener('click', async e => {
   }
 });
 window.addEventListener('keydown', e => {
-  if (document.querySelector('#sourceDialog[open]') || e.target.closest?.('.source-info')) return;
   if (selectedRefs.size && !ov.open && e.key === 'Escape'){
     e.preventDefault(); e.stopPropagation(); $('#cancelSelection').click(); return;
   }
@@ -5105,7 +5145,7 @@ function renderMut(){
         (mut.pair === MUT_PAIRS.length - 1 ? ' disabled' : '') + '>' + t('التالية') + '</button>' +
     '</div>';
   openOverlay('mutashabih', t('الآيات المتشابهة') + ' · ' + t('الجزء ') + uiNum(pair.juz),
-    sourceInfoButton('similarities') + html, hint('اضغط الفراغ لكشف الكلمة', '✕ للإغلاق'));
+    html, hint('اضغط الفراغ لكشف الكلمة', '✕ للإغلاق'));
   const reveal = () => { if (hasPivot && !mut.revealed){ mut.revealed = true; renderMut(); } };
   $('#mutPrev').onclick = () => {
     if (mut.pair > 0){ mut.pair--; mut.refIsA = true; mut.revealed = false; renderMut(); }
@@ -5155,7 +5195,7 @@ function showMutashabihat(){
     firstPair += targets.length;
   });
   html += '</div>';
-  openOverlay('mutashabih-list', t('الآيات المتشابهة'), sourceInfoButton('similarities') + html, hint('اضغط على الآية لعرض المتشابهات', '✕ للإغلاق'));
+  openOverlay('mutashabih-list', t('الآيات المتشابهة'), html, hint('اضغط على الآية لعرض المتشابهات', '✕ للإغلاق'));
   $('#ovBody').querySelectorAll('[data-pair]').forEach(el =>
     el.onclick = () => openMutPair(+el.dataset.pair, true));
 }
@@ -5272,7 +5312,157 @@ wakeUI();
   else keepScreenAwake();
 })();
 
+let hadithRefs = [];
+let hadithRefSet = new Set();
+let hadithIndexPromise = null;
+const hadithSurahCache = new Map();
+function loadHadithIndex(){
+  if (hadithIndexPromise) return hadithIndexPromise;
+  hadithIndexPromise = fetch('hadith/index.json')
+    .then(r => r.ok ? r.json() : null)
+    .then(data => {
+      if (data && Array.isArray(data.refs)){
+        hadithRefs = data.refs;
+        hadithRefSet = new Set(data.refs);
+        if (selectedAyah && !ayahActions.hidden){
+          const btn = ayahActions.querySelector('[data-ayah-action="hadith"]');
+          if (btn) btn.hidden = !hasHadith(selectedAyah.dataset.r);
+        }
+      }
+      return hadithRefs;
+    })
+    .catch(() => hadithRefs);
+  return hadithIndexPromise;
+}
+function hasHadith(ref){
+  return hadithRefSet.has(ref);
+}
+async function fetchHadithSurah(surah){
+  if (hadithSurahCache.has(surah)) return hadithSurahCache.get(surah);
+  const res = await fetch('hadith/' + surah + '.json');
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  const data = await res.json();
+  hadithSurahCache.set(surah, data);
+  return data;
+}
+// The edition index is not the hadith reference: Muslim carries the printed
+// number in `an` (680.01 = 680a); Bukhari's two numbers already agree.
+function hadithRef(entry){
+  const raw = String(entry.an || entry.n || '');
+  const m = raw.match(/^(\d+)(?:\.(\d+))?$/);
+  if (!m) return raw;
+  return uiNum(Number(m[1])) + (m[2] ? String.fromCharCode(96 + Number(m[2])) : '');
+}
+function hadithRefCode(entry){
+  const raw = String(entry.an || entry.n || '');
+  const m = raw.match(/^(\d+)(?:\.(\d+))?$/);
+  return m ? m[1] + (m[2] ? String.fromCharCode(96 + Number(m[2])) : '') : raw;
+}
+function hadithSourceUrl(entry){
+  if (entry.c === 'asbab') return 'https://quranpedia.net/book/25685';
+  return 'https://sunnah.com/' + entry.c + ':' + hadithRefCode(entry);
+}
+function hadithLabel(entry){
+  if (entry.c === 'bukhari') return t('صحيح البخاري') + (entry.n ? ' · ' + hadithRef(entry) : '');
+  if (entry.c === 'muslim') return t('صحيح مسلم') + (entry.n ? ' · ' + hadithRef(entry) : '');
+  const range = entry.r ? ' (' + uiNum(entry.r[0]) + '–' + uiNum(entry.r[1]) + ')' : '';
+  return t('صحيح أسباب النزول') + range;
+}
+/* every ayah with a linked narration, in mushaf order and grouped by surah */
+async function showHadithList(){
+  const refs = await loadHadithIndex();
+  let html = '<div class="res mut-list">', lastSurah = 0;
+  if (!refs.length){
+    html += '<p class="trnote">' + escHTML(t('تعذّر تحميل الأحاديث — تحقّق من الاتصال.')) + '</p>';
+  }
+  for (const ref of refs){
+    const [s, a] = ref.split(':').map(Number);
+    const flat = AYAH_REF.findIndex(r => r[0] === s && r[1] === a);
+    if (flat < 0) continue;
+    if (s !== lastSurah){
+      lastSurah = s;
+      html += '<div class="mut-sec">' + escHTML(surahLabel(s)) + '</div>';
+    }
+    const snippet = TEXT[flat].split(' ').slice(0, 5).join(' ') + ' …';
+    html += '<button type="button" class="it mut-row" data-hadith-ref="' + ref + '">' +
+      '<span class="lbl"><b>' + escHTML(surahLabel(s)) + ' ' + uiNum(a) + '</b>' +
+      '<span class="mut-snip" lang="ar" data-notr>' + snippet + '</span></span></button>';
+  }
+  html += '</div>';
+  openOverlay('hadith-list', t('آيات لها أحاديث'), html,
+    hint('اضغط على الآية لعرض أحاديثها', '✕ للإغلاق'));
+  $('#ovBody').querySelectorAll('[data-hadith-ref]').forEach(el =>
+    el.onclick = () => showHadith(el.dataset.hadithRef));
+}
+async function showHadith(ref){
+  const [s, a] = ref.split(':').map(Number);
+  const flat = AYAH_REF.findIndex(r => r[0] === s && r[1] === a);
+  if (flat < 0) return;
+  const page = ayahPage(flat);
+  if (!shownPages().includes(page)) goPage(page);
+  await loadHadithIndex();
+  const pos = hadithRefs.indexOf(ref);
+  const prevRef = pos > 0 ? hadithRefs[pos - 1] : null;
+  const nextRef = pos >= 0 && pos < hadithRefs.length - 1 ? hadithRefs[pos + 1] : null;
+  openOverlay('hadith', t('حديث') + ' · ' + surahLabel(s) + ' ' + uiNum(a),
+    '<div class="about" lang="ar">' +
+      '<div class="hadith-nav">' +
+        '<button type="button" data-hadith-prev' + (prevRef ? '' : ' disabled') + '>→ ' + escHTML(t('الآية السابقة')) + '</button>' +
+        '<button type="button" data-hadith-next' + (nextRef ? '' : ' disabled') + '>' + escHTML(t('الآية التالية')) + ' ←</button>' +
+      '</div>' +
+      '<p class="tafsir-ayah" data-hadith-ayah></p>' +
+      '<p data-hadith-status role="status">' + escHTML(t('جارٍ التحميل…')) + '</p>' +
+      '<div data-hadith-list></div>' +
+      '<p class="hadith-note">' + escHTML(t('مختارات غير شاملة: أحاديث من صحيحي البخاري ومسلم تقتبس الآية نصًّا، ومرويات من صحيح أسباب النزول (إبراهيم محمد العلي).')) + '</p>' +
+    '</div>', hint('✕ للإغلاق'));
+  $('[data-hadith-ayah]').textContent = TEXT[flat];
+  const prevBtn = $('[data-hadith-prev]'), nextBtn = $('[data-hadith-next]');
+  if (prevRef) prevBtn.onclick = () => showHadith(prevRef);
+  if (nextRef) nextBtn.onclick = () => showHadith(nextRef);
+  $('#ovClose').focus();
+  $('#ovBody').scrollTop = 0;
+  const status = $('[data-hadith-status]'), list = $('[data-hadith-list]');
+  try {
+    const surahData = await fetchHadithSurah(s);
+    if (ov.mode !== 'hadith') return;
+    const entries = surahData[String(a)] || [];
+    status.textContent = entries.length ? '' : t('لا توجد روايات مرتبطة بهذه الآية ضمن المجموعة المضمّنة.');
+    list.textContent = '';
+    for (const entry of entries){
+      const card = document.createElement('article');
+      card.className = 'hadith-card';
+      const head = document.createElement('div');
+      head.className = 'hadith-head';
+      const tag = document.createElement('span');
+      tag.className = 'hadith-tag ' + entry.c;
+      tag.textContent = hadithLabel(entry);
+      head.append(tag);
+      const body = document.createElement('p');
+      body.className = 'hadith-text';
+      appendTafsirText(body, entry.t || '');
+      const meta = document.createElement('p');
+      meta.className = 'hadith-meta';
+      const grade = document.createElement('span');
+      grade.className = 'hadith-grade';
+      grade.textContent = t('الحكم: ') +
+        t(entry.c === 'asbab' ? 'وفق دراسة صحيح أسباب النزول' : 'صحيح');
+      const source = document.createElement('a');
+      source.className = 'hadith-verify';
+      source.href = hadithSourceUrl(entry);
+      source.target = '_blank';
+      source.rel = 'noopener';
+      source.textContent = t(entry.c === 'asbab' ? 'الكتاب على Quranpedia' : 'التحقق على Sunnah.com');
+      meta.append(grade, source);
+      card.append(head, body, meta);
+      list.append(card);
+    }
+  } catch (err){
+    if (ov.mode !== 'hadith') return;
+    status.textContent = t('تعذّر تحميل الروايات المرتبطة بهذه الآية.');
+  }
+}
 loadTrIndex();
+loadHadithIndex();
 // webfonts change text metrics: refit once they are ready
 if (document.fonts && document.fonts.ready){
   document.fonts.ready.then(() => { state.f2 = 0; render(); hb(); });
@@ -5329,7 +5519,7 @@ setInterval(() => {
   var KEY = 'qtv.installDismissed', WAIT = 30 * 864e5;
   var standalone = ['standalone', 'fullscreen', 'minimal-ui', 'window-controls-overlay']
     .some(function(m){ return matchMedia('(display-mode:' + m + ')').matches; }) ||
-    navigator.standalone === true;
+    navigator.standalone === true || document.referrer.indexOf('android-app://') === 0;
   var ios = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
             (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var go = document.getElementById('nudgeGo');
@@ -5398,23 +5588,14 @@ setInterval(() => {
         hint('✕ للإغلاق'));
     }
   });
-  window.qtvInstall = async function(){
+  window.qtvInstall = function(){
     if (installed()) return;
     var prompt = deferred;
     deferred = null;
-    hide(false);
+    hide(true, 'accepted');
     closeOverlay();
-    if (prompt){
-      try {
-        await prompt.prompt();
-        var choice = await prompt.userChoice;
-        if (choice && choice.outcome === 'accepted'){ hide(true, 'accepted'); return; }
-      } catch(e){}
-    }
-    var steps = '<div class="about"><p>' + (uiLang === 'ar'
-      ? 'افتح الرابط في Safari على الآيفون أو Chrome على أندرويد. داخل واتساب أو فيسبوك اختر «فتح في المتصفح» أو انسخ الرابط. إذا تعذر التثبيت، جرّب نافذة عادية خارج التصفح الخاص وتحقق من الاتصال والمساحة المتاحة.'
-      : 'Open this link in Safari on iPhone or Chrome on Android. In WhatsApp or Facebook choose Open in browser or copy the link. If installation fails, try a regular browsing window and check your connection and free storage.') +
-      '</p><p><a dir="ltr" href="https://mohamadsoufi.github.io/quran-tv-landing/app/">https://mohamadsoufi.github.io/quran-tv-landing/app/</a></p>' + (ios
+    if (prompt){ prompt.prompt(); return; }
+    var steps = '<div class="about">' + (ios
       ? '<div class="ios-install"><p>' + t('يمكنك تثبيت القارئ من') + ' <b>Safari</b> ' + t('أو') + ' <b>Chrome</b> ' +
         t('على الآيفون والآيباد، دون App Store.') + '</p>' +
         '<ol role="list"><li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V2m-4 4 4-4 4 4M8 9H5v13h14V9h-3"/></svg>' +
