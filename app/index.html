@@ -577,6 +577,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   #player #skipBack,#player #skipFwd,#player #playlistSave,#player #stopAudio{min-width:44px}
   #player #skipBack .ico,#player #skipFwd .ico{width:22px;height:22px}
   #player #playlistSave{background:var(--sub);min-height:50px}
+  #player #playlistSave[aria-pressed=true]{color:var(--gold)}
   #player #sleepMini{display:none}
   #player.compact #sleepMini{display:inline-flex;flex:none;gap:4px;min-width:44px;min-height:44px;
     justify-content:center;background:var(--sub);border-radius:24px;padding:0 9px;direction:ltr;
@@ -1207,7 +1208,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v169">
+<meta name="qtv-build" content="qtv-v170">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1727,6 +1728,7 @@ const UI_ROWS = [
 ['تقديم ١٠ ثوانٍ', 'Forward 10 seconds', '10 saniye ileri'],
 ['تغيير السورة', 'Change surah', 'Sureyi değiştir'],
 ['احفظ في قائمتي', 'Save to my playlist', 'Oynatma listeme kaydet'],
+['محفوظ في قائمتي', 'Saved to my playlist', 'Oynatma listemde'],
 ['قائمتي', 'My playlist', 'Oynatma listem'],
 ['حُفظ المقطع في قائمتي', 'The passage was saved to my playlist', 'Bölüm oynatma listeme kaydedildi'],
 ['حُذف المقطع من قائمتي', 'The passage was removed from my playlist', 'Bölüm oynatma listemden kaldırıldı'],
@@ -2882,6 +2884,7 @@ const MI = {
   install: '<path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 19h16"/>',
   heart: '<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>',
   heartAdd: '<path transform="translate(1.1 1.1) scale(.82)" d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/><path d="M19 15.5v6M16 18.5h6"/>',
+  heartAddCheck: '<path transform="translate(1.1 1.1) scale(.72)" d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/><path d="M19.5 15.5v6M16.5 18.5h6"/><path d="M2.5 15.5l2 2 3.5-4"/>',
   zzz: '<path d="M4 5h6l-6 6h6"/><path d="M12.5 11h4l-4 4h4"/><path d="M18.5 16.5h2.5l-2.5 2.5h2.5"/>',
   highlight: '<path d="m4 15 9-9 5 5-9 9H4zM11 8l5 5M13 20h7"/>',
   share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/>',
@@ -3302,6 +3305,8 @@ function paintPlaylistTool(){
   const label = t('قائمتي') + (count ? ' (' + uiNum(count) + ')' : '');
   button.setAttribute('aria-label', label);
   button.title = label;
+  // the player's save pill follows every playlist change, deletions included
+  dispatchEvent(new Event('qtv-playlist-changed'));
 }
 window.qtvPlaylistChanged = paintPlaylistTool;   // the player saves from its own script
 paintPlaylistTool();
@@ -5887,7 +5892,7 @@ addEventListener('popstate', () => {
 });
 
 </script>
-<script src="recitation.js?v=2c62971984243e8d"></script>
+<script src="recitation.js?v=01e484e2b44d277b"></script>
 <script>
 
 /* boot */

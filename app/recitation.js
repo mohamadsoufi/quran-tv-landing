@@ -74,12 +74,16 @@ const {openRecitation, selectPassage, restorePlace} = (() => {
     if (!surah) return;
     const on = playlist().some(it => it.s === surah && it.a === +first.value &&
       it.e === +last.value && it.r === +reciter.value);
-    const label = t('احفظ في قائمتي');
+    // saved passages say so: the pill stays lit, the words change, and the glyph
+    // carries a check so the state never relies on colour alone
+    const label = t(on ? 'محفوظ في قائمتي' : 'احفظ في قائمتي');
     for (const b of [save, saveFull]){ b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', label); }
     save.title = label;
-    saveFull.querySelector('span').textContent = label;
+    save.innerHTML = mi(on ? 'heartAddCheck' : 'heartAdd');
+    saveFull.innerHTML = mi(on ? 'heartAddCheck' : 'heartAdd') + '<span>' + label + '</span>';
   }
 
+  addEventListener('qtv-playlist-changed', paintSaveState);   // deleting a row unlights the pill
   const title = $('#playerTitle');
   title.insertAdjacentHTML('beforeend', mi('expand'));
   title.onclick = () => showIndex(surah, s => {
