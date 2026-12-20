@@ -521,8 +521,8 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   #player{--sheet:#161d24;--sub:#232c36;--gold:#edcb83;--soft:#392f22;--muted:#93a0ac;--line:#2c3742;
     background:var(--sheet);color:#f4eddd;font:15px/1.45 system-ui;direction:rtl;text-align:start;
     padding:16px 18px max(12px,env(safe-area-inset-bottom));z-index:17;flex:none;color-scheme:dark}
-  #player:not(.compact){position:fixed;bottom:0;inset-inline:0;width:min(100%,480px);margin:auto;
-    border-radius:24px 24px 0 0;box-shadow:0 -6px 36px #0002;max-height:94%;overflow:auto;overscroll-behavior:contain}
+  #player:not(.compact){position:fixed;bottom:0;inset-inline:0;width:min(100%,640px);margin:auto;
+    border-radius:24px 24px 0 0;box-shadow:0 -6px 36px #0002;max-height:96%;overflow:auto;overscroll-behavior:contain}
   #player button,#player select{font:inherit;color:inherit;background:transparent;
     border:0;border-radius:12px;min-height:44px;padding:0 8px;cursor:pointer}
   #player button{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
@@ -533,14 +533,21 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   #player :focus-visible{outline:2px solid var(--gold);outline-offset:1px}
   #player .playerTop,#player .voice,#player .transport,#repeatCount,#sleepTimer,#rangeFields:not([hidden]){
     display:flex;align-items:center;justify-content:space-between;gap:10px}
-  #player #playerTitle{font-size:19px;font-weight:700;white-space:normal;text-align:start}
+  #player .playerTop{gap:8px;flex-wrap:wrap}
+  #player .voice,#repeatCount,#sleepTimer{min-height:56px;padding-block:6px}
+  #player #playerTitle{font-size:19px;font-weight:700;white-space:normal;text-align:start;
+    flex:1 1 auto;min-width:0}
+  #player #playlistOpen,#player #playlistSaveFull{min-height:44px;padding:0 12px;font-size:14px;
+    background:var(--sub);border-radius:12px;color:var(--gold);gap:6px}
+  #player #playlistOpen .ico,#player #playlistSaveFull .ico{width:17px;height:17px}
+  #player #playlistSaveFull[aria-pressed=true]{background:var(--soft);
+    box-shadow:inset 0 0 0 1.5px var(--gold)}
   #playerTitle .ico{flex:none;color:var(--gold)}
-  #player .playerLibrary{display:flex;justify-content:center;flex-wrap:wrap;margin-top:8px}
-  #player .playerLibrary button{margin:4px;background:var(--sub)}
-  #player #playlistSaveFull{color:var(--gold)}
-  #player:not(.compact) #playlistSave,#player.compact .playerLibrary{display:none}
+  #player:not(.compact) #playlistSave{display:none}
   #player #playerClose{width:44px;border-radius:50%;background:var(--sub);color:var(--muted)}
-  #player .playerOptions{display:grid;gap:14px;margin:12px 0 18px}
+  #player #scope button{min-height:48px}
+  #player #playerCollapse{width:44px;border-radius:50%;background:var(--sub);color:var(--muted)}
+  #player .playerOptions{display:grid;gap:16px;margin:16px 0 20px}
   #player label{display:flex;align-items:center;flex:1;gap:6px;min-width:0;padding-inline:10px 6px;
     border-radius:12px;background:var(--sub)}
   #headphones{display:flex;color:var(--gold)}
@@ -553,7 +560,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   #repeatCount button{width:46px;background:var(--sub);font-size:19px}
   #sleepTimer button{background:var(--sub);font-size:14px;padding:0 10px}
   #repeatCount [aria-pressed=true],#sleepTimer [aria-pressed=true]{color:var(--gold);background:var(--soft);box-shadow:inset 0 0 0 1.5px var(--gold)}
-  #player:not(.compact) .transport{justify-content:center;gap:14px}
+  #player:not(.compact) .transport{justify-content:center;gap:16px}
   #player #playRange{background:var(--gold);color:#141a20;flex:none;width:56px;height:56px;
     min-height:56px;border-radius:50%;border:0;padding:0}
   #player #playRange .ico{width:26px;height:26px}
@@ -570,6 +577,13 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   #player #skipBack,#player #skipFwd,#player #playlistSave,#player #stopAudio{min-width:44px}
   #player #skipBack .ico,#player #skipFwd .ico{width:22px;height:22px}
   #player #playlistSave{background:var(--sub);min-height:50px}
+  #player #sleepMini{display:none}
+  #player.compact #sleepMini{display:inline-flex;flex:none;gap:4px;min-width:44px;min-height:44px;
+    justify-content:center;background:var(--sub);border-radius:24px;padding:0 9px;direction:ltr;
+    font-size:13px;font-variant-numeric:tabular-nums}
+  #player #sleepMini .zzz{display:inline-flex}
+  #player #sleepMini .num:empty{display:none}
+  #player.compact #sleepMini.asleep{color:var(--gold)}
   #progressRow{display:flex;align-items:center;gap:10px;max-width:620px;margin:8px auto 0}
   #progressRow[hidden]{display:none}
   #elapsed,#duration{flex:none;direction:ltr;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
@@ -583,6 +597,8 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   #player.compact #skipBack,#player.compact #skipFwd{min-height:46px}
   #player.compact #speedRate,#player.compact #playlistSave{min-height:46px}
   #player #track{flex:1;min-width:0;text-align:start;justify-content:start;padding:0}
+  #player .dockHead{display:flex;align-items:center;gap:6px;flex:1 1 auto;min-width:0}
+  #player .dockHead #track{flex:1 1 auto}
   #track small,#trackName{display:block;overflow:hidden;text-overflow:ellipsis}
   #track small{color:var(--muted);font-size:12px}
   #track>span{min-width:0}
@@ -591,8 +607,12 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   #player.compact #playRange,#player.compact #stopAudio{flex:none;min-height:46px}
   #player.compact #playRange{border-radius:50%;width:46px;height:46px}
   @media (max-width:540px){
+    #player .playerTop{flex-wrap:wrap;row-gap:6px}
+    #player #playerTitle{flex:1 1 100%;order:-1}
+    #player #playerCollapse{margin-inline-start:auto}
+    #player #playlistOpen,#player #playlistSaveFull{font-size:13px;padding:0 10px}
     #player.compact .transport{flex-wrap:wrap;justify-content:center;gap:8px}
-    #player.compact #track{flex:0 0 100%;min-height:44px}
+    #player.compact .dockHead{flex:1 1 100%;min-height:44px}
     #player.compact #trackName{font-size:17px;font-weight:650}
     #player.compact .transport button:not(:where(#track)){flex-shrink:0;height:46px;min-height:46px}
     #player.compact #skipBack,#player.compact #skipFwd,
@@ -608,6 +628,8 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   @media (max-width:365px){
     #player.compact .transport{column-gap:4px}
     #player.compact .transport #speedRate{min-width:44px;padding-inline:4px}
+    #player.compact #sleepMini{padding-inline:6px}
+    #player.compact .dockHead{gap:4px}
     #player:not(.compact){padding-inline:12px;font-size:14px}
     #player .voice,#repeatCount,#sleepTimer{gap:5px}
     #scope button,#player #downloadAudio{font-size:12px}
@@ -792,6 +814,17 @@ addEventListener('load', () => { document.documentElement.style.background = '';
     color:var(--accent);background:rgba(200,164,92,.12);border:1px solid rgba(200,164,92,.35)}
   #ov[data-mode="playlist"] .plSub{font-family:-apple-system,system-ui,sans-serif;font-size:14px;color:#93a6b6}
   #ov[data-mode="playlist"] .plSub:empty{display:none}
+  #ov[data-mode="playlist"] .pbody .res .play{flex:0 0 auto;align-self:center;width:48px;height:48px;
+    min-width:48px;min-height:48px;padding:0;display:inline-flex;align-items:center;justify-content:center;
+    border-radius:999px;background:rgba(200,164,92,.16);border:1.5px solid rgba(200,164,92,.45);
+    color:var(--accent);cursor:pointer;
+    transition:background .18s ease,color .18s ease,border-color .18s ease}
+  #ov[data-mode="playlist"] .pbody .res .play svg{width:22px;height:22px;margin-inline-start:2px}
+  #ov[data-mode="playlist"] .pbody .res .play:hover,
+  #ov[data-mode="playlist"] .pbody .res .play:focus-visible,
+  #ov[data-mode="playlist"] .pbody .res .play:focus{
+    background:rgba(200,164,92,.34);border-color:var(--accent);color:#fff;outline:none}
+  #ov[data-mode="playlist"] .pbody .res .plSurah{font-weight:700}
   #ov[data-mode="playlist"] .pbody .res .del{flex:0 0 auto;align-self:center;width:44px;height:44px;
     min-width:44px;min-height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;
     background:transparent;border:1px solid transparent;border-radius:12px;color:#6f8294;
@@ -855,6 +888,8 @@ addEventListener('load', () => { document.documentElement.style.background = '';
      out of reach there, and the burger already owns the reading corner */
   footer .grp.pagefoot{display:none}
   footer #bPageMark{display:none}
+  /* the playlist joins the phone foot only once something is saved to it */
+  footer #bPlaylist{display:none}
   html.phone-portrait footer .grp.zoom > #bPlus,html.phone-portrait footer .grp.zoom > #bMinus{display:none}
   /* QCF has no bold face; thicken the ink without changing the printed line widths. */
   html.phone-portrait.bold .ln{font-weight:400}
@@ -883,6 +918,8 @@ addEventListener('load', () => { document.documentElement.style.background = '';
     footer #bPageMark .ico{width:19px;height:19px}
     footer #bHistory .ico{width:19px;height:19px}
     footer #bHistory{display:inline-flex;height:38px;min-width:46px;padding:0 11px}
+    html.has-playlist footer #bPlaylist{display:inline-flex;height:38px;min-width:46px;padding:0 11px}
+    footer #bPlaylist .ico{width:19px;height:19px}
     header #headMark{display:none}
     footer .grp.zoom > :not(#bMinus):not(#bPlus){display:none}
     html:not(.single):not(.phone-portrait) footer #bMinus,html:not(.single):not(.phone-portrait) footer #bPlus{display:inline-flex}
@@ -957,6 +994,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
     #ov[data-mode="playlist"] .pbody .res{gap:8px}
     #ov[data-mode="playlist"] .pbody .res .lbl{min-height:54px;padding:9px 12px;gap:2px}
     #ov[data-mode="playlist"] .pbody .plSurah{font-size:17px}
+    #ov[data-mode="playlist"] .pbody .res .play{width:44px;height:44px;min-width:44px;min-height:44px}
     #ov[data-mode="playlist"] .pbody .plTag{font-size:11px;padding:2px 8px}
     #ov[data-mode="playlist"] .pbody .plSub{font-size:12px}
     #ov[data-mode="playlist"] .pbody .res .del{width:44px;height:44px}
@@ -983,6 +1021,14 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   @media (max-width:480px){
     .grid{grid-template-columns:repeat(2,1fr)}
   }
+  /* a saved playlist adds a fourth foot button: a 320 px phone tightens the bar */
+  @media (max-width:360px){
+    html.has-playlist footer{gap:8px;padding:0 6px}
+    html.has-playlist footer .grp{gap:4px}
+    html.has-playlist footer #bMenu,html.has-playlist footer #bPageMark,
+    html.has-playlist footer #bHistory,html.has-playlist footer #bPlaylist,
+    html.has-playlist footer #bMinus,html.has-playlist footer #bPlus{min-width:40px;padding:0 7px}
+  }
   /* English and Turkish read left to right: the chrome follows the interface
      language while the mushaf keeps its Arabic page and its own direction */
   html:not([lang="ar"]) body{font-family:-apple-system,system-ui,'Segoe UI',sans-serif}
@@ -997,6 +1043,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   /* the similar-verse comparison: two verses side by side, differing words
      shown on the reference and blanked on the verse to recall */
   #ov[data-mode="mutashabih"] .panel{width:min(1280px,96vw)}
+  .mut-btn.mut-info{min-width:44px;padding:0 14px;font-size:17px;color:#9fb0c0}
   #ov[data-mode="mutashabih-list"] .panel,
   #ov[data-mode="hadith-list"] .panel{width:min(900px,94vw)}
   #ov[data-mode="mutashabih-list"] .pbody,
@@ -1021,7 +1068,6 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   .mut-blank:hover,.mut-blank:focus-visible{background:rgba(200,164,92,.28);outline:2px solid var(--accent);outline-offset:2px}
   .mut-ctx{margin:8px 0 0;direction:rtl;text-align:start;font-family:'Mushaf',serif;
     font-size:clamp(16px,1.5vw,22px);line-height:1.95;color:#8fa1b0}
-  .mut-ctx-label{display:block;font:-apple-system,system-ui,sans-serif;font-size:12px;color:#7f93a5}
   /* linked hadith & asbab al-nuzul overlay */
   #ov[data-mode="hadith"] .panel{width:min(980px,94vw);height:86vh}
   #ov[data-mode="hadith"] .pbody{min-height:0;flex:1 1 auto}
@@ -1161,7 +1207,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v166">
+<meta name="qtv-build" content="qtv-v169">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1230,6 +1276,9 @@ if ('serviceWorker' in navigator) addEventListener('load', function(){
   </div>
   <div class="playerTop">
     <button id="playerTitle" type="button" aria-haspopup="dialog"><span></span></button>
+    <button id="playlistSaveFull" type="button"><span>احفظ في قائمتي</span></button>
+    <button id="playlistOpen" type="button" aria-haspopup="dialog"><span>قائمتي</span></button>
+    <button id="playerCollapse" type="button" aria-label="طي المشغل" title="طي المشغل"></button>
     <button id="playerClose" aria-label="إغلاق المشغل">✕</button>
   </div>
   <div class="playerOptions">
@@ -1372,14 +1421,18 @@ if ('serviceWorker' in navigator) addEventListener('load', function(){
       <button value="30" aria-pressed="false" aria-label="٣٠ دقيقة">٣٠ د</button>
       <button value="60" aria-pressed="false" aria-label="ساعة واحدة">١ س</button>
       <button value="120" aria-pressed="false" aria-label="ساعتان">٢ س</button>
+      <button value="180" aria-pressed="false" aria-label="٣ ساعات">٣ س</button>
     </div>
   </div>
   <div class="transport">
-    <button id="track" aria-label="خيارات التلاوة"><span><span id="trackName"></span><small id="trackVoice"></small></span></button>
+    <div class="dockHead">
+      <button id="track" aria-label="خيارات التلاوة"><span><span id="trackName"></span><small id="trackVoice"></small></span></button>
+      <button id="sleepMini" type="button" aria-label="مؤقت النوم"><span class="zzz"></span><span class="num"></span></button>
+    </div>
     <button id="speedRate" type="button" aria-label="سرعة التلاوة" title="سرعة التلاوة">1.0×</button>
-    <button id="skipBack" aria-label="تأخير ١٠ ثوانٍ"></button>
-    <button id="playRange"></button>
     <button id="skipFwd" aria-label="تقديم ١٠ ثوانٍ"></button>
+    <button id="playRange"></button>
+    <button id="skipBack" aria-label="تأخير ١٠ ثوانٍ"></button>
     <button id="playlistSave" aria-label="احفظ في قائمتي"></button>
     <button id="stopAudio"></button>
     <button id="miniClose" aria-label="إغلاق المشغل">✕</button>
@@ -1388,10 +1441,6 @@ if ('serviceWorker' in navigator) addEventListener('load', function(){
     <span id="elapsed">0:00</span>
     <input type="range" id="seek" min="0" max="1000" step="25" value="0" aria-label="التقدم في التلاوة">
     <span id="duration">--:--</span>
-  </div>
-  <div class="playerLibrary">
-    <button id="playlistSaveFull" type="button"><span>احفظ في قائمتي</span></button>
-    <button id="playlistOpen" type="button" aria-haspopup="dialog"><span>قائمتي</span></button>
   </div>
   <small id="trackStatus" role="status"></small>
 </section>
@@ -1405,6 +1454,9 @@ if ('serviceWorker' in navigator) addEventListener('load', function(){
     </button>
     <button id="bHistory" title="آخر الزيارات" aria-label="آخر الزيارات">
       <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v4.5l3 2"/></svg>
+    </button>
+    <button id="bPlaylist" title="قائمتي" aria-label="قائمتي">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h11M3 12h11M3 18h7"/><path d="M17 11l6 4-6 4z" fill="currentColor"/></svg>
     </button>
   </div>
   <div class="grp tv-primary">
@@ -1481,6 +1533,10 @@ const UI_ROWS = [
 ['مع ما قبلها', 'With what precedes', 'Öncesiyle'],
 ['مع ما بعدها', 'With what follows', 'Sonrasıyla'],
 ['اضغط الفراغ لكشف الكلمة', 'Tap a blank to reveal the word', 'Kelimeleri göstermek için boşluğa dokunun'],
+['عن المتشابهات', 'About similar verses', 'Benzer âyetler hakkında'],
+['تشابه الآيات يساعدك على إيجاد الآيات المشابهة في السور لإحكام الحفظ، ويختبر حفظك: اكشف الكلمات المخفية وقارنها بالمرجعية.',
+ 'Similar verses help you find lookalike ayahs across surahs for stronger memorization, and test it: reveal the hidden words and compare them with the reference.',
+ 'Benzer âyetler, sûreler arasındaki benzeyen âyetleri bulmanıza ve hafızanızı güçlendirmenize yardım eder; gizli kelimeleri açıp referansla karşılaştırarak kendinizi test edin.'],
 ['اضغط على الآية لعرض المتشابهات', 'Tap a verse to see its similar verses', 'Benzer âyetleri görmek için bir âyete dokunun'],
 ['حديث', 'Hadith', 'Hadis'],
 ['الحديث وأسباب النزول', 'Hadith and occasions of revelation', 'Hadis ve nüzul sebepleri'],
@@ -1638,6 +1694,7 @@ const UI_ROWS = [
 ['اضغط على آخر آية لتحديد المقطع', 'Tap the last ayah to set the passage', 'Bölümü belirlemek için son âyete dokunun'],
 ['إلغاء التحديد', 'Cancel the selection', 'Seçimi iptal et'],
 ['إغلاق المشغل', 'Close the player', 'Oynatıcıyı kapat'],
+['طي المشغل', 'Collapse the player', 'Oynatıcıyı daralt'],
 ['القارئ', 'Reciter', 'Okuyucu'],
 ['اختيار القارئ', 'Choose the reciter', 'Okuyucu seç'],
 ['تفضيل', 'Favourite', 'Favori'],
@@ -1658,6 +1715,7 @@ const UI_ROWS = [
 ['٣٠ دقيقة', '30 minutes', '30 dakika'],
 ['ساعة واحدة', 'One hour', 'Bir saat'],
 ['ساعتان', 'Two hours', 'İki saat'],
+['٣ ساعات', 'Three hours', 'Üç saat'],
 ['سرعة التلاوة', 'Recitation speed', 'Tilâvet hızı'],
 ['السرعة', 'Speed', 'Hız'],
 ['السرعة العادية', 'Normal speed', 'Normal hız'],
@@ -2823,6 +2881,8 @@ const MI = {
   remove: '<path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/>',
   install: '<path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 19h16"/>',
   heart: '<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>',
+  heartAdd: '<path transform="translate(1.1 1.1) scale(.82)" d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/><path d="M19 15.5v6M16 18.5h6"/>',
+  zzz: '<path d="M4 5h6l-6 6h6"/><path d="M12.5 11h4l-4 4h4"/><path d="M18.5 16.5h2.5l-2.5 2.5h2.5"/>',
   highlight: '<path d="m4 15 9-9 5 5-9 9H4zM11 8l5 5M13 20h7"/>',
   share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/>',
   tr: '<path d="M3 5h9M7.5 5c0 4-1.8 6.6-4.5 8.5M6 9.5c1 2.6 3.2 4.7 6 5.8"/><path d="M14.5 20l3.6-9 3.5 9M15.8 17h4.4"/>',
@@ -3233,6 +3293,19 @@ function removeBookmark(p){
 
 /* ---------- playlist: recitation passages saved from the player ---------- */
 function playlist(){ return store.get('playlist', []); }
+// the phone foot carries the playlist only while it holds something
+function paintPlaylistTool(){
+  const button = $('#bPlaylist');
+  if (!button) return;
+  const count = playlist().length;
+  document.documentElement.classList.toggle('has-playlist', count > 0);
+  const label = t('قائمتي') + (count ? ' (' + uiNum(count) + ')' : '');
+  button.setAttribute('aria-label', label);
+  button.title = label;
+}
+window.qtvPlaylistChanged = paintPlaylistTool;   // the player saves from its own script
+paintPlaylistTool();
+document.addEventListener('qtv-lang', paintPlaylistTool);
 function reciterName(id){
   const opt = $('#reciter').querySelector('option[value="' + id + '"]');
   return opt ? opt.textContent : '';
@@ -3240,7 +3313,10 @@ function reciterName(id){
 function playPlaylistItem(it){
   const rec = $('#reciter');
   if (rec.value !== String(it.r)){ rec.value = it.r; store.set('reciter', String(it.r)); }
-  openRecitation(it.s + ':' + it.a, it.e > it.a ? it.e : it.a);
+  // a tap on a saved passage plays it at once, in the reciter it was saved with
+  const whole = it.a === 1 && it.e === SURAH_COUNT[it.s - 1];
+  openRecitation(it.s + ':' + it.a, it.e > it.a ? it.e : it.a, true,
+    whole ? 'all' : it.e > it.a ? 'range' : 'one');
 }
 function passageLabel(it){
   if (it.a === 1 && it.e === SURAH_COUNT[it.s-1]) return t('السورة كاملة');
@@ -3256,6 +3332,8 @@ function showPlaylist(keepIndex){
     html = '<div class="res">' + list.map((it, i) => {
       const tag = passageLabel(it);
       return '<div class="it" data-i="' + i + '">' +
+        '<button class="play" type="button" aria-label="' + t('تشغيل') + ': ' +
+          surahLabel(it.s) + ' — ' + tag + '">' + mi('play') + '</button>' +
         '<button class="lbl" type="button">' +
         '<span class="plMain"><span class="plSurah">' + surahLabel(it.s) + '</span>' +
         '<span class="plTag">' + tag + '</span></span>' +
@@ -3278,6 +3356,7 @@ function showPlaylist(keepIndex){
       e.stopPropagation();
       const at = +d.dataset.del;
       const next = playlist(); next.splice(at, 1); store.set('playlist', next);
+      paintPlaylistTool();
       showPlaylist(at);
       const nextFocus = document.querySelector('#ovBody .res .it.sel .lbl') || $('#ovClose');
       nextFocus.focus({preventScroll:true});
@@ -3285,6 +3364,7 @@ function showPlaylist(keepIndex){
   });
 }
 $('#playlistOpen').insertAdjacentHTML('afterbegin', mi('playlist'));
+$('#playerCollapse').innerHTML = mi('expand');     // the chevron drops the sheet into the dock
 $('#playlistOpen').onclick = () => {
   showPlaylist();
   $('#ovClose').focus({preventScroll:true});
@@ -4279,6 +4359,10 @@ function barWalk(dir, wrap){
 $('#bMenu').onclick = () => showMenu();
 $('#bPageMark').onclick = () => toggleBookmark();
 $('#bHistory').onclick = () => showVisited();
+$('#bPlaylist').onclick = () => {
+  showPlaylist();
+  $('#ovClose').focus({preventScroll:true});
+};
 $('#bIndex').onclick = () => showIndex();
 $('#title').onclick = () => showIndex();
 $('#bSearch').onclick = () => showSearch();
@@ -4714,7 +4798,9 @@ function publisherLink(value){
 }
 function showSourceInfo(kind, key){
   let message, links = [];
-  if (kind === 'stats'){
+  if (kind === 'mutashabih'){
+    message = t('تشابه الآيات يساعدك على إيجاد الآيات المشابهة في السور لإحكام الحفظ، ويختبر حفظك: اكشف الكلمات المخفية وقارنها بالمرجعية.');
+  } else if (kind === 'stats'){
     message = t('عدّادات مجهولة لمعرفة ما ينجح وما يتعثر: فتح القارئ (تطبيق مثبّت أو نافذة متصفح، الإصدار، زمن الإقلاع)، ونتيجة تشغيل التلاوة، وتنزيل حزمة الترجمة، والتثبيت، والتحديث. لا يُرسل موضع القراءة ولا الآية ولا نص البحث ولا مدة القراءة ولا أي معرّف. يُستنتج البلد من عنوان الطلب ثم يُهمل العنوان. «عدم التعقب» يوقف كل شيء، ويمكن إيقاف العدّادات من هذا المفتاح في أي وقت.');
   } else {
   const row = (kind === 'translation' ? TR.langs : TR.words).find(item => item.key === key);
@@ -5666,8 +5752,8 @@ function mutVerseHtml(first, count, runs, blank){
 }
 function mutCtxHtml(flat, label){
   if (flat < 0 || flat >= TEXT.length) return '';
-  return '<p class="mut-ctx" lang="ar" dir="rtl" data-notr>' +
-    '<span class="mut-ctx-label">' + t(label) + '</span>' + TEXT[flat] + '</p>';
+  return '<p class="mut-ctx" lang="ar" dir="rtl" data-notr aria-label="' + t(label) + '">' +
+    TEXT[flat] + '</p>';
 }
 function mutVerseWithContext(first, count, runs, blank){
   return mutCtxHtml(first - 1, 'مع ما قبلها') +
@@ -5682,8 +5768,7 @@ function renderMut(){
   const testFirst = mut.refIsA ? pair.b : pair.a, testCount = mut.refIsA ? pair.bc : pair.ac;
   const testRuns = mut.refIsA ? pair.rt : pair.rs;
   const hasPivot = testRuns.length > 0;
-  const html =
-    '<div class="mut-grid">' +
+  const html = '<div class="mut-grid">' +
       '<section class="mut-card mut-ref" aria-label="' + t('المرجعية') + '">' +
         '<div class="mut-head"><span class="mut-tag">' + t('المرجعية') + '</span>' +
           mutAyahHeader(refFirst, refCount) + '</div>' +
@@ -5703,6 +5788,8 @@ function renderMut(){
         (hasPivot && !mut.revealed ? '' : ' disabled') + '>' + t('اكشف الكلمات') + '</button>' +
       '<button type="button" class="mut-btn" id="mutNext"' +
         (mut.pair === MUT_PAIRS.length - 1 ? ' disabled' : '') + '>' + t('التالية') + '</button>' +
+      '<button type="button" class="mut-btn mut-info" id="mutInfo" aria-label="' + t('عن المتشابهات') +
+        '" title="' + t('عن المتشابهات') + '">ⓘ</button>' +
     '</div>';
   openOverlay('mutashabih', t('الآيات المتشابهة') + ' · ' + t('الجزء ') + uiNum(pair.juz),
     html, hint('اضغط الفراغ لكشف الكلمة', '✕ للإغلاق'));
@@ -5714,6 +5801,7 @@ function renderMut(){
     if (mut.pair < MUT_PAIRS.length - 1){ mut.pair++; mut.refIsA = true; mut.revealed = false; renderMut(); }
   };
   $('#mutReveal').onclick = reveal;
+  $('#mutInfo').onclick = () => showSourceInfo('mutashabih');
   /* a tap opens the one word it sits on; the button above opens the rest */
   $('#ovBody').querySelectorAll('[data-mut-reveal]').forEach(b => b.onclick = () => {
     const word = TEXT[+b.dataset.mutFlat].split(' ')[+b.dataset.mutI];
@@ -5799,7 +5887,7 @@ addEventListener('popstate', () => {
 });
 
 </script>
-<script src="recitation.js?v=9db40000b2a447a8"></script>
+<script src="recitation.js?v=2c62971984243e8d"></script>
 <script>
 
 /* boot */
@@ -5811,6 +5899,8 @@ trNode(document.body);
 render();
 hb();
 wakeUI();
+// a refresh drops the recitation dock back on the second it stopped at
+restorePlace();
 /* Keep the reader awake with the platform API, or try silent video where unavailable. */
 (function(){
   let lock = null;

@@ -1,7 +1,7 @@
 'use strict';
 
 // MP3Quran pairs each complete recording with millisecond offsets for its ayat.
-const {openRecitation, selectPassage} = (() => {
+const {openRecitation, selectPassage, restorePlace} = (() => {
   const panel = $('#player'), reciter = $('#reciter'), status = $('#trackStatus');
   const first = $('#rangeStart'), last = $('#rangeEnd'), repeats = $('#repeatCount'), sleepTimer = $('#sleepTimer'), speeds = $('#speedRate');
   const play = $('#playRange'), stop = $('#stopAudio'), download = $('#downloadAudio');
@@ -66,8 +66,8 @@ const {openRecitation, selectPassage} = (() => {
   // save the passage the player is set to, so it can be opened and played later
   const save = $('#playlistSave');
   const saveFull = $('#playlistSaveFull');
-  save.innerHTML = mi('playlistAdd');
-  saveFull.insertAdjacentHTML('afterbegin', mi('playlistAdd'));
+  save.innerHTML = mi('heartAdd');       // a heart with a plus: add to my playlist
+  saveFull.insertAdjacentHTML('afterbegin', mi('heartAdd'));
   // a saved passage says so on both save buttons; changing surah, ayah range,
   // or reciter re-checks whether that exact passage is already in the list
   function paintSaveState(){
@@ -96,6 +96,7 @@ const {openRecitation, selectPassage} = (() => {
       it.e === +last.value && it.r === +reciter.value));
     fresh.unshift({s: surah, a: +first.value, e: +last.value, r: +reciter.value});
     store.set('playlist', fresh.slice(0, 50));
+    if (window.qtvPlaylistChanged) window.qtvPlaylistChanged();
     paintSaveState();
     ayahNotice('حُفظ المقطع في قائمتي');
   };
@@ -204,11 +205,30 @@ const {openRecitation, selectPassage} = (() => {
     for (const button of repeats.querySelectorAll('button')) button.setAttribute('aria-pressed', button === e.target);
     controls(mode);
   };
+  const sleepMini = $('#sleepMini');
+  const SLEEP_STEPS = [30, 60, 120, 180];
+  const sleepLabel = minutes => minutes >= 60 ? minutes / 60 + 'h' : minutes + 'm';
+  function paintSleepMini(){
+    sleepMini.querySelector('.num').textContent = sleepMinutes ? sleepLabel(sleepMinutes) : '';
+    sleepMini.classList.toggle('asleep', !!sleepMinutes);
+    sleepMini.setAttribute('aria-label',
+      sleepMinutes ? t('مؤقت النوم') + ': ' + sleepLabel(sleepMinutes) : t('مؤقت النوم'));
+    sleepMini.title = sleepMini.getAttribute('aria-label');
+  }
+  sleepMini.querySelector('.zzz').innerHTML = mi('zzz');
   function setSleep(minutes){
     sleepMinutes = minutes;
     for (const button of sleepTimer.querySelectorAll('button'))
       button.setAttribute('aria-pressed', String(+button.value === minutes));
+    paintSleepMini();
   }
+  sleepMini.onclick = () => {
+    const at = SLEEP_STEPS.indexOf(sleepMinutes);
+    const next = SLEEP_STEPS[at + 1] || 0;      // the last step turns the timer off
+    setSleep(next);
+    armSleep();
+    if (next) ayahNotice(t('مؤقت النوم') + ': ' + sleepLabel(next));
+  };
   function armSleep(){
     clearTimeout(sleepTimeout);
     sleepTimeout = null;
@@ -269,7 +289,7 @@ const {openRecitation, selectPassage} = (() => {
     unload();
     const id = reciter.value;
     const item = track = {
-      surah,
+      surah, reciter: +reciter.value,
       url:'https://cdn.mp3quran.net/audio/' + folders[id] + '/' + String(surah).padStart(3,'0') + '.mp3',
       timing:'https://www.mp3quran.net/api/v3/ayat_timing?surah=' + surah + '&read=' + id,
       count:SURAH_COUNT[surah-1], offline:false
@@ -353,6 +373,20 @@ const {openRecitation, selectPassage} = (() => {
     highlight(ayah);
     paintProgress();
   }
+  /* The place we last played, kept on the device: a refresh drops the dock back onto
+     it instead of losing the surah and the minute we were in. */
+  const PLACE_KEY = 'player';
+  let placeSaved = 0;
+  function savePlace(force){
+    if (!track || !times || !audio.src || !['playing', 'paused'].includes(mode)) return;
+    const now = Date.now();
+    if (!force && now - placeSaved < 1000) return;
+    placeSaved = now;
+    store.set(PLACE_KEY, {s: track.surah, r: track.reciter, scope, first: +first.value, last: +last.value,
+      position: audio.currentTime, ayah: current || +first.value});
+  }
+  addEventListener('pagehide', () => savePlace(true));
+
   async function resume(){
     const token = generation;
     controls('playing', 'جارٍ التشغيل…');
@@ -365,6 +399,7 @@ const {openRecitation, selectPassage} = (() => {
       controls('playing', track.offline ? 'من الجهاز' : 'عبر الإنترنت');
       if (window.qtvStats) window.qtvStats('audio', {r: 'ok'});
       sync();
+      savePlace();
     } catch (error){
       if (token !== generation || mode !== 'playing') return;
       if (error.name === 'NotAllowedError'){
@@ -375,7 +410,8 @@ const {openRecitation, selectPassage} = (() => {
     }
   }
   // Also observe media events when the browser throttles background timers.
-  audio.ontimeupdate = audio.onended = sync;
+  audio.ontimeupdate = () => { sync(); savePlace(); };
+  audio.onended = sync;
   audio.onerror = () => {
     if (audio.error && mode !== 'idle' && audio.hasAttribute('src')) failed(audio.error);
   };
@@ -383,8 +419,9 @@ const {openRecitation, selectPassage} = (() => {
     if (!audio.paused || audio.ended || mode !== 'playing') return;
     clearInterval(timer);
     controls('paused', 'متوقف مؤقتًا');
+    savePlace(true);
   };
-  async function start(at = +first.value){
+  async function start(at = +first.value, play = true, atSeconds = null){
     const token = ++generation, item = track;
     controls('loading', 'جارٍ التحميل…');
     try {
@@ -398,10 +435,13 @@ const {openRecitation, selectPassage} = (() => {
         audio.src = localUrl || item.url;
       }
       pass = 1;
-      audio.currentTime = scope === 'all' && at === 1 ? 0 : times[at-1].start_time / 1000;
+      const from = atSeconds != null ? atSeconds
+        : scope === 'all' && at === 1 ? 0 : times[at-1].start_time / 1000;
+      audio.currentTime = Math.max(0, from);
       layout(true);
       highlight(at);
-      resume();
+      if (play) resume();
+      else { controls('paused', 'اضغط للمتابعة'); paintProgress(); }
     } catch (error){
       if (token === generation) failed(error);
     }
@@ -414,8 +454,11 @@ const {openRecitation, selectPassage} = (() => {
   };
   stop.innerHTML = mi('stop');
   stop.setAttribute('aria-label', t('إيقاف'));
-  stop.onclick = () => reset();
+  stop.onclick = () => { store.set(PLACE_KEY, null); reset(); };
   $('#miniClose').onclick = () => dismiss();
+  // the header chevron folds the sheet into the slim dock and keeps the recitation going;
+  // the ✕ still closes it outright and remembers where playback stopped
+  $('#playerCollapse').onclick = () => layout(true);
   first.onchange = () => {
     if (+last.value < +first.value) last.value = first.value;
     reset();
@@ -508,7 +551,7 @@ const {openRecitation, selectPassage} = (() => {
     clearSelection();
     openRecitation(anchor.s + ':' + startAyah, endAyah);
   };
-  function openRecitation(ref, end){
+  function openRecitation(ref, end, autoplay, passageScope){
     if (typeof closeAyahActions === 'function') closeAyahActions();
     const resume = resumeState && resumeState.ref === ref ? resumeState : null;
     resumeState = null;
@@ -520,8 +563,11 @@ const {openRecitation, selectPassage} = (() => {
     $('#trackName').textContent = surahName(s);
     first.innerHTML = last.innerHTML = Array.from({length:SURAH_COUNT[s-1]}, (_,i) =>
       '<option value="' + (i+1) + '">' + arNum(i+1) + '</option>').join('');
-    if (!track || track.surah !== s) selectTrack();
-    chooseScope((resume && resume.scope) || (end > a ? 'range' : 'one'), (resume && resume.last) || end);
+    // the reciter is part of the recording: a passage saved with another voice reloads it
+    if (!track || track.surah !== s || track.reciter !== +reciter.value) selectTrack();
+    // a single tapped ayah opens on the whole surah; only a chosen span plays as a range
+    chooseScope((resume && resume.scope) || passageScope || (end > a ? 'range' : 'all'),
+      (resume && resume.last) || end);
     if (resume && resume.scope === 'range'){
       first.value = String(resume.first);
       last.value = String(resume.last);
@@ -536,6 +582,18 @@ const {openRecitation, selectPassage} = (() => {
     }
     paintSaveState();
     play.focus({preventScroll:true});
+    // opening a saved passage from my playlist starts it, which is what the tap asked for
+    if (autoplay) start();
+  }
+  // a refreshed page puts the dock back where the voice stopped, paused at that second
+  function restorePlace(){
+    const saved = store.get(PLACE_KEY);
+    if (!saved || !SURAH_COUNT[saved.s - 1] || !(saved.position > 0)) return;
+    const r = String(saved.r);
+    if (!Array.from(reciter.options).some(option => option.value === r)) return;
+    reciter.value = r;
+    openRecitation(saved.s + ':' + saved.first, saved.last, false, saved.scope);
+    start(saved.ayah || saved.first, false, saved.position);
   }
   function paintTitle(s){
     title.querySelector('span').textContent = surahLabel(s);
@@ -555,5 +613,5 @@ const {openRecitation, selectPassage} = (() => {
     }
     trNode(panel);
   });
-  return {openRecitation, selectPassage};
+  return {openRecitation, selectPassage, restorePlace};
 })();
