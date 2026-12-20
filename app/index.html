@@ -3,14 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script>/* language and night mode are remembered: set both before the first paint,
-   so the TV shows dark paper straight away instead of flashing a white page */
+<script>/* language and paper tint are remembered: set both before the first paint,
+   so the TV shows the chosen paper straight away instead of flashing a white page */
 try { var qtvLang = localStorage.getItem('qtv.lang');
   if (qtvLang === 'en' || qtvLang === 'tr'){ document.documentElement.lang = qtvLang; document.documentElement.dir = 'ltr'; }
 } catch (e){}
-/* night is the reader's own default: the page opens dark on every launch, even
-   when an older session saved the light theme */
-document.documentElement.classList.add('night');
+/* dark is the reader's own default paper; another saved tint opens at once */
+try {
+  var qtvTheme = JSON.parse(localStorage.getItem('qtv.theme'));
+  if (qtvTheme === 'green' || qtvTheme === 'white') document.documentElement.classList.add(qtvTheme);
+  else if (qtvTheme !== 'sepia') document.documentElement.classList.add('night');
+} catch (e) { document.documentElement.classList.add('night'); }
 document.documentElement.style.background = '#0b0d11';
 addEventListener('load', () => { document.documentElement.style.background = ''; });</script>
 <title>القرآن الكريم</title>
@@ -97,6 +100,9 @@ addEventListener('load', () => { document.documentElement.style.background = '';
     --accent:#a98c4e;
     --hl:rgba(169,140,78,.35);
   }
+  /* reading-friendly papers beside the dark one: the room stays dark, the page takes the tint */
+  html.green{--page:#e7eee2;--page2:#dfe8d9;--ink:#232b20}
+  html.white{--page:#fbfaf6;--page2:#f3f1ea;--ink:#1c1c1e}
   *{box-sizing:border-box; -webkit-user-select:none; user-select:none}
   /* nothing to scroll, and a drag must never turn into pull-to-refresh */
   html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:var(--bg);color:var(--ink)}
@@ -674,6 +680,12 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   /* the portrait hint under the display tiles */
   .menu .chint{display:flex;align-items:center;gap:8px;padding:0 16px 14px;font-size:12px;color:#7f93a5}
   .menu .chint .mi{width:16px;height:16px;flex:none;margin:0;color:var(--accent)}
+  /* the tint picker: a swatch per paper, the chosen one wears the accent ring */
+  .menu .swatches{display:flex;gap:10px;align-items:center}
+  .menu .swatch{width:34px;height:34px;border-radius:50%;border:2px solid #2b3a47;padding:0;
+                cursor:pointer;flex:0 0 auto}
+  .menu .swatch.sel{border-color:var(--accent);box-shadow:0 0 0 3px rgba(200,164,92,.35)}
+  .menu .swatch:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   /* the menu reads as one column: a phone-width panel, not the full desktop overlay */
   #ov[data-mode="menu"] .panel{width:min(680px,92vw)}
   .sw{flex:0 0 auto;width:52px;height:26px;border-radius:13px;background:#33414e;position:relative;
@@ -1383,6 +1395,11 @@ const UI_ROWS = [
 ['عرض صفحتين', 'Two pages', 'İki sayfa'],
 ['أدر الهاتف لعرض صفحتين', 'Rotate your phone to see two pages', 'İki sayfayı görmek için telefonu çevirin'],
 ['الوضع الليلي', 'Night mode', 'Gece modu'],
+['لون الخلفية', 'Background colour', 'Arka plan rengi'],
+['ليلي', 'Dark', 'Koyu'],
+['ورقي', 'Sepia', 'Sepya'],
+['أخضر', 'Green', 'Yeşil'],
+['فاتح', 'Bright', 'Açık'],
 ['الخط العريض', 'Bold text', 'Kalın yazı'],
 ['رقم الصفحة', 'Page number', 'Sayfa numarası'],
 ['مؤشر الصفحات', 'Page edges', 'Sayfa kenarları'],
@@ -1620,6 +1637,8 @@ const UI_ROWS = [
 ['تم حفظ الآية في الآيات المظللة', 'The ayah was saved to the highlighted ayahs', 'Âyet işaretli âyetlere kaydedildi'],
 ['أزيل تظليل الآية', 'The ayah’s highlight was removed', 'Âyetin işareti kaldırıldı'],
 ['تم نسخ الآية', 'The ayah was copied', 'Âyet kopyalandı'],
+['مشاركة', 'Share', 'Paylaş'],
+['مشاركة الآية', 'Share the ayah', 'Âyeti paylaş'],
 ['نسخ الآية', 'Copy the ayah', 'Âyeti kopyala'],
 ['حدّد النص ثم اختر «نسخ» من قائمة جهازك.', 'Select the text, then choose «Copy» from your device’s menu.', 'Metni seçin, sonra cihaz menüsünden «Kopyala»yı seçin.'],
 ['نص القرآن:', 'Qur’an text:', 'Kur’ân metni:'],
@@ -1835,7 +1854,9 @@ const state = {
   pgnum: store.get('pgnum', true),      // page number under each page
   zooms: store.get('zooms', null),      // remembered size per layout
   bold: store.get('bold', false),
-  night: true,                        // the reader is dark by default on every launch
+  theme: store.get('theme', 'dark'),  // paper tint; dark is the reader's own default
+  lightTheme: store.get('lightTheme', 'sepia'),  // the tint the day/night button returns to
+  night: true,                        // kept for the toolbar and the remote: theme === 'dark'
   bookmarks: new Set(store.get('bm', DEFAULT_BOOKMARKS)),
   f2: 0,                               // two-page fit size, measured per viewport
   f2cap: 0,                            // single-page size cap, measured once per page
@@ -1849,6 +1870,7 @@ if (!state.zooms){                       // migrate the old single zoom value
   state.zooms = { spread: Math.min(1, z), single: z };
 }
 if (state.mode !== 'single') state.mode = 'spread';
+state.night = state.theme === 'dark';   // the toolbar and the remote still speak night/day
 state.zooms.spread = 1;   // the printed spread has no zoom
 state.zooms.single = Math.min(3, Math.max(ZMIN, state.zooms.single || 1));
 state.page = Math.min(NPAGES, Math.max(1, state.page));
@@ -2364,6 +2386,8 @@ function updateChrome(){
     if (lbl) lbl.textContent = marked ? t('محفوظة') : t('علامة');
   }
   document.documentElement.classList.toggle('night', state.night);
+  document.documentElement.classList.toggle('green', state.theme === 'green');
+  document.documentElement.classList.toggle('white', state.theme === 'white');
   document.documentElement.classList.toggle('bold', state.bold);
   // the side page stacks and their edge preview are a pointer feature: a phone pages
   // by swipe, so they are off there whatever the saved setting says (the setting is
@@ -2685,6 +2709,13 @@ const MI = {
 const mi = k => k === 'gear'
   ? '<svg class="ico mi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' + MI.gear + '</svg>'
   : '<svg class="ico mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + MI[k] + '</svg>';
+// the paper tints the menu offers; each swatch carries its page colour
+const PAPERS = [
+  ['dark',  'ليلي', '#10151b'],
+  ['sepia', 'ورقي', '#f6efdd'],
+  ['green', 'أخضر', '#e7eee2'],
+  ['white', 'فاتح', '#fbfaf6']
+];
 function showMenu(active){
   let rowTag = 'div';
   const row = (act, icon, label, extra) =>
@@ -2703,6 +2734,12 @@ function showMenu(active){
     '<' + rowTag + ' class="it tile" data-act="' + act + '" role="switch" aria-checked="' + (on ? 'true' : 'false') +
     '"><span class="tlbl">' + mi(icon) + '<span class="lbl">' + label + '</span></span>' +
     '<span class="sw' + (on ? ' on' : '') + '" aria-hidden="true"></span></' + rowTag + '>';
+  // the tint picker: a swatch per paper, the chosen one wears the accent ring
+  const swatches = () => '<div class="swatches" role="radiogroup" aria-label="' + t('لون الخلفية') + '">' +
+    PAPERS.map(p => '<button type="button" class="swatch' + (state.theme === p[0] ? ' sel' : '') +
+      '" data-thm="' + p[0] + '" role="radio" aria-checked="' + (state.theme === p[0]) +
+      '" title="' + p[1] + '" aria-label="' + p[1] + '" style="background:' + p[2] + '"></button>').join('') +
+    '</div>';
   const html = '<div class="menu">' +
     '<button type="button" class="it menu-share" data-act="share">' + mi('share') +
       '<span class="lbl">مشاركة التطبيق<small>أرسل رابط المصحف لمن تحب</small></span>' +
@@ -2715,8 +2752,8 @@ function showMenu(active){
       row('hadithList', 'hadith', 'آيات لها أحاديث', '<em data-hadith-count>' + uiNum(hadithRefs.length) + '</em>'),
     ].join('')) +
     card('العرض', [
+      row('theme', 'theme', 'لون الخلفية', swatches()),
       '<div class="tiles">',
-      tile('night', 'theme', 'الوضع الليلي', state.night),
       (!isPhone() || !phoneLandscape() ? tile('bold', 'bold', 'الخط العريض', state.bold) : ''),
       tile('pgnum', 'pgnum', 'رقم الصفحة', state.pgnum),
       (studyFlag ? '' : tile('spread', 'view', 'عرض صفحتين', state.mode === 'spread')),
@@ -2753,6 +2790,11 @@ function showMenu(active){
   });
   collectItems('.it');
   ov.items.forEach(el => el.onclick = () => pickMenu(el.dataset.act));
+  // a swatch picks its tint directly; the row around it only steps through the tints
+  $('#ovBody').querySelectorAll('.swatch').forEach(el => el.onclick = e => {
+    e.stopPropagation();
+    setTheme(el.dataset.thm);
+  });
 }
 function pickMenu(act){
   if (act === 'index') return showIndex();
@@ -2761,6 +2803,12 @@ function pickMenu(act){
   if (act === 'mark'){ toggleBookmark(); return showMenu('mark'); }   // keep the label true
   if (act === 'marks') return showMarks();
   if (act === 'lang') return showLangPicker();
+  if (act === 'theme'){
+    // the row itself steps through the tints; a swatch inside picks one directly
+    const i = PAPERS.findIndex(p => p[0] === state.theme);
+    setTheme(PAPERS[(i + 1) % PAPERS.length][0]);
+    return;
+  }
   if (act === 'spread' || act === 'night'){
     if (act === 'spread') toggleMode(); else toggleTheme();
     const row = ov.items.find(el => el.dataset.act === act);
@@ -2806,7 +2854,20 @@ function pickMenu(act){
     return showMenu(act);                // the row's own switch follows the state
   }
 }
-function toggleTheme(){ state.night = !state.night; updateChrome(); hb(); }
+function setTheme(key){
+  if (key !== 'dark'){ state.lightTheme = key; store.set('lightTheme', key); }
+  state.theme = key;
+  state.night = key === 'dark';
+  store.set('theme', key);
+  updateChrome(); hb();
+  // move the ring on the open sheet's swatches without rebuilding the menu
+  document.querySelectorAll('#ovBody .swatch').forEach(el => {
+    const on = el.dataset.thm === key;
+    el.classList.toggle('sel', on);
+    el.setAttribute('aria-checked', String(on));
+  });
+}
+function toggleTheme(){ setTheme(state.night ? state.lightTheme : 'dark'); }
 // the interface language: Arabic is the default, English and Turkish are offered
 // with their own names whatever the current one is
 function showLangPicker(fromSettings = false){
@@ -4843,11 +4904,11 @@ ayahActions.setAttribute('role', 'group');
 ayahActions.setAttribute('aria-label', t('خيارات الآية'));
 function buildAyahActions(){
   ayahActions.innerHTML = [
-    ['copy', 'copy', 'نسخ'], ['tafsir', 'index', 'تفسير'], ['listen', 'listen', 'استماع'],
+    ['share', 'share', 'مشاركة'], ['tafsir', 'index', 'تفسير'], ['listen', 'listen', 'استماع'],
     ['mutashabih', 'mut', 'متشابهات'], ['hadith', 'hadith', 'حديث'], ['words', 'word', 'معاني'],
     ['save', 'highlight', 'تظليل'], ['close', 'close', 'إغلاق']
   ].map(([act, icon, label]) => '<button type="button" class="' + (act === 'close' ? 'dismiss' : '') +
-    '" data-ayah-action="' + act + '" aria-label="' + t(label) + '">' + mi(icon) +
+    '" data-ayah-action="' + act + '" aria-label="' + t(act === 'share' ? 'مشاركة الآية' : label) + '">' + mi(icon) +
     (act === 'close' ? '' : t(label)) + '</button>').join('');
 }
 buildAyahActions();
@@ -4981,6 +5042,15 @@ ayahActions.addEventListener('click', async e => {
   const citation = 'سورة ' + SURAH_TITLE[surah-1] + ' · الآية ' + arNum(ayah);
   const url = PUBLIC_READER_URL + '?ayah=' + ref;
   const plain = TEXT[flat] + '\n' + citation + '\n' + url;
+  if (navigator.share){
+    try {
+      await navigator.share({text:plain});
+      return;
+    } catch (error) {
+      if (error.name === 'AbortError') return;
+      console.warn('Ayah sharing unavailable; trying the clipboard', error);
+    }
+  }
   try {
     const clipboard = navigator.clipboard;
     if (clipboard?.write && typeof ClipboardItem === 'function'){
