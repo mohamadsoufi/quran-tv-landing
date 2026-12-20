@@ -971,7 +971,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
     .mut-list .mut-row{min-height:42px;padding:7px 10px}
   }
 </style>
-<!-- the web copy only: flag + an optional anonymous counter, off until the reader turns it on -->
+<!-- the web copy only: flag + anonymous counters with an opt-out -->
 <script>window.QTV_WEB = true; window.QTV_STATS_URL = 'https://omarchy.tail69fcfe.ts.net:10000/q/e';</script>
 <script>
 /* Fixed labels only, and nothing about what is read leaves the page: no page or
@@ -982,7 +982,8 @@ addEventListener('load', () => { document.documentElement.style.background = '';
    the reader turns off «إحصاءات استخدام مجهولة» in the menu. Do Not Track
    silences it all. */
 (function(){
-  var KEY = 'qtv.stats', url = window.QTV_STATS_URL;
+  // v157 resets the old preference once; future releases keep this key.
+  var KEY = 'qtv.stats.v2', url = window.QTV_STATS_URL;
   function on(){
     // on unless the reader turned it off: an absent key is the default
     try { return localStorage.getItem(KEY) !== '0'; } catch (e){ return true; }
@@ -1055,7 +1056,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v156">
+<meta name="qtv-build" content="qtv-v157">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1083,6 +1084,16 @@ if ('serviceWorker' in navigator) addEventListener('load', function(){
 </script>
 </head>
 <body>
+<style>
+  #qtvLaunch{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;
+    background:#0b0d11;pointer-events:none}
+  #qtvLaunch img{width:min(86vw,82vh,640px);height:auto}
+</style>
+<div id="qtvLaunch" aria-hidden="true">
+  <img src="icons/quran-splash.png" alt="" width="800" height="800" fetchpriority="high">
+</div>
+<script>addEventListener('load', function(){ document.getElementById('qtvLaunch').remove(); }, {once:true});</script>
+
 
 <header>
   <div class="left">
