@@ -368,11 +368,34 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   #wordCard .rf .src{pointer-events:auto;color:inherit;text-decoration:underline;
     text-underline-offset:2px}
   #wordCard .rf .src:hover,#wordCard .rf .src:focus-visible{color:#e4c77f}
-  /* the share sheet: a QR to open the reader, and a ready message to send */
-  .app-share img{display:block;width:min(264px,100%);height:auto;margin:0 auto;background:white}
-  .app-share textarea{box-sizing:border-box;width:100%;min-height:145px;font:inherit;color:inherit;
-    background:transparent;border:1px solid var(--accent);border-radius:8px;padding:10px}
-  .app-share .it{width:100%;margin-top:10px}
+  /* the share sheet: a QR to open the reader, and a ready message to send.
+     Built from the panel's own metal and paper: gold hairline, deep navy field,
+     one filled action and one outlined — the same shape as the header above it. */
+  .app-share{display:flex;flex-direction:column;align-items:stretch;gap:0}
+  .app-share img{display:block;width:min(196px,52vw);height:auto;margin:2px auto 0;padding:9px;
+    border-radius:15px;background:#fff;
+    box-shadow:0 10px 26px rgba(0,0,0,.45),0 0 0 1px rgba(200,164,92,.55)}
+  .app-share p{margin:10px 0 0;text-align:center;font-size:14px;line-height:1.6;color:#9fb0c0}
+  .app-share #appShareText{margin-top:16px;min-height:112px;padding:13px 15px;
+    border-radius:12px;border:1px solid rgba(200,164,92,.34);
+    background:#0d141a;color:#e3ebf2;font:15px/1.8 -apple-system,system-ui,sans-serif;
+    overflow:hidden;resize:none}
+  .app-share #appShareText:focus{outline:none;border-color:var(--accent);
+    box-shadow:0 0 0 2px rgba(200,164,92,.22)}
+  .app-share .it{width:100%;margin-top:12px;min-height:50px;border-radius:12px;
+    font:600 17px/1.2 -apple-system,system-ui,sans-serif;cursor:pointer;
+    transition:background .18s ease,border-color .18s ease,color .18s ease}
+  .app-share #appShareGo{margin-top:18px;border:1px solid var(--accent);
+    background:var(--accent);color:#141a20}
+  .app-share #appShareGo:hover{background:#dcbb78;border-color:#dcbb78}
+  .app-share #appShareGo:active{background:#b8954f}
+  .app-share #appShareCopy{border:1px solid rgba(200,164,92,.5);
+    background:rgba(200,164,92,.06);color:#e4c77f}
+  .app-share #appShareCopy:hover{background:rgba(200,164,92,.16);border-color:var(--accent)}
+  .app-share #appShareCopy:active{background:rgba(200,164,92,.24)}
+  .app-share .it:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .app-share #appShareStatus{min-height:16px;margin-top:10px;font-size:13px;color:#c8a45c}
+  #ov[data-mode="share"] .pbody{padding-bottom:10px}
   /* the source glyph opens a sheet whose ✕ is the card's own close chip */
   .source-info{pointer-events:auto;min-width:44px;min-height:44px;margin-inline-start:4px;
     font:20px/1.2 sans-serif;color:var(--accent);background:transparent;border:0;padding:8px;cursor:pointer}
@@ -950,12 +973,31 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 })();
 </script>
 
+<!-- the shared link unfurls as one card in WhatsApp: title, one line, the gold card -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="القرآن الكريم">
+<meta property="og:url" content="https://mohamadsoufi.github.io/quran-tv-landing/app/">
+<meta property="og:title" content="القرآن الكريم">
+<meta property="og:description" content="القرآن الكريم على هاتفك — افتح الرابط واقرأ مباشرة، دون تنزيل.">
+<meta property="og:image" content="https://mohamadsoufi.github.io/quran-tv-landing/app/share-preview.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="القرآن الكريم — كتاب مذهّب على خلفية داكنة">
+<meta property="og:locale" content="ar_SA">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="tr_TR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="القرآن الكريم">
+<meta name="twitter:description" content="القرآن الكريم على هاتفك — افتح الرابط واقرأ مباشرة، دون تنزيل.">
+<meta name="twitter:image" content="https://mohamadsoufi.github.io/quran-tv-landing/app/share-preview.png">
+
 <!-- the web copy only: can be installed as an app and keeps what was read offline -->
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v148">
+<meta name="qtv-build" content="qtv-v150">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2709,13 +2751,13 @@ function showAppShare(){
   const url = 'https://mohamadsoufi.github.io/quran-tv-landing/app/';
   const words = {
     ar:['مشاركة التطبيق','مشاركة سريعة','نسخ الرسالة والرابط','تم النسخ',
-      'أشارك معك تطبيق القرآن الكريم — مصحف المدينة. اقرأ القرآن من هاتفك أو المتصفح، وأضفه إلى الشاشة الرئيسية للفتح كتطبيق. افتح الرابط في Safari على الآيفون أو Chrome على أندرويد.',
+      'القرآن الكريم على هاتفك — تقرأه مباشرة، دون تنزيل.',
       'امسح الرمز لفتح التطبيق','انسخ الرسالة أدناه وأرسلها.'],
     en:['Share the app','Quick share','Copy message and link','Copied',
-      'Here is the Qur’an reader — Madinah Mushaf. Read on your phone or in your browser, and add it to your home screen to open as an app. Open the link in Safari on iPhone or Chrome on Android.',
+      'The Qur’an on your phone — read it straight away, no download.',
       'Scan to open the app','Copy the message below and send it.'],
     tr:['Uygulamayı paylaş','Hızlı paylaş','Mesajı ve bağlantıyı kopyala','Kopyalandı',
-      'Kur’ân okuyucusu — Medine Mushafı. Telefonda veya tarayıcıda okuyabilir, uygulama olarak açmak için ana ekranınıza ekleyebilirsiniz. Bağlantıyı iPhone’da Safari, Android’de Chrome ile açın.',
+      'Kur’ân telefonunuzda — doğrudan okuyun, indirmeye gerek yok.',
       'Uygulamayı açmak için tarayın','Aşağıdaki mesajı kopyalayıp gönderin.']
   }[uiLang] || [];
   const text = words[4] + '\n\n' + url;
@@ -2727,6 +2769,13 @@ function showAppShare(){
     '<p id="appShareStatus" role="status"></p></div>', hint('✕ للإغلاق'));
   const field = $('#appShareText');
   field.value = text;
+  // the whole message and the link show at once: the field grows to its content
+  const fit = () => {
+    field.style.height = 'auto';
+    field.style.height = Math.max(field.scrollHeight, 112) + 'px';
+  };
+  fit();
+  addEventListener('resize', fit);
   function selectMessage(){
     field.focus();
     field.select();
