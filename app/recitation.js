@@ -74,13 +74,14 @@ const {openRecitation, selectPassage, restorePlace} = (() => {
     if (!surah) return;
     const on = playlist().some(it => it.s === surah && it.a === +first.value &&
       it.e === +last.value && it.r === +reciter.value);
-    // saved passages say so: the pill stays lit, the words change, and the glyph
-    // carries a check so the state never relies on colour alone
-    const label = t(on ? 'محفوظ في قائمتي' : 'احفظ في قائمتي');
-    for (const b of [save, saveFull]){ b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', label); }
-    save.title = label;
-    save.innerHTML = mi(on ? 'heartFill' : 'heartAdd');   // the dock shows a red, filled heart once saved
-    saveFull.innerHTML = mi(on ? 'heartAddCheck' : 'heartAdd') + '<span>' + label + '</span>';
+    // the words stay «احفظ في قائمتي»; the saved state speaks through the same red,
+    // filled heart the dock wears, with the ring kept for sighted and screen-reader alike
+    const words = t('احفظ في قائمتي');
+    const spoken = t(on ? 'محفوظ في قائمتي' : 'احفظ في قائمتي');
+    for (const b of [save, saveFull]){ b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', spoken); }
+    save.title = spoken;
+    save.innerHTML = mi(on ? 'heartFill' : 'heartAdd');
+    saveFull.innerHTML = mi(on ? 'heartFill' : 'heartAdd') + '<span>' + words + '</span>';
   }
 
   addEventListener('qtv-playlist-changed', paintSaveState);   // deleting a row unlights the pill
