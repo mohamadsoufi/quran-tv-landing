@@ -997,7 +997,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v150">
+<meta name="qtv-build" content="qtv-v152">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2320,6 +2320,7 @@ function goPage(p, highlightRef, term){
   if (!highlightInPaper)
   if (highlightRef) flash(highlightRef, term);
   hb();
+  webPushPage();      // back returns to the page the reader came from
 }
 function step(d){
   if (isSingle()) goPage(state.page + d);
@@ -2477,10 +2478,15 @@ function openOverlay(mode, title, html, foot){
   $('#ovFoot').innerHTML = foot || '';
   trNode($('#ov'));            // the interface language applies to every overlay
   $('#ov').classList.add('on');
-  if (!wasOpen) history.pushState({ov:1}, '');
+  if (!wasOpen){
+    // one entry per open sheet, so the browser's back has something to undo
+    webPendingClose = false;
+    history.pushState({ov:1}, '');
+    ov.pushed = true;
+  }
   wakeUI();
 }
-function closeOverlay(){
+function closeOverlay(fromBack){
   if (!ov.open) return;
   ov.open = false;
   const returnToWord = ov.mode === 'word-langs' ? wordPickerReturn : null;
@@ -2497,6 +2503,20 @@ function closeOverlay(){
       if (!wordCard.hidden) wordLangButton.focus({preventScroll:true});
     }
   }
+  /* The sheet owns one history entry. Closing it by hand spends that entry, but a
+     jump that closes the sheet and turns the page in the same click must reuse it:
+     the page then replaces the sheet's entry instead of pushing a second one. */
+  if (ov.pushed && !fromBack){
+    ov.pushed = false;
+    webPendingClose = true;
+    setTimeout(() => {
+      if (!webPendingClose) return;
+      webPendingClose = false;
+      // an embedded copy (the test harness) has no reader entry to spend
+      if (window.top === window) history.back();
+    }, 0);
+  }
+  ov.pushed = false;
 }
 $('#ovClose').onclick = () => closeOverlay();
 $('#ov').addEventListener('click', e => { if (e.target.id === 'ov') closeOverlay(); });
@@ -2747,8 +2767,9 @@ function showReciters(){
 }
 // the web has no native select: the reader opens the same list from the player row
 $('#reciterBtn').onclick = () => showReciters();
+const PUBLIC_READER_URL = 'https://mohamadsoufi.github.io/quran-tv-landing/app/';
 function showAppShare(){
-  const url = 'https://mohamadsoufi.github.io/quran-tv-landing/app/';
+  const url = PUBLIC_READER_URL;
   const words = {
     ar:['مشاركة التطبيق','مشاركة سريعة','نسخ الرسالة والرابط','تم النسخ',
       'القرآن الكريم على هاتفك — تقرأه مباشرة، دون تنزيل.',
@@ -4824,7 +4845,8 @@ ayahActions.addEventListener('click', async e => {
   const [surah, ayah] = ref.split(':').map(Number);
   const flat = AYAH_REF.findIndex(([s, a]) => s === surah && a === ayah);
   const citation = 'سورة ' + SURAH_TITLE[surah-1] + ' · الآية ' + arNum(ayah);
-  const plain = TEXT[flat] + '\n' + citation;
+  const url = PUBLIC_READER_URL + '?ayah=' + ref;
+  const plain = TEXT[flat] + '\n' + citation + '\n' + url;
   try {
     const clipboard = navigator.clipboard;
     if (clipboard?.write && typeof ClipboardItem === 'function'){
@@ -4833,10 +4855,14 @@ ayahActions.addEventListener('click', async e => {
       quote.lang = 'ar';
       const verse = document.createElement('p');
       verse.style.fontFamily = '"KFGQPC Uthmanic Script HAFS", serif';
-      verse.textContent = TEXT[flat];
-      const source = document.createElement('p');
-      source.textContent = citation;
-      quote.append(verse, source);
+        verse.textContent = TEXT[flat];
+        const source = document.createElement('p');
+        source.textContent = citation;
+        const link = document.createElement('a');
+        link.href = url;
+        link.dir = 'ltr';
+        link.textContent = url;
+        quote.append(verse, source, link);
       try {
         await clipboard.write([new ClipboardItem({
           'text/html': new Blob([quote.outerHTML], {type:'text/html'}),
@@ -5249,14 +5275,37 @@ function showMutashabihat(){
     el.onclick = () => openMutPair(+el.dataset.pair, true));
 }
 
-/* back button on the remote closes overlays instead of leaving the page */
-history.pushState({root:1}, '');
-window.addEventListener('popstate', () => {
-  if (ov.open) closeOverlay();
-  else {
-    if (selectedRefs.size) $('#cancelSelection').click();
-    else if (selectedAyah) closeAyahActions(true);
-    history.pushState({root:1}, '');
+const linkedAyah = new URLSearchParams(location.search).get('ayah');
+const linkedAyahFlat = linkedAyah ? AYAH_REF.findIndex(([s, a]) => s + ':' + a === linkedAyah) : -1;
+const linkedAyahPage = linkedAyahFlat < 0 ? 0 : ayahPage(linkedAyahFlat);
+if (linkedAyahPage) state.page = linkedAyahPage;
+
+/* Back goes back where the reader came from: an open sheet closes first, then every
+   page the reader turned steps back, and only then does the browser leave the reader
+   for whatever page it was opened from. Each page turn owns one history entry. */
+let webRestoring = false;
+let webPendingClose = false;
+history.replaceState({page: state.page}, '');
+function webPushPage(){
+  if (webPendingClose){          // the sheet's entry becomes this page, no new one
+    webPendingClose = false;
+    history.replaceState({page: state.page}, '');
+    return;
+  }
+  if (webRestoring) return;
+  // redrawing the page the reader is already on is not a step to come back to
+  if (history.state && history.state.page === state.page) return;
+  history.pushState({page: state.page}, '');
+}
+addEventListener('popstate', () => {
+  if (ov.open){ closeOverlay(true); return; }
+  if (selectedRefs.size){ $('#cancelSelection').click(); return; }
+  if (selectedAyah){ closeAyahActions(true); return; }
+  const p = (history.state || {}).page;
+  if (p && p !== state.page){
+    webRestoring = true;
+    goPage(p);
+    webRestoring = false;
   }
 });
 
@@ -5513,9 +5562,13 @@ async function showHadith(ref){
 loadTrIndex();
 loadHadithIndex();
 // webfonts change text metrics: refit once they are ready
-if (document.fonts && document.fonts.ready){
-  document.fonts.ready.then(() => { state.f2 = 0; render(); hb(); });
+function refitAfterFonts(){
+  state.f2 = 0;
+  if (linkedAyahPage && state.page === linkedAyahPage) return jumpAyah(linkedAyahFlat);
+  render(); hb();
 }
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(refitAfterFonts);
+else if (linkedAyahPage) jumpAyah(linkedAyahFlat);
 setInterval(() => {
   const d = new Date();
   $('#clock').textContent = padNum(d.getHours()) + ':' + padNum(d.getMinutes());
