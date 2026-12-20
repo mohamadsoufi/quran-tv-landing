@@ -472,16 +472,15 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   html.night .panel{background:#0a0e13}
   /* settings and bookmarks are detail screens: 90 % of the screen, centred */
   #ov[data-mode="settings"] .panel,
-  #ov[data-mode="marks"] .panel, #ov[data-mode="visited"] .panel{width:90vw;height:90vh;max-height:none}
+  #ov[data-mode="marks"] .panel, #ov[data-mode="visited"] .panel, #ov[data-mode="playlist"] .panel{width:90vw;height:90vh;max-height:none}
   #ov[data-mode="settings"] .pbody,
-  #ov[data-mode="marks"] .pbody, #ov[data-mode="visited"] .pbody{flex:1 1 auto;display:flex;flex-direction:column;padding:22px 30px}
+  #ov[data-mode="marks"] .pbody, #ov[data-mode="visited"] .pbody, #ov[data-mode="playlist"] .pbody{flex:1 1 auto;display:flex;flex-direction:column;padding:22px 30px}
   #ov[data-mode="settings"] .pbody{justify-content:flex-start}
   #ov[data-mode="settings"] .menu{width:100%}
   #ov[data-mode="settings"] .menu .it,
-  #ov[data-mode="marks"] .res .it, #ov[data-mode="visited"] .res .it{font-size:26px;padding:20px 26px}
-  #ov[data-mode="marks"] .res .it, #ov[data-mode="visited"] .res .it{line-height:1.5}
-  #ov[data-mode="marks"] .res .it .r, #ov[data-mode="visited"] .res .it .r{font-size:15px;margin-inline-end:12px}
-  #ov[data-mode="marks"] .res .del, #ov[data-mode="visited"] .res .del{width:48px;height:44px;font-size:20px}
+  #ov[data-mode="marks"] .res .it, #ov[data-mode="visited"] .res .it, #ov[data-mode="playlist"] .res .it{font-size:26px;padding:20px 26px;line-height:1.5}
+  #ov[data-mode="marks"] .res .it .r, #ov[data-mode="visited"] .res .it .r, #ov[data-mode="playlist"] .res .it .r{font-size:15px;margin-inline-end:12px}
+  #ov[data-mode="marks"] .res .del, #ov[data-mode="visited"] .res .del, #ov[data-mode="playlist"] .res .del{width:48px;height:44px;font-size:20px}
   #ov[data-mode="settings"] .sw{width:64px;height:32px;border-radius:16px}
   #ov[data-mode="settings"] .sw:after{width:26px;height:26px}
   #ov[data-mode="settings"] .sw.on:after{right:35px}
@@ -528,9 +527,14 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   #player button:active{opacity:.72}
   #player button:hover{filter:brightness(.93)}
   #player :focus-visible{outline:2px solid var(--gold);outline-offset:1px}
-  #player .playerTop,#player .voice,#player .transport,#repeatCount,#sleepTimer,#speedRate,#rangeFields:not([hidden]){
+  #player .playerTop,#player .voice,#player .transport,#repeatCount,#sleepTimer,#rangeFields:not([hidden]){
     display:flex;align-items:center;justify-content:space-between;gap:10px}
-  #playerTitle{font-size:19px}
+  #player #playerTitle{font-size:19px;font-weight:700;white-space:normal;text-align:start}
+  #playerTitle .ico{flex:none;color:var(--gold)}
+  #player .playerLibrary{display:flex;justify-content:center;flex-wrap:wrap;margin-top:8px}
+  #player .playerLibrary button{margin:4px;background:var(--sub)}
+  #player #playlistSaveFull{color:var(--gold)}
+  #player:not(.compact) #playlistSave,#player.compact .playerLibrary{display:none}
   #player #playerClose{width:44px;border-radius:50%;background:var(--sub);color:var(--muted)}
   #player .playerOptions{display:grid;gap:14px;margin:12px 0 18px}
   #player label{display:flex;align-items:center;flex:1;gap:6px;min-width:0;padding-inline:10px 6px;
@@ -541,11 +545,14 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   #player .choices{display:flex;padding:4px;background:var(--sub);border-radius:14px}
   #scope button{flex:1;padding:0 2px;font-size:14px}
   #scope [aria-pressed=true]{background:var(--sheet);box-shadow:0 1px 5px #0002;color:var(--gold);font-weight:bold}
-  #repeatCount span,#sleepTimer span,#speedRate span{margin-inline-end:auto}
+  #repeatCount span,#sleepTimer span{margin-inline-end:auto}
   #repeatCount button{width:46px;background:var(--sub);font-size:19px}
-  #sleepTimer button,#speedRate button{background:var(--sub);font-size:14px;padding:0 10px}
-  #repeatCount [aria-pressed=true],#sleepTimer [aria-pressed=true],#speedRate [aria-pressed=true]{color:var(--gold);background:var(--soft);box-shadow:inset 0 0 0 1.5px var(--gold)}
-  #player #playRange{background:var(--gold);color:#141a20;flex:1;font-weight:600;min-height:50px;border-radius:15px}
+  #sleepTimer button{background:var(--sub);font-size:14px;padding:0 10px}
+  #repeatCount [aria-pressed=true],#sleepTimer [aria-pressed=true]{color:var(--gold);background:var(--soft);box-shadow:inset 0 0 0 1.5px var(--gold)}
+  #player:not(.compact) .transport{justify-content:center;gap:14px}
+  #player #playRange{background:var(--gold);color:#141a20;flex:none;width:56px;height:56px;
+    min-height:56px;border-radius:50%;border:0;padding:0}
+  #player #playRange .ico{width:26px;height:26px}
   #player #stopAudio{background:var(--sub);min-height:50px}
   #player #miniClose{display:none;min-width:44px}
   #player.compact #stopAudio:disabled + #miniClose{display:inline-flex}
@@ -554,6 +561,23 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   #trackStatus{display:block;color:var(--muted);text-align:center;margin-top:8px;font-size:12px}
   #player.compact{padding:8px 12px max(8px,env(safe-area-inset-bottom));border-top:1px solid var(--line)}
   #player .transport{max-width:620px;margin:auto}
+  #player .transport #speedRate{flex:none;background:var(--sub);direction:ltr;font-size:14px;padding:0 10px}
+  #player #skipBack,#player #skipFwd{background:var(--sub);min-height:50px}
+  #player #skipBack,#player #skipFwd,#player #playlistSave,#player #stopAudio{min-width:44px}
+  #player #skipBack .ico,#player #skipFwd .ico{width:22px;height:22px}
+  #player #playlistSave{background:var(--sub);min-height:50px}
+  #progressRow{display:flex;align-items:center;gap:10px;max-width:620px;margin:8px auto 0}
+  #progressRow[hidden]{display:none}
+  #elapsed,#duration{flex:none;direction:ltr;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+  #player #seek{flex:1;min-width:0;-webkit-appearance:none;appearance:none;height:4px;border-radius:2px;
+    background:var(--sub);margin:0;cursor:pointer}
+  #player #seek::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:14px;height:14px;
+    border-radius:50%;background:var(--gold);border:0}
+  #player #seek::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--gold);border:0}
+  #player #seek::-moz-range-track{height:4px;border-radius:2px;background:var(--sub)}
+  #player #seek:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+  #player.compact #skipBack,#player.compact #skipFwd{min-height:46px}
+  #player.compact #speedRate,#player.compact #playlistSave{min-height:46px}
   #player #track{flex:1;min-width:0;text-align:start;justify-content:start;padding:0}
   #track small,#trackName{display:block;overflow:hidden;text-overflow:ellipsis}
   #track small{color:var(--muted);font-size:12px}
@@ -561,11 +585,27 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   #track:before{content:'';width:8px;height:8px;transform:rotate(45deg);border:solid var(--gold);
     border-width:2px 0 0 2px;margin:6px;flex:none}
   #player.compact #playRange,#player.compact #stopAudio{flex:none;min-height:46px}
-  #player.compact #playRange{border-radius:50%;width:46px}
-  #player.compact #playRange span{display:none}
+  #player.compact #playRange{border-radius:50%;width:46px;height:46px}
+  @media (max-width:540px){
+    #player.compact .transport{flex-wrap:wrap;justify-content:center;gap:8px}
+    #player.compact #track{flex:0 0 100%;min-height:44px}
+    #player.compact #trackName{font-size:17px;font-weight:650}
+    #player.compact .transport button:not(:where(#track)){flex-shrink:0;height:46px;min-height:46px}
+    #player.compact #skipBack,#player.compact #skipFwd,
+    #player.compact #playlistSave,#player.compact #stopAudio,#player.compact #miniClose{background:transparent}
+    #player.compact #playlistSave,#player.compact #stopAudio,#player.compact #miniClose{color:var(--muted)}
+    #player.compact .transport #speedRate{border-radius:24px;font-variant-numeric:tabular-nums}
+    #player.compact #progressRow{margin-top:4px}
+    #player.compact #seek{box-sizing:content-box;padding-block:10px;background-clip:content-box}
+  }
+  @media (min-width:366px) and (max-width:540px){
+    #player.compact .transport #playRange{width:52px;height:52px}
+  }
   @media (max-width:365px){
+    #player.compact .transport{column-gap:4px}
+    #player.compact .transport #speedRate{min-width:44px;padding-inline:4px}
     #player:not(.compact){padding-inline:12px;font-size:14px}
-    #player .voice,#repeatCount,#sleepTimer,#speedRate{gap:5px}
+    #player .voice,#repeatCount,#sleepTimer{gap:5px}
     #scope button,#player #downloadAudio{font-size:12px}
     #headphones{display:none}
   }
@@ -713,7 +753,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   .grid .it .n{font-size:12px;color:#7f93a5}
   .grid .it .nm{font-family:'Mushaf',serif;font-size:20px}
   .grid .it.sel{border-color:var(--accent);background:rgba(200,164,92,.18)}
-
+  #ov .grid button.it{color:inherit;min-height:44px;min-width:0;cursor:pointer}
   .res{display:flex;flex-direction:column;gap:6px}
   .res .it{padding:10px 14px;border-radius:9px;border:2px solid transparent;
            font-family:'Mushaf',serif;font-size:20px;line-height:1.7;
@@ -725,6 +765,41 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   .res .del:hover,.res .del:focus{background:rgba(200,80,80,.35);border-color:#c05050;color:#fff}
   .res .it.sel{border-color:var(--accent);background:rgba(200,164,92,.16)}
   .res .it .r{font-family:-apple-system,system-ui,sans-serif;font-size:12px;color:var(--accent);margin-inline-end:8px}
+  /* my playlist: each saved passage is a card of its own; delete sits outside the
+     card so the selection ring never frames the destructive action */
+  #ov[data-mode="playlist"] .panel{width:92vw;max-width:760px;height:auto;max-height:88vh}
+  #ov[data-mode="playlist"] .pbody{padding:18px 22px}
+  #ov[data-mode="playlist"] .pbody .res{gap:10px}
+  #ov[data-mode="playlist"] .pbody .res .it{padding:0;border:0;background:none;
+    font-family:inherit;font-size:inherit;line-height:1.3;align-items:stretch;gap:8px}
+  #ov[data-mode="playlist"] .pbody .res .it.sel{border:0;background:none}
+  #ov[data-mode="playlist"] .pbody .res .lbl{flex:1 1 auto;min-width:0;min-height:60px;padding:12px 16px;
+    display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;
+    background:rgba(255,255,255,.035);border:1.5px solid rgba(255,255,255,.08);border-radius:12px;
+    color:inherit;font:inherit;text-align:start;cursor:pointer;
+    transition:border-color .18s ease,background .18s ease}
+  #ov[data-mode="playlist"] .pbody .res .it:hover .lbl,
+  #ov[data-mode="playlist"] .pbody .res .it.sel .lbl{border-color:var(--accent);background:rgba(200,164,92,.14)}
+  #ov[data-mode="playlist"] .pbody .res .lbl:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  #ov[data-mode="playlist"] .plMain{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+  #ov[data-mode="playlist"] .plSurah{font-family:'Mushaf',serif;font-size:22px;line-height:1.35;color:#f4eee2}
+  #ov[data-mode="playlist"] .plTag{font-family:-apple-system,system-ui,sans-serif;font-size:13px;line-height:1.4;
+    padding:3px 10px;border-radius:999px;white-space:nowrap;
+    color:var(--accent);background:rgba(200,164,92,.12);border:1px solid rgba(200,164,92,.35)}
+  #ov[data-mode="playlist"] .plSub{font-family:-apple-system,system-ui,sans-serif;font-size:14px;color:#93a6b6}
+  #ov[data-mode="playlist"] .plSub:empty{display:none}
+  #ov[data-mode="playlist"] .pbody .res .del{flex:0 0 auto;align-self:center;width:44px;height:44px;
+    min-width:44px;min-height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;
+    background:transparent;border:1px solid transparent;border-radius:12px;color:#6f8294;
+    font-size:0;line-height:1;cursor:pointer;
+    transition:background .18s ease,border-color .18s ease,color .18s ease}
+  #ov[data-mode="playlist"] .pbody .res .del svg{width:20px;height:20px}
+  #ov[data-mode="playlist"] .pbody .res .del:hover,
+  #ov[data-mode="playlist"] .pbody .res .del:focus-visible,
+  #ov[data-mode="playlist"] .pbody .res .del:focus{
+    background:rgba(200,80,80,.18);border-color:rgba(200,80,80,.5);color:#ffb3b3;outline:none}
+  #ov[data-mode="playlist"] .empty{margin:auto;padding:32px 20px;max-width:34ch;
+    font-size:15px;line-height:1.9;color:#8ea0b0}
   .searchContent{max-width:60rem;margin-inline:auto}
   .searchOptions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-block-start:8px}
   .searchOptions[hidden]{display:none}
@@ -848,9 +923,9 @@ addEventListener('load', () => { document.documentElement.style.background = '';
     .panel{width:calc(100% - 16px);max-height:calc(100% - 16px);border-radius:12px}
     #ov[data-mode="tafsir"]{align-items:flex-start;padding-top:4px}
     #ov[data-mode="settings"] .panel,
-    #ov[data-mode="marks"] .panel, #ov[data-mode="visited"] .panel{width:calc(100% - 16px);height:auto;max-height:calc(100% - 16px)}
+    #ov[data-mode="marks"] .panel, #ov[data-mode="visited"] .panel, #ov[data-mode="playlist"] .panel{width:calc(100% - 16px);height:auto;max-height:calc(100% - 16px)}
     #ov[data-mode="settings"] .pbody,
-    #ov[data-mode="marks"] .pbody, #ov[data-mode="visited"] .pbody{padding:8px 10px}
+    #ov[data-mode="marks"] .pbody, #ov[data-mode="visited"] .pbody, #ov[data-mode="playlist"] .pbody{padding:8px 10px}
     .ptitle{padding:8px 12px;font-size:15px;gap:10px}
     .ovclose{width:34px;height:34px;font-size:16px;border-radius:9px}
     .pbody{padding:8px 10px}
@@ -860,7 +935,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
     .menu .it .mi{width:18px;height:18px;margin-inline-end:9px}
     .menu .it em{font-size:11px}
     #ov[data-mode="settings"] .menu .it,
-    #ov[data-mode="marks"] .res .it, #ov[data-mode="visited"] .res .it{font-size:15px;padding:10px 12px}
+    #ov[data-mode="marks"] .res .it, #ov[data-mode="visited"] .res .it, #ov[data-mode="playlist"] .res .it{font-size:15px;padding:10px 12px}
     #ov[data-mode="settings"] .sw,
     #ov[data-mode="menu"] .sw{width:42px;height:23px;border-radius:12px}
     #ov[data-mode="settings"] .sw:after,
@@ -871,7 +946,14 @@ addEventListener('load', () => { document.documentElement.style.background = '';
     .grid .it .nm{font-size:16px}
     .res .it{padding:8px 10px;font-size:15px;line-height:1.6}
     .res .it .r{font-size:11px}
-    #ov[data-mode="marks"] .res .del, #ov[data-mode="visited"] .res .del{width:34px;height:30px;font-size:14px}
+    #ov[data-mode="marks"] .res .del, #ov[data-mode="visited"] .res .del, #ov[data-mode="playlist"] .res .del{width:34px;height:30px;font-size:14px}
+    #ov[data-mode="playlist"] .pbody{padding:8px 10px}
+    #ov[data-mode="playlist"] .pbody .res{gap:8px}
+    #ov[data-mode="playlist"] .pbody .res .lbl{min-height:54px;padding:9px 12px;gap:2px}
+    #ov[data-mode="playlist"] .pbody .plSurah{font-size:17px}
+    #ov[data-mode="playlist"] .pbody .plTag{font-size:11px;padding:2px 8px}
+    #ov[data-mode="playlist"] .pbody .plSub{font-size:12px}
+    #ov[data-mode="playlist"] .pbody .res .del{width:44px;height:44px}
     .about{font-size:14px;line-height:1.8;padding:2px 2px}
     .about p{margin:0 0 10px}
     input[type=text],input[type=number]{font-size:16px;padding:9px 12px}  /* 16 px also keeps iOS from zooming in */
@@ -885,7 +967,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
     .menu .it{padding:6px 12px;font-size:14px}
     .menu .sec{font-size:10px;padding:4px 8px 0}
     #ov[data-mode="settings"] .menu .it,
-    #ov[data-mode="marks"] .res .it, #ov[data-mode="visited"] .res .it{padding:7px 12px;font-size:14px}
+    #ov[data-mode="marks"] .res .it, #ov[data-mode="visited"] .res .it, #ov[data-mode="playlist"] .res .it{padding:7px 12px;font-size:14px}
     .grid .it{padding:6px 8px}
     .hint{padding:3px 12px 6px;font-size:10px}
     footer #bMenu{display:inline-flex;height:38px;min-width:46px;padding:0 11px}
@@ -1072,7 +1154,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v160">
+<meta name="qtv-build" content="qtv-v165">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1140,7 +1222,7 @@ if ('serviceWorker' in navigator) addEventListener('load', function(){
     <button id="cancelSelection" aria-label="إلغاء التحديد">✕</button>
   </div>
   <div class="playerTop">
-    <strong id="playerTitle"></strong>
+    <button id="playerTitle" type="button" aria-haspopup="dialog"><span></span></button>
     <button id="playerClose" aria-label="إغلاق المشغل">✕</button>
   </div>
   <div class="playerOptions">
@@ -1284,19 +1366,25 @@ if ('serviceWorker' in navigator) addEventListener('load', function(){
       <button value="60" aria-pressed="false" aria-label="ساعة واحدة">١ س</button>
       <button value="120" aria-pressed="false" aria-label="ساعتان">٢ س</button>
     </div>
-    <div id="speedRate" role="group" aria-label="سرعة التلاوة">
-      <span>السرعة</span>
-      <button value="1" aria-pressed="true" aria-label="السرعة العادية">١</button>
-      <button value="1.25" aria-pressed="false" aria-label="سرعة ١٫٢٥">١٫٢٥</button>
-      <button value="1.5" aria-pressed="false" aria-label="سرعة ١٫٥">١٫٥</button>
-      <button value="2" aria-pressed="false" aria-label="السرعة المضاعفة">٢</button>
-    </div>
   </div>
   <div class="transport">
     <button id="track" aria-label="خيارات التلاوة"><span><span id="trackName"></span><small id="trackVoice"></small></span></button>
+    <button id="speedRate" type="button" aria-label="سرعة التلاوة" title="سرعة التلاوة">1.0×</button>
+    <button id="skipBack" aria-label="تأخير ١٠ ثوانٍ"></button>
     <button id="playRange"></button>
+    <button id="skipFwd" aria-label="تقديم ١٠ ثوانٍ"></button>
+    <button id="playlistSave" aria-label="احفظ في قائمتي"></button>
     <button id="stopAudio"></button>
     <button id="miniClose" aria-label="إغلاق المشغل">✕</button>
+  </div>
+  <div id="progressRow" hidden>
+    <span id="elapsed">0:00</span>
+    <input type="range" id="seek" min="0" max="1000" step="25" value="0" aria-label="التقدم في التلاوة">
+    <span id="duration">--:--</span>
+  </div>
+  <div class="playerLibrary">
+    <button id="playlistSaveFull" type="button"><span>احفظ في قائمتي</span></button>
+    <button id="playlistOpen" type="button" aria-haspopup="dialog"><span>قائمتي</span></button>
   </div>
   <small id="trackStatus" role="status"></small>
 </section>
@@ -1546,7 +1634,7 @@ const UI_ROWS = [
 ['ما تريد سماعه', 'What to listen to', 'Ne dinlemek istersiniz'],
 ['الآية المحددة', 'This ayah', 'Bu âyet'],
 ['عدة آيات', 'A range of ayahs', 'Bir âyet aralığı'],
-['السورة كاملة', 'The whole surah', 'Sûrenin tamamı'],
+['السورة كاملة', 'The full surah', 'Sûrenin tamamı'],
 ['من آية', 'From ayah', 'Başlangıç âyeti'],
 ['إلى آية', 'To ayah', 'Bitiş âyeti'],
 ['عدد مرات التلاوة', 'Repetitions', 'Tekrar sayısı'],
@@ -1566,6 +1654,16 @@ const UI_ROWS = [
 ['سرعة ١٫٢٥', 'Speed 1.25', 'Hız 1.25'],
 ['سرعة ١٫٥', 'Speed 1.5', 'Hız 1.5'],
 ['السرعة المضاعفة', 'Double speed', 'Çift hız'],
+['التقدم في التلاوة', 'Recitation progress', 'Tilâvet ilerlemesi'],
+['تأخير ١٠ ثوانٍ', 'Back 10 seconds', '10 saniye geri'],
+['تقديم ١٠ ثوانٍ', 'Forward 10 seconds', '10 saniye ileri'],
+['تغيير السورة', 'Change surah', 'Sureyi değiştir'],
+['احفظ في قائمتي', 'Save to my playlist', 'Oynatma listeme kaydet'],
+['قائمتي', 'My playlist', 'Oynatma listem'],
+['حُفظ المقطع في قائمتي', 'The passage was saved to my playlist', 'Bölüm oynatma listeme kaydedildi'],
+['حُذف المقطع من قائمتي', 'The passage was removed from my playlist', 'Bölüm oynatma listemden kaldırıldı'],
+['حذف المقطع من قائمتي', 'Remove from my playlist', 'Oynatma listemden kaldır'],
+['لا توجد مقاطع محفوظة بعد — احفظ تلاوة من المشغل لتعود إليها لاحقًا', 'Nothing saved yet — save a recitation from the player to return to it later', 'Henüz kaydedilmiş bölüm yok — oynatıcıdan bir tilâvet kaydedin'],
 ['١', '1', '1'],
 ['٢', '2', '2'],
 ['٣', '3', '3'],
@@ -1716,6 +1814,7 @@ const UI_ROWS_WEB = [
 ['اضغط على السورة للانتقال إليها', 'Tap a surah to open it', 'Sûreye dokunarak gidin'],
 ['اكتب رقم الصفحة ثم اضغط «انتقال»', 'Type the page number, then press “Go”', 'Sayfa numarasını yazıp «Git»e basın'],
 ['اضغط على العلامة للانتقال · ✕ للحذف', 'Tap a bookmark to open it · ✕ deletes', 'İşarete dokunarak gidin · ✕ siler'],
+['اضغط على المقطع لتشغيله · زر الحذف يزيله', 'Tap a passage to play it · the delete button removes it', 'Bölüme dokunarak oynatın · sil düğmesi kaldırır'],
 ['اكتب كلمة ثم Enter · اضغط على النتيجة للانتقال', 'Type a word, press Enter · tap a result', 'Kelime yazıp Enter’a basın · sonuca dokunun'],
 ['اضغط على القارئ لاختياره · على القلب لتفضيله', 'Tap a reciter to choose it · the heart favourites it', 'Seçmek için okuyucuya, favorilemek için kalbe dokunun'],
 ['إحصاءات استخدام مجهولة', 'Anonymous usage statistics', 'Anonim kullanım istatistikleri'],
@@ -2598,6 +2697,7 @@ function openOverlay(mode, title, html, foot){
   closeAyahActions();
   closeWordCard();
   const wasOpen = ov.open;
+  if (!wasOpen) ov.playerReturnFocus = document.activeElement.closest('#player button');
   ov.open = true; ov.mode = mode; ov.sel = 0; ov.items = []; ov.onPick = null;
   $('#ov').dataset.mode = mode;
   $('#ovTitle').textContent = title;
@@ -2623,6 +2723,9 @@ function closeOverlay(fromBack){
   $('#ov').classList.remove('on');
   $('#ovBody').innerHTML = '';
   wakeUI();
+  if (ov.playerReturnFocus && ov.playerReturnFocus.offsetParent)
+    ov.playerReturnFocus.focus({preventScroll:true});
+  ov.playerReturnFocus = null;
   if (returnToWord){
     const {ref, index} = returnToWord;
     const anchor = findReaderWord(ref, index);
@@ -2637,12 +2740,14 @@ function closeOverlay(fromBack){
   if (ov.pushed && !fromBack){
     ov.pushed = false;
     webPendingClose = true;
-    setTimeout(() => {
+    // a microtask still lets a same-click jump reuse the entry, but a reload
+    // right after closing no longer races a deferred history.back()
+    Promise.resolve().then(() => {
       if (!webPendingClose) return;
       webPendingClose = false;
       // an embedded copy (the test harness) has no reader entry to spend
       if (window.top === window) history.back();
-    }, 0);
+    });
   }
   ov.pushed = false;
 }
@@ -2700,6 +2805,11 @@ const MI = {
   play: '<path d="M6 4v16l13-8z" fill="currentColor"/>',
   pause: '<path d="M8 5v14M16 5v14" stroke-width="4"/>',
   stop: '<rect x="5" y="5" width="14" height="14" rx="1" fill="currentColor"/>',
+  rewind: '<path d="M12 5.5v13L4 12z" fill="currentColor"/><path d="M20.5 5.5v13L12.5 12z" fill="currentColor"/>',
+  forward: '<path d="M12 5.5v13l8-6.5z" fill="currentColor"/><path d="M3.5 5.5v13l8-6.5z" fill="currentColor"/>',
+  playlist: '<path d="M3 6h11M3 12h11M3 18h7"/><path d="M17 11l6 4-6 4z" fill="currentColor"/>',
+  playlistAdd: '<path d="M3 6h12M3 12h12M3 18h8m7-7v10m-5-5h10"/>',
+  expand: '<path d="m6 9 6 6 6-6"/>',
   remove: '<path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/>',
   install: '<path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 19h16"/>',
   heart: '<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>',
@@ -2783,6 +2893,7 @@ function showMenu(active){
     card('العلامات', [
       row('marks', 'marks', 'العلامات المرجعية', '<em>' + uiNum(state.bookmarks.size) + '</em>'),
       row('visited', 'clock', 'آخر الزيارات', '<em>' + uiNum(state.visited.length) + '</em>'),
+      row('playlist', 'playlist', 'قائمتي', '<em>' + uiNum(playlist().length) + '</em>'),
       row('ayahs', 'mark', 'الآيات المظللة', '<em>' + uiNum(savedAyahs.size) + '</em>'),
     ].join('')) +
     card('المزيد', [
@@ -2818,6 +2929,7 @@ function pickMenu(act){
   if (act === 'search') return showSearch();
   if (act === 'mark'){ toggleBookmark(); return showMenu('mark'); }   // keep the label true
   if (act === 'marks') return showMarks();
+  if (act === 'playlist') return showPlaylist();
   if (act === 'visited') return showVisited();
   if (act === 'lang') return showLangPicker();
   if (act === 'theme'){
@@ -3025,18 +3137,21 @@ function showAbout(fromSettings = false){
 }
 
 /* ---------- index ---------- */
-function showIndex(){
-  const here = pageSuras(shownPages());
+function showIndex(currentSurah, pick = jumpSurah){
+  const inPlayer = !!currentSurah;
+  const here = currentSurah || pageSuras(shownPages())[0] || 1;
   let html = '<div class="grid">';
   for (let s = 1; s <= 114; s++){
-    html += '<div class="it" data-s="' + s + '"><span class="nm">' + surahName(s) +
-            '</span><span class="n">' + uiNum(s) + '</span></div>';
+    const tag = inPlayer ? 'button' : 'div';
+    html += '<' + tag + ' class="it" data-s="' + s + '"><span class="nm">' + surahName(s) +
+            '</span><span class="n">' + uiNum(s) + '</span></' + tag + '>';
   }
   html += '</div>';
   openOverlay('index', 'فهرس السور', html, hint('اضغط على السورة للانتقال إليها'));
-  ov.sel = Math.max(0, (here[0] || 1) - 1);
+  ov.sel = here - 1;
   collectItems('.it');
-  ov.items.forEach(el => el.onclick = () => jumpSurah(+el.dataset.s));
+  ov.items.forEach(el => el.onclick = () => pick(+el.dataset.s));
+  if (inPlayer) ov.items[ov.sel].focus({preventScroll:true});
 }
 function jumpSurah(s){
   const flat = SURAH_FIRST[s-1];
@@ -3105,6 +3220,65 @@ function removeBookmark(p){
   store.set('bm', Array.from(state.bookmarks));
   updateChrome(); hb();
 }
+
+/* ---------- playlist: recitation passages saved from the player ---------- */
+function playlist(){ return store.get('playlist', []); }
+function reciterName(id){
+  const opt = $('#reciter').querySelector('option[value="' + id + '"]');
+  return opt ? opt.textContent : '';
+}
+function playPlaylistItem(it){
+  const rec = $('#reciter');
+  if (rec.value !== String(it.r)){ rec.value = it.r; store.set('reciter', String(it.r)); }
+  openRecitation(it.s + ':' + it.a, it.e > it.a ? it.e : it.a);
+}
+function passageLabel(it){
+  if (it.a === 1 && it.e === SURAH_COUNT[it.s-1]) return t('السورة كاملة');
+  if (it.e > it.a) return t('الآيات ') + uiNum(it.a) + ' – ' + uiNum(it.e);
+  return ayahLabel(it.a);
+}
+function showPlaylist(keepIndex){
+  const list = playlist();
+  let html;
+  if (!list.length){
+    html = '<div class="empty">' + t('لا توجد مقاطع محفوظة بعد — احفظ تلاوة من المشغل لتعود إليها لاحقًا') + '</div>';
+  } else {
+    html = '<div class="res">' + list.map((it, i) => {
+      const tag = passageLabel(it);
+      return '<div class="it" data-i="' + i + '">' +
+        '<button class="lbl" type="button">' +
+        '<span class="plMain"><span class="plSurah">' + surahLabel(it.s) + '</span>' +
+        '<span class="plTag">' + tag + '</span></span>' +
+        '<span class="plSub">' + reciterName(it.r) + '</span></button>' +
+        '<button class="del" type="button" data-del="' + i + '" aria-label="' +
+          t('حذف المقطع من قائمتي') + ': ' + surahLabel(it.s) + ' — ' + tag + '">' +
+          mi('remove') + '</button></div>';
+    }).join('') + '</div>';
+  }
+  openOverlay('playlist', t('قائمتي') + ' (' + uiNum(list.length) + ')', html,
+              hint('اضغط على المقطع لتشغيله · زر الحذف يزيله'));
+  collectItems('.res .it');
+  if (keepIndex != null && ov.items.length){
+    ov.sel = Math.min(keepIndex, ov.items.length - 1);
+    paint(ov.items);
+  }
+  ov.items.forEach(el => el.onclick = () => { closeOverlay(); playPlaylistItem(list[+el.dataset.i]); });
+  document.querySelectorAll('#ovBody .del').forEach(d => {
+    d.onclick = e => {
+      e.stopPropagation();
+      const at = +d.dataset.del;
+      const next = playlist(); next.splice(at, 1); store.set('playlist', next);
+      showPlaylist(at);
+      const nextFocus = document.querySelector('#ovBody .res .it.sel .lbl') || $('#ovClose');
+      nextFocus.focus({preventScroll:true});
+    };
+  });
+}
+$('#playlistOpen').insertAdjacentHTML('afterbegin', mi('playlist'));
+$('#playlistOpen').onclick = () => {
+  showPlaylist();
+  $('#ovClose').focus({preventScroll:true});
+};
 function toggleBookmark(p = anchorPage()){
   if (state.bookmarks.has(p)) state.bookmarks.delete(p); else state.bookmarks.add(p);
   store.set('bm', Array.from(state.bookmarks));
@@ -3707,6 +3881,7 @@ document.addEventListener('keydown', e => {
 
   const ae = document.activeElement;
   if (ae?.closest('#player')) return;
+  if (k === 'ok' && ae?.matches('#ov[data-mode="index"] button.it, #ov[data-mode="playlist"] .res button')) return;
   if (k !== 'back' && (ae?.id === 'tafsirEdition' || ae?.parentElement?.id === 'tafsirNav')) return;
   if (k === 'ok' && ae?.closest('.tafsir-font')) return;
   if (k === 'ok' && ae?.matches('.menu-share, .app-share button, .app-share summary')) return;
@@ -3747,8 +3922,9 @@ document.addEventListener('keydown', e => {
       if (el && el.onclick) el.onclick();
       return;
     }
-    if ((k === 'b' || k === 'delete') && (ov.mode === 'marks' || ov.mode === 'visited') && ov.items.length){
+    if ((k === 'b' || k === 'delete') && (ov.mode === 'marks' || ov.mode === 'visited' || ov.mode === 'playlist') && ov.items.length){
       e.preventDefault();
+      if (ov.mode === 'playlist'){ ov.items[ov.sel].querySelector('.del').click(); return; }
       const p = +ov.items[ov.sel].dataset.p;
       if (ov.mode === 'visited'){ removeVisit(p); showVisited(); } else { removeBookmark(p); showMarks(); }
       return;
@@ -4363,8 +4539,8 @@ function trLine(s, a){
   const row = trAyah(s, a);
   if (!row) return '';
   const meta = trRow();
-  return '<span class="tr" data-tr="' + s + ':' + a + '" dir="' + (meta ? meta.dir : 'ltr') +
-    '" lang="' + (meta ? meta.iso : 'en') + '">' + trMarkup(row) + '</span>';
+  return '<span class="tr" data-tr="' + s + ':' + a + '" dir="' + (meta?.dir === 'rtl' ? 'rtl' : 'ltr') +
+    '" lang="' + escHTML(meta?.iso || 'en') + '">' + trMarkup(row) + '</span>';
 }
 function studyNotice(pages){
   if (!TR.index) return state.trShow ? '<p class="study-note">' + t('جارٍ تحميل قائمة الترجمات…') + '</p>' : '';
@@ -4501,6 +4677,19 @@ function sourceInfoButton(kind, key){
     '" data-source-key="' + escHTML(key || '') + '" aria-label="' +
     escHTML(t(kind === 'stats' ? 'عن الإحصاءات' : 'معلومات المصدر')) + '">ⓘ</button>';
 }
+const PUBLISHER_ORIGINS = new Set([
+  'https://quranenc.com', 'https://quran.com', 'https://quranpedia.net', 'https://cms.itqan.dev'
+]);
+function publisherLink(value){
+  if (typeof value !== 'string') return '';
+  try {
+    const url = new URL(value);
+    return PUBLISHER_ORIGINS.has(url.origin) && !url.username && !url.password &&
+      url.protocol === 'https:' ? value : '';
+  } catch {
+    return '';
+  }
+}
 function showSourceInfo(kind, key){
   let message, links = [];
   if (kind === 'stats'){
@@ -4516,7 +4705,7 @@ function showSourceInfo(kind, key){
         ? t('ترجمة معاني الآيات. تتبع الحزمة الناشر والإصدار المذكورين.')
         : t('معاني الكلمات حسب اللغة المختارة. قد يرد الشرح ضمن عبارة، ويعرضه القارئ بجوار الكلمة.')
     ].filter(Boolean).join('\n');
-    const url = row.source || (row.publisher === 'Quran.com' ? 'https://quran.com/' : '');
+    const url = publisherLink(row.source || (row.publisher === 'Quran.com' ? 'https://quran.com/' : ''));
     if (url) links = [[row.publisher, url]];
   }
   }
@@ -4655,7 +4844,7 @@ function showWordCard(ref, index, anchor){
   const meta = wordRow() || {};
   rf.textContent = surahLabel(s) + ' · ' + ayahLabel(a) + (source ? ' · ' : '');
   if (source) {
-    const href = (pair[2] && meta.primary ? meta.primary.source : meta.fallback?.source) || '';
+    const href = publisherLink(pair[2] && meta.primary ? meta.primary.source : meta.fallback?.source);
     if (!href) rf.append(source);
     else {
       const link = document.createElement('a');
@@ -5560,6 +5749,7 @@ const installedReader = matchMedia('(display-mode: fullscreen)').matches ||
   matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 let webRestoring = false;
 let webPendingClose = false;
+addEventListener('pagehide', () => { webPendingClose = false; });
 history.replaceState({page: state.page}, '');
 function webPushPage(){
   if (installedReader) return;
@@ -5587,7 +5777,7 @@ addEventListener('popstate', () => {
 });
 
 </script>
-<script src="recitation.js?v=77"></script>
+<script src="recitation.js?v=9db40000b2a447a8"></script>
 <script>
 
 /* boot */

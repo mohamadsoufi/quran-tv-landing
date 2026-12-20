@@ -5,6 +5,7 @@ const {openRecitation, selectPassage} = (() => {
   const panel = $('#player'), reciter = $('#reciter'), status = $('#trackStatus');
   const first = $('#rangeStart'), last = $('#rangeEnd'), repeats = $('#repeatCount'), sleepTimer = $('#sleepTimer'), speeds = $('#speedRate');
   const play = $('#playRange'), stop = $('#stopAudio'), download = $('#downloadAudio');
+  const seek = $('#seek'), elapsed = $('#elapsed'), total = $('#duration'), skipBack = $('#skipBack'), skipFwd = $('#skipFwd');
   const audio = new Audio();
   const folders = {
     1:'ibrahim-akhdar/r1', 164:'ibrahim-jormy/r1', 3:'ibrahim-asiri/r1', 6:'ahmad-hawashi/r1', 252:'ahmad-suwailem/r1', 201:'ahmad-tarabulsi/r2',
@@ -47,9 +48,57 @@ const {openRecitation, selectPassage} = (() => {
     if ('preservesPitch' in audio) audio.preservesPitch = true;
     if ('webkitPreservesPitch' in audio) audio.webkitPreservesPitch = true;
   }
+  // the speed pill: one button cycling 1 → 1.25 → 1.5 → 2, shown the way the
+  // MP3Quran player shows it ("1.0×")
+  const RATES = [1, 1.25, 1.5, 2];
+  function paintSpeed(){
+    speeds.textContent = (rate % 1 ? rate : rate.toFixed(1)) + '×';
+    speeds.title = t('سرعة التلاوة');
+  }
   applyRate();
-  for (const button of speeds.querySelectorAll('button'))
-    button.setAttribute('aria-pressed', +button.value === rate);
+  paintSpeed();
+  speeds.onclick = () => {
+    rate = RATES[(RATES.indexOf(rate) + 1) % RATES.length];
+    applyRate();
+    paintSpeed();
+    store.set('rate', rate);
+  };
+  // save the passage the player is set to, so it can be opened and played later
+  const save = $('#playlistSave');
+  const saveFull = $('#playlistSaveFull');
+  save.innerHTML = mi('playlistAdd');
+  saveFull.insertAdjacentHTML('afterbegin', mi('playlistAdd'));
+  // a saved passage says so on both save buttons; changing surah, ayah range,
+  // or reciter re-checks whether that exact passage is already in the list
+  function paintSaveState(){
+    if (!surah) return;
+    const on = playlist().some(it => it.s === surah && it.a === +first.value &&
+      it.e === +last.value && it.r === +reciter.value);
+    const label = t('احفظ في قائمتي');
+    for (const b of [save, saveFull]){ b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', label); }
+    save.title = label;
+    saveFull.querySelector('span').textContent = label;
+  }
+
+  const title = $('#playerTitle');
+  title.insertAdjacentHTML('beforeend', mi('expand'));
+  title.onclick = () => showIndex(surah, s => {
+    closeOverlay();
+    if (s !== surah) {
+      openRecitation(s + ':1');
+      chooseScope('all');
+    }
+  });
+  save.onclick = saveFull.onclick = () => {
+    if (!surah) return;
+    const list = store.get('playlist', []);
+    const fresh = list.filter(it => !(it.s === surah && it.a === +first.value &&
+      it.e === +last.value && it.r === +reciter.value));
+    fresh.unshift({s: surah, a: +first.value, e: +last.value, r: +reciter.value});
+    store.set('playlist', fresh.slice(0, 50));
+    paintSaveState();
+    ayahNotice('حُفظ المقطع في قائمتي');
+  };
 
   $('#headphones').innerHTML = mi('listen');
   const shade = $('#playerShade');
@@ -62,6 +111,61 @@ const {openRecitation, selectPassage} = (() => {
     render();
     if (!panel.hidden) hideChrome();
   }
+  // the slim seek indicator under the transport: elapsed and total times around a
+  // gold progress line, clamped to the chosen passage so it always shows what plays
+  function fmt(sec){
+    if (!isFinite(sec) || sec < 0) sec = 0;
+    sec = Math.floor(sec);
+    return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
+  }
+  function bounds(){
+    return scope === 'all' || !times ? null :
+      [times[first.value-1].start_time / 1000, times[last.value-1].end_time / 1000];
+  }
+  let scrubTimer = 0;
+  // the bar covers the passage window, not the whole file: clicking mid-bar then
+  // seeks to the middle of what actually plays, never past the passage edge
+  function window_(){
+    const dur = isFinite(audio.duration) ? audio.duration : 0;
+    const lim = bounds();
+    if (!lim || lim[1] <= lim[0]) return [0, dur];
+    return [lim[0], Math.max(0, Math.min(lim[1], dur) - lim[0])];
+  }
+  function paintProgress(){
+    const ready = !!times && !!audio.src && mode !== 'idle' && isFinite(audio.duration);
+    seek.parentElement.hidden = !ready;
+    skipBack.disabled = skipFwd.disabled = !ready;
+    if (panel.classList.contains('compact') && !panel.hidden)
+      document.documentElement.style.setProperty('--player-height', panel.offsetHeight + 'px');
+    if (!ready || scrubTimer) return;
+    const [start, span] = window_();
+    let pos = Math.min(Math.max(audio.currentTime, start), start + span);
+    const pct = span > 0 ? (pos - start) / span * 100 : 0;
+    seek.value = Math.round(pct * 10);
+    seek.style.backgroundImage = 'linear-gradient(to left,#edcb83 ' + pct + '%,#232c36 ' + pct + '%)';
+    elapsed.textContent = fmt(pos - start);
+    total.textContent = fmt(span);
+  }
+  seek.addEventListener('keydown', e => e.stopPropagation());   // native arrows steer the slider, never the pages
+  seek.addEventListener('input', () => {
+    if (!times || mode === 'idle' || !isFinite(audio.duration)) return;
+    clearTimeout(scrubTimer);
+    scrubTimer = setTimeout(() => { scrubTimer = 0; paintProgress(); }, 400);
+    const [start, span] = window_();
+    audio.currentTime = start + seek.value / 1000 * span;
+  });
+  skipBack.innerHTML = mi('rewind');
+  skipFwd.innerHTML = mi('forward');
+  function nudge(e){
+    if (!times || mode === 'idle' || !isFinite(audio.duration)) return;
+    let pos = audio.currentTime + (e.currentTarget === skipFwd ? 10 : -10);
+    const lim = bounds();
+    if (lim) pos = Math.min(Math.max(pos, lim[0]), lim[1]);
+    audio.currentTime = Math.min(Math.max(pos, 0), audio.duration);
+    paintProgress();
+  }
+  skipBack.onclick = skipFwd.onclick = nudge;
+  audio.onloadedmetadata = audio.ondurationchange = paintProgress;
   function controls(next, message){
     mode = next;
     const playing = mode === 'playing';
@@ -69,7 +173,7 @@ const {openRecitation, selectPassage} = (() => {
       ayahLabel(first.value) : t('الآيات ') + uiNum(first.value) + ' – ' + uiNum(last.value);
     const label = playing ? t('إيقاف مؤقت') : mode === 'paused' ? t('متابعة') :
       mode === 'loading' ? t('جارٍ التحميل…') : t('تشغيل') + ' ' + target;
-    play.innerHTML = mi(playing ? 'pause' : 'play') + '<span>' + label + '</span>';
+    play.innerHTML = mi(playing ? 'pause' : 'play');   // the transport is icon-only, like the MP3Quran bar
     play.setAttribute('aria-label', label);
     play.disabled = mode === 'loading';
     stop.disabled = mode === 'idle';
@@ -80,6 +184,7 @@ const {openRecitation, selectPassage} = (() => {
       $('#trackName').textContent = surahName(surah) + ' · ' + (scope === 'all' ? t('السورة كاملة') :
         uiNum(first.value) + (first.value === last.value ? '' : ' – ' + uiNum(last.value)));
     }
+    paintProgress();
   }
   function chooseScope(value, end){
     scope = value;
@@ -88,6 +193,7 @@ const {openRecitation, selectPassage} = (() => {
     first.value = value === 'all' ? 1 : selected;
     last.value = value === 'all' ? track.count : value === 'range' ? (end == null ? Math.min(selected + 1,track.count) : end) : selected;
     reset();
+    paintSaveState();
   }
   $('#scope').onclick = e => {
     if (e.target.value && e.target.value !== scope) chooseScope(e.target.value);
@@ -117,14 +223,6 @@ const {openRecitation, selectPassage} = (() => {
     if (!e.target.value) return;
     setSleep(+e.target.value);
     armSleep();
-  };
-  speeds.onclick = e => {
-    if (!e.target.value || +e.target.value === rate) return;
-    rate = +e.target.value;
-    for (const button of speeds.querySelectorAll('button'))
-      button.setAttribute('aria-pressed', button === e.target);
-    applyRate();
-    store.set('rate', rate);
   };
   $('#track').onclick = () => layout();
   function highlight(ayah){
@@ -253,6 +351,7 @@ const {openRecitation, selectPassage} = (() => {
     let ayah = +first.value;
     while (ayah < +last.value && times[ayah].start_time <= ms) ayah++;
     highlight(ayah);
+    paintProgress();
   }
   async function resume(){
     const token = generation;
@@ -313,21 +412,25 @@ const {openRecitation, selectPassage} = (() => {
     else if (mode === 'paused'){ layout(true); resume(); }
     else start();
   };
-  stop.innerHTML = mi('stop') + t('إيقاف');
+  stop.innerHTML = mi('stop');
+  stop.setAttribute('aria-label', t('إيقاف'));
   stop.onclick = () => reset();
   $('#miniClose').onclick = () => dismiss();
   first.onchange = () => {
     if (+last.value < +first.value) last.value = first.value;
     reset();
+    paintSaveState();
   };
   last.onchange = () => {
     if (+first.value > +last.value) first.value = last.value;
     reset();
+    paintSaveState();
   };
   reciter.onchange = async () => {
     const at = current, restart = mode === 'playing' || mode === 'loading';
     store.set('reciter', reciter.value);
     reset();
+    paintSaveState();
     const token = generation;
     const ready = selectTrack();
     controls('idle');
@@ -413,7 +516,7 @@ const {openRecitation, selectPassage} = (() => {
     const [s,a] = ref.split(':').map(Number);
     surah = s;
     selected = a;
-    $('#playerTitle').textContent = surahLabel(s);
+    paintTitle(s);
     $('#trackName').textContent = surahName(s);
     first.innerHTML = last.innerHTML = Array.from({length:SURAH_COUNT[s-1]}, (_,i) =>
       '<option value="' + (i+1) + '">' + arNum(i+1) + '</option>').join('');
@@ -431,13 +534,20 @@ const {openRecitation, selectPassage} = (() => {
       highlight(resume.ayah);
       controls('paused', 'متوقف مؤقتًا');
     }
+    paintSaveState();
     play.focus({preventScroll:true});
+  }
+  function paintTitle(s){
+    title.querySelector('span').textContent = surahLabel(s);
+    title.setAttribute('aria-label', t('تغيير السورة') + ': ' + surahLabel(s));
   }
   // the interface language changed under the open player: re-read every label
   document.addEventListener('qtv-lang', () => {
     controls(mode);
+    paintSpeed();
+    paintSaveState();
     if (track) downloadState();
-    if (surah) $('#playerTitle').textContent = surahLabel(surah);
+    if (surah) paintTitle(surah);
     if (surah) $('#trackName').textContent = surahName(surah) + (current ? ' · ' + uiNum(current) : '');
     if (anchor && startAyah){
       $('#selectionLabel').textContent = surahName(anchor.s) + ' · ' + uiNum(startAyah) +
