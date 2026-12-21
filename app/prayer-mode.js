@@ -1,4 +1,4 @@
-import {normalizeWord, locateRecitation} from './prayer-follow.js?v=0f22499c6b336e13';
+import {normalizeWord, locateRecitation} from './prayer-follow.js?v=175';
 
 const reader = window.prayerReader;
 if (reader){
@@ -17,18 +17,24 @@ if (reader){
     <div class="prayer-buttons"><button id="prayerStart" type="button">ابدأ الاستماع</button>
       <button value="cancel">إلغاء</button></div>
   </form>`;
-  const bar = document.createElement('div');
-  bar.id = 'prayerBar';
-  bar.hidden = true;
-  bar.dir = 'rtl';
-  bar.innerHTML = '<span id="prayerStatus" role="status" aria-live="polite"></span>' +
-    '<button id="prayerStop" type="button">إيقاف الميكروفون</button>';
-  document.body.append(dialog, bar);
+  const control = document.createElement('button');
+  control.id = 'prayerToggle';
+  control.type = 'button';
+  control.hidden = !reader.showControl();
+  control.title = 'وضع الصلاة';
+  control.setAttribute('aria-label', 'وضع الصلاة');
+  control.setAttribute('aria-pressed', 'false');
+  control.setAttribute('aria-haspopup', 'dialog');
+  control.innerHTML = '<span class="prayer-mic" aria-hidden="true"></span>';
+  const announcement = document.createElement('span');
+  announcement.id = 'prayerStatus';
+  announcement.setAttribute('role', 'status');
+  document.body.append(dialog, control, announcement);
   const $ = selector => document.querySelector(selector);
   let session = null, turning = false;
   const status = text => { $('#prayerStatus').textContent = text; };
   const error = text => { $('#prayerError').textContent = text; };
-  const targets = () => reader.words().map(word => ({...word, normalized:normalizeWord(word.text)}));
+  const targets = page => reader.words(page).map(word => ({...word, normalized:normalizeWord(word.text)}));
 
   const consent = $('#prayerConsent');
   consent.onchange = () => { if (!consent.checked) reader.saveConsent(false); };
@@ -46,6 +52,19 @@ if (reader){
       el.classList.remove('prayer-word');
       el.removeAttribute('aria-current');
     });
+    document.querySelectorAll('.prayer-ayah').forEach(el => el.classList.remove('prayer-ayah'));
+  }
+  function paint(word){
+    clearHighlight();
+    reader.highlight(word.ref);
+    for (const verse of document.querySelectorAll('.v[data-r="' + word.ref + '"], [data-tr="' + word.ref + '"]'))
+      verse.classList.add('prayer-ayah');
+    const element = reader.findWord(word.ref, word.index);
+    if (element){
+      element.classList.add('prayer-word');
+      element.setAttribute('aria-current', 'true');
+    }
+    return element;
   }
   function stop(message = ''){
     const old = session;
@@ -55,8 +74,10 @@ if (reader){
       old.recognition?.abort();
     }
     document.documentElement.classList.remove('prayer-listening');
-    bar.hidden = true;
+    control.setAttribute('aria-pressed', 'false');
+    status('');
     clearHighlight();
+    reader.highlight(null);
     if (message){ show(); error(message); }
   }
   function accept(s, data, final = true){
@@ -78,23 +99,31 @@ if (reader){
     // Recognition may revise or repeat a phrase. Repeated results never turn twice.
     s.cursor = position;
     const word = s.target[position];
-    if (!reader.pages().includes(word.page)) return;
-    clearHighlight();
-    const element = reader.findWord(word.ref, word.index);
-    if (element){
-      element.classList.add('prayer-word');
-      element.setAttribute('aria-current', 'true');
-      element.scrollIntoView({block:'nearest', inline:'nearest'});
-    }
+    const continuous = reader.continuous();
+    if (!continuous && !reader.pages().includes(word.page)) return;
+    if (continuous && word.page < s.page) return;
+    if (continuous) reader.follow(word.page, word.ref);
+    const element = paint(word);
+    element?.scrollIntoView({block:'nearest', inline:'nearest'});
     status('يتابع القراءة');
-    const last = Math.max(...reader.pages());
+    const last = continuous ? word.page : Math.max(...reader.pages());
+    if (continuous && last > s.page){
+      s.page = last;
+      s.target = targets(last);
+      s.cursor = s.target.findIndex(w => w.ref === word.ref && w.index === word.index);
+    }
     if (final && confirmed !== null && word.page === last &&
-        (position === s.target.length - 1 || s.target[position + 1].page > last)){
+        (s.cursor === s.target.length - 1 || s.target[s.cursor + 1]?.page > last)){
       if (last === reader.pageCount){ stop(); return; }
       turning = true;
-      try { reader.goPage(last + 1); } finally { turning = false; }
+      try {
+        if (continuous){
+          s.page = last + 1;
+          reader.follow(s.page);
+        } else reader.goPage(last + 1);
+      } finally { turning = false; }
       // Include the previous page for the overlapping audio window and repeated phrases.
-      s.target = targets();
+      s.target = targets(continuous ? s.page : undefined);
       s.cursor = s.target.findIndex(w => w.ref === word.ref && w.index === word.index);
       status('تم تقليب الصفحة — تابع القراءة');
     }
@@ -102,11 +131,11 @@ if (reader){
   function beginSession(){
     stop();
     reader.stopPlayback();
-    const s = {target:targets(), cursor:null};
+    const s = {target:targets(), cursor:null, page:Math.min(...reader.pages())};
     session = s;
     dialog.close();
     document.documentElement.classList.add('prayer-listening');
-    bar.hidden = false;
+    control.setAttribute('aria-pressed', 'true');
     status('بانتظار إذن الميكروفون…');
     return s;
   }
@@ -164,10 +193,10 @@ if (reader){
     startBrowser(beginSession());
   }
   $('#prayerStart').onclick = start;
-  $('#prayerStop').onclick = () => { stop(); reader.focusMenu(); };
+  control.onclick = () => { if (session) stop(); else show(); };
   // Reader shortcuts must not cancel native dialog/input behavior (especially Escape).
   dialog.addEventListener('keydown', event => event.stopPropagation());
-  dialog.addEventListener('close', () => reader.focusMenu());
+  dialog.addEventListener('close', () => control.focus());
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && session) stop();
   });
@@ -178,10 +207,15 @@ if (reader){
     if (!session || session.cursor === null) return;
     const word = session.target[session.cursor];
     const element = word && reader.findWord(word.ref, word.index);
-    if (element && !element.classList.contains('prayer-word')){
-      element.classList.add('prayer-word');
-      element.setAttribute('aria-current', 'true');
-    }
+    if (element && !element.classList.contains('prayer-word')) paint(word);
   }).observe(document.querySelector('#spread'), {childList:true, subtree:true});
-  window.prayerMode = {show, onNavigate(){ if (!turning) stop(); }};
+  window.prayerMode = {
+    enabled: reader.showControl,
+    setEnabled(enabled){
+      reader.saveControl(enabled);
+      control.hidden = !enabled;
+      if (!enabled) stop();
+    },
+    onNavigate(){ if (!turning) stop(); }
+  };
 }

@@ -313,6 +313,13 @@ addEventListener('load', () => { document.documentElement.style.background = '';
     line-height:1.95;text-align:justify;text-align-last:auto;
     padding:12px clamp(14px,4vw,44px) 88px}
   html.study .flow{padding-bottom:16px}
+  html.study #bodyR{overflow-anchor:none}
+  html.study #noR{display:none}
+  .study-page .pgno{position:static;margin:18px 0 8px}
+  .study-page + .study-page{border-block-start:1px solid var(--frame);padding-block-start:12px}
+  .study-page .v{scroll-margin-block:14px}
+  .study-page .v.prayer-ayah,.study-page .tr.prayer-ayah,
+  .study-page .v.audio-ayah,.study-page .tr.audio-ayah{background:var(--hl);border-radius:4px}
   .study-note{margin:0 0 18px;padding:9px 13px;border-radius:9px;background:rgba(200,164,92,.12);
     color:#c9a45c;font:14px/1.6 -apple-system,system-ui,sans-serif;text-align:start}
   .study-note.err{background:rgba(200,92,92,.14);color:#e0a0a0}
@@ -586,7 +593,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   #player #sleepMini .zzz{display:inline-flex}
   #player #sleepMini .num:empty{display:none}
   #player.compact #sleepMini.asleep{color:var(--gold)}
-  #progressRow{display:flex;align-items:center;gap:10px;max-width:620px;margin:8px auto 0}
+  #progressRow{display:flex;align-items:center;gap:10px;max-width:620px;margin:0 auto 8px}
   #progressRow[hidden]{display:none}
   #elapsed,#duration{flex:none;direction:ltr;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
   #player #seek{flex:1;min-width:0;-webkit-appearance:none;appearance:none;height:4px;border-radius:2px;
@@ -620,7 +627,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
     #player.compact #playlistSave,#player.compact #stopAudio,#player.compact #miniClose{color:var(--muted)}
     #player.compact #playlistSave[aria-pressed=true]{color:#e2574c}
     #player.compact .transport #speedRate{border-radius:24px;font-variant-numeric:tabular-nums}
-    #player.compact #progressRow{margin-top:4px}
+    #player.compact #progressRow{margin-bottom:4px}
     #player.compact #seek{box-sizing:content-box;padding-block:10px;background-clip:content-box}
   }
   @media (min-width:366px) and (max-width:540px){
@@ -1208,7 +1215,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v174">
+<meta name="qtv-build" content="qtv-v175">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1415,6 +1422,11 @@ if ('serviceWorker' in navigator) addEventListener('load', function(){
       <button value="180" aria-pressed="false" aria-label="٣ ساعات">٣ س</button>
     </div>
   </div>
+  <div id="progressRow" hidden>
+    <span id="elapsed">0:00</span>
+    <input type="range" id="seek" min="0" max="1000" step="25" value="0" aria-label="التقدم في التلاوة">
+    <span id="duration">--:--</span>
+  </div>
   <div class="transport">
     <button id="track" aria-label="خيارات التلاوة"><span><span id="trackName"></span><small id="trackVoice"></small></span></button>
     <button id="speedRate" type="button" aria-label="سرعة التلاوة" title="سرعة التلاوة">1.0×</button>
@@ -1425,11 +1437,6 @@ if ('serviceWorker' in navigator) addEventListener('load', function(){
     <button id="playlistSave" aria-label="احفظ في قائمتي"></button>
     <button id="stopAudio"></button>
     <button id="miniClose" aria-label="إغلاق المشغل">✕</button>
-  </div>
-  <div id="progressRow" hidden>
-    <span id="elapsed">0:00</span>
-    <input type="range" id="seek" min="0" max="1000" step="25" value="0" aria-label="التقدم في التلاوة">
-    <span id="duration">--:--</span>
   </div>
   <small id="trackStatus" role="status"></small>
 </section>
@@ -2412,21 +2419,14 @@ function render(){
   }
   if (paper && single) $('#flowR').innerHTML = pageLines(pages[0]);
   else
-  if (studyFlag) $('#flowR').innerHTML = studyNotice(pages) + pageFlow(pages[0]);
+  if (studyFlag) renderStudyPages();
   else
   $('#flowR').innerHTML = pageHTML(pages[0]);
   $('#flowL').innerHTML = pages[1] ? pageHTML(pages[1]) : '';
   closeAyahActions();
   if (!studyFlag) closeWordCard();
-  const refs = new Set();
-  for (const word of $('#spread').querySelectorAll('[data-r]')){
-    const ref = word.dataset.r;
-    if (refs.has(ref)) continue;
-    refs.add(ref);
-    word.tabIndex = 0;
-    word.setAttribute('role', 'button');
-    word.setAttribute('aria-label', t('خيارات الآية') + ' ' + ref.split(':').map(arNum).join(':'));
-  }
+  if (!studyFlag) labelAyahs(spread);
+  if (!studyFlag) studyRange = null;
   $('#noR').textContent = arNum(pages[0]);
   $('#noL').textContent = pages[1] ? arNum(pages[1]) : '';
 
@@ -2451,6 +2451,17 @@ function render(){
   }
 
   fitReader();
+}
+function labelAyahs(root){
+  const refs = new Set();
+  for (const word of root.querySelectorAll('[data-r]')){
+    const ref = word.dataset.r;
+    if (refs.has(ref)) continue;
+    refs.add(ref);
+    word.tabIndex = 0;
+    word.setAttribute('role', 'button');
+    word.setAttribute('aria-label', t('خيارات الآية') + ' ' + ref.split(':').map(arNum).join(':'));
+  }
 }
 function fitReader(){
   if (studyFlag){ studyFit(); return; }
@@ -2600,11 +2611,12 @@ function hb(){}   // the web page has no host to report to
 function goPage(p, highlightRef, term){
   if (window.prayerMode) window.prayerMode.onNavigate();
   state.page = Math.min(NPAGES, Math.max(1, p));
+  if (studyFlag) studyRange = null;
   const highlightInPaper = isPhone() && !studyFlag && (isSingle() || phoneZoom);
   phoneHighlight = highlightInPaper && highlightRef ? {ref: highlightRef, term} : null;
   render();
   if (!highlightInPaper)
-  if (highlightRef) flash(highlightRef, term);
+  if (highlightRef){ if (studyFlag) followStudyAyah(state.page, highlightRef); flash(highlightRef, term); }
   hb();
   webPushPage();      // back returns to the page the reader came from
 }
@@ -2961,7 +2973,7 @@ function showMenu(active){
     ].join('')) +
     card('المزيد', [
       row('lang', 'lang', 'اللغة', '<em>' + (UI_LOCALES.find(([key]) => key === uiLang) || [])[1] + '</em>'),
-      (window.prayerMode ? row('prayer', 'listen', 'وضع الصلاة') : ''),
+      (window.prayerMode ? toggle('prayer', 'listen', 'وضع الصلاة', window.prayerMode.enabled()) : ''),
       row('update', 'update', 'تحديث التطبيق'),
       // on by default; the row turns the fixed-outcome counters off, the ⓘ says what they are
       toggle('stats', 'gear', 'إحصاءات استخدام مجهولة',
@@ -3011,7 +3023,10 @@ function pickMenu(act){
     return;
   }
   if (act === 'ayahs') return showSavedAyahs();
-  if (act === 'prayer' && window.prayerMode) return window.prayerMode.show();
+  if (act === 'prayer' && window.prayerMode){
+    window.prayerMode.setEnabled(!window.prayerMode.enabled());
+    return showMenu(act);
+  }
   if (act === 'mutashabih') return showMutashabihat();
   if (act === 'hadithList') return showHadithList();
   if (act === 'install'){ qtvInstall(); return; }
@@ -3980,6 +3995,7 @@ document.addEventListener('keydown', e => {
 
   const ae = document.activeElement;
   if (ae?.closest('#player')) return;
+  if (k === 'ok' && ae?.id === 'prayerToggle') return;
   if (k === 'ok' && ae?.matches('#ov[data-mode="index"] button.it, #ov[data-mode="playlist"] .res button')) return;
   if (k !== 'back' && (ae?.id === 'tafsirEdition' || ae?.parentElement?.id === 'tafsirNav')) return;
   if (k === 'ok' && ae?.closest('.tafsir-font')) return;
@@ -4553,7 +4569,98 @@ const TR = {
   failed: new Set(),    // a key that will not be retried until the next reload
   busy: {}              // language -> true while its pack downloads
 };
-let studyPage = 0;      // the page the study scroll was last reset for
+let studyRange = null;
+let studyScrollFrame = 0;
+const studyBody = $('#bodyR');
+const studyFlow = $('#flowR');
+
+function studySection(page){
+  return studyFlow.querySelector('[data-study-page="' + page + '"]');
+}
+function makeStudyPage(page){
+  const section = document.createElement('section');
+  section.className = 'study-page';
+  section.dataset.studyPage = page;
+  section.innerHTML = studyNotice([page]) + pageFlow(page) + '<div class="pgno">' + uiNum(page) + '</div>';
+  labelAyahs(section);
+  return section;
+}
+function renderStudyPages(){
+  const anchor = studyRange && [...(studySection(state.page)?.querySelectorAll('.v') || [])]
+    .find(el => el.getBoundingClientRect().bottom >= studyBody.getBoundingClientRect().top);
+  const ref = anchor?.dataset.r;
+  const offset = anchor?.getBoundingClientRect().top;
+  const previousScroll = studyBody.scrollTop;
+  if (!studyRange) studyRange = [Math.max(1, state.page - 1), Math.min(NPAGES, state.page + 1)];
+  const pages = [];
+  studyFlow.textContent = '';
+  for (let page = studyRange[0]; page <= studyRange[1]; page++){
+    studyFlow.append(makeStudyPage(page));
+    pages.push(page);
+  }
+  setFs(studySize());
+  const restored = ref && studyFlow.querySelector('.v[data-r="' + ref + '"]');
+  if (restored) studyBody.scrollTop += restored.getBoundingClientRect().top - offset;
+  else if (studySection(state.page)) studyBody.scrollTop = studyRange[0] === state.page && !previousScroll
+    ? 0 : studyBody.scrollTop + studySection(state.page).getBoundingClientRect().top - studyBody.getBoundingClientRect().top;
+  ensureStudy(pages);
+}
+function extendStudy(page, before){
+  const section = makeStudyPage(page);
+  if (before){
+    const height = studyBody.scrollHeight;
+    studyFlow.prepend(section);
+    studyBody.scrollTop += studyBody.scrollHeight - height;
+    studyRange[0] = page;
+  } else {
+    studyFlow.append(section);
+    studyRange[1] = page;
+  }
+  ensureStudy([page]);
+  paintSavedAyahs();
+}
+studyBody.addEventListener('scroll', () => {
+  if (!studyFlag || studyScrollFrame) return;
+  studyScrollFrame = requestAnimationFrame(() => {
+    studyScrollFrame = 0;
+    if (!studyFlag || !studyRange) return;
+    const threshold = studyBody.clientHeight;
+    if (studyBody.scrollTop < threshold && studyRange[0] > 1) extendStudy(studyRange[0] - 1, true);
+    if (studyBody.scrollHeight - studyBody.scrollTop - threshold < threshold && studyRange[1] < NPAGES)
+      extendStudy(studyRange[1] + 1, false);
+    const edge = studyBody.getBoundingClientRect().top + threshold * .15;
+    const visible = [...studyFlow.children].find(section => section.getBoundingClientRect().bottom > edge);
+    if (visible && +visible.dataset.studyPage !== state.page){
+      state.page = +visible.dataset.studyPage;
+      updateChrome();
+    }
+    while (visible && studyRange[0] < state.page - 4){
+      const top = visible.getBoundingClientRect().top;
+      studyFlow.firstElementChild.remove();
+      studyRange[0]++;
+      studyBody.scrollTop += visible.getBoundingClientRect().top - top;
+    }
+    while (studyRange[1] > state.page + 4){
+      studyFlow.lastElementChild.remove();
+      studyRange[1]--;
+    }
+  });
+}, {passive:true});
+
+function followStudyAyah(page, ref){
+  if (!studySection(page)){
+    if (studyRange && page === studyRange[1] + 1) extendStudy(page, false);
+    else if (studyRange && page === studyRange[0] - 1) extendStudy(page, true);
+    else {
+      state.page = page;
+      studyRange = null;
+      render();
+    }
+  }
+  const section = studySection(page);
+  const verse = ref && section?.querySelector('.v[data-r="' + ref + '"]');
+  (verse || section?.querySelector('.v'))?.scrollIntoView({block:'nearest'});
+}
 
 const trRow = () => TR.langs.find(row => row.key === state.trLang) || null;
 const langLabel = row => !row ? '' : t(row.label);
@@ -4682,17 +4789,22 @@ async function loadTrIndex(){
 function ensureStudy(pages){
   const suras = pageSuras(pages);
   if (state.trShow && state.trLang){
+    const lang = state.trLang;
     for (const s of suras){
-      const key = state.trLang + '/' + s;
+      const key = lang + '/' + s;
       if (trAyah(s, 1) || TR.asked.has(key) || TR.failed.has(key)) continue;
       TR.asked.add(key);
       fetch('translations/' + key + '.json')
         .then(res => res.ok ? res.json() : Promise.reject(new Error('HTTP ' + res.status)))
         .then(pack => {
-          (TR.packs[state.trLang] || (TR.packs[state.trLang] = {}))[s] = pack;
-          render();
+          (TR.packs[lang] || (TR.packs[lang] = {}))[s] = pack;
+          if (studyFlag && state.trLang === lang) render();
         })
-        .catch(error => { TR.failed.add(key); console.warn('Translation unavailable', key, error); render(); });
+        .catch(error => {
+          TR.failed.add(key);
+          console.warn('Translation unavailable', key, error);
+          if (studyFlag && state.trLang === lang) render();
+        });
     }
   }
 }
@@ -4719,13 +4831,6 @@ function studySize(){
   return Math.max(14, Math.round(base * curZoom()));
 }
 function studyFit(){
-  const pages = shownPages();
-  ensureStudy(pages);
-  if (studyPage !== state.page){
-    studyPage = state.page;
-    $('#bodyR').scrollTop = 0;
-    closeWordCard();
-  }
   setFs(studySize());
   refreshWordCard();
   state.fRef = state.fsPx;
@@ -5255,6 +5360,7 @@ let feedbackTimer;
 // Temporary playback selection is independent of persistent highlights.
 const selectedRefs = new Set();
 let recitingRef = null;
+let prayerAyahRef = null;
 function ayahNotice(text, icon, ms = 2200){
   clearTimeout(feedbackTimer);
   ayahFeedback.innerHTML = (icon ? mi(icon) : '') + escHTML(t(text));
@@ -5316,7 +5422,12 @@ function openAyahActions(word, x, y, keyboard = false, selectedWord = word){
 
 function paintSavedAyahs(){
   reading.querySelectorAll('.ayah-band').forEach(band => band.remove());
-  if (!savedAyahs.size && !selectedRefs.size && !recitingRef) return;
+  for (const el of reading.querySelectorAll('.audio-ayah')) el.classList.remove('audio-ayah');
+  if (studyFlag && recitingRef){
+    for (const el of reading.querySelectorAll('.v[data-r="' + recitingRef + '"], [data-tr="' + recitingRef + '"]'))
+      el.classList.add('audio-ayah');
+  }
+  if (!savedAyahs.size && !selectedRefs.size && !recitingRef && !prayerAyahRef) return;
   // Chrome 68 (the LG engine) has no has-selector, so list the hosts explicitly:
   // printed lines, plus any reflowed flow that carries no printed lines
   const hosts = [...reading.querySelectorAll('.ln')];
@@ -5330,7 +5441,8 @@ function paintSavedAyahs(){
     const bands = [];
     for (const word of host.querySelectorAll('[data-r], .mg')){
       const ref = word.dataset.r;
-      const style = selectedRefs.has(ref) ? 'selecting' : ref === recitingRef ? 'reciting' : '';
+      const style = selectedRefs.has(ref) ? 'selecting' :
+        !studyFlag && (ref === recitingRef || ref === prayerAyahRef) ? 'reciting' : '';
       if (!style && !savedAyahs.has(ref)){ run = null; continue; }
       for (const box of word.getClientRects()){
         if (!box.width || !box.height) continue;
@@ -5884,7 +5996,7 @@ addEventListener('popstate', () => {
 });
 
 </script>
-<script src="recitation.js?v=14e9852e617e260f"></script>
+<script src="recitation.js?v=175"></script>
 <script>
 
 /* boot */
@@ -6153,14 +6265,23 @@ window.prayerReader = {
   pageCount: NPAGES,
   pages: shownPages,
   goPage,
+  continuous: () => studyFlag,
+  follow: followStudyAyah,
+  highlight(ref){
+    if (prayerAyahRef === ref) return;
+    prayerAyahRef = ref;
+    if (!studyFlag) paintSavedAyahs();
+  },
+  showControl(){ return store.get('prayerControl', false) === true; },
+  saveControl(value){ store.set('prayerControl', value); },
   findWord: findReaderWord,
   closeMenu: closeOverlay,
   focusMenu(){ ($('#bMenu').offsetParent ? $('#bMenu') : $('#bSettings')).focus(); },
   stopPlayback(){ $('#stopAudio').click(); },
   savedConsent(){ return store.get('prayerBrowserConsent', false) === true; },
   saveConsent(value){ store.set('prayerBrowserConsent', value); },
-  words(){
-    const pages = shownPages();
+  words(page){
+    const pages = page ? [page] : shownPages();
     const first = Math.max(1, Math.min(...pages) - 1);
     const last = Math.min(NPAGES, Math.max(...pages) + 2);
     const out = [];
@@ -6176,8 +6297,8 @@ window.prayerReader = {
   }
 };
 </script>
-<link rel="stylesheet" href="prayer-mode.css?v=0f22499c6b336e13">
-<script type="module" src="prayer-mode.js?v=0f22499c6b336e13"></script>
+<link rel="stylesheet" href="prayer-mode.css?v=175">
+<script type="module" src="prayer-mode.js?v=175"></script>
 
 <!-- the web copy only: on a phone or tablet, a quiet offer to install the reader -->
 <style>
