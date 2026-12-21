@@ -1,0 +1,187 @@
+import {normalizeWord, locateRecitation} from './prayer-follow.js?v=0f22499c6b336e13';
+
+const reader = window.prayerReader;
+if (reader){
+  const dialog = document.createElement('dialog');
+  dialog.id = 'prayerSetup';
+  dialog.dir = 'rtl';
+  dialog.setAttribute('aria-labelledby', 'prayerTitle');
+  const BrowserRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const browserAvailable = window.isSecureContext && typeof BrowserRecognition === 'function';
+  dialog.innerHTML = `<form method="dialog">
+    <h2 id="prayerTitle">وضع الصلاة</h2>
+    <p>يتابع قراءتك ويقلب الصفحة عند تأكيد آخر كلماتها. قد يتأخر أو يخطئ؛ ليس لتصحيح التجويد.</p>
+    <label for="prayerConsent" class="prayer-consent"><input id="prayerConsent" type="checkbox" required>
+      <span>أوافق على استخدام الميكروفون. قد يرسل المتصفح الصوت إلى مزود خدمة التعرّف؛ لا يُرسل الصوت إلى خادم تطبيق القرآن.</span></label>
+    <p id="prayerError" role="alert"></p>
+    <div class="prayer-buttons"><button id="prayerStart" type="button">ابدأ الاستماع</button>
+      <button value="cancel">إلغاء</button></div>
+  </form>`;
+  const bar = document.createElement('div');
+  bar.id = 'prayerBar';
+  bar.hidden = true;
+  bar.dir = 'rtl';
+  bar.innerHTML = '<span id="prayerStatus" role="status" aria-live="polite"></span>' +
+    '<button id="prayerStop" type="button">إيقاف الميكروفون</button>';
+  document.body.append(dialog, bar);
+  const $ = selector => document.querySelector(selector);
+  let session = null, turning = false;
+  const status = text => { $('#prayerStatus').textContent = text; };
+  const error = text => { $('#prayerError').textContent = text; };
+  const targets = () => reader.words().map(word => ({...word, normalized:normalizeWord(word.text)}));
+
+  const consent = $('#prayerConsent');
+  consent.onchange = () => { if (!consent.checked) reader.saveConsent(false); };
+  consent.disabled = $('#prayerStart').disabled = !browserAvailable;
+
+  function show(){
+    if (session) stop();
+    reader.closeMenu();
+    error(browserAvailable ? '' : 'التعرّف على الصوت غير متاح. افتح القارئ عبر HTTPS في متصفح يدعم التعرّف على الكلام.');
+    consent.checked = reader.savedConsent();
+    dialog.showModal();
+  }
+  function clearHighlight(){
+    document.querySelectorAll('.prayer-word').forEach(el => {
+      el.classList.remove('prayer-word');
+      el.removeAttribute('aria-current');
+    });
+  }
+  function stop(message = ''){
+    const old = session;
+    session = null;
+    if (old){
+      clearTimeout(old.restartTimeout);
+      old.recognition?.abort();
+    }
+    document.documentElement.classList.remove('prayer-listening');
+    bar.hidden = true;
+    clearHighlight();
+    if (message){ show(); error(message); }
+  }
+  function accept(s, data, final = true){
+    if (session !== s) return;
+    if (typeof data.text !== 'string' || data.text.length > 4000) throw Error('Invalid recognition response');
+    if (data.text === s.lastText && final === s.lastFinal) return;
+    s.lastText = data.text;
+    s.lastFinal = final;
+    const heard = data.text.trim().split(/\s+/);
+    const search = s.cursor === null ? s.target.filter(w => reader.pages().includes(w.page)) : s.target;
+    // The decoder's last subword may still be changing. Try one earlier word for highlighting only.
+    const confirmed = locateRecitation(search, heard, s.cursor);
+    const found = confirmed ?? locateRecitation(search, heard.slice(0, -1), s.cursor);
+    if (found === null){
+      status('الميكروفون يعمل — بانتظار عبارة واضحة');
+      return;
+    }
+    const position = s.target.indexOf(search[found]);
+    // Recognition may revise or repeat a phrase. Repeated results never turn twice.
+    s.cursor = position;
+    const word = s.target[position];
+    if (!reader.pages().includes(word.page)) return;
+    clearHighlight();
+    const element = reader.findWord(word.ref, word.index);
+    if (element){
+      element.classList.add('prayer-word');
+      element.setAttribute('aria-current', 'true');
+      element.scrollIntoView({block:'nearest', inline:'nearest'});
+    }
+    status('يتابع القراءة');
+    const last = Math.max(...reader.pages());
+    if (final && confirmed !== null && word.page === last &&
+        (position === s.target.length - 1 || s.target[position + 1].page > last)){
+      if (last === reader.pageCount){ stop(); return; }
+      turning = true;
+      try { reader.goPage(last + 1); } finally { turning = false; }
+      // Include the previous page for the overlapping audio window and repeated phrases.
+      s.target = targets();
+      s.cursor = s.target.findIndex(w => w.ref === word.ref && w.index === word.index);
+      status('تم تقليب الصفحة — تابع القراءة');
+    }
+  }
+  function beginSession(){
+    stop();
+    reader.stopPlayback();
+    const s = {target:targets(), cursor:null};
+    session = s;
+    dialog.close();
+    document.documentElement.classList.add('prayer-listening');
+    bar.hidden = false;
+    status('بانتظار إذن الميكروفون…');
+    return s;
+  }
+  function startBrowser(s){
+    const failBrowser = code => {
+      if (session !== s) return;
+      console.warn('[prayer] Browser speech recognition stopped:', code);
+      const message = {
+        'not-allowed':'لم يأذن المتصفح باستخدام الميكروفون. تحقق من إذن الميكروفون.',
+        'audio-capture':'تعذّر تشغيل الميكروفون. تحقق من توفره وإذنه.',
+        'network':'تعذّر الاتصال بخدمة التعرّف في المتصفح. تحقق من اتصال الإنترنت.',
+        'language-not-supported':'خدمة التعرّف في هذا المتصفح لا تدعم اللغة العربية.'
+      }[code];
+      stop(message || 'توقّف التعرّف عبر المتصفح. أعد المحاولة.');
+    };
+    try {
+      const recognition = s.recognition = new BrowserRecognition();
+      recognition.lang = 'ar-SA';
+      recognition.interimResults = true;
+      recognition.continuous = true;
+      recognition.onaudiostart = () => {
+        if (session !== s) return;
+        if (!s.started){
+          reader.saveConsent(true);
+          s.started = true;
+        }
+        status('الميكروفون يعمل — اقرأ من الصفحة الظاهرة');
+      };
+      recognition.onresult = ({results, resultIndex}) => {
+        let text = '';
+        for (let i = 0; i < results.length && session === s; i++){
+          const result = results[i], segment = result[0]?.transcript?.trim();
+          if (!segment) continue;
+          text = `${text} ${segment}`.slice(-4000);
+          if (i >= resultIndex) accept(s, {text}, result.isFinal);
+        }
+      };
+      recognition.onerror = ({error:code}) => {
+        if (session === s && code !== 'no-speech') failBrowser(code);
+      };
+      recognition.onend = () => {
+        if (session !== s) return;
+        status('جارٍ استئناف الاستماع…');
+        s.restartTimeout = setTimeout(() => {
+          if (session !== s) return;
+          s.lastText = undefined;
+          try { recognition.start(); } catch { failBrowser('start'); }
+        }, 400);
+      };
+      recognition.start();
+    } catch { failBrowser('start'); }
+  }
+  function start(){
+    if (!browserAvailable || !dialog.querySelector('form').reportValidity()) return;
+    startBrowser(beginSession());
+  }
+  $('#prayerStart').onclick = start;
+  $('#prayerStop').onclick = () => { stop(); reader.focusMenu(); };
+  // Reader shortcuts must not cancel native dialog/input behavior (especially Escape).
+  dialog.addEventListener('keydown', event => event.stopPropagation());
+  dialog.addEventListener('close', () => reader.focusMenu());
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && session) stop();
+  });
+  addEventListener('pagehide', () => stop());
+  $('#playRange').addEventListener('click', () => stop(), {capture:true});
+  // A re-render (fonts, resize, paper choice) must not leave the highlight on a detached node.
+  new MutationObserver(() => {
+    if (!session || session.cursor === null) return;
+    const word = session.target[session.cursor];
+    const element = word && reader.findWord(word.ref, word.index);
+    if (element && !element.classList.contains('prayer-word')){
+      element.classList.add('prayer-word');
+      element.setAttribute('aria-current', 'true');
+    }
+  }).observe(document.querySelector('#spread'), {childList:true, subtree:true});
+  window.prayerMode = {show, onNavigate(){ if (!turning) stop(); }};
+}

@@ -1208,7 +1208,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v173">
+<meta name="qtv-build" content="qtv-v174">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2598,6 +2598,7 @@ function hb(){}   // the web page has no host to report to
 
 /* ---------- navigation ---------- */
 function goPage(p, highlightRef, term){
+  if (window.prayerMode) window.prayerMode.onNavigate();
   state.page = Math.min(NPAGES, Math.max(1, p));
   const highlightInPaper = isPhone() && !studyFlag && (isSingle() || phoneZoom);
   phoneHighlight = highlightInPaper && highlightRef ? {ref: highlightRef, term} : null;
@@ -2960,6 +2961,7 @@ function showMenu(active){
     ].join('')) +
     card('المزيد', [
       row('lang', 'lang', 'اللغة', '<em>' + (UI_LOCALES.find(([key]) => key === uiLang) || [])[1] + '</em>'),
+      (window.prayerMode ? row('prayer', 'listen', 'وضع الصلاة') : ''),
       row('update', 'update', 'تحديث التطبيق'),
       // on by default; the row turns the fixed-outcome counters off, the ⓘ says what they are
       toggle('stats', 'gear', 'إحصاءات استخدام مجهولة',
@@ -3009,6 +3011,7 @@ function pickMenu(act){
     return;
   }
   if (act === 'ayahs') return showSavedAyahs();
+  if (act === 'prayer' && window.prayerMode) return window.prayerMode.show();
   if (act === 'mutashabih') return showMutashabihat();
   if (act === 'hadithList') return showHadithList();
   if (act === 'install'){ qtvInstall(); return; }
@@ -6146,7 +6149,35 @@ setInterval(() => {
   const d = new Date();
   $('#clock').textContent = padNum(d.getHours()) + ':' + padNum(d.getMinutes());
 }, 20000);
+window.prayerReader = {
+  pageCount: NPAGES,
+  pages: shownPages,
+  goPage,
+  findWord: findReaderWord,
+  closeMenu: closeOverlay,
+  focusMenu(){ ($('#bMenu').offsetParent ? $('#bMenu') : $('#bSettings')).focus(); },
+  stopPlayback(){ $('#stopAudio').click(); },
+  savedConsent(){ return store.get('prayerBrowserConsent', false) === true; },
+  saveConsent(value){ store.set('prayerBrowserConsent', value); },
+  words(){
+    const pages = shownPages();
+    const first = Math.max(1, Math.min(...pages) - 1);
+    const last = Math.min(NPAGES, Math.max(...pages) + 2);
+    const out = [];
+    for (let page = first; page <= last; page++){
+      const end = PAGE_START[page] ?? TOTAL;
+      for (let flat = PAGE_START[page - 1]; flat < end; flat++){
+        TEXT[flat].split(' ').forEach((text, index) => {
+          if (text !== '۩') out.push({text, ref:AYAH_REF[flat].join(':'), index, page});
+        });
+      }
+    }
+    return out;
+  }
+};
 </script>
+<link rel="stylesheet" href="prayer-mode.css?v=0f22499c6b336e13">
+<script type="module" src="prayer-mode.js?v=0f22499c6b336e13"></script>
 
 <!-- the web copy only: on a phone or tablet, a quiet offer to install the reader -->
 <style>
