@@ -257,9 +257,9 @@ const {openRecitation, selectPassage, restorePlace} = (() => {
     $('#trackName').textContent = surahName(surah) + (ayah ? ' · ' + uiNum(ayah) : '');
     if (ayah){
       const page = ayahPage(SURAH_FIRST[surah-1] + ayah - 1);
-      if (studyFlag) followStudyAyah(page, recitingRef);
+      if (continuousReading()) followStudyAyah(page, recitingRef);
       else if (!shownPages().includes(page)) goPage(page);
-      if (!studyFlag && phoneScroll()){
+      if (!continuousReading() && phoneScroll()){
         const word = reading.querySelector('[data-r="' + recitingRef + '"]');
         if (word) word.scrollIntoView({block:'nearest'});
       }

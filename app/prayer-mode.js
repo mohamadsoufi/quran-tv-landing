@@ -1,4 +1,4 @@
-import {normalizeWord, locateRecitation} from './prayer-follow.js?v=175';
+import {normalizeWord, locateRecitation} from './prayer-follow.js?v=176';
 
 const reader = window.prayerReader;
 if (reader){
@@ -10,7 +10,7 @@ if (reader){
   const browserAvailable = window.isSecureContext && typeof BrowserRecognition === 'function';
   dialog.innerHTML = `<form method="dialog">
     <h2 id="prayerTitle">وضع الصلاة</h2>
-    <p>يتابع قراءتك ويقلب الصفحة عند تأكيد آخر كلماتها. قد يتأخر أو يخطئ؛ ليس لتصحيح التجويد.</p>
+    <p>يتابع قراءتك ويمرّر النص إلى الصفحة التالية عند تأكيد آخر كلماتها. قد يتأخر أو يخطئ؛ ليس لتصحيح التجويد.</p>
     <label for="prayerConsent" class="prayer-consent"><input id="prayerConsent" type="checkbox" required>
       <span>أوافق على استخدام الميكروفون. قد يرسل المتصفح الصوت إلى مزود خدمة التعرّف؛ لا يُرسل الصوت إلى خادم تطبيق القرآن.</span></label>
     <p id="prayerError" role="alert"></p>
@@ -31,7 +31,7 @@ if (reader){
   announcement.setAttribute('role', 'status');
   document.body.append(dialog, control, announcement);
   const $ = selector => document.querySelector(selector);
-  let session = null, turning = false;
+  let session = null;
   const status = text => { $('#prayerStatus').textContent = text; };
   const error = text => { $('#prayerError').textContent = text; };
   const targets = page => reader.words(page).map(word => ({...word, normalized:normalizeWord(word.text)}));
@@ -47,25 +47,6 @@ if (reader){
     consent.checked = reader.savedConsent();
     dialog.showModal();
   }
-  function clearHighlight(){
-    document.querySelectorAll('.prayer-word').forEach(el => {
-      el.classList.remove('prayer-word');
-      el.removeAttribute('aria-current');
-    });
-    document.querySelectorAll('.prayer-ayah').forEach(el => el.classList.remove('prayer-ayah'));
-  }
-  function paint(word){
-    clearHighlight();
-    reader.highlight(word.ref);
-    for (const verse of document.querySelectorAll('.v[data-r="' + word.ref + '"], [data-tr="' + word.ref + '"]'))
-      verse.classList.add('prayer-ayah');
-    const element = reader.findWord(word.ref, word.index);
-    if (element){
-      element.classList.add('prayer-word');
-      element.setAttribute('aria-current', 'true');
-    }
-    return element;
-  }
   function stop(message = ''){
     const old = session;
     session = null;
@@ -73,10 +54,8 @@ if (reader){
       clearTimeout(old.restartTimeout);
       old.recognition?.abort();
     }
-    document.documentElement.classList.remove('prayer-listening');
     control.setAttribute('aria-pressed', 'false');
     status('');
-    clearHighlight();
     reader.highlight(null);
     if (message){ show(); error(message); }
   }
@@ -87,45 +66,36 @@ if (reader){
     s.lastText = data.text;
     s.lastFinal = final;
     const heard = data.text.trim().split(/\s+/);
-    const search = s.cursor === null ? s.target.filter(w => reader.pages().includes(w.page)) : s.target;
-    // The decoder's last subword may still be changing. Try one earlier word for highlighting only.
+    const visible = reader.visiblePages();
+    const search = s.cursor === null ? s.target.filter(word => visible.includes(word.page)) : s.target;
+    // The last word of an interim result can still change.
     const confirmed = locateRecitation(search, heard, s.cursor);
     const found = confirmed ?? locateRecitation(search, heard.slice(0, -1), s.cursor);
     if (found === null){
       status('الميكروفون يعمل — بانتظار عبارة واضحة');
       return;
     }
-    const position = s.target.indexOf(search[found]);
-    // Recognition may revise or repeat a phrase. Repeated results never turn twice.
-    s.cursor = position;
-    const word = s.target[position];
-    const continuous = reader.continuous();
-    if (!continuous && !reader.pages().includes(word.page)) return;
-    if (continuous && word.page < s.page) return;
-    if (continuous) reader.follow(word.page, word.ref);
-    const element = paint(word);
-    element?.scrollIntoView({block:'nearest', inline:'nearest'});
-    status('يتابع القراءة');
-    const last = continuous ? word.page : Math.max(...reader.pages());
-    if (continuous && last > s.page){
-      s.page = last;
-      s.target = targets(last);
-      s.cursor = s.target.findIndex(w => w.ref === word.ref && w.index === word.index);
+    const word = search[found];
+    if (word.page < s.page) return;
+    if (word.page !== s.page){
+      s.page = word.page;
+      s.target = targets(s.page);
     }
-    if (final && confirmed !== null && word.page === last &&
-        (s.cursor === s.target.length - 1 || s.target[s.cursor + 1]?.page > last)){
-      if (last === reader.pageCount){ stop(); return; }
-      turning = true;
-      try {
-        if (continuous){
-          s.page = last + 1;
-          reader.follow(s.page);
-        } else reader.goPage(last + 1);
-      } finally { turning = false; }
-      // Include the previous page for the overlapping audio window and repeated phrases.
-      s.target = targets(continuous ? s.page : undefined);
+    s.cursor = s.target.findIndex(w => w.ref === word.ref && w.index === word.index);
+    if (s.ref !== word.ref){
+      s.ref = word.ref;
+      reader.follow(word.page, word.ref);
+      reader.highlight(word.ref);
+    }
+    status('يتابع القراءة');
+    const next = s.target[s.cursor + 1];
+    if (final && confirmed !== null && (!next || next.page > s.page)){
+      if (s.page === reader.pageCount){ stop(); return; }
+      s.page++;
+      reader.follow(s.page);
+      s.target = targets(s.page);
       s.cursor = s.target.findIndex(w => w.ref === word.ref && w.index === word.index);
-      status('تم تقليب الصفحة — تابع القراءة');
+      status('انتقل إلى الصفحة التالية — تابع القراءة');
     }
   }
   function beginSession(){
@@ -134,7 +104,6 @@ if (reader){
     const s = {target:targets(), cursor:null, page:Math.min(...reader.pages())};
     session = s;
     dialog.close();
-    document.documentElement.classList.add('prayer-listening');
     control.setAttribute('aria-pressed', 'true');
     status('بانتظار إذن الميكروفون…');
     return s;
@@ -196,19 +165,12 @@ if (reader){
   control.onclick = () => { if (session) stop(); else show(); };
   // Reader shortcuts must not cancel native dialog/input behavior (especially Escape).
   dialog.addEventListener('keydown', event => event.stopPropagation());
-  dialog.addEventListener('close', () => control.focus());
+  dialog.addEventListener('close', () => control.focus({preventScroll:true}));
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && session) stop();
   });
   addEventListener('pagehide', () => stop());
   $('#playRange').addEventListener('click', () => stop(), {capture:true});
-  // A re-render (fonts, resize, paper choice) must not leave the highlight on a detached node.
-  new MutationObserver(() => {
-    if (!session || session.cursor === null) return;
-    const word = session.target[session.cursor];
-    const element = word && reader.findWord(word.ref, word.index);
-    if (element && !element.classList.contains('prayer-word')) paint(word);
-  }).observe(document.querySelector('#spread'), {childList:true, subtree:true});
   window.prayerMode = {
     enabled: reader.showControl,
     setEnabled(enabled){
@@ -216,6 +178,6 @@ if (reader){
       control.hidden = !enabled;
       if (!enabled) stop();
     },
-    onNavigate(){ if (!turning) stop(); }
+    onNavigate: stop
   };
 }
