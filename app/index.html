@@ -116,6 +116,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
     display:flex;align-items:center;justify-content:space-between;gap:18px;
     font-family:-apple-system,system-ui,sans-serif;direction:rtl}
   header{top:0;height:auto;min-height:48px;padding:6px 22px;font-size:15px;
+    --header-title:#f8e9c9;--header-text:#d4dfe8;background:#10161d;color:var(--header-text);
     border-bottom:1px solid rgba(255,255,255,.06)}
   footer{bottom:0;height:52px;padding:0 16px;font-size:13px;letter-spacing:.2px;direction:rtl;gap:12px;border-top:1px solid rgba(255,255,255,.06)}
   footer .grp{display:flex;gap:8px;align-items:center}
@@ -155,16 +156,16 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   /* the surah name sits on the middle of the screen, not on the middle of the bar:
      the side pills differ in width, so the title is placed against the screen itself */
   header .mid{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
-    color:var(--accent);font-family:'Mushaf',serif;font-weight:400;
+    color:var(--header-title);font-family:inherit;font-weight:700;
     font-size:clamp(19px, calc(var(--fs) * .92), 40px);
     line-height:1.2;white-space:nowrap;pointer-events:none}
   header button.mid{border:0;background:none;padding:0;cursor:pointer;pointer-events:auto}
   header button.mid:hover,header button.mid:focus-visible{text-decoration:underline;text-underline-offset:6px}
-  header button.mid:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:6px}
+  header button.mid:focus-visible{outline:2px solid var(--header-title);outline-offset:4px;border-radius:6px}
   /* the count stays in the plain UI face: the mushaf font draws digits as rosettes */
   header .mid .cnt{font-family:-apple-system,system-ui,sans-serif;font-size:.62em;font-weight:400;
-    color:var(--barTx);margin-inline-start:10px}
-  header .mid .sep{color:var(--barTx);font-size:.62em;margin:0 10px;font-family:-apple-system,system-ui,sans-serif}
+    color:var(--header-text);margin-inline-start:10px}
+  header .mid .sep{color:var(--header-text);font-size:.62em;margin:0 10px;font-family:-apple-system,system-ui,sans-serif}
   header b{color:#dfe8f0;font-weight:600}
   html.night header b{color:#c8d5e0}
   .pill{display:inline-flex;align-items:center;gap:6px;padding:3px 11px;border-radius:999px;
@@ -314,6 +315,18 @@ addEventListener('load', () => { document.documentElement.style.background = '';
     line-height:1.95;text-align:justify;text-align-last:auto;
     padding:12px clamp(14px,4vw,44px) 88px}
   html.study .flow{padding-bottom:16px}
+  html.study #bodyR{overflow-anchor:none}
+  html.study #noR{display:none}
+  .study-page .pgno{position:static;margin:18px 0 8px}
+  .study-page + .study-page{border-block-start:1px solid var(--frame);padding-block-start:12px}
+  .study-page .v{scroll-margin-block:14px}
+  .study-page .v.prayer-ayah,
+  .study-page .v.audio-ayah,.study-page .tr.audio-ayah{background:var(--hl);border-radius:4px}
+  html.prayer-view #bodyR{touch-action:pan-y pinch-zoom}
+  html.prayer-view .study-page .v{display:block;text-align:center;padding:.15em .25em;margin-block:.6em}
+  html.prayer-view .study-page .v .m{white-space:nowrap;margin-inline:.25em}
+  html.prayer-view .study-page[data-study-page="1"]{padding-block-start:var(--prayer-start-space,0px)}
+  html.prayer-view .study-page.end-of-mushaf{padding-block-end:var(--prayer-end-space,0px)}
   .study-note{margin:0 0 18px;padding:9px 13px;border-radius:9px;background:rgba(200,164,92,.12);
     color:#c9a45c;font:14px/1.6 -apple-system,system-ui,sans-serif;text-align:start}
   .study-note.err{background:rgba(200,92,92,.14);color:#e0a0a0}
@@ -587,7 +600,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   #player #sleepMini .zzz{display:inline-flex}
   #player #sleepMini .num:empty{display:none}
   #player.compact #sleepMini.asleep{color:var(--gold)}
-  #progressRow{display:flex;align-items:center;gap:10px;max-width:620px;margin:8px auto 0}
+  #progressRow{display:flex;align-items:center;gap:10px;max-width:620px;margin:0 auto 8px}
   #progressRow[hidden]{display:none}
   #elapsed,#duration{flex:none;direction:ltr;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
   #player #seek{flex:1;min-width:0;-webkit-appearance:none;appearance:none;height:4px;border-radius:2px;
@@ -621,7 +634,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
     #player.compact #playlistSave,#player.compact #stopAudio,#player.compact #miniClose{color:var(--muted)}
     #player.compact #playlistSave[aria-pressed=true]{color:#e2574c}
     #player.compact .transport #speedRate{border-radius:24px;font-variant-numeric:tabular-nums}
-    #player.compact #progressRow{margin-top:4px}
+    #player.compact #progressRow{margin-bottom:4px}
     #player.compact #seek{box-sizing:content-box;padding-block:10px;background-clip:content-box}
   }
   @media (min-width:366px) and (max-width:540px){
@@ -902,7 +915,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
     header{padding:6px 10px;gap:8px}
     header .left{display:none}
     header .mid{position:static;transform:none;left:auto;top:auto;flex:1 1 auto;min-width:0;
-      font-size:15px;line-height:1.3;text-align:start;white-space:normal;
+      font-size:16px;line-height:1.35;text-align:start;white-space:normal;
       display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
     /* the ayah count reads beside the name, in the plain face and a size a phone can show */
     header .mid .cnt{display:inline;font-size:.8em;margin-inline-start:7px}
@@ -1209,7 +1222,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v174">
+<meta name="qtv-build" content="qtv-v180">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1416,6 +1429,11 @@ if ('serviceWorker' in navigator) addEventListener('load', function(){
       <button value="180" aria-pressed="false" aria-label="٣ ساعات">٣ س</button>
     </div>
   </div>
+  <div id="progressRow" hidden>
+    <span id="elapsed">0:00</span>
+    <input type="range" id="seek" min="0" max="1000" step="25" value="0" aria-label="التقدم في التلاوة">
+    <span id="duration">--:--</span>
+  </div>
   <div class="transport">
     <button id="track" aria-label="خيارات التلاوة"><span><span id="trackName"></span><small id="trackVoice"></small></span></button>
     <button id="speedRate" type="button" aria-label="سرعة التلاوة" title="سرعة التلاوة">1.0×</button>
@@ -1426,11 +1444,6 @@ if ('serviceWorker' in navigator) addEventListener('load', function(){
     <button id="playlistSave" aria-label="احفظ في قائمتي"></button>
     <button id="stopAudio"></button>
     <button id="miniClose" aria-label="إغلاق المشغل">✕</button>
-  </div>
-  <div id="progressRow" hidden>
-    <span id="elapsed">0:00</span>
-    <input type="range" id="seek" min="0" max="1000" step="25" value="0" aria-label="التقدم في التلاوة">
-    <span id="duration">--:--</span>
   </div>
   <small id="trackStatus" role="status"></small>
 </section>
@@ -2049,6 +2062,8 @@ const wantPage = parseInt((location.search.match(/[?&]p=(\d+)/) || [])[1], 10);
 if (wantPage >= 1 && wantPage <= NPAGES) state.page = wantPage;
 // Only ayah translations require the reflowed study view.
 let studyFlag = false;
+let prayerView = store.get('prayerControl', false) === true;
+const continuousReading = () => studyFlag || prayerView;
 state.trLang = store.get('trLang', '');              // ISO code of the chosen pack
 state.trShow = store.get('trShow', false) && !!state.trLang;
 state.wordLang = store.get('wordLang', 'ar');        // 'auto' follows the translation
@@ -2287,7 +2302,7 @@ function maxFit(estimate = 0){
 }
 let portraitPhone = () => false;
 portraitPhone = () => matchMedia('(max-width: 599px) and (orientation: portrait)').matches;
-const isSingle = () => state.mode === 'single' || portraitPhone();
+const isSingle = () => continuousReading() || state.mode === 'single' || portraitPhone();
 const curZoom = () => state.zooms[isSingle() ? 'single' : 'spread'];
 const setZoom = z => { state.zooms[isSingle() ? 'single' : 'spread'] = z; };
 function toggleMode(){
@@ -2374,7 +2389,8 @@ function render(){
   if (studyFlag) state.mode = 'single';
   const single = isSingle();
   document.documentElement.classList.toggle('single', single);
-  document.documentElement.classList.toggle('study', studyFlag);
+  document.documentElement.classList.toggle('study', continuousReading());
+  document.documentElement.classList.toggle('prayer-view', prayerView);
   const studyExitButton = $('#studyExit');
   if (studyExitButton){
     studyExitButton.hidden = !studyFlag;
@@ -2391,9 +2407,9 @@ function render(){
   const pages = shownPages();
   const phone = isPhone();
   const landscape = phone && phoneLandscape();
-  const scroll = landscape && (single ? phoneLandscapeZoom > 0 : phoneZoom);
+  const scroll = !continuousReading() && landscape && (single ? phoneLandscapeZoom > 0 : phoneZoom);
   document.documentElement.classList.toggle('phone-portrait', phone && !landscape);
-  const paper = phone && !studyFlag && (single || scroll);
+  const paper = phone && !continuousReading() && (single || scroll);
   if (paper && !qcfReady(pages)){
     ensureQcf(qcfIdsOf(pages), render);
     return;
@@ -2414,21 +2430,14 @@ function render(){
   }
   if (paper && single) $('#flowR').innerHTML = pageLines(pages[0]);
   else
-  if (studyFlag) $('#flowR').innerHTML = studyNotice(pages) + pageFlow(pages[0]);
+  if (continuousReading()) renderStudyPages();
   else
   $('#flowR').innerHTML = pageHTML(pages[0]);
   $('#flowL').innerHTML = pages[1] ? pageHTML(pages[1]) : '';
   closeAyahActions();
   if (!studyFlag) closeWordCard();
-  const refs = new Set();
-  for (const word of $('#spread').querySelectorAll('[data-r]')){
-    const ref = word.dataset.r;
-    if (refs.has(ref)) continue;
-    refs.add(ref);
-    word.tabIndex = 0;
-    word.setAttribute('role', 'button');
-    word.setAttribute('aria-label', t('خيارات الآية') + ' ' + ref.split(':').map(arNum).join(':'));
-  }
+  if (!continuousReading()) labelAyahs(spread);
+  if (!continuousReading()) studyRange = null;
   $('#noR').textContent = arNum(pages[0]);
   $('#noL').textContent = pages[1] ? arNum(pages[1]) : '';
 
@@ -2454,8 +2463,19 @@ function render(){
 
   fitReader();
 }
+function labelAyahs(root){
+  const refs = new Set();
+  for (const word of root.querySelectorAll('[data-r]')){
+    const ref = word.dataset.r;
+    if (refs.has(ref)) continue;
+    refs.add(ref);
+    word.tabIndex = 0;
+    word.setAttribute('role', 'button');
+    word.setAttribute('aria-label', t('خيارات الآية') + ' ' + ref.split(':').map(arNum).join(':'));
+  }
+}
 function fitReader(){
-  if (studyFlag){ studyFit(); return; }
+  if (continuousReading()){ studyFit(); return; }
   const single = isSingle();
   const phone = isPhone();
   // two-column reference size: the font at which a spread fills the screen
@@ -2526,8 +2546,8 @@ function updateChrome(){
   // A+ / A− stop being buttons once the page can't take more (or less) text
   const z = curZoom();
   const phone = isPhone();
-  if (studyFlag){
-    // the study view scrolls, so its size is the reader's choice alone
+  if (continuousReading()){
+    // the continuous view scrolls, so its size is the reader's choice alone
     $('#bPlus').title = 'تكبير الخط';
     $('#bPlus').setAttribute('aria-label', 'تكبير الخط');
     $('#bMinus').title = 'تصغير الخط';
@@ -2603,11 +2623,12 @@ function hb(){}   // the web page has no host to report to
 function goPage(p, highlightRef, term){
   if (window.prayerMode) window.prayerMode.onNavigate();
   state.page = Math.min(NPAGES, Math.max(1, p));
-  const highlightInPaper = isPhone() && !studyFlag && (isSingle() || phoneZoom);
+  if (continuousReading()) studyRange = null;
+  const highlightInPaper = isPhone() && !continuousReading() && (isSingle() || phoneZoom);
   phoneHighlight = highlightInPaper && highlightRef ? {ref: highlightRef, term} : null;
   render();
   if (!highlightInPaper)
-  if (highlightRef) flash(highlightRef, term);
+  if (highlightRef){ if (continuousReading()) followStudyAyah(state.page, highlightRef); flash(highlightRef, term); }
   hb();
   webPushPage();      // back returns to the page the reader came from
 }
@@ -2948,7 +2969,7 @@ function showMenu(active){
       '<div class="tiles">',
       (!isPhone() || !phoneLandscape() ? tile('bold', 'bold', 'الخط العريض', state.bold) : ''),
       tile('pgnum', 'pgnum', 'رقم الصفحة', state.pgnum),
-      (studyFlag ? '' : tile('spread', 'view', 'عرض صفحتين', state.mode === 'spread')),
+      (studyFlag ? '' : tile('spread', 'view', 'عرض صفحتين', !prayerView && state.mode === 'spread')),
       (!isPhone() ? tile('bands', 'view', 'مؤشر الصفحات', state.bands) : ''),
       '</div>',
       (portraitPhone() ? '<div class="chint">' + mi('rotate') + t('أدر الهاتف لعرض صفحتين') + '</div>' : ''),
@@ -2965,7 +2986,7 @@ function showMenu(active){
     ].join('')) +
     card('المزيد', [
       row('lang', 'lang', 'اللغة', '<em>' + (UI_LOCALES.find(([key]) => key === uiLang) || [])[1] + '</em>'),
-      (window.prayerMode ? row('prayer', 'listen', 'وضع الصلاة') : ''),
+      (window.prayerMode ? toggle('prayer', 'listen', 'وضع الصلاة', window.prayerMode.enabled()) : ''),
       row('update', 'update', 'تحديث التطبيق'),
       // on by default; the row turns the fixed-outcome counters off, the ⓘ says what they are
       toggle('stats', 'gear', 'إحصاءات استخدام مجهولة',
@@ -3007,7 +3028,10 @@ function pickMenu(act){
     return;
   }
   if (act === 'spread' || act === 'night'){
-    if (act === 'spread') toggleMode(); else toggleTheme();
+    if (act === 'spread'){
+      if (prayerView) window.prayerMode?.setEnabled(false);
+      toggleMode();
+    } else toggleTheme();
     const row = ov.items.find(el => el.dataset.act === act);
     const on = act === 'spread' ? state.mode === 'spread' : state.night;
     row.setAttribute('aria-checked', String(on));
@@ -3015,7 +3039,20 @@ function pickMenu(act){
     return;
   }
   if (act === 'ayahs') return showSavedAyahs();
-  if (act === 'prayer' && window.prayerMode) return window.prayerMode.show();
+  if (act === 'prayer' && window.prayerMode){
+    const enabled = !window.prayerMode.enabled();
+    window.prayerMode.setEnabled(enabled);
+    const row = ov.items.find(el => el.dataset.act === act);
+    row.setAttribute('aria-checked', String(enabled));
+    row.querySelector('.sw').classList.toggle('on', enabled);
+    const spreadTile = ov.items.find(el => el.dataset.act === 'spread');
+    if (spreadTile){
+      const spread = !enabled && state.mode === 'spread';
+      spreadTile.setAttribute('aria-checked', String(spread));
+      spreadTile.querySelector('.sw').classList.toggle('on', spread);
+    }
+    return;
+  }
   if (act === 'mutashabih') return showMutashabihat();
   if (act === 'hadithList') return showHadithList();
   if (act === 'install'){ qtvInstall(); return; }
@@ -3934,7 +3971,7 @@ function keyOf(e){
   return map[k] || code[e.keyCode] || (k && k.length === 1 ? k.toLowerCase() : '');
 }
 function changeFont(d){
-  if (studyFlag){
+  if (continuousReading()){
     const z = Math.min(STUDY_MAX, Math.max(STUDY_MIN, Math.round((curZoom() + d * .06) * 100) / 100));
     if (z === curZoom()) return;
     setZoom(z);
@@ -3984,6 +4021,7 @@ document.addEventListener('keydown', e => {
 
   const ae = document.activeElement;
   if (ae?.closest('#player')) return;
+  if (k === 'ok' && ae?.id === 'prayerToggle') return;
   if (k === 'ok' && ae?.matches('#ov[data-mode="index"] button.it, #ov[data-mode="playlist"] .res button')) return;
   if (k !== 'back' && (ae?.id === 'tafsirEdition' || ae?.parentElement?.id === 'tafsirNav')) return;
   if (k === 'ok' && ae?.closest('.tafsir-font')) return;
@@ -4395,16 +4433,7 @@ window.addEventListener('wheel', e => {
   if (ov.open) return;
   if (!$('#playerShade').hidden) return;
   if (phoneScroll()) return;
-  // the study page scrolls first and turns when it has no more to show
-  if (studyFlag){
-    const body = $('#bodyR');
-    const room = body.scrollHeight - body.clientHeight;
-    if (room > 4){
-      const atEnd = body.scrollTop >= room - 2;
-      const atTop = body.scrollTop <= 2;
-      if (!((e.deltaY > 0 && atEnd) || (e.deltaY < 0 && atTop))) return;
-    }
-  }
+  if (continuousReading()) return;
   if (Date.now() - lastTouchTs < 1000) return;
   const now = Date.now();
   if (now - wheelLock < 450) return;
@@ -4557,7 +4586,128 @@ const TR = {
   failed: new Set(),    // a key that will not be retried until the next reload
   busy: {}              // language -> true while its pack downloads
 };
-let studyPage = 0;      // the page the study scroll was last reset for
+let studyRange = null;
+let studyScrollFrame = 0;
+const studyBody = $('#bodyR');
+const studyFlow = $('#flowR');
+
+function studySection(page){
+  return studyFlow.querySelector('[data-study-page="' + page + '"]');
+}
+function makeStudyPage(page){
+  const section = document.createElement('section');
+  section.className = 'study-page';
+  section.classList.toggle('end-of-mushaf', page === NPAGES);
+  section.dataset.studyPage = page;
+  section.innerHTML = studyNotice([page]) + pageFlow(page) + '<div class="pgno">' + uiNum(page) + '</div>';
+  labelAyahs(section);
+  return section;
+}
+function renderStudyPages(){
+  const anchor = studyRange && [...(studySection(state.page)?.querySelectorAll('.v') || [])]
+    .find(el => el.getBoundingClientRect().bottom >= studyBody.getBoundingClientRect().top);
+  const ref = anchor?.dataset.r;
+  const offset = anchor?.getBoundingClientRect().top;
+  const previousScroll = studyBody.scrollTop;
+  if (!studyRange){
+    studyFlow.style.removeProperty('--prayer-start-space');
+    studyFlow.style.removeProperty('--prayer-end-space');
+    studyRange = [Math.max(1, state.page - 1), Math.min(NPAGES, state.page + 1)];
+  }
+  const pages = [];
+  studyFlow.textContent = '';
+  for (let page = studyRange[0]; page <= studyRange[1]; page++){
+    studyFlow.append(makeStudyPage(page));
+    pages.push(page);
+  }
+  setFs(studySize());
+  const restored = ref && studyFlow.querySelector('.v[data-r="' + ref + '"]');
+  if (restored) studyBody.scrollTop += restored.getBoundingClientRect().top - offset;
+  else if (studySection(state.page)) studyBody.scrollTop = studyRange[0] === state.page && !previousScroll
+    ? 0 : studyBody.scrollTop + studySection(state.page).getBoundingClientRect().top - studyBody.getBoundingClientRect().top;
+  ensureStudy(pages);
+}
+function extendStudy(page, before){
+  const section = makeStudyPage(page);
+  if (before){
+    const height = studyBody.scrollHeight;
+    studyFlow.prepend(section);
+    studyBody.scrollTop += studyBody.scrollHeight - height;
+    studyRange[0] = page;
+  } else {
+    studyFlow.append(section);
+    studyRange[1] = page;
+  }
+  ensureStudy([page]);
+  paintSavedAyahs();
+}
+studyBody.addEventListener('scroll', () => {
+  if (!continuousReading() || studyScrollFrame) return;
+  studyScrollFrame = requestAnimationFrame(() => {
+    studyScrollFrame = 0;
+    if (!continuousReading() || !studyRange) return;
+    const threshold = studyBody.clientHeight;
+    if (studyBody.scrollTop < threshold && studyRange[0] > 1) extendStudy(studyRange[0] - 1, true);
+    if (studyBody.scrollHeight - studyBody.scrollTop - threshold < threshold && studyRange[1] < NPAGES)
+      extendStudy(studyRange[1] + 1, false);
+    const edge = studyBody.getBoundingClientRect().top + threshold * .15;
+    const visible = [...studyFlow.children].find(section => section.getBoundingClientRect().bottom > edge);
+    if (visible && +visible.dataset.studyPage !== state.page){
+      state.page = +visible.dataset.studyPage;
+      updateChrome();
+    }
+    while (visible && studyRange[0] < state.page - 4){
+      const top = visible.getBoundingClientRect().top;
+      studyFlow.firstElementChild.remove();
+      studyRange[0]++;
+      studyBody.scrollTop += visible.getBoundingClientRect().top - top;
+    }
+    while (studyRange[1] > state.page + 4){
+      studyFlow.lastElementChild.remove();
+      studyRange[1]--;
+    }
+  });
+}, {passive:true});
+
+function prepareStudyPage(page){
+  if (!studySection(page)){
+    if (studyRange && page === studyRange[1] + 1) extendStudy(page, false);
+    else if (studyRange && page === studyRange[0] - 1) extendStudy(page, true);
+    else {
+      state.page = page;
+      studyRange = null;
+      render();
+    }
+  }
+  return studySection(page);
+}
+function followStudyAyah(page, ref){
+  const section = prepareStudyPage(page);
+  const verse = ref && section?.querySelector('.v[data-r="' + ref + '"]');
+  (verse || section?.querySelector('.v'))?.scrollIntoView({block:'nearest'});
+}
+function centerPrayerAyah(page, ref){
+  const verse = prepareStudyPage(page)?.querySelector('.v[data-r="' + ref + '"]');
+  if (!verse) return;
+  const height = studyBody.clientHeight;
+  const center = () => {
+    const box = verse.getBoundingClientRect();
+    const top = studyBody.getBoundingClientRect().top + studyBody.clientTop;
+    return studyBody.scrollTop + box.top - top + (box.height - height) / 2;
+  };
+  while (center() < 0 && studyRange[0] > 1) extendStudy(studyRange[0] - 1, true);
+  while (center() > studyBody.scrollHeight - height && studyRange[1] < NPAGES)
+    extendStudy(studyRange[1] + 1, false);
+  if (center() < 0 && studyRange[0] === 1){
+    const before = verse.getBoundingClientRect().top;
+    studyFlow.style.setProperty('--prayer-start-space', height / 2 + 'px');
+    studyBody.scrollTop += verse.getBoundingClientRect().top - before;
+  }
+  if (center() > studyBody.scrollHeight - height && studyRange[1] === NPAGES)
+    studyFlow.style.setProperty('--prayer-end-space', height / 2 + 'px');
+  const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
+  studyBody.scrollTo({top:center(), behavior});
+}
 
 const trRow = () => TR.langs.find(row => row.key === state.trLang) || null;
 const langLabel = row => !row ? '' : t(row.label);
@@ -4686,17 +4836,22 @@ async function loadTrIndex(){
 function ensureStudy(pages){
   const suras = pageSuras(pages);
   if (state.trShow && state.trLang){
+    const lang = state.trLang;
     for (const s of suras){
-      const key = state.trLang + '/' + s;
+      const key = lang + '/' + s;
       if (trAyah(s, 1) || TR.asked.has(key) || TR.failed.has(key)) continue;
       TR.asked.add(key);
       fetch('translations/' + key + '.json')
         .then(res => res.ok ? res.json() : Promise.reject(new Error('HTTP ' + res.status)))
         .then(pack => {
-          (TR.packs[state.trLang] || (TR.packs[state.trLang] = {}))[s] = pack;
-          render();
+          (TR.packs[lang] || (TR.packs[lang] = {}))[s] = pack;
+          if (studyFlag && state.trLang === lang) render();
         })
-        .catch(error => { TR.failed.add(key); console.warn('Translation unavailable', key, error); render(); });
+        .catch(error => {
+          TR.failed.add(key);
+          console.warn('Translation unavailable', key, error);
+          if (studyFlag && state.trLang === lang) render();
+        });
     }
   }
 }
@@ -4723,13 +4878,6 @@ function studySize(){
   return Math.max(14, Math.round(base * curZoom()));
 }
 function studyFit(){
-  const pages = shownPages();
-  ensureStudy(pages);
-  if (studyPage !== state.page){
-    studyPage = state.page;
-    $('#bodyR').scrollTop = 0;
-    closeWordCard();
-  }
   setFs(studySize());
   refreshWordCard();
   state.fRef = state.fsPx;
@@ -5259,6 +5407,7 @@ let feedbackTimer;
 // Temporary playback selection is independent of persistent highlights.
 const selectedRefs = new Set();
 let recitingRef = null;
+let prayerAyahRef = null;
 function ayahNotice(text, icon, ms = 2200){
   clearTimeout(feedbackTimer);
   ayahFeedback.innerHTML = (icon ? mi(icon) : '') + escHTML(t(text));
@@ -5320,7 +5469,13 @@ function openAyahActions(word, x, y, keyboard = false, selectedWord = word){
 
 function paintSavedAyahs(){
   reading.querySelectorAll('.ayah-band').forEach(band => band.remove());
-  if (!savedAyahs.size && !selectedRefs.size && !recitingRef) return;
+  paintPrayerAyah();
+  for (const el of reading.querySelectorAll('.audio-ayah')) el.classList.remove('audio-ayah');
+  if (continuousReading() && recitingRef){
+    for (const el of reading.querySelectorAll('.v[data-r="' + recitingRef + '"], [data-tr="' + recitingRef + '"]'))
+      el.classList.add('audio-ayah');
+  }
+  if (!savedAyahs.size && !selectedRefs.size && (!recitingRef || continuousReading())) return;
   // Chrome 68 (the LG engine) has no has-selector, so list the hosts explicitly:
   // printed lines, plus any reflowed flow that carries no printed lines
   const hosts = [...reading.querySelectorAll('.ln')];
@@ -5334,7 +5489,8 @@ function paintSavedAyahs(){
     const bands = [];
     for (const word of host.querySelectorAll('[data-r], .mg')){
       const ref = word.dataset.r;
-      const style = selectedRefs.has(ref) ? 'selecting' : ref === recitingRef ? 'reciting' : '';
+      const style = selectedRefs.has(ref) ? 'selecting' :
+        !continuousReading() && ref === recitingRef ? 'reciting' : '';
       if (!style && !savedAyahs.has(ref)){ run = null; continue; }
       for (const box of word.getClientRects()){
         if (!box.width || !box.height) continue;
@@ -5361,6 +5517,16 @@ function paintSavedAyahs(){
       host.append(band);
     }
   }
+}
+function paintPrayerAyah(){
+  const previous = reading.querySelector('.prayer-ayah');
+  if (previous?.dataset.r === prayerAyahRef) return;
+  previous?.classList.remove('prayer-ayah');
+  previous?.removeAttribute('aria-current');
+  if (!prayerAyahRef) return;
+  const verse = studyFlow.querySelector('.v[data-r="' + prayerAyahRef + '"]');
+  verse?.classList.add('prayer-ayah');
+  verse?.setAttribute('aria-current', 'true');
 }
 
 function showSavedAyahs(){
@@ -5544,7 +5710,7 @@ window.addEventListener('pointerup', e => {
   if (Math.max(ax, ay) < 42) return;
   swipeDoneTs = Date.now();
   if (phoneScroll() && ay >= ax) return;
-  if (studyFlag && ay >= ax) return;    // a vertical drag scrolls the study page
+  if (prayerView || (continuousReading() && ay >= ax)) return;
   if (ax > ay) step(dx > 0 ? 1 : -1);   // an Arabic page turns to the right
   else step(dy < 0 ? 1 : -1);
 }, {passive:true});
@@ -5656,7 +5822,7 @@ window.addEventListener('touchmove', e => {
     return;
   }
   if (Math.max(ax, ay) <= 8) return;
-  if ((phoneScroll() || studyFlag) && ay >= ax){
+  if ((phoneScroll() || continuousReading()) && ay >= ax){
     swipe.on = false;
     swipeDoneTs = Date.now();
     return;
@@ -5682,7 +5848,7 @@ window.addEventListener('touchend', e => {
   const ax = Math.abs(dx), ay = Math.abs(dy);
   if (Math.max(ax, ay) < 42) return;                  // below this it is a tap
   swipeDoneTs = Date.now();
-  if ((phoneScroll() || studyFlag) && ay >= ax) return;
+  if (prayerView || ((phoneScroll() || continuousReading()) && ay >= ax)) return;
   if (ax > ay) step(dx > 0 ? 1 : -1);   // an Arabic page turns to the right
   else step(dy < 0 ? 1 : -1);
 }, {passive:true});
@@ -5888,7 +6054,7 @@ addEventListener('popstate', () => {
 });
 
 </script>
-<script src="recitation.js?v=14e9852e617e260f"></script>
+<script src="recitation.js?v=176"></script>
 <script>
 
 /* boot */
@@ -5954,7 +6120,7 @@ restorePlace();
   }
   function startVideo(){
     videoWanted = true;
-    playVideo();
+    if (!video || video.paused) playVideo();
   }
   function keepScreenAwake(){
     if (document.visibilityState !== 'visible') return;
@@ -5979,6 +6145,8 @@ restorePlace();
     startVideo();
   }
 
+  window.keepReaderAwake = keepScreenAwake;
+  setInterval(() => { if (prayerView) keepScreenAwake(); }, 10000);
   document.addEventListener('visibilitychange', keepScreenAwake);
   document.addEventListener('pointerdown', keepScreenAwake);
   document.addEventListener('keydown', keepScreenAwake);
@@ -6156,15 +6324,41 @@ setInterval(() => {
 window.prayerReader = {
   pageCount: NPAGES,
   pages: shownPages,
-  goPage,
-  findWord: findReaderWord,
+  keepAwake(){ window.keepReaderAwake?.(); },
+  notice: ayahNotice,
+  visiblePages(){
+    const viewport = studyBody.getBoundingClientRect();
+    return [...studyFlow.querySelectorAll('.study-page')].filter(page => {
+      const box = page.getBoundingClientRect();
+      return box.bottom > viewport.top && box.top < viewport.bottom;
+    }).map(page => +page.dataset.studyPage);
+  },
+  follow: centerPrayerAyah,
+  prepare: prepareStudyPage,
+  highlight(ref){
+    if (prayerAyahRef === ref) return;
+    prayerAyahRef = ref;
+    paintPrayerAyah();
+  },
+  showControl(){ return prayerView; },
+  saveControl(value){
+    const viewport = $('#spread').getBoundingClientRect();
+    const anchor = !continuousReading() && [...$('#flowR').querySelectorAll('[data-r]')].find(el => {
+      const box = el.getBoundingClientRect();
+      return box.height > 0 && box.bottom > viewport.top && box.top < viewport.bottom;
+    });
+    prayerView = value;
+    store.set('prayerControl', value);
+    if (value) window.keepReaderAwake?.();
+    render();
+    if (anchor && prayerView) followStudyAyah(state.page, anchor.dataset.r);
+  },
   closeMenu: closeOverlay,
-  focusMenu(){ ($('#bMenu').offsetParent ? $('#bMenu') : $('#bSettings')).focus(); },
   stopPlayback(){ $('#stopAudio').click(); },
   savedConsent(){ return store.get('prayerBrowserConsent', false) === true; },
   saveConsent(value){ store.set('prayerBrowserConsent', value); },
-  words(){
-    const pages = shownPages();
+  words(page){
+    const pages = page ? [page] : shownPages();
     const first = Math.max(1, Math.min(...pages) - 1);
     const last = Math.min(NPAGES, Math.max(...pages) + 2);
     const out = [];
@@ -6180,8 +6374,8 @@ window.prayerReader = {
   }
 };
 </script>
-<link rel="stylesheet" href="prayer-mode.css?v=0f22499c6b336e13">
-<script type="module" src="prayer-mode.js?v=0f22499c6b336e13"></script>
+<link rel="stylesheet" href="prayer-mode.css?v=179">
+<script type="module" src="prayer-mode.js?v=180"></script>
 
 <!-- the web copy only: on a phone or tablet, a quiet offer to install the reader -->
 <style>
