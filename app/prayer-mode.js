@@ -58,7 +58,7 @@ if (reader){
     control.setAttribute('aria-pressed', 'false');
     status('');
     reader.highlight(null);
-    if (message){ show(); error(message); }
+    if (message) reader.notice(message);
   }
   function accept(s, data, final = true){
     if (session !== s) return;
@@ -68,16 +68,21 @@ if (reader){
     s.lastFinal = final;
     const heard = data.text.trim().split(/\s+/);
     const visible = reader.visiblePages();
-    const search = s.cursor === null ? s.target.filter(word => visible.includes(word.page)) : s.target;
-    // The last word of an interim result can still change.
-    const confirmed = locateRecitation(search, heard, s.cursor);
-    const found = confirmed ?? locateRecitation(search, heard.slice(0, -1), s.cursor);
-    if (found === null){
+    const nearby = s.cursor === null ? [] : s.target;
+    const visibleWords = visible.flatMap(page => targets(page).filter(word => word.page === page));
+    function match(words, cursor = null){
+      const confirmed = locateRecitation(words, heard, cursor);
+      const index = confirmed ?? locateRecitation(words, heard.slice(0, -1), cursor);
+      return index === null ? null : {word:words[index], confirmed:confirmed !== null};
+    }
+    const local = nearby.length && match(nearby, s.cursor);
+    const result = local?.confirmed ? local : match(visibleWords) || local;
+    if (!result){
       status('الميكروفون يعمل — بانتظار عبارة واضحة');
       return;
     }
-    const word = search[found];
-    if (word.page < s.page) return;
+    const {word, confirmed} = result;
+    if (word.page < s.page && !visible.includes(word.page)) return;
     if (word.page !== s.page){
       s.page = word.page;
       s.target = targets(s.page);
@@ -90,12 +95,10 @@ if (reader){
     }
     status('يتابع القراءة');
     const next = s.target[s.cursor + 1];
-    if (final && confirmed !== null && (!next || next.page > s.page)){
+    if (final && confirmed && s.preparedPage !== s.page && (!next || next.page > s.page)){
       if (s.page === reader.pageCount){ stop(); return; }
-      s.page++;
-      reader.prepare(s.page);
-      s.target = targets(s.page);
-      s.cursor = s.target.findIndex(w => w.ref === word.ref && w.index === word.index);
+      s.preparedPage = s.page;
+      reader.prepare(s.page + 1);
       status('الصفحة التالية جاهزة — تابع القراءة');
     }
   }
@@ -104,7 +107,8 @@ if (reader){
     reader.stopPlayback();
     const s = {target:targets(), cursor:null, page:Math.min(...reader.pages())};
     session = s;
-    dialog.close();
+    if (dialog.open) dialog.close();
+    reader.keepAwake();
     control.setAttribute('aria-pressed', 'true');
     status('بانتظار إذن الميكروفون…');
     return s;
@@ -163,7 +167,11 @@ if (reader){
     startBrowser(beginSession());
   }
   $('#prayerStart').onclick = start;
-  control.onclick = () => { if (session) stop(); else show(); };
+  control.onclick = () => {
+    if (session) stop();
+    else if (browserAvailable && reader.savedConsent()) startBrowser(beginSession());
+    else show();
+  };
   // Reader shortcuts must not cancel native dialog/input behavior (especially Escape).
   dialog.addEventListener('keydown', event => event.stopPropagation());
   dialog.addEventListener('close', () => control.focus({preventScroll:true}));

@@ -1221,7 +1221,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v179">
+<meta name="qtv-build" content="qtv-v180">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -6116,7 +6116,7 @@ restorePlace();
   }
   function startVideo(){
     videoWanted = true;
-    playVideo();
+    if (!video || video.paused) playVideo();
   }
   function keepScreenAwake(){
     if (document.visibilityState !== 'visible') return;
@@ -6141,6 +6141,8 @@ restorePlace();
     startVideo();
   }
 
+  window.keepReaderAwake = keepScreenAwake;
+  setInterval(() => { if (prayerView) keepScreenAwake(); }, 10000);
   document.addEventListener('visibilitychange', keepScreenAwake);
   document.addEventListener('pointerdown', keepScreenAwake);
   document.addEventListener('keydown', keepScreenAwake);
@@ -6318,6 +6320,8 @@ setInterval(() => {
 window.prayerReader = {
   pageCount: NPAGES,
   pages: shownPages,
+  keepAwake(){ window.keepReaderAwake?.(); },
+  notice: ayahNotice,
   visiblePages(){
     const viewport = studyBody.getBoundingClientRect();
     return [...studyFlow.querySelectorAll('.study-page')].filter(page => {
@@ -6341,6 +6345,7 @@ window.prayerReader = {
     });
     prayerView = value;
     store.set('prayerControl', value);
+    if (value) window.keepReaderAwake?.();
     render();
     if (anchor && prayerView) followStudyAyah(state.page, anchor.dataset.r);
   },
@@ -6366,7 +6371,7 @@ window.prayerReader = {
 };
 </script>
 <link rel="stylesheet" href="prayer-mode.css?v=179">
-<script type="module" src="prayer-mode.js?v=179"></script>
+<script type="module" src="prayer-mode.js?v=180"></script>
 
 <!-- the web copy only: on a phone or tablet, a quiet offer to install the reader -->
 <style>
