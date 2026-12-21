@@ -92,10 +92,10 @@ if (reader){
     if (final && confirmed !== null && (!next || next.page > s.page)){
       if (s.page === reader.pageCount){ stop(); return; }
       s.page++;
-      reader.follow(s.page);
+      reader.prepare(s.page);
       s.target = targets(s.page);
       s.cursor = s.target.findIndex(w => w.ref === word.ref && w.index === word.index);
-      status('انتقل إلى الصفحة التالية — تابع القراءة');
+      status('الصفحة التالية جاهزة — تابع القراءة');
     }
   }
   function beginSession(){

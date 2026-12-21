@@ -324,6 +324,8 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   html.prayer-view #bodyR{touch-action:pan-y pinch-zoom}
   html.prayer-view .study-page .v{display:block;text-align:center;padding:.15em .25em;margin-block:.6em}
   html.prayer-view .study-page .v .m{white-space:nowrap;margin-inline:.25em}
+  html.prayer-view .study-page[data-study-page="1"]{padding-block-start:var(--prayer-start-space,0px)}
+  html.prayer-view .study-page.end-of-mushaf{padding-block-end:var(--prayer-end-space,0px)}
   .study-note{margin:0 0 18px;padding:9px 13px;border-radius:9px;background:rgba(200,164,92,.12);
     color:#c9a45c;font:14px/1.6 -apple-system,system-ui,sans-serif;text-align:start}
   .study-note.err{background:rgba(200,92,92,.14);color:#e0a0a0}
@@ -1219,7 +1221,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v177">
+<meta name="qtv-build" content="qtv-v178">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -4591,6 +4593,7 @@ function studySection(page){
 function makeStudyPage(page){
   const section = document.createElement('section');
   section.className = 'study-page';
+  section.classList.toggle('end-of-mushaf', page === NPAGES);
   section.dataset.studyPage = page;
   section.innerHTML = studyNotice([page]) + pageFlow(page) + '<div class="pgno">' + uiNum(page) + '</div>';
   labelAyahs(section);
@@ -4602,7 +4605,11 @@ function renderStudyPages(){
   const ref = anchor?.dataset.r;
   const offset = anchor?.getBoundingClientRect().top;
   const previousScroll = studyBody.scrollTop;
-  if (!studyRange) studyRange = [Math.max(1, state.page - 1), Math.min(NPAGES, state.page + 1)];
+  if (!studyRange){
+    studyFlow.style.removeProperty('--prayer-start-space');
+    studyFlow.style.removeProperty('--prayer-end-space');
+    studyRange = [Math.max(1, state.page - 1), Math.min(NPAGES, state.page + 1)];
+  }
   const pages = [];
   studyFlow.textContent = '';
   for (let page = studyRange[0]; page <= studyRange[1]; page++){
@@ -4658,7 +4665,7 @@ studyBody.addEventListener('scroll', () => {
   });
 }, {passive:true});
 
-function followStudyAyah(page, ref, behavior = 'instant'){
+function prepareStudyPage(page){
   if (!studySection(page)){
     if (studyRange && page === studyRange[1] + 1) extendStudy(page, false);
     else if (studyRange && page === studyRange[0] - 1) extendStudy(page, true);
@@ -4668,9 +4675,34 @@ function followStudyAyah(page, ref, behavior = 'instant'){
       render();
     }
   }
-  const section = studySection(page);
+  return studySection(page);
+}
+function followStudyAyah(page, ref){
+  const section = prepareStudyPage(page);
   const verse = ref && section?.querySelector('.v[data-r="' + ref + '"]');
-  (verse || section?.querySelector('.v'))?.scrollIntoView({block:'nearest', behavior});
+  (verse || section?.querySelector('.v'))?.scrollIntoView({block:'nearest'});
+}
+function centerPrayerAyah(page, ref){
+  const verse = prepareStudyPage(page)?.querySelector('.v[data-r="' + ref + '"]');
+  if (!verse) return;
+  const height = studyBody.clientHeight;
+  const center = () => {
+    const box = verse.getBoundingClientRect();
+    const top = studyBody.getBoundingClientRect().top + studyBody.clientTop;
+    return studyBody.scrollTop + box.top - top + (box.height - height) / 2;
+  };
+  while (center() < 0 && studyRange[0] > 1) extendStudy(studyRange[0] - 1, true);
+  while (center() > studyBody.scrollHeight - height && studyRange[1] < NPAGES)
+    extendStudy(studyRange[1] + 1, false);
+  if (center() < 0 && studyRange[0] === 1){
+    const before = verse.getBoundingClientRect().top;
+    studyFlow.style.setProperty('--prayer-start-space', height / 2 + 'px');
+    studyBody.scrollTop += verse.getBoundingClientRect().top - before;
+  }
+  if (center() > studyBody.scrollHeight - height && studyRange[1] === NPAGES)
+    studyFlow.style.setProperty('--prayer-end-space', height / 2 + 'px');
+  const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
+  studyBody.scrollTo({top:center(), behavior});
 }
 
 const trRow = () => TR.langs.find(row => row.key === state.trLang) || null;
@@ -6293,9 +6325,8 @@ window.prayerReader = {
       return box.bottom > viewport.top && box.top < viewport.bottom;
     }).map(page => +page.dataset.studyPage);
   },
-  follow(page, ref){
-    followStudyAyah(page, ref, matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth');
-  },
+  follow: centerPrayerAyah,
+  prepare: prepareStudyPage,
   highlight(ref){
     if (prayerAyahRef === ref) return;
     prayerAyahRef = ref;
@@ -6335,7 +6366,7 @@ window.prayerReader = {
 };
 </script>
 <link rel="stylesheet" href="prayer-mode.css?v=176">
-<script type="module" src="prayer-mode.js?v=176"></script>
+<script type="module" src="prayer-mode.js?v=178"></script>
 
 <!-- the web copy only: on a phone or tablet, a quiet offer to install the reader -->
 <style>
