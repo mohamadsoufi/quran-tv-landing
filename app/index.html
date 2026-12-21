@@ -11,7 +11,7 @@ try { var qtvLang = localStorage.getItem('qtv.lang');
 /* dark is the reader's own default paper; another saved tint opens at once */
 try {
   var qtvTheme = JSON.parse(localStorage.getItem('qtv.theme'));
-  if (qtvTheme === 'green' || qtvTheme === 'white') document.documentElement.classList.add(qtvTheme);
+  if (qtvTheme === 'green' || qtvTheme === 'white' || qtvTheme === 'cream') document.documentElement.classList.add(qtvTheme);
   else if (qtvTheme === 'black'){ document.documentElement.classList.add('night'); document.documentElement.classList.add('black'); }
   else if (qtvTheme !== 'sepia') document.documentElement.classList.add('night');
 } catch (e) { document.documentElement.classList.add('night'); }
@@ -105,6 +105,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   /* the true-black paper: the night chrome, a pure black page */
   html.black{--page:#000;--page2:#06090c}
   html.white{--page:#fbfaf6;--page2:#f3f1ea;--ink:#1c1c1e}
+  html.cream{--page:#fcf2cc;--page2:var(--page)}
   *{box-sizing:border-box; -webkit-user-select:none; user-select:none}
   /* nothing to scroll, and a drag must never turn into pull-to-refresh */
   html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:var(--bg);color:var(--ink)}
@@ -1546,6 +1547,7 @@ const UI_ROWS = [
 ['ليلي', 'Dark', 'Koyu'],
 ['أسود', 'Black', 'Siyah'],
 ['ورقي', 'Sepia', 'Sepya'],
+['كريمي', 'Cream', 'Krem'],
 ['أخضر', 'Green', 'Yeşil'],
 ['فاتح', 'Bright', 'Açık'],
 ['الخط العريض', 'Bold text', 'Kalın yazı'],
@@ -2558,6 +2560,7 @@ function updateChrome(){
   document.documentElement.classList.toggle('black', state.theme === 'black');
   document.documentElement.classList.toggle('green', state.theme === 'green');
   document.documentElement.classList.toggle('white', state.theme === 'white');
+  document.documentElement.classList.toggle('cream', state.theme === 'cream');
   document.documentElement.classList.toggle('bold', state.bold);
   // the side page stacks and their edge preview are a pointer feature: a phone pages
   // by swipe, so they are off there whatever the saved setting says (the setting is
@@ -2901,6 +2904,7 @@ const PAPERS = [
   ['dark',  'ليلي', '#10151b'],
   ['black', 'أسود', '#000000'],
   ['sepia', 'ورقي', '#f6efdd'],
+  ['cream', 'كريمي', '#fcf2cc'],
   ['green', 'أخضر', '#e7eee2'],
   ['white', 'فاتح', '#fbfaf6']
 ];
@@ -2926,7 +2930,7 @@ function showMenu(active){
   const swatches = () => '<div class="swatches" role="radiogroup" aria-label="' + t('لون الخلفية') + '">' +
     PAPERS.map(p => '<button type="button" class="swatch' + (state.theme === p[0] ? ' sel' : '') +
       '" data-thm="' + p[0] + '" role="radio" aria-checked="' + (state.theme === p[0]) +
-      '" title="' + p[1] + '" aria-label="' + p[1] + '" style="background:' + p[2] + '"></button>').join('') +
+      '" title="' + t(p[1]) + '" aria-label="' + t(p[1]) + '" style="background:' + p[2] + '"></button>').join('') +
     '</div>';
   const html = '<div class="menu">' +
     '<button type="button" class="it menu-share" data-act="share">' + mi('share') +
