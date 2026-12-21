@@ -115,6 +115,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
     display:flex;align-items:center;justify-content:space-between;gap:18px;
     font-family:-apple-system,system-ui,sans-serif;direction:rtl}
   header{top:0;height:auto;min-height:48px;padding:6px 22px;font-size:15px;
+    --header-title:#f8e9c9;--header-text:#d4dfe8;background:#10161d;color:var(--header-text);
     border-bottom:1px solid rgba(255,255,255,.06)}
   footer{bottom:0;height:52px;padding:0 16px;font-size:13px;letter-spacing:.2px;direction:rtl;gap:12px;border-top:1px solid rgba(255,255,255,.06)}
   footer .grp{display:flex;gap:8px;align-items:center}
@@ -154,16 +155,16 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   /* the surah name sits on the middle of the screen, not on the middle of the bar:
      the side pills differ in width, so the title is placed against the screen itself */
   header .mid{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
-    color:var(--accent);font-family:'Mushaf',serif;font-weight:400;
+    color:var(--header-title);font-family:inherit;font-weight:700;
     font-size:clamp(19px, calc(var(--fs) * .92), 40px);
     line-height:1.2;white-space:nowrap;pointer-events:none}
   header button.mid{border:0;background:none;padding:0;cursor:pointer;pointer-events:auto}
   header button.mid:hover,header button.mid:focus-visible{text-decoration:underline;text-underline-offset:6px}
-  header button.mid:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:6px}
+  header button.mid:focus-visible{outline:2px solid var(--header-title);outline-offset:4px;border-radius:6px}
   /* the count stays in the plain UI face: the mushaf font draws digits as rosettes */
   header .mid .cnt{font-family:-apple-system,system-ui,sans-serif;font-size:.62em;font-weight:400;
-    color:var(--barTx);margin-inline-start:10px}
-  header .mid .sep{color:var(--barTx);font-size:.62em;margin:0 10px;font-family:-apple-system,system-ui,sans-serif}
+    color:var(--header-text);margin-inline-start:10px}
+  header .mid .sep{color:var(--header-text);font-size:.62em;margin:0 10px;font-family:-apple-system,system-ui,sans-serif}
   header b{color:#dfe8f0;font-weight:600}
   html.night header b{color:#c8d5e0}
   .pill{display:inline-flex;align-items:center;gap:6px;padding:3px 11px;border-radius:999px;
@@ -911,7 +912,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
     header{padding:6px 10px;gap:8px}
     header .left{display:none}
     header .mid{position:static;transform:none;left:auto;top:auto;flex:1 1 auto;min-width:0;
-      font-size:15px;line-height:1.3;text-align:start;white-space:normal;
+      font-size:16px;line-height:1.35;text-align:start;white-space:normal;
       display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
     /* the ayah count reads beside the name, in the plain face and a size a phone can show */
     header .mid .cnt{display:inline;font-size:.8em;margin-inline-start:7px}
@@ -1218,7 +1219,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v176">
+<meta name="qtv-build" content="qtv-v177">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
