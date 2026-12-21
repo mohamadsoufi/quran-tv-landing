@@ -21,11 +21,12 @@ if (reader){
   control.id = 'prayerToggle';
   control.type = 'button';
   control.hidden = !reader.showControl();
-  control.title = 'وضع الصلاة';
-  control.setAttribute('aria-label', 'وضع الصلاة');
+  control.title = 'ميكروفون وضع الصلاة';
+  control.setAttribute('aria-label', 'ميكروفون وضع الصلاة');
   control.setAttribute('aria-pressed', 'false');
   control.setAttribute('aria-haspopup', 'dialog');
-  control.innerHTML = '<span class="prayer-mic" aria-hidden="true"></span>';
+  control.innerHTML = '<span class="prayer-mic" aria-hidden="true"><span class="prayer-mic-capsule"></span>' +
+    '<span class="prayer-mic-cradle"></span><span class="prayer-mic-mute"></span></span>';
   const announcement = document.createElement('span');
   announcement.id = 'prayerStatus';
   announcement.setAttribute('role', 'status');

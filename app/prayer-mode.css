@@ -9,18 +9,29 @@
 .prayer-buttons{display:flex;gap:8px;flex-wrap:wrap}
 #prayerSetup button{min-height:44px;min-width:44px;padding:8px 16px;
   border:1px solid var(--frame);background:var(--page2);color:var(--ink);border-radius:8px;font:inherit;cursor:pointer}
-#prayerSetup :focus-visible,#prayerToggle:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+#prayerSetup :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 #prayerError{font-weight:bold}
-#prayerToggle{position:fixed;z-index:15;bottom:calc(68px + var(--player-height,0px) + env(safe-area-inset-bottom,0px));
-  inset-inline-end:max(16px,env(safe-area-inset-left,0px));width:50px;height:50px;display:grid;place-items:center;
-  border:1px solid var(--frame);border-radius:50%;background:var(--page2);color:var(--ink);
-  box-shadow:0 3px 12px #0003;cursor:pointer}
+#prayerToggle{--mic-surface:#1a222d;position:fixed;z-index:15;
+  bottom:calc(68px + var(--player-height,0px) + env(safe-area-inset-bottom,0px));
+  inset-inline-end:max(16px,env(safe-area-inset-left,0px));width:52px;height:52px;padding:0;
+  display:grid;place-items:center;border:1px solid #758293;border-radius:50%;
+  background:var(--mic-surface);color:#e1e9f2;
+  box-shadow:0 5px 16px #0006,inset 0 1px 0 #ffffff14;cursor:pointer}
 #prayerToggle[hidden]{display:none}
-#prayerToggle[aria-pressed=true]{color:var(--accent);border-color:var(--accent)}
-.prayer-mic{position:relative;width:14px;height:15px;border:2px solid currentColor;border-top:0;
-  border-radius:0 0 10px 10px;margin-top:3px}
-.prayer-mic::before{content:'';position:absolute;left:50%;top:-5px;transform:translateX(-50%);
-  width:6px;height:12px;border:2px solid currentColor;border-radius:8px}
-.prayer-mic::after{content:'';position:absolute;left:50%;bottom:-6px;width:2px;height:5px;background:currentColor}
-#prayerToggle[aria-pressed=false] .prayer-mic{opacity:.55}
+#prayerToggle:focus-visible{outline:2px solid #f8e9c9;outline-offset:3px}
+#prayerToggle[aria-pressed=true]{--mic-surface:#312719;color:#f6d58f;border-color:#e3ba69}
+#prayerToggle[aria-pressed=true]::after{content:'';position:absolute;top:3px;right:3px;
+  width:7px;height:7px;border-radius:50%;background:#f6d58f;box-shadow:0 0 0 2px var(--mic-surface)}
+.prayer-mic{position:relative;display:block;width:24px;height:24px}
+.prayer-mic-capsule{position:absolute;top:1px;left:7px;width:10px;height:14px;
+  border:2px solid currentColor;border-radius:8px}
+.prayer-mic-cradle{position:absolute;top:9px;left:3px;width:18px;height:11px;
+  border:2px solid currentColor;border-top:0;border-radius:0 0 9px 9px}
+.prayer-mic-cradle::before,.prayer-mic-cradle::after{content:'';position:absolute;
+  left:50%;transform:translateX(-50%);border-radius:2px;background:currentColor}
+.prayer-mic-cradle::before{top:9px;width:2px;height:4px}
+.prayer-mic-cradle::after{top:13px;width:8px;height:2px}
+.prayer-mic-mute{position:absolute;top:11px;left:-3px;width:30px;height:2px;border-radius:2px;
+  background:currentColor;box-shadow:0 0 0 2px var(--mic-surface);transform:rotate(45deg)}
+#prayerToggle[aria-pressed=true] .prayer-mic-mute{display:none}
 #prayerStatus{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
