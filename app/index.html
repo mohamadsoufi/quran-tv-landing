@@ -572,6 +572,9 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   #scope button{flex:1;padding:0 2px;font-size:14px}
   #scope [aria-pressed=true]{background:var(--sheet);box-shadow:0 1px 5px #0002;color:var(--gold);font-weight:bold}
   #repeatCount span,#sleepTimer span{margin-inline-end:auto}
+  /* تسميع: an ayah not yet recited keeps its place and number, its words stay hidden */
+  #spread .veiled{visibility:hidden}
+  #spread .veiled :is(.m,.mg){visibility:visible}
   #repeatCount button{width:46px;background:var(--sub);font-size:19px}
   #sleepTimer button{background:var(--sub);font-size:14px;padding:0 10px}
   #repeatCount [aria-pressed=true],#sleepTimer [aria-pressed=true]{color:var(--gold);background:var(--soft);box-shadow:inset 0 0 0 1.5px var(--gold)}
@@ -1222,7 +1225,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v181">
+<meta name="qtv-build" content="qtv-v182">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1715,6 +1718,7 @@ const UI_ROWS = [
 ['ثلاث مرات', 'Three times', 'Üç kez'],
 ['تكرار مستمر', 'Repeat endlessly', 'Sürekli tekrar'],
 ['مؤقت النوم', 'Sleep timer', 'Uyku zamanlayıcı'],
+['التسميع', 'Memorization test', 'Ezber testi'],
 ['بدون مؤقت', 'No timer', 'Zamanlayıcısız'],
 ['٣٠ دقيقة', '30 minutes', '30 dakika'],
 ['ساعة واحدة', 'One hour', 'Bir saat'],
@@ -2062,8 +2066,9 @@ const wantPage = parseInt((location.search.match(/[?&]p=(\d+)/) || [])[1], 10);
 if (wantPage >= 1 && wantPage <= NPAGES) state.page = wantPage;
 // Only ayah translations require the reflowed study view.
 let studyFlag = false;
-let prayerView = store.get('prayerControl', false) === true;
+let prayerView = false;                              // web: the prayer mode switch
 const continuousReading = () => studyFlag || prayerView;
+prayerView = store.get('prayerControl', false) === true;
 state.trLang = store.get('trLang', '');              // ISO code of the chosen pack
 state.trShow = store.get('trShow', false) && !!state.trLang;
 state.wordLang = store.get('wordLang', 'ar');        // 'auto' follows the translation
@@ -2628,7 +2633,10 @@ function goPage(p, highlightRef, term){
   phoneHighlight = highlightInPaper && highlightRef ? {ref: highlightRef, term} : null;
   render();
   if (!highlightInPaper)
-  if (highlightRef){ if (continuousReading()) followStudyAyah(state.page, highlightRef); flash(highlightRef, term); }
+  if (highlightRef){
+    if (continuousReading()) followStudyAyah(state.page, highlightRef);
+    flash(highlightRef, term);
+  }
   hb();
   webPushPage();      // back returns to the page the reader came from
 }
@@ -2884,6 +2892,7 @@ const MI = {
   theme: '<path d="M21 12.9A9 9 0 1 1 11.1 3a7 7 0 0 0 9.9 9.9z"/>',
   lang: '<path d="M3 5h9M7.5 5c0 4-1.8 6.6-4.5 8.5M6 9.5c1 2.6 3.2 4.7 6 5.8"/>' +
         '<path d="M14.5 20l3.6-9 3.5 9M15.8 17h4.4"/>',
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>',
   listen: '<path d="M3 16v-4a9 9 0 0 1 18 0v4M3 13h4v8H5a2 2 0 0 1-2-2zM21 13h-4v8h2a2 2 0 0 1 2-2z"/>',
   play: '<path d="M6 4v16l13-8z" fill="currentColor"/>',
   pause: '<path d="M8 5v14M16 5v14" stroke-width="4"/>',
@@ -2986,7 +2995,8 @@ function showMenu(active){
     ].join('')) +
     card('المزيد', [
       row('lang', 'lang', 'اللغة', '<em>' + (UI_LOCALES.find(([key]) => key === uiLang) || [])[1] + '</em>'),
-      (window.prayerMode ? toggle('prayer', 'listen', 'وضع الصلاة', window.prayerMode.enabled()) : ''),
+      (window.prayerMode ? toggle('prayer', 'listen', 'وضع الصلاة', window.prayerMode.enabled()) +
+        toggle('tasmee', 'mic', 'التسميع', window.prayerMode.tasmeeOn()) : ''),
       row('update', 'update', 'تحديث التطبيق'),
       // on by default; the row turns the fixed-outcome counters off, the ⓘ says what they are
       toggle('stats', 'gear', 'إحصاءات استخدام مجهولة',
@@ -3029,7 +3039,7 @@ function pickMenu(act){
   }
   if (act === 'spread' || act === 'night'){
     if (act === 'spread'){
-      if (prayerView) window.prayerMode?.setEnabled(false);
+      if (prayerView && window.prayerMode) window.prayerMode.setEnabled(false);
       toggleMode();
     } else toggleTheme();
     const row = ov.items.find(el => el.dataset.act === act);
@@ -3039,6 +3049,11 @@ function pickMenu(act){
     return;
   }
   if (act === 'ayahs') return showSavedAyahs();
+  if (act === 'tasmee' && window.prayerMode){
+    window.prayerMode.toggleTasmee();
+    if (ov.open) showMenu(act);            // switched off: the menu stays, its switch follows
+    return;
+  }
   if (act === 'prayer' && window.prayerMode){
     const enabled = !window.prayerMode.enabled();
     window.prayerMode.setEnabled(enabled);
@@ -5409,6 +5424,14 @@ let feedbackTimer;
 const selectedRefs = new Set();
 let recitingRef = null;
 let prayerAyahRef = null;
+// تسميع: the first ayah (flat index) not recited yet; it and all after it are hidden
+let veilFrom = null;
+function paintVeil(){
+  reading.querySelectorAll('[data-r], [data-tr]').forEach(el => {
+    const [s, a] = (el.dataset.r || el.dataset.tr).split(':').map(Number);
+    el.classList.toggle('veiled', veilFrom !== null && SURAH_FIRST[s-1] + a - 1 >= veilFrom);
+  });
+}
 function ayahNotice(text, icon, ms = 2200){
   clearTimeout(feedbackTimer);
   ayahFeedback.innerHTML = (icon ? mi(icon) : '') + escHTML(t(text));
@@ -5469,6 +5492,7 @@ function openAyahActions(word, x, y, keyboard = false, selectedWord = word){
 }
 
 function paintSavedAyahs(){
+  paintVeil();
   reading.querySelectorAll('.ayah-band').forEach(band => band.remove());
   paintPrayerAyah();
   for (const el of reading.querySelectorAll('.audio-ayah')) el.classList.remove('audio-ayah');
@@ -5521,13 +5545,16 @@ function paintSavedAyahs(){
 }
 function paintPrayerAyah(){
   const previous = reading.querySelector('.prayer-ayah');
-  if (previous?.dataset.r === prayerAyahRef) return;
-  previous?.classList.remove('prayer-ayah');
-  previous?.removeAttribute('aria-current');
+  if (previous){
+    if (previous.dataset.r === prayerAyahRef) return;
+    previous.classList.remove('prayer-ayah');
+    previous.removeAttribute('aria-current');
+  }
   if (!prayerAyahRef) return;
   const verse = studyFlow.querySelector('.v[data-r="' + prayerAyahRef + '"]');
-  verse?.classList.add('prayer-ayah');
-  verse?.setAttribute('aria-current', 'true');
+  if (!verse) return;
+  verse.classList.add('prayer-ayah');
+  verse.setAttribute('aria-current', 'true');
 }
 
 function showSavedAyahs(){
@@ -5778,6 +5805,7 @@ function movePaperSwipe(paper){
     preview.innerHTML = '<div class="pgbody"><div class="flow">' + pageLines(next) +
       '</div></div><div class="pgno">' + arNum(next) + '</div>';
     reading.append(preview);
+    paintVeil();   // a swiped-in page must not flash the hidden words
     preview.style.setProperty('--fs', measurePhonePaper([next], [preview.querySelector('.flow')], preview) + 'px');
     markShortLines([preview.firstElementChild]);
     paper.preview = preview;
@@ -6055,7 +6083,7 @@ addEventListener('popstate', () => {
 });
 
 </script>
-<script src="recitation.js?v=176"></script>
+<script src="recitation.js?v=f4f0e64a3d92661a"></script>
 <script>
 
 /* boot */
@@ -6355,7 +6383,14 @@ window.prayerReader = {
     if (anchor && prayerView) followStudyAyah(state.page, anchor.dataset.r);
   },
   closeMenu: closeOverlay,
+  goPage,
   stopPlayback(){ $('#stopAudio').click(); },
+  closePlayer(){ if (!$('#player').hidden) $('#miniClose').click(); },
+  veil(flat){ veilFrom = flat; paintVeil(); },
+  refit(){ state.f2 = state.f2cap = 0; render(); },
+  surahAt(flat){ return surahLabel(AYAH_REF[flat][0]); },
+  micIcon: mi('mic'),
+  firstFlat(){ return PAGE_START[shownPages()[0] - 1]; },
   savedConsent(){ return store.get('prayerBrowserConsent', false) === true; },
   saveConsent(value){ store.set('prayerBrowserConsent', value); },
   words(page){
@@ -6367,7 +6402,7 @@ window.prayerReader = {
       const end = PAGE_START[page] ?? TOTAL;
       for (let flat = PAGE_START[page - 1]; flat < end; flat++){
         TEXT[flat].split(' ').forEach((text, index) => {
-          if (text !== '۩') out.push({text, ref:AYAH_REF[flat].join(':'), index, page});
+          if (text !== '۩') out.push({text, ref:AYAH_REF[flat].join(':'), index, page, flat});
         });
       }
     }
@@ -6375,8 +6410,8 @@ window.prayerReader = {
   }
 };
 </script>
-<link rel="stylesheet" href="prayer-mode.css?v=179">
-<script type="module" src="prayer-mode.js?v=181"></script>
+<link rel="stylesheet" href="prayer-mode.css?v=c277356511fcbacf">
+<script type="module" src="prayer-mode.js?v=c277356511fcbacf"></script>
 
 <!-- the web copy only: on a phone or tablet, a quiet offer to install the reader -->
 <style>

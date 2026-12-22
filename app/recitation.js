@@ -395,6 +395,7 @@ const {openRecitation, selectPassage, restorePlace} = (() => {
 
   async function resume(){
     const token = generation;
+    document.dispatchEvent(new CustomEvent('qtv-play'));
     controls('playing', 'جارٍ التشغيل…');
     try {
       await audio.play();
