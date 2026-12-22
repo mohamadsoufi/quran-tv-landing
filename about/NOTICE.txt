@@ -18,15 +18,10 @@ PLEASE DO NOT REMOVE OR CHANGE THIS COPYRIGHT BLOCK
 
  --------------------------------------------------------------------
 
- Mushaf fonts
+ Mushaf font
    KFGQPC Uthmanic Script HAFS (Ver 09), King Fahd Glorious Quran
-   Printing Complex - used to render the text in single-page layout.
+   Printing Complex - used to render the text in Mushaf/page layout.
    Redistributed unmodified as fonts/hafs_v09.woff2.
-
-   KFGQPC QCF4 publishing fonts ("QCF4_Hafs_01_W" ... "QCF4_Hafs_47_W",
-   "QCF4_QBSML") from the same program - used to print the two-page
-   Madina page exactly as the Complex sets it. Converted losslessly to
-   WOFF2 as fonts/qcf/*.woff2; glyph shapes are unchanged.
 
  --------------------------------------------------------------------
 
@@ -90,13 +85,3 @@ Search root annotations: https://corpus.quran.com/download/
 #  Please check updates at: http://tanzil.info/updates/
 #
 #====================================================================
-
- --------------------------------------------------------------------
-
- Similar-verse pairs (متشابهات)
-   Quran_Mutashabihat_Data, Waqar144 (https://github.com/Waqar144/Quran_Mutashabihat_Data),
-   dedicated to the public domain under CC0 1.0
-   (https://creativecommons.org/publicdomain/zero/1.0/), based on the work
-   of Qari Idrees Al Asim. The dataset gives the ayah pairs only; the
-   word-level spans that tell each pair apart are computed locally by
-   build-mutashabihat.py.
