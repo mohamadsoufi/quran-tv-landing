@@ -17,7 +17,7 @@ try {
 } catch (e) { document.documentElement.classList.add('night'); }
 document.documentElement.style.background = '#0b0d11';
 addEventListener('load', () => { document.documentElement.style.background = ''; });</script>
-<title>القرآن الكريم</title>
+<title>القرآن الكريم — اقرأ مصحف المدينة كاملًا</title>
 <style>
   @font-face{
     font-family:'Mushaf';
@@ -1479,6 +1479,10 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 })();
 </script>
 
+<meta name="description" content="اقرأ القرآن الكريم كاملًا في متصفحك: ٦٠٤ صفحات من مصحف المدينة، مع التلاوة والتفسير والترجمة والبحث. مجاني، بلا إعلانات ولا حساب.">
+<link rel="canonical" href="https://aldaffatain.com/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "القرآن الكريم", "alternateName": ["The Noble Quran", "Kur'an-ı Kerim"], "url": "https://aldaffatain.com/", "inLanguage": ["ar", "en", "tr"], "applicationCategory": "ReferenceApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+
 <!-- the shared link unfurls as one card in WhatsApp: title, one line, the gold card -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="القرآن الكريم">
@@ -1503,7 +1507,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v217">
+<meta name="qtv-build" content="qtv-v218">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2396,7 +2400,7 @@ function setLang(lang){
   const root = document.documentElement;
   root.lang = uiLang;
   root.dir = uiLang === 'ar' ? 'rtl' : 'ltr';
-  document.title = t('القرآن الكريم');
+  document.title = uiLang === 'ar' ? 'القرآن الكريم — اقرأ مصحف المدينة كاملًا' : t('القرآن الكريم');
   trNode(document.body);
   if (typeof render === 'function') render();
   document.dispatchEvent(new Event('qtv-lang'));
@@ -7069,7 +7073,7 @@ addEventListener('popstate', () => {
 // the interface language applies to the chrome before the first page is drawn
 document.documentElement.lang = uiLang;
 document.documentElement.dir = uiLang === 'ar' ? 'rtl' : 'ltr';
-document.title = t('القرآن الكريم');
+document.title = uiLang === 'ar' ? 'القرآن الكريم — اقرأ مصحف المدينة كاملًا' : t('القرآن الكريم');
 trNode(document.body);
 render();
 hb();
