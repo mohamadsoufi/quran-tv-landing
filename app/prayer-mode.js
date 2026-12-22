@@ -1,4 +1,4 @@
-import {normalizeWord, locateRecitation} from './prayer-follow.js?v=f48a64c5a55aaaea';
+import {normalizeWord, locateRecitation, missedWords} from './prayer-follow.js?v=02a59c45b24a5cce';
 
 const reader = window.prayerReader;
 if (reader){
@@ -29,22 +29,16 @@ if (reader){
   const announcement = document.createElement('span');
   announcement.id = 'prayerStatus';
   announcement.setAttribute('role', 'status');
-  const bar = document.createElement('div');
-  bar.id = 'prayerBar';
-  bar.hidden = true;
-  bar.innerHTML = '<span class="prayer-now">' + reader.micIcon + '<b id="prayerSurah"></b>' +
-    '<span id="tasmeeStatus" role="status" aria-live="polite"></span></span>' +
-    '<button id="prayerStop" type="button">إيقاف الميكروفون</button>';
-  document.body.append(dialog, control, announcement, bar);
+  document.body.append(dialog, control, announcement);
   // built after the page was translated; the interface language decides its direction
   window.trNode?.(dialog);
   if (window.t) for (const name of ['title', 'aria-label'])   // trNode skips its root's own attributes
     control.setAttribute(name, window.t(control.getAttribute(name)));
-  window.trNode?.(bar);
   const $ = selector => document.querySelector(selector);
   let session = null, turning = false, hiding = false;   // hiding: تسميع
   const tr = text => window.t ? window.t(text) : text;
-  const status = text => { $(session?.tasmee ? '#tasmeeStatus' : '#prayerStatus').textContent = tr(text); };
+  const status = text => { $('#prayerStatus').textContent = tr(text); };
+  const label = text => { control.title = tr(text); control.setAttribute('aria-label', tr(text)); };
   const error = text => { $('#prayerError').textContent = tr(text); };
   const targets = page => reader.words(page).map(word => ({...word, normalized:normalizeWord(word.text)}));
 
@@ -74,12 +68,9 @@ if (reader){
     }
     if (old?.tasmee){
       reader.veil(null);
-      document.documentElement.classList.remove('prayer-listening');
-      bar.hidden = true;
+      label('ميكروفون وضع الصلاة');
       control.hidden = !reader.showControl();
-      reader.refit();
     }
-    $('#tasmeeStatus').textContent = '';
     control.setAttribute('aria-pressed', 'false');
     status('');
     reader.highlight(null);
@@ -135,7 +126,7 @@ if (reader){
     if (position === null){ status('الميكروفون يعمل — بانتظار عبارة واضحة'); return; }
     s.cursor = position;
     const word = s.target[position];
-    $('#prayerSurah').textContent = reader.surahAt(word.flat);
+    if (final && confirmed !== null) judge(s, position);
     // an ayah appears once its last word is reached; never hide one again
     const done = s.target[position + 1]?.ref !== word.ref;
     s.revealed = Math.max(s.revealed, word.flat + (done ? 1 : 0));
@@ -176,23 +167,35 @@ if (reader){
       if (!s.turnTimeout) s.turnTimeout = setTimeout(turn, 1500, last + 1);
     }
   }
+  // after each confirmed phrase, mark what was skipped or said wrong since the last one
+  function judge(s, to){
+    const key = word => word.flat * 1000 + word.index;
+    let from = s.judged === null ? Math.max(0, to - 31) : s.target.findIndex(word => key(word) > s.judged);
+    if (from < 0 || from > to) return;
+    let missed = missedWords(s.target, `${s.before} ${s.lastText}`.split(/\s+/), from, to);
+    // where the reader started is unknown: nothing before their first matched word counts
+    if (s.judged === null) while (missed[0] === from){ missed.shift(); from++; }
+    s.judged = key(s.target[to]);
+    // opening letters (الٓمٓ) are spelled out aloud, so they cannot be compared
+    const letters = word => !word.index && /\u0653/.test(word.text) && word.normalized.length <= 5 &&
+      +word.ref.split(':')[1] <= 2;
+    reader.miss(missed.map(i => s.target[i]).filter(word => !letters(word)));
+  }
   function beginSession(){
     stop();
     reader.stopPlayback();
     if (hiding) reader.closePlayer();     // تسميع is the microphone alone: no player on screen
     const s = {target:targets(), cursor:null, page:Math.min(...reader.pages()),
-      tasmee:hiding, revealed:reader.firstFlat()};
+      tasmee:hiding, revealed:reader.firstFlat(), judged:null, before:''};
     session = s;
     if (dialog.open) dialog.close();
     reader.keepAwake();
     if (s.tasmee){
-      control.hidden = true;                // the bar carries the stop button
-      document.documentElement.classList.add('prayer-listening');
-      bar.hidden = false;
-      $('#prayerSurah').textContent = reader.surahAt(s.revealed);
-      reader.refit();
+      control.hidden = false;               // the floating mic is the way out
+      label('إيقاف الميكروفون');
       reader.veil(s.revealed);
-    } else control.setAttribute('aria-pressed', 'true');
+    }
+    control.setAttribute('aria-pressed', 'true');
     status('بانتظار إذن الميكروفون…');
     return s;
   }
@@ -238,6 +241,7 @@ if (reader){
         status('جارٍ استئناف الاستماع…');
         s.restartTimeout = setTimeout(() => {
           if (session !== s) return;
+          s.before = `${s.before} ${s.lastText || ''}`.slice(-4000);   // a restart empties the transcript
           s.lastText = undefined;
           try { recognition.start(); } catch { failBrowser('start'); }
         }, 400);
@@ -260,7 +264,6 @@ if (reader){
     }
     else show();
   }
-  $('#prayerStop').onclick = () => stop();
   // the menu switch: with consent already given it opens the microphone at once
   function toggleTasmee(){
     if (session?.tasmee){ stop(); return; }

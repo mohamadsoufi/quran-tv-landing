@@ -588,6 +588,9 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   /* تسميع: an ayah not yet recited keeps its place and number, its words stay hidden */
   #spread .veiled{visibility:hidden}
   #spread .veiled :is(.m,.mg){visibility:visible}
+  /* a word skipped or said wrong: red, and underlined so colour is not the only sign */
+  #spread .missed, #spread .missed *{color:#d03b30 !important}
+  #spread .missed{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.45em}
   #repeatCount button{width:46px;background:var(--sub);font-size:19px}
   #sleepTimer button{background:var(--sub);font-size:14px;padding:0 10px}
   #repeatCount [aria-pressed=true],#sleepTimer [aria-pressed=true]{color:var(--gold);background:var(--soft);box-shadow:inset 0 0 0 1.5px var(--gold)}
@@ -1311,7 +1314,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v185">
+<meta name="qtv-build" content="qtv-v186">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -5821,12 +5824,15 @@ let prayerAyahRef = null;
 // تسميع: the first ayah (flat index) not recited yet; it and all after it are hidden
 let veilFrom = null;
 const peeked = new Set();   // hidden ayahs the reader tapped to see
+const missed = new Set();   // words said wrong or skipped, as «ref word»
 function paintVeil(){
   reading.querySelectorAll('[data-r], [data-tr]').forEach(el => {
     const [s, a] = (el.dataset.r || el.dataset.tr).split(':').map(Number);
     el.classList.toggle('veiled', veilFrom !== null && SURAH_FIRST[s-1] + a - 1 >= veilFrom &&
       !peeked.has(el.dataset.r || el.dataset.tr));
   });
+  reading.querySelectorAll('[data-wr]').forEach(el =>
+    el.classList.toggle('missed', missed.has(el.dataset.wr + ' ' + el.dataset.w)));
 }
 function ayahNotice(text, icon, ms = 2200){
   clearTimeout(feedbackTimer);
@@ -6792,10 +6798,8 @@ window.prayerReader = {
   goPage,
   stopPlayback(){ $('#stopAudio').click(); },
   closePlayer(){ if (!$('#player').hidden) $('#miniClose').click(); },
-  veil(flat){ veilFrom = flat; if (flat === null) peeked.clear(); paintVeil(); },
-  refit(){ state.f2 = state.f2cap = 0; render(); },
-  surahAt(flat){ return surahLabel(AYAH_REF[flat][0]); },
-  micIcon: mi('mic'),
+  veil(flat){ veilFrom = flat; if (flat === null){ peeked.clear(); missed.clear(); } paintVeil(); },
+  miss(words){ words.forEach(w => missed.add(w.ref + ' ' + w.index)); paintVeil(); },
   firstFlat(){ return PAGE_START[shownPages()[0] - 1]; },
   savedConsent(){ return store.get('prayerBrowserConsent', false) === true; },
   saveConsent(value){ store.set('prayerBrowserConsent', value); },
@@ -6816,8 +6820,8 @@ window.prayerReader = {
   }
 };
 </script>
-<link rel="stylesheet" href="prayer-mode.css?v=f48a64c5a55aaaea">
-<script type="module" src="prayer-mode.js?v=f48a64c5a55aaaea"></script>
+<link rel="stylesheet" href="prayer-mode.css?v=02a59c45b24a5cce">
+<script type="module" src="prayer-mode.js?v=02a59c45b24a5cce"></script>
 
 <!-- the web copy only: on a phone or tablet, a quiet offer to install the reader -->
 <style>
