@@ -1314,7 +1314,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v186">
+<meta name="qtv-build" content="qtv-v187">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2328,13 +2328,28 @@ function tajweedMissing(pages){
   return state.tajweed ? pages.filter(pg => pg && TAJWEED[pg] === undefined) : [];
 }
 // words are matched verse by verse; our own line breaks stay, theirs follow a later
-// print. A page whose word counts differ stays plain
+// print. Where one of their words holds two of our glyphs (or a pause mark we skip),
+// the verse is matched by glyph position instead. A page that fits neither stays plain
 function tajweedGlyphs(pg, verses){
   const theirs = verses.map(v => v.words.filter(w => w.char_type_name === 'word' && w.page_number === pg)
     .map(w => w.code_v2)).filter(words => words.length);
-  const ours = LINES[pg - 1].join(' ').split(' ').filter(tok => tok[0] === 'w' || tok[0] === 'a')
-    .map(tok => tok[0]).join('').split('a').map(words => words.length).filter(Boolean);
-  return theirs.map(words => words.length).join() === ours.join() ? theirs.flat() : null;
+  const ours = [[]];
+  for (const tok of LINES[pg - 1].join(' ').split(' ')){
+    if (tok[0] === 'w') ours[ours.length - 1].push(parseInt(tok.split(':')[1], 16));
+    else if (tok[0] === 'a' && ours[ours.length - 1].length) ours.push([]);
+  }
+  if (!ours[ours.length - 1].length) ours.pop();
+  if (theirs.length !== ours.length) return null;
+  const glyphs = [];
+  for (const [i, codes] of ours.entries()){
+    if (theirs[i].length === codes.length){ glyphs.push(...theirs[i]); continue; }
+    const chars = [...theirs[i].join('').replace(/ /g, '')];
+    const span = codes[codes.length - 1] - codes[0] + 1;
+    if (chars.length !== span) return null;
+    codes.forEach((code, k) => glyphs.push(chars.slice(code - codes[0],
+      k + 1 < codes.length ? codes[k + 1] - codes[0] : span).join('')));
+  }
+  return glyphs;
 }
 async function tajweedVerses(pg){
   const res = await fetch(TAJWEED_WORDS + pg +
@@ -2367,7 +2382,8 @@ function loadTajweed(pages, done){
     document.head.append(style);
     document.fonts.add(face);
     TAJWEED[pg] = glyphs;
-  })().catch(() => { TAJWEED[pg] = null; }))).then(done);
+  // a failed load (no signal, app suspended) is tried again the next time the page shows
+  })().catch(() => { delete TAJWEED_JOBS[pg]; }))).then(done);
 }
 // names and colours as Quran.com's TajweedBar publishes them: [name, day, night]
 const TAJWEED_KEY = [
@@ -2647,6 +2663,10 @@ function render(){
   const waiting = printed ? tajweedMissing(pages) : [];
   // the plain page shows meanwhile: a slow or missing connection never blanks a turn
   if (waiting.length) loadTajweed(waiting, () => { if (shownPages().some(pg => waiting.includes(pg) && TAJWEED[pg])) fade(render); });
+  // the pages a turn can reach next are fetched ahead, so they arrive already coloured
+  const first = pages.filter(Boolean).sort((a, b) => a - b)[0], last = Math.max(...pages.filter(Boolean));
+  const ahead = printed ? tajweedMissing([last + 1, last + 2, first - 1, first - 2].filter(pg => pg >= 1 && pg <= NPAGES)) : [];
+  if (ahead.length) loadTajweed(ahead, () => {});
   let needsPrintedFont = !single;
   if (needsPrintedFont && !qcfReady(pages)){
     ensureQcf(qcfIdsOf(pages), render);
@@ -3341,7 +3361,9 @@ function pickMenu(act){
   }
   if (act === 'tajweed') return fade(() => {
     const top = $('#ovBody').scrollTop;       // the menu stays where the reader left it
-    state.tajweed = !state.tajweed; render(); showMenu(act);
+    state.tajweed = !state.tajweed; render();
+    if (!ov.open) return;                     // closed while the fade was starting
+    showMenu(act);
     $('#ovBody').scrollTop = top;
   });
   if (act === 'tajweedKey') return showTajweedKey();
