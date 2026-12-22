@@ -881,6 +881,11 @@ addEventListener('load', () => { document.documentElement.style.background = '';
       -webkit-backdrop-filter:none;backdrop-filter:none}
     footer .grp:not(.zoom),footer .grp.zoom > :not(#bSettings):not(#pins){display:none}
     footer .grp.zoom{direction:rtl;gap:10px}
+    /* a mouse can still find the way in after the bars leave */
+    @media (pointer:fine){
+      html.ui-hidden footer{opacity:.35;transform:none;pointer-events:auto}
+      html.ui-hidden footer #pins{visibility:hidden}
+    }
     footer #pins{display:flex;flex-flow:row wrap;justify-content:flex-start;gap:10px;max-width:calc(100vw - 160px)}
     html footer :is(#bSettings,#pins button){width:48px;height:48px;min-width:48px;padding:0;border-radius:50%;
       background:#edcb83;color:#141a20;border:2px solid #edcb83;box-shadow:0 8px 24px rgba(0,0,0,.35)}
@@ -1492,7 +1497,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v214">
+<meta name="qtv-build" content="qtv-v215">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -4822,7 +4827,8 @@ function bindSearch(browse){
     else if (e.key === 'Enter'){
       e.preventDefault(); e.stopPropagation();
       const first = wrap.querySelector('.secBody:not([hidden]) .it');
-      if (first) first.click();
+      // the reader has not seen the list yet: a second Enter opens the result
+      if (first){ ov.sel = ov.items.indexOf(first); paint(ov.items); first.focus(); }
     }
   });
 }
@@ -5063,7 +5069,7 @@ window.addEventListener('resize', () => { state.f2 = 0; state.f2cap = 0; if (!ov
 const IDLE_MS = 2000;
 let idleSrc = 'boot';
 /* the web page follows the mouse: the bars are there while it moves and gone one
-   second after it stops. The TV keeps the longer idle - it is read from afar, and a
+   few seconds after it stops. The TV keeps the longer idle - it is read from afar, and a
    focused button must stay on screen for the remote to press again - and a keyboard
    keeps it too, a reader who is tabbing is not a mouse that stopped */
 const webMouseIdle = () => window.QTV_WEB === true && idleSrc === 'mouse' &&
@@ -5075,7 +5081,7 @@ function wakeUI(src){
   if (src) idleSrc = src;
   setChromeHidden(false);
   clearTimeout(uiTimer);
-  uiTimer = setTimeout(sleepUI, webMouseIdle() ? 1000 : IDLE_MS);
+  uiTimer = setTimeout(sleepUI, webMouseIdle() ? 3000 : IDLE_MS);
 }
 function sleepUI(){
   if (selectedAyah) return;
@@ -7423,7 +7429,7 @@ window.prayerReader = {
   html.ui-hidden #nudge{opacity:0;pointer-events:none;transform:translateY(8px)}
   #nudge img{width:40px;height:40px;border-radius:10px;flex:0 0 auto}
   #nudge .ntx{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
-  #nudge b{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #nudge b{font-size:14px;font-weight:600;line-height:1.4}
   #nudge span{font-size:12px;line-height:1.6;color:#A6B0BA}
   #nudge button{font-family:inherit;cursor:pointer}
   #nudgeGo{flex:0 0 auto;height:34px;padding:0 13px;border-radius:9px;
@@ -7468,6 +7474,11 @@ window.prayerReader = {
     go.textContent = t('عرض الخطوات');
   }
   var deferred = null, done = false, shown = false;
+  var returning = false;                // the card waits for a second visit
+  try {
+    returning = !!localStorage.getItem('qtv.seen');
+    localStorage.setItem('qtv.seen', '1');
+  } catch(e){}
   var installed = function(){ return done || standalone; };
   var canInstall = function(){ return !installed() && !!deferred; };
   var canOffer = function(){ return !installed() && (ios || (small.matches && canInstall())); };
@@ -7498,6 +7509,7 @@ window.prayerReader = {
     if (why && window.qtvStats) window.qtvStats('install', {r: why});
   }
   function show(){
+    if (!returning) return;
     shown = true;
     nudge.classList.add('on');
     if (window.qtvStats) window.qtvStats('install', {r: 'offered'});
