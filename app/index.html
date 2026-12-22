@@ -1329,18 +1329,20 @@ addEventListener('load', () => { document.documentElement.style.background = '';
     html footer .tabbar > button{flex:1;min-width:0;height:auto;min-height:48px;display:flex;flex-direction:column;
       justify-content:center;gap:4px;padding:0;background:none;border:0;border-radius:10px;font-size:12px;color:#9fb0bf}
     footer .tabbar .ico{width:22px;height:22px;margin:0;padding:2px 0}
-    html footer .tabbar > button[aria-current]{color:#f4efe4}
+    html footer .tabbar > button[aria-current]{color:var(--accent)}
     footer .tabbar [aria-current] .ico{width:46px;height:26px;border-radius:13px;background:rgba(200,164,92,.28);color:var(--accent)}
-    html footer .grp.tabbar > button:is(:focus,:hover){background:none;border:0}
+    html footer .grp.tabbar > button:is(:focus,:hover){background:none;border:0;box-shadow:none}
     #ov #ovClose{width:auto;min-width:64px;height:44px;padding:0 8px;background:none;border:0;
       color:var(--accent);font-size:15px;order:-1}
     #ov:not([data-mode="tafsir"]) .ptitle{position:relative;justify-content:center;min-height:56px}
     #ov:not([data-mode="tafsir"]) .ptitle #ovTitle{flex:none;max-width:calc(100% - 150px);text-align:center}
     #ov:not([data-mode="tafsir"]) #ovClose{position:absolute;inset-inline-start:6px}
     #ov[data-mode="index"] .hint{display:none}
-    #idxSearch{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;margin-bottom:10px;padding:0 14px;
-      border:1px solid #2b3a47;border-radius:12px;background:none;color:#9fb0c0;font:inherit;font-size:15px;cursor:pointer}
-    #idxSearch .mi{width:20px;height:20px}
+    /* the search box sits in the index, inside the sheet's own padding */
+    #ov[data-mode="index"] .searchContent{margin-bottom:10px;column-gap:0}
+    #ov[data-mode="index"] .searchContent > #srch{margin:0;width:100%}
+    #ov[data-mode="index"] #searchOptions > #searchFilters{margin-inline:0}
+    #ov[data-mode="index"] #searchOptions > #searchFilterToggle{margin:0;margin-inline-start:8px}
     #ov .idxSeg{position:sticky;top:-8px;z-index:1;display:flex;gap:4px;margin-bottom:10px;padding:4px;
       border:1px solid #2b3a47;border-radius:12px;background:#10161c}
     #ov .idxSeg button{flex:1;min-height:40px;border:1px solid transparent;border-radius:9px;background:none;
@@ -1364,7 +1366,8 @@ addEventListener('load', () => { document.documentElement.style.background = '';
     #ov:is([data-mode="index"],[data-mode="menu"],[data-mode="marks"],[data-mode="ayahs"],[data-mode="visited"],[data-mode="playlist"]) .panel{
       width:100%;max-width:none;height:100%;max-height:100%;border:0;border-radius:0}
     #ov[data-mode] .panel .pbody{flex:1}
-    html footer .tabbar > button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+    /* the keyboard's place is an underline: a box stays on screen after any key press */
+    html footer .tabbar > button:focus-visible{outline:none;text-decoration:underline;text-underline-offset:4px}
     html:not(.phone-paper):not(.study) .pgbody{padding-bottom:64px}
     header #headMark{display:inline-flex}
     /* a tab's screen ends where the bar begins, so the bar stays usable over it */
@@ -1488,7 +1491,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v206">
+<meta name="qtv-build" content="qtv-v213">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1717,7 +1720,7 @@ if ('serviceWorker' in navigator) addEventListener('load', function(){
 <footer>
   <nav class="grp tabbar" aria-label="التنقل الرئيسي">
     <button type="button" id="tabRead"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6C9 4 5 4 3 5v14c2-1 6-1 9 1 3-2 7-2 9-1V5c-2-1-6-1-9 1zM12 6v14"/></svg><span>المصحف</span></button>
-    <button type="button" id="tabIndex"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>الفهرس</span></button>
+    <button type="button" id="tabIndex" aria-label="الفهرس والبحث"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18M17 11h4M17 18h4M5.8 17.2 3 20"/><circle cx="9" cy="14" r="4.5"/></svg><span>الفهرس</span></button>
     <button type="button" id="tabListen"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg><span>استماع</span></button>
     <button type="button" id="tabSaved"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><span>المحفوظات</span></button>
     <button type="button" id="bMenu"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg><span>المزيد</span></button>
@@ -1786,6 +1789,7 @@ const UI_LOCALES = [['ar', 'العربية'], ['en', 'English'], ['tr', 'Türkç
 const UI_ROWS = [
 ['القرآن الكريم', 'The Holy Qur’an', 'Kur’ân-ı Kerîm'],
 ['فهرس السور', 'Surah index', 'Sûre dizini'],
+  ['فهرس السور والبحث', 'Surah index and search', 'Sûre dizini ve arama'],
 ['فتح فهرس السور', 'Open the surah index', 'Sûre dizinini aç'],
 ['علامة', 'Bookmark', 'İşaret'],
 ['محفوظة', 'Saved', 'Kayıtlı'],
@@ -4069,16 +4073,17 @@ function showIndex(currentSurah, pick = jumpSurah){
   html += '</div>';
   const phone = isPhone();
   // a phone gets plain name rows, with juz and page behind their own segments
-  if (phone) html = (inPlayer ? '' : '<button type="button" id="idxSearch">' + mi('search') +
-    '<span>' + t('بحث عن كلمة') + '</span></button><div class="idxSeg" role="group" aria-label="' + t('طريقة الفهرس') + '">' +
+  if (phone) html = (inPlayer ? '' : searchBox('بحث عن كلمة')) + '<div id="idxBrowse"><div class="idxSeg" role="group" aria-label="' + t('طريقة الفهرس') + '">' +
     [['surah', 'السورة'], ['juz', 'الجزء '], ['page', 'صفحة']].map(([key, label]) =>
       '<button type="button" data-idx="' + key + '" aria-pressed="' + (key === 'surah') + '">' + t(label) +
-      '</button>').join('') + '</div>') +
+      '</button>').join('') + '</div>' +
     '<div class="suras plain">' + Array.from({length:114}, (_, i) => indexRow('data-s', i + 1, surahLabel(i + 1))).join('') +
-    '</div>';
-  openOverlay('index', 'فهرس السور', html, hint('اضغط على السورة للانتقال إليها'));
+    '</div></div>';
+  let title = 'فهرس السور';
+  if (phone && !inPlayer) title = 'فهرس السور والبحث';
+  openOverlay('index', title, html, hint('اضغط على السورة للانتقال إليها'));
   if (phone) $('#ovBody').querySelectorAll('[data-idx]').forEach(el => el.onclick = () => showIndexPart(el.dataset.idx));
-  if (phone && !inPlayer) $('#idxSearch').onclick = () => showSearch();
+  if (phone && !inPlayer) bindSearch($('#idxBrowse'));
   ov.sel = here - 1;
   collectItems('.it');
   ov.items.forEach(el => el.onclick = () => pick(+el.dataset.s));
@@ -4635,13 +4640,19 @@ function markLetters(word, input){
   }
   return '<mark>' + word + '</mark>';
 }
+function searchBox(placeholder){
+  return '<div class="searchContent"><input id="srch" type="text" aria-label="بحث في القرآن" placeholder="' + placeholder +
+    '" autocomplete="off" autocorrect="off" spellcheck="false"><div id="searchOptions"></div><div id="resWrap"></div></div>';
+}
 function showSearch(){
-  openOverlay('search', 'بحث في القرآن',
-    '<div class="searchContent"><input id="srch" type="text" aria-label="بحث في القرآن" placeholder="اكتب كلمة (مثال: الرحمن، الصلاة، الجنة)" autocomplete="off" autocorrect="off" spellcheck="false">' +
-    '<div id="searchOptions"></div><div id="resWrap"></div></div>',
+  openOverlay('search', 'بحث في القرآن', searchBox('اكتب كلمة (مثال: الرحمن، الصلاة، الجنة)'),
     hint('اكتب كلمة ثم Enter · اضغط على النتيجة للانتقال'));
+  bindSearch();
+  $('#srch').focus();
+}
+// `browse` is what the results stand in for (the phone index): it returns once the box is empty
+function bindSearch(browse){
   const inp = $('#srch'), wrap = $('#resWrap'), controls = $('#searchOptions'), index = QURAN_SEARCH;
-  inp.focus();
   const options = {enabled: SEARCH_ALL, sort: 0, allSenses: true}, collapsed = new Set(), limits = [];
   const firstPageSize = 12, nextPageSize = 32;
   let state, filtersOpen = false;
@@ -4743,7 +4754,7 @@ function showSearch(){
     return evidence;
   }
   function bindResults(focus){
-    $('#ovBody').querySelectorAll('button').forEach(el => {
+    $('#ovBody .searchContent').querySelectorAll('button').forEach(el => {
       el.onfocus = () => { ov.sel = ov.items.indexOf(el); paint(ov.items); };
       el.onclick = e => {
         const {i, why, kind, value, more} = el.dataset;
@@ -4783,6 +4794,15 @@ function showSearch(){
   inp.addEventListener('input', () => {
     collapsed.clear();
     limits.length = 0;
+    if (browse){
+      browse.hidden = !!inp.value.trim();
+      if (!browse.hidden){
+        controls.innerHTML = wrap.innerHTML = '';
+        ov.items = Array.from(browse.querySelectorAll('.suras .it'));
+        ov.sel = Math.max(0, ov.items.findIndex(el => el.classList.contains('sel')));
+        return;
+      }
+    }
     state = searchQuery(inp.value, options);
     renderSearch();
   });
