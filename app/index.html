@@ -1311,7 +1311,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v184">
+<meta name="qtv-build" content="qtv-v185">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -5820,10 +5820,12 @@ let recitingRef = null;
 let prayerAyahRef = null;
 // تسميع: the first ayah (flat index) not recited yet; it and all after it are hidden
 let veilFrom = null;
+const peeked = new Set();   // hidden ayahs the reader tapped to see
 function paintVeil(){
   reading.querySelectorAll('[data-r], [data-tr]').forEach(el => {
     const [s, a] = (el.dataset.r || el.dataset.tr).split(':').map(Number);
-    el.classList.toggle('veiled', veilFrom !== null && SURAH_FIRST[s-1] + a - 1 >= veilFrom);
+    el.classList.toggle('veiled', veilFrom !== null && SURAH_FIRST[s-1] + a - 1 >= veilFrom &&
+      !peeked.has(el.dataset.r || el.dataset.tr));
   });
 }
 function ayahNotice(text, icon, ms = 2200){
@@ -6744,6 +6746,16 @@ setInterval(() => {
   const d = new Date();
   $('#clock').textContent = padNum(d.getHours()) + ':' + padNum(d.getMinutes());
 }, 20000);
+// a hidden ayah takes no clicks of its own, so find it by where the tap landed
+window.addEventListener('click', e => {
+  if (veilFrom === null || !reading.contains(e.target)) return;
+  const hit = [...reading.querySelectorAll('.veiled')].find(el => [...el.getClientRects()].some(box =>
+    e.clientX >= box.left && e.clientX <= box.right && e.clientY >= box.top && e.clientY <= box.bottom));
+  if (!hit) return;
+  e.stopImmediatePropagation();
+  peeked.add(hit.dataset.r || hit.dataset.tr);
+  paintVeil();
+}, true);
 window.prayerReader = {
   pageCount: NPAGES,
   pages: shownPages,
@@ -6780,7 +6792,7 @@ window.prayerReader = {
   goPage,
   stopPlayback(){ $('#stopAudio').click(); },
   closePlayer(){ if (!$('#player').hidden) $('#miniClose').click(); },
-  veil(flat){ veilFrom = flat; paintVeil(); },
+  veil(flat){ veilFrom = flat; if (flat === null) peeked.clear(); paintVeil(); },
   refit(){ state.f2 = state.f2cap = 0; render(); },
   surahAt(flat){ return surahLabel(AYAH_REF[flat][0]); },
   micIcon: mi('mic'),
