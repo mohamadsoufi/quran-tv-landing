@@ -147,6 +147,14 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   html.night footer button:focus{background:rgba(200,164,92,.42);border-color:var(--accent);color:#fff;
     box-shadow:0 0 0 2px rgba(200,164,92,.5), 0 4px 12px rgba(0,0,0,.4)}
   html.bold .pgbody{font-weight:700}
+  .tjkey{list-style:none;margin:0;padding:0}
+  .tjdots{display:flex;flex-wrap:wrap;gap:4px;align-self:flex-end}
+  .tjdots i{width:9px;height:9px;border-radius:50%}
+  #ov .menu .tiles.tjrow{display:grid;grid-template-columns:1fr 1fr}
+  /* the switch keeps its size and place whether or not the guide is beside it */
+  #ov .menu .tjrow .tile{grid-column:auto;flex-direction:column;align-items:stretch;min-height:92px}
+  .tjkey li{display:flex;align-items:center;gap:12px;padding:8px 0}
+  .tjdot{flex:none;width:18px;height:18px;border-radius:50%}
   /* auto-hiding chrome: after the idle timeout the pages take the whole screen */
   header,footer{transition:opacity .22s ease, transform .22s ease}
   html.ui-hidden header{opacity:0;transform:translateY(-100%);pointer-events:none}
@@ -1303,7 +1311,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v183">
+<meta name="qtv-build" content="qtv-v184">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1646,6 +1654,19 @@ const UI_ROWS = [
 ['فاتح', 'Bright', 'Açık'],
 ['الخط العريض', 'Bold text', 'Kalın yazı'],
 ['رقم الصفحة', 'Page number', 'Sayfa numarası'],
+['ألوان التجويد', 'Tajweed colours', 'Tecvid renkleri'],
+['دليل ألوان التجويد', 'Tajweed colour key', 'Tecvid renk anahtarı'],
+['دليل الألوان', 'Colour guide', 'Renk rehberi'],
+['الحرف الساكن', 'Silent letter', 'Okunmayan harf'],
+['مدّ حركتان', 'Normal madd (2)', 'Tabii med (2)'],
+['المد المنفصل (2 / 4 / 6 حركات)', 'Separated madd (2/4/6)', 'Med-i munfasıl (2/4/6)'],
+['المد المتصل (4 أو 5 حركات)', 'Connected madd (4/5)', 'Med-i muttasıl (4/5)'],
+['المد اللازم (6 حركات)', 'Necessary madd (6)', 'Med-i lazım (6)'],
+['غنة / إخفاء', 'Ghunna/ikhfa’', 'Gunne / ihfa'],
+['قلقلة', 'Qalqala (echo)', 'Kalkale'],
+['تفخيم الصوت', 'Tafkhim (heavy)', 'Tefhim (kalın)'],
+['الأسماء والألوان من:', 'Names and colours from:', 'Adlar ve renkler:'],
+['خطوط التجويد الملوّنة من:', 'Colour tajweed fonts from:', 'Renkli tecvid yazı tipleri:'],
 ['مؤشر الصفحات', 'Page edges', 'Sayfa kenarları'],
 ['الترجمة ومعاني الكلمات', 'Translation and word meanings', 'Çeviri ve kelime anlamları'],
 ['القراءة مع الترجمة', 'Read with translation', 'Çeviriyle oku'],
@@ -1919,6 +1940,7 @@ const UI_ROWS = [
 ['. يتطلب تشغيل التسجيلات غير المحفوظة اتصالًا بالإنترنت.', '. Playing a recording that is not saved needs a connection.', '. Kaydedilmemiş bir kaydı oynatmak bağlantı gerektirir.'],
 ['قراءة المصحف متاحة دون إنترنت. بلا إعلانات، ولا يتطلب حسابًا.', 'The mushaf reads offline. No ads, no account.', 'Mushaf çevrimdışı okunur. Reklam yok, hesap gerekmez.'],
 ['التطبيق يعمل دون إنترنت، بلا إعلانات، بلا حساب، ولا يجمع أي بيانات.', 'The app works offline, with no ads, no account and no data collection.', 'Uygulama çevrimdışı çalışır; reklam yok, hesap yok, veri toplanmaz.'],
+['ألوان التجويد (عند تشغيلها) تُحمَّل من Quran Foundation وQuran.com وتحتاج اتصالًا؛ ويتلقّيان عنوان الشبكة ومعلومات المتصفح ضمن الطلب.', 'Tajweed colours, when switched on, load from Quran Foundation and Quran.com and need a connection; both receive your network address and browser information with the request.', 'Tecvid renkleri açıldığında Quran Foundation ve Quran.com’dan yüklenir ve bağlantı gerektirir; her ikisi de istekle birlikte ağ adresinizi ve tarayıcı bilgilerinizi alır.'],
 /* the web copy's About names the opt-in counters: a TV has none, so these rows
    stay out of its bundle (the TV build rejects the statistics label by name) */
 ['التطبيق يعمل دون إنترنت، بلا إعلانات، بلا حساب، ولا يجمع بيانات شخصية.', 'The app works offline, with no ads, no account, and collects no personal data.', 'Uygulama çevrimdışı çalışır; reklam yok, hesap yok, kişisel veri toplanmaz.'],
@@ -2156,6 +2178,7 @@ const state = {
   pgnum: store.get('pgnum', true),      // page number under each page
   zooms: store.get('zooms', null),      // remembered size per layout
   bold: store.get('bold', false),
+  tajweed: store.get('tajweed', false),  // coloured tajweed on the printed pages
   theme: store.get('theme', 'dark'),  // paper tint; dark is the reader's own default
   lightTheme: store.get('lightTheme', 'sepia'),  // the tint the day/night button returns to
   night: true,                        // kept for the toolbar and the remote: theme === 'dark'
@@ -2239,6 +2262,8 @@ function pageLines(pg){
   let flat = PAGE_START[pg - 1], index = 0, words = TEXT[flat].split(' ');
   let printedHizb = false, atAyahStart = true;
   let out = '';
+  const colours = state.tajweed && TAJWEED[pg];
+  let wordNo = 0;
   for (let li = 0; li < rows.length; li++){
     const toks = rows[li].split(' ');
     const head = toks[0][0];
@@ -2275,8 +2300,10 @@ function pageLines(pg){
         atAyahStart = false;
         while (words[index] === '۩') index++;
         attrs = wordAttrs(ref, index++);
-        cells += '<span class="v" data-r="' + ref + '"' + attrs + ' style="font-family:qcf' + f +
-                 '">' + code + '</span> ';
+        let cls = 'v', face = 'qcf' + f, glyph = code;
+        if (colours){ cls = 'v tj' + pg; face = 'tj' + pg; glyph = colours[wordNo++]; }
+        cells += '<span class="' + cls + '" data-r="' + ref + '"' + attrs + ' style="font-family:' + face +
+                 '">' + glyph + '</span> ';
       }
     }
     // the print justifies every row that carries the page on to the next one, so the
@@ -2287,6 +2314,76 @@ function pageLines(pg){
     out += '<div class="ln' + (pg <= 2 ? ' ctr' : '') + '" dir="rtl">' + cells + '</div>';
   }
   return out;
+}
+// shortcut: trial, faces and glyph codes are fetched from Quran Foundation when a page
+// is opened (no offline colours); bundle them once their developer terms are accepted
+const TAJWEED_FONT = 'https://verses.quran.foundation/fonts/quran/hafs/v4/colrv1/woff2/p';
+const TAJWEED_WORDS = 'https://api.quran.com/api/v4/verses/by_page/';
+const TAJWEED = {};                   // page -> glyphs of its words in print order, or null
+const TAJWEED_JOBS = {};
+function tajweedMissing(pages){
+  return state.tajweed ? pages.filter(pg => pg && TAJWEED[pg] === undefined) : [];
+}
+// words are matched verse by verse; our own line breaks stay, theirs follow a later
+// print. A page whose word counts differ stays plain
+function tajweedGlyphs(pg, verses){
+  const theirs = verses.map(v => v.words.filter(w => w.char_type_name === 'word' && w.page_number === pg)
+    .map(w => w.code_v2)).filter(words => words.length);
+  const ours = LINES[pg - 1].join(' ').split(' ').filter(tok => tok[0] === 'w' || tok[0] === 'a')
+    .map(tok => tok[0]).join('').split('a').map(words => words.length).filter(Boolean);
+  return theirs.map(words => words.length).join() === ours.join() ? theirs.flat() : null;
+}
+async function tajweedVerses(pg){
+  const res = await fetch(TAJWEED_WORDS + pg +
+    '?words=true&mushaf=19&word_fields=code_v2,page_number&per_page=50');
+  if (!res.ok) throw new Error(res.status);
+  return (await res.json()).verses;
+}
+// their verse lists cut some pages elsewhere than the words' own page numbers, so a
+// page that does not match is read again together with its neighbours
+async function tajweedPage(pg){
+  const own = await tajweedVerses(pg);
+  const glyphs = tajweedGlyphs(pg, own);
+  if (glyphs) return glyphs;
+  const [before, after] = await Promise.all([pg - 1, pg + 1].map(n => n >= 1 && n <= NPAGES ? tajweedVerses(n) : []));
+  const seen = new Set();
+  return tajweedGlyphs(pg, [...before, ...own, ...after].filter(v => !seen.has(v.verse_key) && seen.add(v.verse_key)));
+}
+// the colours cross-fade in and out instead of popping
+function fade(change){
+  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion:reduce)').matches) return change();
+  document.startViewTransition(change).ready.catch(() => {});   // skipped: the change still ran
+}
+function loadTajweed(pages, done){
+  Promise.all(pages.map(pg => TAJWEED_JOBS[pg] ||= (async () => {
+    const face = new FontFace('tj' + pg, 'url(' + TAJWEED_FONT + pg + '.woff2)');
+    const [glyphs] = await Promise.all([tajweedPage(pg), face.load()]);
+    const style = document.createElement('style');
+    style.textContent = '@font-palette-values --tj-night{font-family:tj' + pg + ';base-palette:1}' +
+      'html.night .tj' + pg + '{font-palette:--tj-night}';
+    document.head.append(style);
+    document.fonts.add(face);
+    TAJWEED[pg] = glyphs;
+  })().catch(() => { TAJWEED[pg] = null; }))).then(done);
+}
+// names and colours as Quran.com's TajweedBar publishes them: [name, day, night]
+const TAJWEED_KEY = [
+  ['الحرف الساكن', '#a5a5a5', '#999999'],
+  ['مدّ حركتان', '#ce9e00', '#ffc1e0'],
+  ['المد المنفصل (2 / 4 / 6 حركات)', '#ff7b00', '#ff8e3b'],
+  ['المد المتصل (4 أو 5 حركات)', '#f40000', '#ff5e8e'],
+  ['المد اللازم (6 حركات)', '#b50000', '#e30000'],
+  ['غنة / إخفاء', '#09b000', '#26b55d'],
+  ['قلقلة', '#2fadff', '#00deff'],
+  ['تفخيم الصوت', '#3f48e6', '#3c84d5']
+];
+function showTajweedKey(){
+  openOverlay('tajweed-key', 'دليل ألوان التجويد', '<div class="about"><ul class="tjkey">' +
+    TAJWEED_KEY.map(([name, day, night]) => '<li><span class="tjdot" aria-hidden="true" style="background:' +
+      (state.night ? night : day) + '"></span><span>' + t(name) + '</span></li>').join('') +
+    '</ul><p>' + t('الأسماء والألوان من:') + ' <a class="ltr" href="https://quran.com" target="_blank" rel="noopener">Quran.com</a></p>' +
+    '<p>' + t('خطوط التجويد الملوّنة من:') + ' <a class="ltr" href="https://quran.foundation" target="_blank" rel="noopener">Quran Foundation</a></p></div>',
+    hint('رجوع خروج'));
 }
 function pageHTML(pg){ return isSingle() ? pageFlow(pg) : pageLines(pg); }
 // the publishing fonts are loaded per spread, two files at a time
@@ -2543,6 +2640,10 @@ function render(){
   document.documentElement.classList.toggle('phone-scroll', scroll);
   document.documentElement.classList.toggle('nopgnum', !state.pgnum);
   document.documentElement.classList.toggle('bold', state.bold);
+  const printed = !single || (phone && !studyFlag);
+  const waiting = printed ? tajweedMissing(pages) : [];
+  // the plain page shows meanwhile: a slow or missing connection never blanks a turn
+  if (waiting.length) loadTajweed(waiting, () => { if (shownPages().some(pg => waiting.includes(pg) && TAJWEED[pg])) fade(render); });
   let needsPrintedFont = !single;
   if (needsPrintedFont && !qcfReady(pages)){
     ensureQcf(qcfIdsOf(pages), render);
@@ -2719,6 +2820,7 @@ function updateChrome(){
   if (hold.raf) return;                 // the loop persists once it stops, not per page
   store.set('page', state.page); if (!state.modeAuto) store.set('mode', state.mode); store.set('zooms', state.zooms);
   store.set('bold', state.bold);
+  store.set('tajweed', state.tajweed);
   store.set('bands', state.bands); store.set('pgnum', state.pgnum);
 }
 /* the stacks are the thickness of the book at the page's own edge. Pinned to the
@@ -3004,6 +3106,7 @@ const MI = {
   mark: '<path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>',
   marks: '<path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/><path d="M3 4v14"/>',
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7.5v4.5l3 2"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
   view: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14"/>',
   tafsir: '<path d="M20 4H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3v4l4.5-4H20a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1z"/><path d="M8 8h8M8 11.5h5"/>',
   theme: '<path d="M21 12.9A9 9 0 1 1 11.1 3a7 7 0 0 0 9.9 9.9z"/>',
@@ -3117,6 +3220,13 @@ function showMenu(active){
       (studyFlag ? '' : tile('spread', 'view', 'عرض صفحتين', !prayerView && state.mode === 'spread')),
       (!isPhone() ? tile('bands', 'view', 'مؤشر الصفحات', state.bands) : ''),
       '</div>',
+      // the switch, and beside it its guide once the colours are on
+      '<div class="tiles tjrow">' + tile('tajweed', 'theme', 'ألوان التجويد', state.tajweed) +
+        (state.tajweed ? '<div class="it tile" data-act="tajweedKey"><span class="tlbl">' + mi('info') +
+          '<span class="lbl">دليل الألوان</span></span><span class="tjdots" aria-hidden="true">' +
+          TAJWEED_KEY.map(([, day, night]) => '<i style="background:' + (state.night ? night : day) + '"></i>').join('') +
+          '</span></div>' : '') +
+      '</div>',
       // text size, which the desktop bar used to carry: it only applies to one page
       (!isPhone() && isSingle() ? row('plus', 'view', 'تكبير الخط', '<em>A+</em>') +
         row('minus', 'view', 'تصغير الخط', '<em>A−</em>') : ''),
@@ -3226,6 +3336,12 @@ function pickMenu(act){
     row.querySelector('.sw').classList.toggle('on', on);
     return;
   }
+  if (act === 'tajweed') return fade(() => {
+    const top = $('#ovBody').scrollTop;       // the menu stays where the reader left it
+    state.tajweed = !state.tajweed; render(); showMenu(act);
+    $('#ovBody').scrollTop = top;
+  });
+  if (act === 'tajweedKey') return showTajweedKey();
   if (act === 'about') return showAbout();
   if (act === 'bold' || act === 'pgnum' || act === 'bands'){
     if (act === 'bold') toggleBold();
@@ -3487,6 +3603,7 @@ function showAbout(fromSettings = false){
     '<p>' + t('التطبيق يعمل دون إنترنت، بلا إعلانات، بلا حساب، ولا يجمع بيانات شخصية.') + '</p>' +
     '<p>' + t('يُحصى فتح القارئ عدًّا مجهولًا للجميع: وضع الفتح والإصدار، ويُشتق البلد من عنوان الطلب ثم يُهمل العنوان. وتفعيل «إحصاءات استخدام مجهولة» من القائمة يضيف عدادات النتيجة فقط: التلاوة والتنزيل والتثبيت والتحديث — بلا موضع قراءة ولا بحث ولا تعريف بالزائر — ') +
       '<a class="ltr" href="../privacy.html" target="_blank" rel="noopener">' + t('سياسة الخصوصية') + '</a>.</p>' +
+    '<p>' + t('ألوان التجويد (عند تشغيلها) تُحمَّل من Quran Foundation وQuran.com وتحتاج اتصالًا؛ ويتلقّيان عنوان الشبكة ومعلومات المتصفح ضمن الطلب.') + '</p>' +
     '<p><b>' + t('الترجمة:') + '</b> ' + t('حزم من QuranEnc.com تُعاد كما هي، مع اسم الناشر وإصدارها؛ التفاصيل في ') +
       '<a class="ltr" href="translations/NOTICE.txt" target="_blank" rel="noopener">translations/NOTICE.txt</a>.</p>' +
     '<p><b>' + t('معاني الكلمات:') + '</b> ' + t('من كتاب «السراج في بيان غريب القرآن» للدكتور محمد بن عبد العزيز الخضيري عبر الموسوعة القرآنية') +
