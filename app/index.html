@@ -104,6 +104,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   /* reading-friendly papers beside the dark one: the room stays dark, the page takes the tint */
   /* the true-black paper: the night chrome, a pure black page */
   html.black{--page:#000;--page2:#06090c}
+  html.green{--page:#e7eee2;--page2:#dfe8d9;--ink:#232b20}
   html.white{--page:#fbfaf6;--page2:#f3f1ea;--ink:#1c1c1e}
   html.cream{--page:#fcf2cc;--page2:var(--page)}
   *{box-sizing:border-box; -webkit-user-select:none; user-select:none}
@@ -1491,7 +1492,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v213">
+<meta name="qtv-build" content="qtv-v214">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1834,6 +1835,15 @@ const UI_ROWS = [
 ['تعذّر تحميل الروايات المرتبطة بهذه الآية.', 'Could not load the narrations for this ayah.', 'Bu âyete ait rivayetler yüklenemedi.'],
 ['مختارات غير شاملة: أحاديث من صحيحي البخاري ومسلم تقتبس الآية نصًّا، ومرويات من صحيح أسباب النزول (إبراهيم محمد العلي).', 'Non-exhaustive selection: narrations from Sahih al-Bukhari and Sahih Muslim quoting the ayah verbatim, plus Sahih Asbab al-Nuzul (Ibrahim Muhammad al-Ali).', 'Kapsamlı olmayan seçki: âyeti doğrudan alıntılayan Buhârî ve Müslim rivayetleri ile Sahîh Esbâb-ı Nüzûl (İbrâhim Muhammed el-Alî).'],
 ['جارٍ التحميل…', 'Loading…', 'Yükleniyor…'],
+['المفضلة', 'Favourites', 'Favoriler'],
+['الأقسام', 'Sections', 'Bölümler'],
+['تعديل المفضلة', 'Edit favourites', 'Favorileri düzenle'],
+['تم', 'Done', 'Tamam'],
+['صفحة واحدة', 'One page', 'Tek sayfa'],
+['OK إضافة أو إزالة', 'OK add or remove', 'OK ekle veya çıkar'],
+['◀▶ الآية', '◀▶ Ayah', '◀▶ Âyet'],
+['▲▼ قراءة', '▲▼ Scroll', '▲▼ Kaydır'],
+['رجوع للقائمة', 'Back to the list', 'Listeye dön'],
 ['العرض', 'Display', 'Görünüm'],
 ['عرض صفحتين', 'Two pages', 'İki sayfa'],
 ['أدر الهاتف لعرض صفحتين', 'Rotate your phone to see two pages', 'İki sayfayı görmek için telefonu çevirin'],
@@ -7151,8 +7161,7 @@ let hadithIndexPromise = null;
 const hadithSurahCache = new Map();
 function loadHadithIndex(){
   if (hadithIndexPromise) return hadithIndexPromise;
-  hadithIndexPromise = fetch('hadith/index.json')
-    .then(r => r.ok ? r.json() : null)
+  hadithIndexPromise = readHadith('index')
     .then(data => {
       if (data && Array.isArray(data.refs)){
         hadithRefs = data.refs;
@@ -7172,9 +7181,7 @@ function hasHadith(ref){
 }
 async function fetchHadithSurah(surah){
   if (hadithSurahCache.has(surah)) return hadithSurahCache.get(surah);
-  const res = await fetch('hadith/' + surah + '.json');
-  if (!res.ok) throw new Error('HTTP ' + res.status);
-  const data = await res.json();
+  const data = await readHadith(surah);
   hadithSurahCache.set(surah, data);
   return data;
 }
@@ -7293,6 +7300,12 @@ async function showHadith(ref){
     if (ov.mode !== 'hadith') return;
     status.textContent = t('تعذّر تحميل الروايات المرتبطة بهذه الآية.');
   }
+}
+function readHadith(name){
+  return fetch('hadith/' + name + '.json').then(res => {
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return res.json();
+  });
 }
 loadTrIndex();
 loadHadithIndex();
