@@ -159,6 +159,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
     color:var(--header-title);font-family:inherit;font-weight:700;
     font-size:24px;
     line-height:1.2;white-space:nowrap;pointer-events:none}
+  header .mid{font-size:24px}
   header button.mid{border:0;background:none;padding:0;cursor:pointer;pointer-events:auto}
   header button.mid:hover,header button.mid:focus-visible{text-decoration:underline;text-underline-offset:6px}
   header button.mid:focus-visible{outline:2px solid var(--header-title);outline-offset:4px;border-radius:6px}
@@ -302,6 +303,17 @@ addEventListener('load', () => { document.documentElement.style.background = '';
      color:var(--accent);font-family:'Mushaf',serif;
      font-size:.8em;line-height:1;vertical-align:middle;white-space:nowrap}
 
+  #ov .menu .menu-share{width:100%;min-height:60px;margin:4px 0 15px;padding:10px 12px;
+    border:1px solid #625132;background:#211e17;color:#efdbad}
+  #ov .menu .menu-share:is(:hover,:focus-visible){border-color:var(--accent)}
+  #ov .menu .menu-share small{display:block;margin-top:4px;font-size:12px;color:#c7ba9f}
+  .menu-share-arrow{width:8px;height:8px;margin-inline:8px 4px;transform:rotate(45deg);
+    border-block-start:2px solid var(--accent);border-inline-end:2px solid var(--accent)}
+  [dir="rtl"] .menu-share-arrow{transform:rotate(-45deg)}
+  #ov .menu .menu-share + .menu-share{margin-top:-18px}
+  .tv-share{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+  .tv-share img{width:264px;height:264px;padding:12px;border-radius:16px;background:#fff;image-rendering:pixelated}
+  .tv-share p{margin:0}
   /* the study view: the reflowed page, the translation under every ayah and the
      words of an ayah tappable for their meaning. The printed pages keep their
      exact layout: this view replaces them only while it is on */
@@ -390,13 +402,6 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   #wordCard .rf .src{pointer-events:auto;color:inherit;text-decoration:underline;
     text-underline-offset:2px}
   #wordCard .rf .src:hover,#wordCard .rf .src:focus-visible{color:#e4c77f}
-  #ov .menu .menu-share{width:100%;min-height:60px;margin:4px 0 15px;padding:10px 12px;
-    border:1px solid #625132;background:#211e17;color:#efdbad}
-  #ov .menu .menu-share:is(:hover,:focus-visible){border-color:var(--accent)}
-  #ov .menu .menu-share small{display:block;margin-top:4px;font-size:12px;color:#c7ba9f}
-  .menu-share-arrow{width:8px;height:8px;margin-inline:8px 4px;transform:rotate(45deg);
-    border-block-start:2px solid var(--accent);border-inline-end:2px solid var(--accent)}
-  [dir="rtl"] .menu-share-arrow{transform:rotate(-45deg)}
   .app-share{display:flex;flex-direction:column;align-items:stretch;gap:0}
   .app-share .share-qr{border-top:1px solid #293440;margin-top:6px;padding-top:18px}
   .app-share img{display:block;width:132px;height:auto;margin:2px auto 0;padding:9px;
@@ -774,6 +779,67 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   .menu .swatch:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   /* the menu reads as one column: a phone-width panel, not the full desktop overlay */
   #ov[data-mode="menu"] .panel{width:min(680px,92vw)}
+  /* a desktop screen has no bottom bar, like the LG TV: one button on the side opens
+     the menu as a drawer, and the lists reached from it stay in that drawer. The
+     query is the exact opposite of isPhone(), which keeps its own thumb bar */
+  @media (min-width:1025px) and (min-height:521px),
+         (min-width:821px) and (min-height:521px) and (pointer:fine),
+         (min-width:821px) and (min-height:521px) and (orientation:portrait){
+    footer{left:auto;right:44px;bottom:16px;height:auto;padding:0;background:none;border:0;
+      -webkit-backdrop-filter:none;backdrop-filter:none}
+    footer .grp:not(.zoom),footer .grp.zoom > :not(#bSettings):not(#pins){display:none}
+    footer .grp.zoom{direction:rtl;gap:10px}
+    footer #pins{display:flex;flex-flow:row wrap;justify-content:flex-start;gap:10px;max-width:calc(100vw - 160px)}
+    html footer :is(#bSettings,#pins button){width:48px;height:48px;min-width:48px;padding:0;border-radius:50%;
+      background:#edcb83;color:#141a20;border:2px solid #edcb83;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+    html footer :is(#bSettings,#pins button):is(:hover,:focus-visible){background:#f6dca2;border-color:#fff;color:#141a20}
+    html footer :is(#bSettings,#pins button) .ico{width:22px;height:22px;margin:0}
+    html #ov:is([data-mode="menu"],[data-mode="index"],[data-mode="goto"],[data-mode="search"],
+        [data-mode="marks"],[data-mode="visited"],[data-mode="playlist"],[data-mode="ayahs"],
+        [data-mode="lang"]){direction:ltr;justify-content:flex-end;align-items:stretch;background:rgba(0,0,0,.4)}
+    html #ov:is([data-mode="menu"],[data-mode="index"],[data-mode="goto"],[data-mode="search"],
+        [data-mode="marks"],[data-mode="visited"],[data-mode="playlist"],[data-mode="ayahs"],
+        [data-mode="lang"]) .panel{direction:rtl;width:460px;max-width:100vw;height:100%;max-height:none;
+      border-width:0 0 0 1px;border-radius:18px 0 0 18px;animation:drawer-in .2s ease-out}
+    html:not([lang="ar"]) #ov .panel{direction:ltr}
+    #ov .panel .pbody{flex:1 1 auto;min-height:0}
+    /* six columns clip the surah names in a drawer; keyboard rows follow in gridCols */
+    html #ov[data-mode="index"] .grid{grid-template-columns:repeat(3,1fr)}
+  }
+  /* «add to home» waits for the pointer or the keyboard to reach its row */
+  #ov .menu .pinbtn{display:inline-flex;align-items:center;justify-content:center;flex:none;height:26px;
+    margin-inline:8px 14px;padding:0 10px;border:1px solid rgba(200,164,92,.45);border-radius:8px;
+    background:transparent;color:#edcb83;font:500 12px/1 -apple-system,system-ui,sans-serif;
+    white-space:nowrap;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .12s}
+  /* says what the + or − just did */
+  #pinNote{position:fixed;left:16px;right:16px;bottom:24px;z-index:200;max-width:420px;margin:0 auto;
+    padding:14px 18px;border:1px solid var(--accent);border-radius:14px;background:#1b222b;color:#f4efe4;
+    font:500 14px/1.5 -apple-system,system-ui,sans-serif;text-align:center;cursor:pointer;
+    box-shadow:0 10px 30px rgba(0,0,0,.5)}
+  #pinNote:empty{display:none}
+  #ov .menu .pinbtn:hover{background:rgba(200,164,92,.18);border-color:var(--accent)}
+  #ov .menu .it:is(:hover,:focus-within) .pinbtn,#ov .menu .pinbtn:focus-visible{opacity:1;pointer-events:auto}
+  #ov .menu .pinbtn:focus-visible{outline:2px solid var(--gold,#edcb83);outline-offset:2px}
+  /* a touch screen has no hover: a small round + or −, always there, named for a reader */
+  @media (hover:none), (max-width:820px){
+    #ov .menu .pinbtn{width:30px;height:30px;padding:0;border-radius:50%;margin-inline:8px;
+      font-size:0;opacity:1;pointer-events:auto}
+    #ov .menu .pinbtn::after{content:'';width:12px;height:12px;background:
+      linear-gradient(currentColor,currentColor) center/12px 2px no-repeat,
+      linear-gradient(currentColor,currentColor) center/2px 12px no-repeat}
+    #ov .menu .pinbtn[data-on]::after{background:linear-gradient(currentColor,currentColor) center/12px 2px no-repeat}
+  }
+  /* a tile is a column: the pill takes the free corner opposite its switch */
+  #ov .menu .tile{position:relative}
+  #ov .menu .tile .pinbtn{position:absolute;bottom:10px;inset-inline-start:12px;margin:0}
+  /* the wide last tile is a row: the pill sits in line, beside the switch */
+  #ov .menu .tile:last-child:nth-child(odd) .pinbtn{position:static;margin-inline:auto 4px}
+  /* the swatches take their own line under the name, and wrap */
+  #ov .menu [data-act="theme"]{flex-wrap:wrap;row-gap:10px}
+  #ov .menu [data-act="theme"] .swatches{flex:0 0 100%;flex-wrap:wrap;justify-content:center}
+  #ov .menu [data-act="theme"] .pinbtn{margin-inline-end:0}
+  @keyframes drawer-in{from{transform:translateX(100%)}}
+  @media (prefers-reduced-motion:reduce){#ov .panel{animation:none!important}}
   .sw{flex:0 0 auto;width:52px;height:26px;border-radius:13px;background:#33414e;position:relative;
       transition:background .15s}
   .sw:after{content:"";position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;
@@ -902,6 +968,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   html.night input{color-scheme:dark}
   .hint{padding:8px 20px 14px;font-size:12px;color:#6d7f8f;font-family:-apple-system,system-ui,sans-serif}
   #bMenu{display:none}
+  #pins{display:none}
   /* the page bookmark rides beside the burger on a phone: the header pill is
      out of reach there, and the burger already owns the reading corner */
   footer .grp.pagefoot{display:none}
@@ -938,6 +1005,12 @@ addEventListener('load', () => { document.documentElement.style.background = '';
     footer #bHistory{display:inline-flex;height:38px;min-width:46px;padding:0 11px}
     html.has-playlist footer #bPlaylist{display:inline-flex;height:38px;min-width:46px;padding:0 11px}
     footer #bPlaylist .ico{width:19px;height:19px}
+    footer .grp.pagefoot{max-width:100%;overflow-x:auto;scrollbar-width:none}
+    footer .grp.pagefoot > button{flex:0 0 auto}
+    footer #pins{display:contents}
+    footer #pins button{display:inline-flex;flex:0 0 auto;height:38px;min-width:46px;padding:0 11px}
+    footer #pins .ico{width:19px;height:19px;margin:0}
+    html footer .grp.pagefoot > :is(#bPageMark,#bHistory,#bPlaylist).unpinned{display:none}
     header #headMark{display:none}
     footer .grp.zoom > :not(#bMinus):not(#bPlus){display:none}
     html:not(.single):not(.phone-portrait) footer #bMinus,html:not(.single):not(.phone-portrait) footer #bPlus{display:inline-flex}
@@ -1141,7 +1214,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   }
 </style>
 <!-- the web copy only: flag + anonymous counters with an opt-out -->
-<script>window.QTV_WEB = true; window.QTV_STATS_URL = 'https://omarchy.tail69fcfe.ts.net:10000/q/e';</script>
+<script>window.QTV_WEB = true; window.QTV_STATS_URL = 'https://gateway.umami.is/api/send';</script>
 <script>
 /* Fixed labels only, and nothing about what is read leaves the page: no page or
    ayah number, no search text, no identifier, no reading time. The reader being
@@ -1183,10 +1256,15 @@ addEventListener('load', () => { document.documentElement.style.background = '';
     var body = { e: e, m: mode(), b: build ? build.content : '' };
     if (extra) for (var k in extra) body[k] = extra[k];
     try {
-      var blob = new Blob([JSON.stringify(body)], { type: 'text/plain' });
-      // sendBeacon survives the tab closing; fetch+keepalive is the fallback
-      if (navigator.sendBeacon && navigator.sendBeacon(url, blob)) return;
-      fetch(url, { method: 'POST', body: blob, keepalive: true, mode: 'no-cors' })
+      fetch(url, {
+        method: 'POST', keepalive: true, credentials: 'omit', referrerPolicy: 'no-referrer',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ type: 'event', payload: {
+          website: '3ad1614c-7fc4-432a-aebf-0458d52572b6',
+          hostname: 'mohamadsoufi.github.io', url: '/quran-tv-landing/app/',
+          name: e, data: body
+        } })
+      })
         .catch(function(){});
     } catch (e){}
   }
@@ -1225,7 +1303,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v182">
+<meta name="qtv-build" content="qtv-v183">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1638,7 +1716,7 @@ const UI_ROWS = [
 ['آخر الزيارات', 'Recently read', 'Son okunanlar'],
 ['بحث في القرآن', 'Search the Qur’an', 'Kur’ân’da ara'],
 ['اكتب كلمة (مثال: الرحمن، الصلاة، الجنة)', 'Type a word (e.g. Ar-Rahman, As-Salah, Al-Jannah)', 'Bir kelime yazın (örn. Rahmân, Salât, Cennet)'],
-['اكتب حرفين على الأقل', 'Type at least two letters', 'En az iki harf yazın'],
+['اكتب حرفًا على الأقل', 'Type at least one letter', 'En az bir harf yazın'],
 ['لا نتائج', 'No results', 'Sonuç yok'],
 ['كلمات ذات صلة', 'Related words', 'İlgili kelimeler'],
 ['لماذا ظهرت هذه الآية؟', 'Why did this verse match?', 'Bu ayet neden eşleşti?'],
@@ -1718,7 +1796,6 @@ const UI_ROWS = [
 ['ثلاث مرات', 'Three times', 'Üç kez'],
 ['تكرار مستمر', 'Repeat endlessly', 'Sürekli tekrar'],
 ['مؤقت النوم', 'Sleep timer', 'Uyku zamanlayıcı'],
-['التسميع', 'Memorization test', 'Ezber testi'],
 ['بدون مؤقت', 'No timer', 'Zamanlayıcısız'],
 ['٣٠ دقيقة', '30 minutes', '30 dakika'],
 ['ساعة واحدة', 'One hour', 'Bir saat'],
@@ -1898,6 +1975,11 @@ const UI_ROWS_WEB = [
 ['حجم الخط', 'Text size', 'Yazı boyutu'],
 ['مشاركة التطبيق', 'Share the app', 'Uygulamayı paylaş'],
 ['أرسل رابط المصحف لمن تحب', 'Send someone a link to the Mushaf', 'Sevdiklerinize Mushaf bağlantısını gönderin'],
+['حمّل التطبيق', 'Download as an app', 'Uygulama olarak indir'],
+['حمّل التطبيق على هاتفك', 'Download the app on your phone', 'Uygulamayı telefonunuza indirin'],
+['ثبّته على هذا الجهاز', 'Install it on this device', 'Bu cihaza yükleyin'],
+['امسح الرمز بكاميرا هاتفك', 'Scan the code with your phone camera', 'Kodu telefon kameranızla tarayın'],
+['ثم أضف المصحف إلى الشاشة الرئيسية', 'Then add the Mushaf to your home screen', 'Ardından Mushaf’ı ana ekrana ekleyin'],
 ['معاينة الرسالة', 'Preview message', 'Mesajı önizle'],
 ['معلومات المصدر', 'Source information', 'Kaynak bilgisi'],
 ['معاني الكلمات حسب اللغة المختارة. قد يرد الشرح ضمن عبارة، ويعرضه القارئ بجوار الكلمة.',
@@ -1914,6 +1996,39 @@ const UI_ROWS_WEB = [
 ['تعذّر تحميل الأحاديث — تحقّق من الاتصال.', 'Could not load the hadith — check your connection.',
   'Hadisler yüklenemedi — bağlantınızı kontrol edin.'],
 ['الحكم: ', 'Grade: ', 'Hüküm: '],
+['أضف إلى الواجهة', 'Add to home', 'Ana ekrana ekle'],
+['أزيل زر «{x}» من الواجهة. تبقى الميزة في القائمة.', '“{x}” was removed from home. It is still in the menu.', '«{x}» ana ekrandan kaldırıldı. Menüde durmaya devam ediyor.'],
+['أضيف زر «{x}» إلى الشريط السفلي. اضغط − لإزالته.', 'A “{x}” button is now in the bottom bar. Tap − to remove it.', '«{x}» düğmesi alt çubuğa eklendi. Kaldırmak için − simgesine dokunun.'],
+['أضيف زر «{x}» بجوار زر القائمة. للإزالة اضغط «إزالة من الواجهة».', 'A “{x}” button now sits beside the menu button. Use “Remove from home” to take it off.', '«{x}» düğmesi menü düğmesinin yanına eklendi. Kaldırmak için «Ana ekrandan kaldır»ı kullanın.'],
+['إزالة من الواجهة', 'Remove from home', 'Ana ekrandan kaldır'],
+['علامة الصفحة', 'Page bookmark', 'Sayfa işareti'],
+['تكبير الصفحة', 'Enlarge the page', 'Sayfayı büyüt'],
+['عرض الصفحتين', 'Show both pages', 'İki sayfayı göster'],
+['افتح تطبيق القرآن الكريم من الشاشة الرئيسية أو من قائمة تطبيقات جهازك.', 'Open the Quran app from your home screen or your device’s app list.', 'Kur’ân uygulamasını ana ekranınızdan veya cihazınızın uygulama listesinden açın.'],
+/* prayer mode */
+['وضع الصلاة', 'Prayer mode', 'Namaz modu'],
+['التسميع', 'Memorization test', 'Ezber testi'],
+['اقرأ من حفظك، وتظهر كل آية بعد أن تتمّها. قد يتأخر أو يخطئ؛ ليس لتصحيح التجويد.', 'Recite from memory and each ayah appears once you finish it. It may lag or make mistakes; it does not correct tajweed.', 'Ezberden okuyun; her âyet tamamlayınca görünür. Gecikebilir veya hata yapabilir; tecvid düzeltmez.'],
+['الميكروفون يعمل — اقرأ من حفظك', 'Microphone on — recite from memory', 'Mikrofon açık — ezberden okuyun'],
+['يتابع قراءتك ويمرّر النص إلى الصفحة التالية عند تأكيد آخر كلماتها. قد يتأخر أو يخطئ؛ ليس لتصحيح التجويد.', 'Follows your recitation and scrolls on to the next page once its last words are confirmed. It can lag or make mistakes; it does not correct tajweed.', 'Okuyuşunuzu takip eder ve sayfanın son kelimeleri doğrulanınca sonraki sayfaya kaydırır. Gecikebilir veya hata yapabilir; tecvid düzeltmez.'],
+['ميكروفون وضع الصلاة', 'Prayer mode microphone', 'Namaz modu mikrofonu'],
+['الصفحة التالية جاهزة — تابع القراءة', 'Next page ready — keep reciting', 'Sonraki sayfa hazır — okumaya devam edin'],
+['أوافق على استخدام الميكروفون. قد يرسل المتصفح الصوت إلى مزود خدمة التعرّف؛ لا يُرسل الصوت إلى خادم تطبيق القرآن.', 'I agree to microphone use. The browser may send audio to its speech recognition provider; no audio is sent to the Quran app’s server.', 'Mikrofon kullanımını onaylıyorum. Tarayıcı sesi konuşma tanıma sağlayıcısına gönderebilir; Kur’ân uygulamasının sunucusuna ses gönderilmez.'],
+['ابدأ الاستماع', 'Start listening', 'Dinlemeyi başlat'],
+['إلغاء', 'Cancel', 'İptal'],
+['إيقاف الميكروفون', 'Stop the microphone', 'Mikrofonu kapat'],
+['التعرّف على الصوت غير متاح. افتح القارئ عبر HTTPS في متصفح يدعم التعرّف على الكلام.', 'Speech recognition is unavailable. Open the reader over HTTPS in a browser that supports it.', 'Konuşma tanıma kullanılamıyor. Okuyucuyu HTTPS üzerinden, bunu destekleyen bir tarayıcıda açın.'],
+['الميكروفون يعمل — بانتظار عبارة واضحة', 'Microphone on — waiting for a clear phrase', 'Mikrofon açık — net bir ifade bekleniyor'],
+['يتابع القراءة', 'Following your recitation', 'Okuyuşunuz takip ediliyor'],
+['تم تقليب الصفحة — تابع القراءة', 'Page turned — keep reciting', 'Sayfa çevrildi — okumaya devam edin'],
+['بانتظار إذن الميكروفون…', 'Waiting for microphone permission…', 'Mikrofon izni bekleniyor…'],
+['لم يأذن المتصفح باستخدام الميكروفون. تحقق من إذن الميكروفون.', 'The browser did not allow the microphone. Check the microphone permission.', 'Tarayıcı mikrofona izin vermedi. Mikrofon iznini kontrol edin.'],
+['تعذّر تشغيل الميكروفون. تحقق من توفره وإذنه.', 'The microphone could not start. Check that it is available and allowed.', 'Mikrofon başlatılamadı. Takılı ve izinli olduğunu kontrol edin.'],
+['تعذّر الاتصال بخدمة التعرّف في المتصفح. تحقق من اتصال الإنترنت.', 'The browser’s recognition service could not be reached. Check your connection.', 'Tarayıcının tanıma hizmetine ulaşılamadı. Bağlantınızı kontrol edin.'],
+['خدمة التعرّف في هذا المتصفح لا تدعم اللغة العربية.', 'This browser’s recognition service does not support Arabic.', 'Bu tarayıcının tanıma hizmeti Arapçayı desteklemiyor.'],
+['توقّف التعرّف عبر المتصفح. أعد المحاولة.', 'The browser stopped recognising. Try again.', 'Tarayıcı tanımayı durdurdu. Tekrar deneyin.'],
+['الميكروفون يعمل — اقرأ من الصفحة الظاهرة', 'Microphone on — recite from the page shown', 'Mikrofon açık — görünen sayfadan okuyun'],
+['جارٍ استئناف الاستماع…', 'Resuming listening…', 'Dinleme sürdürülüyor…'],
 ['صحيح', 'Sahih', 'Sahih'],
 ['وفق دراسة صحيح أسباب النزول', 'per Sahih Asbab al-Nuzul', 'Sahih Esbâb-ı Nüzûl çalışmasına göre'],
 ['التحقق على Sunnah.com', 'Verify on Sunnah.com', 'Sunnah.com üzerinde doğrula'],
@@ -2861,7 +2976,9 @@ function moveSel(d){
 }
 // grid overlays follow the screen: left goes left, down goes a row down
 function overlayStep(k){
-  const cols = ov.mode === 'index' ? 6 : 1;
+  // the columns on screen, not a fixed six: the desktop drawer and phones show fewer
+  const grid = ov.mode === 'index' && $('#ovBody .grid');
+  const cols = grid ? getComputedStyle(grid).gridTemplateColumns.split(' ').length : 1;
   if (cols === 1){
     // a list is one column: left/right walk it too, since the LG remote has no
     // focus engine that moves between rows beyond up/down
@@ -2892,6 +3009,8 @@ const MI = {
   theme: '<path d="M21 12.9A9 9 0 1 1 11.1 3a7 7 0 0 0 9.9 9.9z"/>',
   lang: '<path d="M3 5h9M7.5 5c0 4-1.8 6.6-4.5 8.5M6 9.5c1 2.6 3.2 4.7 6 5.8"/>' +
         '<path d="M14.5 20l3.6-9 3.5 9M15.8 17h4.4"/>',
+  // a worshipper sitting in prayer on the mat, seen from the side
+  prayer: '<circle cx="13" cy="4.5" r="2.6"/><path d="M12 9c-2.5 1-3.5 4-3 8h9l-4-2.5M12 9l1 5 3.5 1M9 17l-3 2h11M3 22h18"/>',
   mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>',
   listen: '<path d="M3 16v-4a9 9 0 0 1 18 0v4M3 13h4v8H5a2 2 0 0 1-2-2zM21 13h-4v8h2a2 2 0 0 1 2-2z"/>',
   play: '<path d="M6 4v16l13-8z" fill="currentColor"/>',
@@ -2909,8 +3028,8 @@ const MI = {
   heartAddCheck: '<path transform="translate(1.1 1.1) scale(.72)" d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/><path d="M19.5 15.5v6M16.5 18.5h6"/><path d="M2.5 15.5l2 2 3.5-4"/>',
   heartFill: '<path fill="currentColor" d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>',
   zzz: '<path d="M4 5h6l-6 6h6"/><path d="M12.5 11h4l-4 4h4"/><path d="M18.5 16.5h2.5l-2.5 2.5h2.5"/>',
-  highlight: '<path d="m4 15 9-9 5 5-9 9H4zM11 8l5 5M13 20h7"/>',
   share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/>',
+  highlight: '<path d="m4 15 9-9 5 5-9 9H4zM11 8l5 5M13 20h7"/>',
   tr: '<path d="M3 5h9M7.5 5c0 4-1.8 6.6-4.5 8.5M6 9.5c1 2.6 3.2 4.7 6 5.8"/><path d="M14.5 20l3.6-9 3.5 9M15.8 17h4.4"/>',
   word: '<path d="M4 5h16M4 11h9M4 17h16"/><path d="M14.8 9v4"/>',
   copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
@@ -2938,6 +3057,25 @@ const PAPERS = [
   ['green', 'أخضر', '#e7eee2'],
   ['white', 'فاتح', '#fbfaf6']
 ];
+// the menu opens on how to take the reader along: as an app, and as a link to send
+function shareCard(key){
+  const card = (act, icon, title, how) => '<button type="button" class="it menu-share" ' + key + '="' + act + '">' +
+    mi(icon) + '<span class="lbl">' + title + '<small>' + how + '</small></span>' +
+    '<span class="menu-share-arrow" aria-hidden="true"></span></button>';
+  // only a phone's browser has something to download: not the installed app, not a desktop
+  return (window.qtvShowInstall && qtvShowInstall()
+      ? card('install', 'install', 'حمّل التطبيق', 'ثبّته على هذا الجهاز') : '') +
+    card('share', 'share', 'مشاركة التطبيق', 'أرسل رابط المصحف لمن تحب');
+}
+// a code the phone's camera takes off this screen
+function showPhoneCode(){
+  let mode = 'share', close = '✕ للإغلاق';
+  openOverlay(mode, 'حمّل التطبيق على هاتفك', '<div class="about tv-share">' +
+    '<img src="share-qr.png" width="264" height="264" alt="QR">' +
+    '<p>' + t('امسح الرمز بكاميرا هاتفك') + '</p>' +
+    '<p>' + t('ثم أضف المصحف إلى الشاشة الرئيسية') + '</p>' +
+    '<p dir="ltr">mohamadsoufi.github.io/quran-tv-landing/app</p></div>', hint(close));
+}
 function showMenu(active){
   let rowTag = 'div';
   const row = (act, icon, label, extra) =>
@@ -2963,9 +3101,7 @@ function showMenu(active){
       '" title="' + t(p[1]) + '" aria-label="' + t(p[1]) + '" style="background:' + p[2] + '"></button>').join('') +
     '</div>';
   const html = '<div class="menu">' +
-    '<button type="button" class="it menu-share" data-act="share">' + mi('share') +
-      '<span class="lbl">مشاركة التطبيق<small>أرسل رابط المصحف لمن تحب</small></span>' +
-      '<span class="menu-share-arrow" aria-hidden="true"></span></button>' +
+    shareCard('data-act') +
     card('الفهرس والبحث', [
       row('index', 'index', 'الفهرس — السور', '<em>114</em>'),
       row('goto', 'goto', 'انتقال إلى صفحة', '<em>1–' + NPAGES + '</em>'),
@@ -2981,6 +3117,9 @@ function showMenu(active){
       (studyFlag ? '' : tile('spread', 'view', 'عرض صفحتين', !prayerView && state.mode === 'spread')),
       (!isPhone() ? tile('bands', 'view', 'مؤشر الصفحات', state.bands) : ''),
       '</div>',
+      // text size, which the desktop bar used to carry: it only applies to one page
+      (!isPhone() && isSingle() ? row('plus', 'view', 'تكبير الخط', '<em>A+</em>') +
+        row('minus', 'view', 'تصغير الخط', '<em>A−</em>') : ''),
       (portraitPhone() ? '<div class="chint">' + mi('rotate') + t('أدر الهاتف لعرض صفحتين') + '</div>' : ''),
     ].join('')) +
     card('الترجمة ومعاني الكلمات', [
@@ -2988,6 +3127,9 @@ function showMenu(active){
       row('trLang', 'tr', 'لغة الترجمة', '<em>' + (trRow() ? trRow().label : 'بدون') + '</em>'),
     ].join('')) +
     card('العلامات', [
+      // the desktop has no bar: the page's own bookmark is a row here
+      (isPhone() ? '' : row('mark', 'mark', 'العلامة المرجعية',
+        '<em>' + (state.bookmarks.has(anchorPage()) ? 'موجودة' : 'إضافة') + '</em>')),
       row('marks', 'marks', 'العلامات المرجعية', '<em>' + uiNum(state.bookmarks.size) + '</em>'),
       row('visited', 'clock', 'آخر الزيارات', '<em>' + uiNum(state.visited.length) + '</em>'),
       row('playlist', 'playlist', 'قائمتي', '<em>' + uiNum(playlist().length) + '</em>'),
@@ -2995,16 +3137,14 @@ function showMenu(active){
     ].join('')) +
     card('المزيد', [
       row('lang', 'lang', 'اللغة', '<em>' + (UI_LOCALES.find(([key]) => key === uiLang) || [])[1] + '</em>'),
-      (window.prayerMode ? toggle('prayer', 'listen', 'وضع الصلاة', window.prayerMode.enabled()) +
+      (window.prayerMode ? toggle('prayer', 'prayer', 'وضع الصلاة', window.prayerMode.enabled()) +
         toggle('tasmee', 'mic', 'التسميع', window.prayerMode.tasmeeOn()) : ''),
-      row('update', 'update', 'تحديث التطبيق'),
+      (installedReader ? row('update', 'update', 'تحديث التطبيق') : ''),
       // on by default; the row turns the fixed-outcome counters off, the ⓘ says what they are
       toggle('stats', 'gear', 'إحصاءات استخدام مجهولة',
         !!(window.qtvStatsOn && window.qtvStatsOn()), sourceInfoButton('stats')),
       // on a phone the download row is always there: Android installs through the
       // browser's prompt, iOS through Share
-      (typeof qtvShowInstall === 'function' && qtvShowInstall()
-        ? row('install', 'install', 'تثبيت التطبيق', '<em>تحميل</em>') : ''),
       row('about', 'about', 'معلومات وحقوق الاستخدام'),
     ].join('')) +
     '</div>';
@@ -3016,6 +3156,7 @@ function showMenu(active){
   });
   collectItems('.it');
   ov.items.forEach(el => el.onclick = () => pickMenu(el.dataset.act));
+  addPinButtons();
   // a swatch picks its tint directly; the row around it only steps through the tints
   $('#ovBody').querySelectorAll('.swatch').forEach(el => el.onclick = e => {
     e.stopPropagation();
@@ -3057,10 +3198,12 @@ function pickMenu(act){
   if (act === 'prayer' && window.prayerMode){
     const enabled = !window.prayerMode.enabled();
     window.prayerMode.setEnabled(enabled);
-    const row = ov.items.find(el => el.dataset.act === act);
-    row.setAttribute('aria-checked', String(enabled));
-    row.querySelector('.sw').classList.toggle('on', enabled);
-    const spreadTile = ov.items.find(el => el.dataset.act === 'spread');
+    const row = ov.open && ov.items.find(el => el.dataset.act === act);   // none from a quick button
+    if (row){
+      row.setAttribute('aria-checked', String(enabled));
+      row.querySelector('.sw').classList.toggle('on', enabled);
+    }
+    const spreadTile = ov.open && ov.items.find(el => el.dataset.act === 'spread');
     if (spreadTile){
       const spread = !enabled && state.mode === 'spread';
       spreadTile.setAttribute('aria-checked', String(spread));
@@ -3069,6 +3212,7 @@ function pickMenu(act){
     if (enabled) window.prayerMode.startListening();
     return;
   }
+  if (act === 'plus' || act === 'minus') return changeFont(act === 'plus' ? 1 : -1);
   if (act === 'mutashabih') return showMutashabihat();
   if (act === 'hadithList') return showHadithList();
   if (act === 'install'){ qtvInstall(); return; }
@@ -3094,17 +3238,117 @@ function pickMenu(act){
   if (act === 'trLang') return showTrPicker();
   if (act === 'trShow'){
     if (!state.trShow && !state.trLang) return showTrPicker(true);
-    studyFlag = state.trShow = !state.trShow;
-    if (studyFlag){
-      state.mode = 'single';
-      state.modeAuto = false;            // the reader chose this view: keep it
-    } else closeWordCard();
-    store.set('trShow', state.trShow);
-    store.set('mode', state.mode);
-    render();
+    toggleTranslation();
     return showMenu(act);                // the row's own switch follows the state
   }
 }
+/* ---------- quick buttons beside the side button (desktop) ---------- */
+// the menu rows that are worth one click from the page: the row's action, then its icon
+const PIN_ICONS = {index:'index', goto:'goto', search:'search', mutashabih:'mut', hadithList:'hadith',
+  mark:'mark', marks:'marks', visited:'clock', playlist:'playlist', ayahs:'highlight', prayer:'prayer',
+  theme:'theme', spread:'view', trShow:'tr', tasmee:'mic'};
+const PIN_LABELS = {index:'الفهرس — السور', goto:'انتقال إلى صفحة', search:'بحث عن كلمة',
+  mutashabih:'الآيات المتشابهة', hadithList:'آيات لها أحاديث', mark:'العلامة المرجعية',
+  marks:'العلامات المرجعية', visited:'آخر الزيارات', playlist:'قائمتي', ayahs:'الآيات المظللة',
+  prayer:'وضع الصلاة', tasmee:'التسميع', theme:'الوضع الليلي', spread:'عرض صفحتين', trShow:'القراءة مع الترجمة'};
+// the reader's own choice wins; unasked, only a playlist with something in it shows up
+// a phone's foot already holds some of these: they are on until taken off
+const FOOT_BUTTONS = {mark:'#bPageMark', visited:'#bHistory', playlist:'#bPlaylist'};
+function pinned(act){
+  const chosen = store.get('pins', {});
+  if (act in chosen) return chosen[act];
+  if (act === 'playlist') return playlist().length > 0;
+  return isPhone() && act in FOOT_BUTTONS;
+}
+// shared by the menu row and its quick button
+function toggleTranslation(){
+  studyFlag = state.trShow = !state.trShow;
+  if (studyFlag){
+    state.mode = 'single';
+    state.modeAuto = false;            // the reader chose this view: keep it
+  } else closeWordCard();
+  store.set('trShow', state.trShow);
+  store.set('mode', state.mode);
+  render();
+}
+function runPin(act){
+  if (act === 'theme') return toggleTheme();
+  if (act === 'spread'){
+    if (prayerView && window.prayerMode) window.prayerMode.setEnabled(false);
+    return toggleMode();
+  }
+  if (act === 'mark') return toggleBookmark();
+  if (act === 'trShow' && (state.trShow || state.trLang)) return toggleTranslation();
+  if (act === 'trShow') return showTrPicker(true);
+  pickMenu(act);
+}
+function renderPins(){
+  let box = $('#pins');
+  if (!box){
+    box = document.createElement('span');
+    box.id = 'pins';
+  }
+  const phone = isPhone();
+  if (phone) $('footer .grp.pagefoot').append(box);
+  else $('#bSettings').after(box);
+  Object.entries(FOOT_BUTTONS).forEach(([act, id]) =>
+    $(id)?.classList.toggle('unpinned', phone && !pinned(act)));
+  const shown = act => pinned(act) && !(phone && act in FOOT_BUTTONS);
+  box.replaceChildren(...Object.keys(PIN_ICONS).filter(shown).map(act => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.pin = act;
+    button.title = t(PIN_LABELS[act]);
+    button.setAttribute('aria-label', button.title);
+    button.innerHTML = mi(PIN_ICONS[act]);
+    button.onclick = () => runPin(act);
+    return button;
+  }));
+}
+function pinNote(act){
+  let note = $('#pinNote');
+  if (!note){
+    note = document.createElement('div');
+    note.id = 'pinNote';
+    note.setAttribute('role', 'status');
+    note.onclick = () => { note.textContent = ''; };
+    document.body.append(note);
+  }
+  note.dir = 'auto';
+  note.textContent = t(!pinned(act) ? 'أزيل زر «{x}» من الواجهة. تبقى الميزة في القائمة.'
+    : isPhone() ? 'أضيف زر «{x}» إلى الشريط السفلي. اضغط − لإزالته.'
+    : 'أضيف زر «{x}» بجوار زر القائمة. للإزالة اضغط «إزالة من الواجهة».').replace('{x}', t(PIN_LABELS[act]));
+  clearTimeout(note.timer);
+  note.timer = setTimeout(() => { note.textContent = ''; }, 5000);
+}
+function addPinButtons(){
+  $('#ovBody').querySelectorAll('.it[data-act]').forEach(row => {
+    const act = row.dataset.act;
+    if (!PIN_ICONS[act]) return;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'pinbtn';
+    const paint = () => {
+      button.textContent = t(pinned(act) ? 'إزالة من الواجهة' : 'أضف إلى الواجهة');
+      button.setAttribute('aria-label', button.textContent + ' — ' + t(PIN_LABELS[act]));
+      button.toggleAttribute('data-on', pinned(act));
+    };
+    button.onclick = e => {
+      e.stopPropagation();        // the row under it keeps its own action
+      store.set('pins', {...store.get('pins', {}), [act]: !pinned(act)});
+      paint();
+      renderPins();
+      pinNote(act);
+    };
+    paint();
+    // before the count or switch, so those keep their place at the row's end
+    const end = row.querySelector(':scope > em, :scope > .sw, :scope > .swatches');
+    if (end) row.insertBefore(button, end); else row.append(button);
+  });
+}
+document.addEventListener('qtv-lang', () => renderPins());
+matchMedia('(max-width:820px), (max-height:520px), (pointer:coarse) and (orientation:landscape) and (max-width:1024px)')
+  .addEventListener('change', () => renderPins());
 function setTheme(key){
   if (key !== 'dark'){ state.lightTheme = key; store.set('lightTheme', key); }
   state.theme = key;
@@ -3356,6 +3600,7 @@ function paintPlaylistTool(){
   button.title = label;
   // the player's save pill follows every playlist change, deletions included
   dispatchEvent(new Event('qtv-playlist-changed'));
+  renderPins();
 }
 window.qtvPlaylistChanged = paintPlaylistTool;   // the player saves from its own script
 paintPlaylistTool();
@@ -3495,15 +3740,20 @@ function removeVisit(p){
 
 /* ---------- search ---------- */
 const NORM_MAP = {'أ':'ا','إ':'ا','آ':'ا','ٱ':'ا','ى':'ي','ئ':'ي','ؤ':'و','ة':'ه','ﻻ':'لا','ﻷ':'لا','ﻹ':'لا','ﻵ':'لا'};
-function norm(s){
+/* a typed hamza asks for a hamza: norm(s, true) keeps every seat as one ء and drops
+   the seat the page writes under a small hamza (يَسۡـَٔلُونَ = يسءلون), so the text pass
+   never answers أهدنا with ٱهۡدِنَا; آ is the hamza and the alif it carries */
+function norm(s, hamza){
+  if (hamza) s = s.replace(/\u0622|\u0623[\u064B-\u0652]*\u0653/g, '\u0621\u0627')
+    .replace(/[\u0627\u0648\u0649\u064A\u0640]?[\u064B-\u0652]*[\u0654\u0655]/g, '\u0621');
   let out = '';
   for (const ch of s){
-    const c = NORM_MAP[ch] || ch;
+    const c = hamza && 'أإؤئ'.includes(ch) ? 'ء' : NORM_MAP[ch] || ch;
     const code = c.codePointAt(0);
     if (code >= 0x064B && code <= 0x065F) continue;   // harakat
     if (code === 0x0670 || code === 0x0640) continue;  // dagger alef, tatweel
     if (code >= 0x06D6 && code <= 0x06ED) continue;    // quranic marks
-    if (code === 0x0621) continue;                     // hamza
+    if (code === 0x0621 && !hamza) continue;           // hamza
     out += c;
   }
   return out.replace(/[^\u0621-\u064Aّ\s]/g, ' ').replace(/\s+/g, ' ')
@@ -3527,6 +3777,23 @@ function normAyahsLoose(){
 function normAyahsFold(){
   if (!NORM_FOLD) NORM_FOLD = normAyahs().map(text => text.replace(/(.)\1+/g, '$1'));
   return NORM_FOLD;
+}
+/* the same three passes for a query that types a hamza, built only when one is typed */
+const hamzaNorm = s => norm(s, true);
+const hamzaLooseNorm = s => hamzaNorm(s).replace(/ا/g, '');
+const hamzaFoldNorm = s => hamzaNorm(s).replace(/(.)\1+/g, '$1');
+let HAMZA_CACHE = null, HAMZA_LOOSE = null, HAMZA_FOLD = null;
+function hamzaAyahs(){
+  if (!HAMZA_CACHE) HAMZA_CACHE = TEXT.map(hamzaNorm);
+  return HAMZA_CACHE;
+}
+function hamzaAyahsLoose(){
+  if (!HAMZA_LOOSE) HAMZA_LOOSE = hamzaAyahs().map(text => text.replace(/ا/g, ''));
+  return HAMZA_LOOSE;
+}
+function hamzaAyahsFold(){
+  if (!HAMZA_FOLD) HAMZA_FOLD = hamzaAyahs().map(text => text.replace(/(.)\1+/g, '$1'));
+  return HAMZA_FOLD;
 }
 const SEARCH_TITLES = ['تطابق تام', 'تصريفات الكلمة', 'نفس الجذر', 'كلمات متقاربة بالمعنى', 'معانٍ مرتبطة بالسياق'];
 const SEARCH_RELATIONS = ['', 'معنى مرتبط', 'ارتباط بالسياق', 'معنى أعمّ', 'معنى أخصّ'];
@@ -3561,7 +3828,7 @@ function searchQuery(input, options = {}){
   const spaced = /\s/.test(input.trim());
   const spacedRoot = /^\S(?:\s+\S){2,3}$/.test(input.trim()) && index.rootKeys[key];
   const phrase = spaced && !spacedRoot;
-  const short = key.replace(/ّ/g, '').length < 2;
+  const short = key.replace(/ّ/g, '').length < 2, letter = key.replace(/ّ/g, '');
   const enabled = options.enabled == null ? SEARCH_ALL : options.enabled;
   const explicitShadda = key.includes('ّ') || /[َُِْ]/.test(vocalized) && !!index.vocalized[vocalized];
   let partial = false, choices = [], rootChoices = [], lemmaChoices = [];
@@ -3576,7 +3843,13 @@ function searchQuery(input, options = {}){
     hit.words.set(word, (previous || 0) | (1 << rank));
     if (relation) hit.relations.add(relation);
   };
-  if (!phrase && key){
+  if (!phrase && letter.length === 1){
+    // one letter: every word that starts with it, and أ starts only the hamza words
+    partial = true;
+    for (const token in index.tokens){
+      if (token.startsWith(letter)) for (const pos of index.tokens[token]) add(pos, 0);
+    }
+  } else if (!phrase && key){
     const exactVowels = vocalized !== key && index.vocalized[vocalized];
     const surface = spacedRoot ? [] : exactVowels ||
       searchPostings(index.tokens, index.tokenShadda, key, explicitShadda, index.preferredTokens);
@@ -3665,8 +3938,9 @@ function searchQuery(input, options = {}){
       addSense(sense, seed.length > 0 && !seed.some(pos => semantic.atWord[pos] &&
         semantic.concepts[sense][1].includes(pos)) ? 2 : 0);
     }
+    // a hamza word that names a concept (استهزاء) keeps its semantic results instead
     if (!direct.length && !forms.length && !literalRoots.length && normalized.length >= 2 &&
-        !key.includes('ء') && !explicitShadda) addText();
+        (!key.includes('ء') || !senses.size) && !explicitShadda) addText();
   } else if (normalized.length >= 2){
     const aliases = semantic.aliases[key.replace(/ّ/g, '')] || [];
     if (aliases.length === 1) addSense(aliases[0], 0);
@@ -3691,7 +3965,10 @@ function searchQuery(input, options = {}){
   }
 
   function addText(){
-    for (const [normalize, cached] of [[norm, normAyahs], [looseNorm, normAyahsLoose], [foldNorm, normAyahsFold]]){
+    const passes = key.includes('ء') ?
+      [[hamzaNorm, hamzaAyahs], [hamzaLooseNorm, hamzaAyahsLoose], [hamzaFoldNorm, hamzaAyahsFold]] :
+      [[norm, normAyahs], [looseNorm, normAyahsLoose], [foldNorm, normAyahsFold]];
+    for (const [normalize, cached] of passes){
       const query = normalize(input);
       if (query.length < 2) continue;
       const ayahs = cached();
@@ -3714,7 +3991,7 @@ function searchQuery(input, options = {}){
       group.sort((a, b) => hits.get(b).strength - hits.get(a).strength || a - b);
     }
   }
-  return {hits, groups, partial, phrase, choices, lemmaChoices, rootChoices, short};
+  return {hits, groups, partial, phrase, choices, lemmaChoices, rootChoices, short: !letter};
 }
 // Find whole display words overlapped by a normalized text match, including phrases.
 function textMatchPositions(text, query, normalize){
@@ -3776,7 +4053,7 @@ function showSearch(){
       choiceGroup('ترتيب نتائج المعنى', 'sort', state.groups.slice(3).some(group => group.length) ? [0, 1] : [],
         id => t(id ? 'ترتيب المصحف' : 'الأكثر صلة'));
     wrap.innerHTML = state.groups.map(resultGroup).join('') || '<div class="empty">' +
-      t(state.short && !state.hits.size ? 'اكتب حرفين على الأقل' : 'لا نتائج') + '</div>';
+      t(state.short && !state.hits.size ? 'اكتب حرفًا على الأقل' : 'لا نتائج') + '</div>';
     bindResults(focus);
   }
   function resultGroup(verses, rank){
@@ -4041,7 +4318,7 @@ document.addEventListener('keydown', e => {
   if (k === 'ok' && ae?.matches('#ov[data-mode="index"] button.it, #ov[data-mode="playlist"] .res button')) return;
   if (k !== 'back' && (ae?.id === 'tafsirEdition' || ae?.parentElement?.id === 'tafsirNav')) return;
   if (k === 'ok' && ae?.closest('.tafsir-font')) return;
-  if (k === 'ok' && ae?.matches('.menu-share, .app-share button, .app-share summary')) return;
+  if (k === 'ok' && ae?.matches('.menu-share, .pinbtn, .app-share button, .app-share summary')) return;
   if (k !== 'back' && ae?.id === 'appShareText') return;
   if (ae && ae.tagName === 'INPUT'){
     // typing goes to the field (the TV shows its on-screen keyboard)
@@ -6083,7 +6360,7 @@ addEventListener('popstate', () => {
 });
 
 </script>
-<script src="recitation.js?v=f4f0e64a3d92661a"></script>
+<script src="recitation.js?v=08a43634c266161a"></script>
 <script>
 
 /* boot */
@@ -6410,8 +6687,8 @@ window.prayerReader = {
   }
 };
 </script>
-<link rel="stylesheet" href="prayer-mode.css?v=c277356511fcbacf">
-<script type="module" src="prayer-mode.js?v=c277356511fcbacf"></script>
+<link rel="stylesheet" href="prayer-mode.css?v=f48a64c5a55aaaea">
+<script type="module" src="prayer-mode.js?v=f48a64c5a55aaaea"></script>
 
 <!-- the web copy only: on a phone or tablet, a quiet offer to install the reader -->
 <style>

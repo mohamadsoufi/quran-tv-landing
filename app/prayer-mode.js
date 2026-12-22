@@ -1,10 +1,9 @@
-import {normalizeWord, locateRecitation} from './prayer-follow.js?v=c277356511fcbacf';
+import {normalizeWord, locateRecitation} from './prayer-follow.js?v=f48a64c5a55aaaea';
 
 const reader = window.prayerReader;
 if (reader){
   const dialog = document.createElement('dialog');
   dialog.id = 'prayerSetup';
-  dialog.dir = 'rtl';
   dialog.setAttribute('aria-labelledby', 'prayerTitle');
   const BrowserRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   const browserAvailable = window.isSecureContext && typeof BrowserRecognition === 'function';
@@ -37,10 +36,16 @@ if (reader){
     '<span id="tasmeeStatus" role="status" aria-live="polite"></span></span>' +
     '<button id="prayerStop" type="button">إيقاف الميكروفون</button>';
   document.body.append(dialog, control, announcement, bar);
+  // built after the page was translated; the interface language decides its direction
+  window.trNode?.(dialog);
+  if (window.t) for (const name of ['title', 'aria-label'])   // trNode skips its root's own attributes
+    control.setAttribute(name, window.t(control.getAttribute(name)));
+  window.trNode?.(bar);
   const $ = selector => document.querySelector(selector);
   let session = null, turning = false, hiding = false;   // hiding: تسميع
-  const status = text => { $(session?.tasmee ? '#tasmeeStatus' : '#prayerStatus').textContent = text; };
-  const error = text => { $('#prayerError').textContent = text; };
+  const tr = text => window.t ? window.t(text) : text;
+  const status = text => { $(session?.tasmee ? '#tasmeeStatus' : '#prayerStatus').textContent = tr(text); };
+  const error = text => { $('#prayerError').textContent = tr(text); };
   const targets = page => reader.words(page).map(word => ({...word, normalized:normalizeWord(word.text)}));
 
   const consent = $('#prayerConsent');
@@ -51,10 +56,10 @@ if (reader){
     if (session) stop();
     hiding = tasmee;
     reader.closeMenu();
-    $('#prayerTitle').textContent = hiding ? 'التسميع' : 'وضع الصلاة';
-    $('#prayerAbout').textContent = hiding
+    $('#prayerTitle').textContent = tr(hiding ? 'التسميع' : 'وضع الصلاة');
+    $('#prayerAbout').textContent = tr(hiding
       ? 'اقرأ من حفظك، وتظهر كل آية بعد أن تتمّها. قد يتأخر أو يخطئ؛ ليس لتصحيح التجويد.'
-      : 'يتابع قراءتك ويمرّر النص إلى الصفحة التالية عند تأكيد آخر كلماتها. قد يتأخر أو يخطئ؛ ليس لتصحيح التجويد.';
+      : 'يتابع قراءتك ويمرّر النص إلى الصفحة التالية عند تأكيد آخر كلماتها. قد يتأخر أو يخطئ؛ ليس لتصحيح التجويد.');
     error(browserAvailable ? '' : 'التعرّف على الصوت غير متاح. افتح القارئ عبر HTTPS في متصفح يدعم التعرّف على الكلام.');
     consent.checked = reader.savedConsent();
     dialog.showModal();

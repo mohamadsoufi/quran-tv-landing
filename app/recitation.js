@@ -148,7 +148,9 @@ const {openRecitation, selectPassage, restorePlace} = (() => {
     let pos = Math.min(Math.max(audio.currentTime, start), start + span);
     const pct = span > 0 ? (pos - start) / span * 100 : 0;
     seek.value = Math.round(pct * 10);
-    seek.style.backgroundImage = 'linear-gradient(to left,#edcb83 ' + pct + '%,#232c36 ' + pct + '%)';
+    // the fill grows from the slider's own start: the right in Arabic, the left in English and Turkish
+    const to = getComputedStyle(seek).direction === 'rtl' ? 'left' : 'right';
+    seek.style.backgroundImage = 'linear-gradient(to ' + to + ',#edcb83 ' + pct + '%,#232c36 ' + pct + '%)';
     elapsed.textContent = fmt(pos - start);
     total.textContent = fmt(span);
   }
