@@ -116,6 +116,7 @@ const {openRecitation, selectPassage, restorePlace} = (() => {
     state.f2 = state.f2cap = 0;
     render();
     if (!panel.hidden) hideChrome();
+    if (window.qtvPaintTabs) window.qtvPaintTabs();
   }
   // the slim seek indicator under the transport: elapsed and total times around a
   // gold progress line, clamped to the chosen passage so it always shows what plays

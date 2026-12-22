@@ -3,14 +3,14 @@
    it is drawn, so precaching all 48 faces (~36 MB) is not forced on anyone.
    Translation packs get their own cache, so a new build never wipes a pack the
    reader downloaded. Bump CACHE whenever index.html or data.js changes. */
-const CACHE = 'qtv-v205';
+const CACHE = 'qtv-v206';
 const PACKS = 'qtv-packs-v1';
 const PAGE_FACE = /\/fonts\/qcf\//;   // one per page of the mushaf, never changed under its name
 const ROOT = new URL('./', self.location).pathname;
 const PAGE = new URL('./index.html', self.location).href;
 const CATALOGUE = new URL('./translations/index.json', self.location).pathname;
 const HADITH_CATALOGUE = new URL('./hadith/index.json', self.location).pathname;
-const SHELL = ['./index.html', './data.js', './mutashabihat.js', './recitation.js?v=08a43634c266161a', './NOTICE.txt',
+const SHELL = ['./index.html', './data.js', './mutashabihat.js', './recitation.js?v=b2ac00b143f6b801', './NOTICE.txt',
                './prayer-mode.js?v=bfc19617cf33b613', './prayer-follow.js?v=bfc19617cf33b613',
                './prayer-mode.css?v=bfc19617cf33b613', './quran-listener.js?v=bfc19617cf33b613',
                './manifest.json', './wake.webm', './wake.mp4', './translations/index.json', './hadith/index.json',

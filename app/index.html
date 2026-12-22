@@ -1079,7 +1079,6 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   #gotoGo:active{background:rgba(200,164,92,.32)}
   html.night input{color-scheme:dark}
   .hint{padding:8px 20px 14px;font-size:12px;color:#6d7f8f;font-family:-apple-system,system-ui,sans-serif}
-  #bMenu{display:none}
   #pins{display:none}
   /* the page bookmark rides beside the burger on a phone: the header pill is
      out of reach there, and the burger already owns the reading corner */
@@ -1123,7 +1122,6 @@ addEventListener('load', () => { document.documentElement.style.background = '';
     footer #pins button{display:inline-flex;flex:0 0 auto;height:38px;min-width:46px;padding:0 11px}
     footer #pins .ico{width:19px;height:19px;margin:0}
     html footer .grp.pagefoot > :is(#bPageMark,#bHistory,#bPlaylist).unpinned{display:none}
-    header #headMark{display:none}
     footer .grp.zoom > :not(#bMinus):not(#bPlus){display:none}
     html:not(.single):not(.phone-portrait) footer #bMinus,html:not(.single):not(.phone-portrait) footer #bPlus{display:inline-flex}
     footer #bMinus,footer #bPlus{height:44px;min-width:46px;padding:0 11px}
@@ -1159,9 +1157,6 @@ addEventListener('load', () => { document.documentElement.style.background = '';
     html.phone-paper.phone-scroll .pgno{position:static;padding:4px 0 10px}
     html.phone-paper.phone-scroll #pageL{margin-top:6px}
     footer #bMinus .ico,footer #bPlus .ico{width:19px;height:19px}
-    /* the menu stays one tap away on a phone, in either orientation */
-    footer #bMenu{display:inline-flex;height:38px;min-width:46px;padding:0 11px}
-    footer #bMenu .ico{width:19px;height:19px}
     /* overlays on a phone: a panel that fits the screen instead of the TV's
        90 %-of-the-screen board with 26 px rows */
     .panel{width:calc(100% - 16px);max-height:calc(100% - 16px);border-radius:12px}
@@ -1324,6 +1319,84 @@ addEventListener('load', () => { document.documentElement.style.background = '';
     .mut-snip{font-size:15px}
     .mut-list .mut-row{min-height:42px;padding:7px 10px}
   }
+  .tabbar,#ovSeg{display:none}
+  #ayahActions .ayah-title{display:none}
+  @media (max-width:820px), (max-height:520px), (pointer:coarse) and (orientation:landscape) and (max-width:1024px){
+    :root{--tabbar:calc(58px + env(safe-area-inset-bottom,0px))}
+    html footer{height:var(--tabbar);padding:0 4px env(safe-area-inset-bottom,0px);gap:4px}
+    footer .grp.pagefoot{display:none}
+    footer .grp.tabbar{display:flex;flex:1;gap:0;min-width:0;align-self:stretch}
+    html footer .tabbar > button{flex:1;min-width:0;height:auto;min-height:48px;display:flex;flex-direction:column;
+      justify-content:center;gap:4px;padding:0;background:none;border:0;border-radius:10px;font-size:12px;color:#9fb0bf}
+    footer .tabbar .ico{width:22px;height:22px;margin:0;padding:2px 0}
+    html footer .tabbar > button[aria-current]{color:#f4efe4}
+    footer .tabbar [aria-current] .ico{width:46px;height:26px;border-radius:13px;background:rgba(200,164,92,.28);color:var(--accent)}
+    html footer .grp.tabbar > button:is(:focus,:hover){background:none;border:0}
+    #ov #ovClose{width:auto;min-width:64px;height:44px;padding:0 8px;background:none;border:0;
+      color:var(--accent);font-size:15px;order:-1}
+    #ov:not([data-mode="tafsir"]) .ptitle{position:relative;justify-content:center;min-height:56px}
+    #ov:not([data-mode="tafsir"]) .ptitle #ovTitle{flex:none;max-width:calc(100% - 150px);text-align:center}
+    #ov:not([data-mode="tafsir"]) #ovClose{position:absolute;inset-inline-start:6px}
+    #ov[data-mode="index"] .hint{display:none}
+    #idxSearch{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;margin-bottom:10px;padding:0 14px;
+      border:1px solid #2b3a47;border-radius:12px;background:none;color:#9fb0c0;font:inherit;font-size:15px;cursor:pointer}
+    #idxSearch .mi{width:20px;height:20px}
+    #ov .idxSeg{position:sticky;top:-8px;z-index:1;display:flex;gap:4px;margin-bottom:10px;padding:4px;
+      border:1px solid #2b3a47;border-radius:12px;background:#10161c}
+    #ov .idxSeg button{flex:1;min-height:40px;border:1px solid transparent;border-radius:9px;background:none;
+      color:inherit;font:inherit;font-size:14px;cursor:pointer}
+    #ov .idxSeg [aria-pressed="true"]{border-color:var(--accent);background:rgba(200,164,92,.2);color:var(--accent)}
+    #ov .suras.plain{gap:8px}
+    #ov .suras.plain .it{min-height:56px;border:1px solid #2b3a47;border-radius:12px;background:none}
+    #ov .suras.plain .it:is(.sel,:hover){border-color:var(--accent);background:rgba(200,164,92,.14)}
+    #ov .suras.plain .n{color:var(--accent)}
+    #ov .suras.plain .chev{margin-inline-start:auto;color:#9fb0c0;font-size:18px}
+    #ov .suras.plain .chev:dir(rtl){transform:scaleX(-1)}
+    #idxGo{min-height:48px;border-radius:12px;border:1px solid var(--accent);background:rgba(200,164,92,.2);
+      color:inherit;font:inherit;cursor:pointer}
+    /* the narrowest phones: the juz wraps so the surah name keeps one line */
+    @media (max-width:360px){
+      header #juzNo{white-space:normal;max-width:100px;height:auto;min-height:32px;padding:2px 8px;
+        line-height:1.25;text-align:center}
+      header #headMark{width:32px}
+    }
+    /* a tab's screen is a full screen, not a floating card */
+    #ov:is([data-mode="index"],[data-mode="menu"],[data-mode="marks"],[data-mode="ayahs"],[data-mode="visited"],[data-mode="playlist"]) .panel{
+      width:100%;max-width:none;height:100%;max-height:100%;border:0;border-radius:0}
+    #ov[data-mode] .panel .pbody{flex:1}
+    html footer .tabbar > button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+    html:not(.phone-paper):not(.study) .pgbody{padding-bottom:64px}
+    header #headMark{display:inline-flex}
+    /* a tab's screen ends where the bar begins, so the bar stays usable over it */
+    #ov{bottom:var(--tabbar)}
+    html.sheet-open footer{opacity:1;transform:none;pointer-events:auto;z-index:21;bottom:0}
+    html.sheet-open #player:not(.compact){margin-bottom:var(--tabbar);bottom:0}
+    html.listening footer{bottom:0}
+    html.listening:not(.ui-hidden) #player.compact{margin-bottom:var(--tabbar)}
+    #ov[data-mode="marks"] #ovSeg,#ov[data-mode="ayahs"] #ovSeg,
+    #ov[data-mode="visited"] #ovSeg,#ov[data-mode="playlist"] #ovSeg{display:flex;gap:4px;padding:6px 8px;flex:none}
+    #ovSeg button{flex:1;min-height:40px;border:0;border-radius:9px;background:rgba(255,255,255,.055);
+      color:inherit;font:inherit;font-size:14px;cursor:pointer}
+    #ovSeg button[aria-pressed="true"]{background:rgba(200,164,92,.28);color:var(--accent)}
+    /* the ayah's actions come up from the bottom as a sheet, in thumb reach */
+    #ayahActions:not([hidden]){display:grid;grid-template-columns:repeat(3,1fr);gap:4px;z-index:22;
+      left:0!important;right:0;top:auto!important;bottom:var(--tabbar);width:auto;
+      padding:8px 8px 10px;border-radius:20px 20px 0 0;border-width:1px 0 0}
+    #ayahActions [data-ayah-action="listen"]{display:none}   /* the «استماع» tab plays */
+    #ayahActions .ayah-title{display:block;order:-1;grid-column:1/-1;text-align:center;
+      font:600 15px/40px system-ui}
+    #ayahActions button:not(.dismiss){flex-direction:column;min-height:60px;padding:6px 2px;gap:4px;font:13px system-ui;
+      background:rgba(255,255,255,.055)}
+    #ayahActions .dismiss{top:8px;inset-inline-end:8px;width:40px;height:40px;border:0;background:transparent}
+    #ayahActions .mi{width:22px;height:22px}
+    /* sideways there is little height: the sheet keeps to one row */
+    @media (orientation:landscape){
+      #ayahActions:not([hidden]){grid-template-columns:repeat(8,1fr)}
+      #ayahActions .ayah-title{line-height:28px}
+      #ayahActions button:not(.dismiss){min-height:52px}
+      #ayahActions .dismiss{top:2px}
+    }
+  }
 </style>
 <!-- the web copy only: flag + anonymous counters with an opt-out -->
 <script>window.QTV_WEB = true; window.QTV_STATS_URL = 'https://gateway.umami.is/api/send';</script>
@@ -1415,7 +1488,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v205">
+<meta name="qtv-build" content="qtv-v206">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1642,8 +1715,14 @@ if ('serviceWorker' in navigator) addEventListener('load', function(){
 </section>
 
 <footer>
+  <nav class="grp tabbar" aria-label="التنقل الرئيسي">
+    <button type="button" id="tabRead"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6C9 4 5 4 3 5v14c2-1 6-1 9 1 3-2 7-2 9-1V5c-2-1-6-1-9 1zM12 6v14"/></svg><span>المصحف</span></button>
+    <button type="button" id="tabIndex"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>الفهرس</span></button>
+    <button type="button" id="tabListen"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg><span>استماع</span></button>
+    <button type="button" id="tabSaved"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><span>المحفوظات</span></button>
+    <button type="button" id="bMenu"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg><span>المزيد</span></button>
+  </nav>
   <div class="grp pagefoot">
-    <button id="bMenu" title="القائمة" aria-label="القائمة"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
     <button type="button" class="headmark" id="bPageMark" aria-pressed="false"
             aria-label="علامة مرجعية لهذه الصفحة" title="علامة مرجعية لهذه الصفحة">
       <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
@@ -1680,6 +1759,12 @@ if ('serviceWorker' in navigator) addEventListener('load', function(){
       <button type="button" id="tafsirNext" class="ovclose" title="الآية التالية" aria-label="الآية التالية">&#x2190;</button>
     </div>
     <button id="ovClose" class="ovclose" title="إغلاق" aria-label="إغلاق">✕</button></div>
+  <div id="ovSeg" role="group" aria-label="أقسام المحفوظات">
+    <button type="button" data-saved="marks">الصفحات</button>
+    <button type="button" data-saved="ayahs">الآيات</button>
+    <button type="button" data-saved="visited">السجل</button>
+    <button type="button" data-saved="playlist">قائمتي</button>
+  </div>
   <div class="pbody" id="ovBody"></div>
   <div class="hint" id="ovFoot"></div>
 </div></div>
@@ -1787,6 +1872,13 @@ const UI_ROWS = [
 ['العلامات المرجعية', 'Bookmarks', 'İşaretler'],
 ['الآيات المظللة', 'Highlighted ayahs', 'İşaretli âyetler'],
 ['المزيد', 'More', 'Diğer'],
+['المصحف', 'Read', 'Oku'],
+['المحفوظات', 'Saved', 'Kaydedilenler'],
+['الصفحات', 'Pages', 'Sayfalar'],
+['الآيات', 'Ayat', 'Âyetler'],
+['السجل', 'History', 'Geçmiş'],
+['أقسام المحفوظات', 'Saved sections', 'Kaydedilen bölümler'],
+['التنقل الرئيسي', 'Main navigation', 'Ana gezinme'],
 ['تحديث التطبيق', 'Update the app', 'Uygulamayı güncelle'],
 ['تثبيت التطبيق', 'Install the app', 'Uygulamayı yükle'],
 ['تحميل', 'Download', 'İndir'],
@@ -1976,6 +2068,8 @@ const UI_ROWS = [
 ['آية', 'verses', 'âyet'],
 ['مكية', 'Meccan', 'Mekkî'],
 ['السورة', 'Surah', 'Sûre'],
+['رجوع', 'Back', 'Geri'],
+['طريقة الفهرس', 'Index view', 'Dizin görünümü'],
 ['ابدأ التسميع', 'Start the test', 'Teste başla'],
 ['تسميع', 'Memorise', 'Ezber'],
 ['أتممت المقطع', 'You finished the passage', 'Bölümü tamamladınız'],
@@ -3167,15 +3261,26 @@ function openOverlay(mode, title, html, foot){
   closeAyahActions();
   closeWordCard();
   const wasOpen = ov.open;
+  // remember the screen this one was opened from, so Back can return to it
+  const seen = (ov.trail || []).indexOf(mode);
+  if (!wasOpen || TAB_SCREENS.includes(mode)) ov.trail = [];
+  else if (seen >= 0) ov.trail.length = seen;
+  else if (ov.mode !== mode && ['menu', 'index', 'mutashabih-list', 'hadith-list'].includes(ov.mode)) ov.trail.push(ov.mode);
   if (!wasOpen) ov.playerReturnFocus = document.activeElement.closest('#player button');
   ov.open = true; ov.mode = mode; ov.sel = 0; ov.items = []; ov.onPick = null;
   $('#ov').dataset.mode = mode;
   $('#ovTitle').textContent = title;
+  // a phone screen is left with «رجوع», one level at a time
+  const back = isPhone();
+  $('#ovClose').textContent = back ? '‹ ' + t('رجوع') : '✕';
+  $('#ovClose').title = t(back ? 'رجوع' : 'إغلاق');
+  $('#ovClose').setAttribute('aria-label', $('#ovClose').title);
   $('#ovBody').innerHTML = html;
   $('#ovBody').scrollTop = 0;   // every open starts at the first row, never mid-list
   $('#ovFoot').innerHTML = foot || '';
   trNode($('#ov'));            // the interface language applies to every overlay
   $('#ov').classList.add('on');
+  paintTabs();
   if (!wasOpen){
     // one entry per open sheet, so the browser's back has something to undo
     webPendingClose = false;
@@ -3192,6 +3297,7 @@ function closeOverlay(fromBack){
   $('#ovClose').blur();
   $('#ov').classList.remove('on');
   $('#ovBody').innerHTML = '';
+  paintTabs();
   wakeUI();
   if (ov.playerReturnFocus && ov.playerReturnFocus.offsetParent)
     ov.playerReturnFocus.focus({preventScroll:true});
@@ -3222,6 +3328,13 @@ function closeOverlay(fromBack){
   ov.pushed = false;
 }
 $('#ovClose').onclick = () => closeOverlay();
+const TAB_SCREENS = ['menu', 'index', 'marks', 'ayahs', 'visited', 'playlist'];
+function ovBack(){
+  const from = ov.trail.pop();
+  if (!from) return closeOverlay();
+  ({menu: showMenu, index: () => showIndex(), 'mutashabih-list': showMutashabihat, 'hadith-list': showHadithList})[from]();
+}
+$('#ovClose').onclick = ovBack;
 $('#ov').addEventListener('click', e => { if (e.target.id === 'ov') closeOverlay(); });
 function collectItems(sel){
   ov.items = Array.from($('#ovBody').querySelectorAll(sel));
@@ -3375,13 +3488,17 @@ function showMenu(active){
       '" data-thm="' + p[0] + '" role="radio" aria-checked="' + (state.theme === p[0]) +
       '" title="' + t(p[1]) + '" aria-label="' + t(p[1]) + '" style="background:' + p[2] + '"></button>').join('') +
     '</div>';
+  let marksCard = inner => card('العلامات', inner, 'marks');
+  let findCard = inner => card('الفهرس والبحث', inner, 'find');
+  // a phone has tabs for these: «المحفوظات» and «الفهرس»
+  if (isPhone()) marksCard = findCard = () => '';
   const html = '<div class="menu">' +
     shareCard('data-act') +
-    card('الفهرس والبحث', [
-      row('index', 'index', 'الفهرس — السور', '<em>114</em>'),
+    findCard([
+      (isPhone() ? '' : row('index', 'index', 'الفهرس — السور', '<em>114</em>')),
       row('goto', 'goto', 'انتقال إلى صفحة', '<em>1–' + NPAGES + '</em>'),
       row('search', 'search', 'بحث عن كلمة'),
-    ].join(''), 'find') +
+    ].join('')) +
     card('التعلّم والحفظ', [
       (window.prayerMode ? row('tasmee', 'mic', 'التسميع', window.prayerMode.tasmeeOn() ? '<em>إيقاف</em>' : '') : ''),
       (window.prayerMode ? row('prayer', 'prayer', 'وضع الصلاة', window.prayerMode.enabled() ? '<em>إيقاف</em>' : '') : ''),
@@ -3390,7 +3507,7 @@ function showMenu(active){
       (window.prayerMode ? row('mistakes', 'mistake', 'أخطائي في التسميع',
         '<em>' + uiNum(Object.keys(store.get('mistakes', {})).length) + '</em>') : ''),
     ].join(''), 'learn') +
-    card('العلامات', [
+    marksCard([
       // the desktop has no bar: the page's own bookmark is a row here
       (isPhone() ? '' : row('mark', 'mark', 'العلامة المرجعية',
         '<em>' + (state.bookmarks.has(anchorPage()) ? 'موجودة' : 'إضافة') + '</em>')),
@@ -3398,7 +3515,7 @@ function showMenu(active){
       row('visited', 'clock', 'آخر الزيارات', '<em>' + uiNum(state.visited.length) + '</em>'),
       row('playlist', 'playlist', 'قائمتي', '<em>' + uiNum(playlist().length) + '</em>'),
       row('ayahs', 'mark', 'الآيات المظللة', '<em>' + uiNum(savedAyahs.size) + '</em>'),
-    ].join(''), 'marks') +
+    ].join('')) +
     '<h2 class="mgroup">' + t('الإعدادات') + '</h2>' +
     card('العرض', [
       row('theme', 'theme', 'لون الخلفية', swatches()),
@@ -3740,6 +3857,7 @@ function pinNote(act){
   note.timer = setTimeout(() => { note.textContent = ''; }, 5000);
 }
 function addPinButtons(){
+  if (isPhone()) return;   // a phone has fixed tabs
   const menu = $('#ovBody').querySelector('.menu');
   if (menu){
     const hint = document.createElement('p');
@@ -3949,11 +4067,54 @@ function showIndex(currentSurah, pick = jumpSurah){
             '</small></span><span class="pg">' + uiNum(pageOfAyah(first)) + '</span></button>';
   }
   html += '</div>';
+  const phone = isPhone();
+  // a phone gets plain name rows, with juz and page behind their own segments
+  if (phone) html = (inPlayer ? '' : '<button type="button" id="idxSearch">' + mi('search') +
+    '<span>' + t('بحث عن كلمة') + '</span></button><div class="idxSeg" role="group" aria-label="' + t('طريقة الفهرس') + '">' +
+    [['surah', 'السورة'], ['juz', 'الجزء '], ['page', 'صفحة']].map(([key, label]) =>
+      '<button type="button" data-idx="' + key + '" aria-pressed="' + (key === 'surah') + '">' + t(label) +
+      '</button>').join('') + '</div>') +
+    '<div class="suras plain">' + Array.from({length:114}, (_, i) => indexRow('data-s', i + 1, surahLabel(i + 1))).join('') +
+    '</div>';
   openOverlay('index', 'فهرس السور', html, hint('اضغط على السورة للانتقال إليها'));
+  if (phone) $('#ovBody').querySelectorAll('[data-idx]').forEach(el => el.onclick = () => showIndexPart(el.dataset.idx));
+  if (phone && !inPlayer) $('#idxSearch').onclick = () => showSearch();
   ov.sel = here - 1;
   collectItems('.it');
   ov.items.forEach(el => el.onclick = () => pick(+el.dataset.s));
   if (inPlayer) ov.items[ov.sel].focus({preventScroll:true});
+}
+function indexRow(attr, n, label){
+  return '<button type="button" class="it" ' + attr + '="' + n + '"><span class="n">' + uiNum(n) +
+    '</span><span class="nm">' + label + '</span><span class="chev" aria-hidden="true">›</span></button>';
+}
+// swaps the list under the segments; the surah list is rebuilt by opening the index again
+function showIndexPart(part){
+  if (part === 'surah') return showIndex();
+  $('#ovBody').querySelectorAll('[data-idx]').forEach(el => el.setAttribute('aria-pressed', String(el.dataset.idx === part)));
+  const list = $('#ovBody .suras');
+  if (part === 'juz'){
+    list.innerHTML = Array.from({length:30}, (_, i) => indexRow('data-juz', i + 1, t('الجزء ') + uiNum(i + 1))).join('');
+    collectItems('.suras .it');
+    ov.items.forEach(el => el.onclick = () => {
+      const page = pageOfAyah(quarterStarts[(el.dataset.juz - 1) * 8]);
+      closeOverlay(); goPage(page);
+    });
+    return;
+  }
+  list.innerHTML = '<input id="idxPage" type="number" inputmode="numeric" min="1" max="' + NPAGES +
+    '" aria-label="' + t('رقم الصفحة') + '" placeholder="' + t('رقم الصفحة') + ' 1–' + NPAGES + '">' +
+    '<button type="button" id="idxGo">' + t('انتقال') + '</button>';
+  const input = $('#idxPage');
+  const jump = () => {
+    const page = pageInRange(input.value);
+    if (!page) return input.focus();
+    closeOverlay(); goPage(page);
+  };
+  $('#idxGo').onclick = jump;
+  input.addEventListener('input', () => { if (+input.value > NPAGES) input.value = NPAGES; });
+  input.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); e.stopPropagation(); jump(); } });
+  input.focus();
 }
 function pageOfAyah(flat){ let p = 1; while (p < NPAGES && PAGE_START[p] <= flat) p++; return p; }
 function jumpSurah(s){
@@ -5130,8 +5291,43 @@ function barWalk(dir, wrap){
   wakeUI('key');
 }
 
+function playerExpanded(){
+  const panel = $('#player');
+  return !panel.hidden && !panel.classList.contains('compact');
+}
+// the bar says where the reader is, and stays on screen under a tab's own screen
+function paintTabs(){
+  const mode = ov.open ? ov.mode : '';
+  const at = mode === 'index' ? 'tabIndex' : mode in SAVED ? 'tabSaved' :
+    mode === 'menu' ? 'bMenu' : !mode && playerExpanded() ? 'tabListen' : 'tabRead';
+  document.querySelectorAll('.tabbar button').forEach(button => {
+    if (button.id === at) button.setAttribute('aria-current', 'page');
+    else button.removeAttribute('aria-current');
+  });
+  document.documentElement.classList.toggle('sheet-open', ov.open || playerExpanded());
+  $('#ovSeg').querySelectorAll('button').forEach(button =>
+    button.setAttribute('aria-pressed', String(button.dataset.saved === mode)));
+}
+window.qtvPaintTabs = paintTabs;
+
 /* toolbar (works with the magic-remote pointer, no keyboard focus needed) */
 $('#bMenu').onclick = () => showMenu();
+$('#tabRead').onclick = () => {
+  closeOverlay();
+  if (playerExpanded()) $('#playerCollapse').click();
+};
+$('#tabIndex').onclick = () => showIndex();
+$('#tabListen').onclick = () => {
+  closeOverlay();
+  if ($('#player').hidden) openRecitation(AYAH_REF[PAGE_START[anchorPage()-1]].join(':'));
+  else if (!playerExpanded()) $('#track').click();
+};
+const SAVED = {marks:showMarks, ayahs:showSavedAyahs, visited:showVisited, playlist:() => showPlaylist()};
+$('#tabSaved').onclick = () => showMarks();
+$('#ovSeg').onclick = e => {
+  const part = e.target.closest('[data-saved]');
+  if (part) SAVED[part.dataset.saved]();
+};
 $('#bPageMark').onclick = () => toggleBookmark();
 $('#bHistory').onclick = () => showVisited();
 $('#bPlaylist').onclick = () => {
@@ -6183,7 +6379,7 @@ function buildAyahActions(){
     ['save', 'highlight', 'تظليل'], ['close', 'close', 'إغلاق']
   ].map(([act, icon, label]) => '<button type="button" class="' + (act === 'close' ? 'dismiss' : '') +
     '" data-ayah-action="' + act + '" aria-label="' + t(act === 'share' ? 'مشاركة الآية' : label) + '">' + mi(icon) +
-    (act === 'close' ? '' : t(label)) + '</button>').join('');
+    (act === 'close' ? '' : t(label)) + '</button>').join('') + '<div class="ayah-title"></div>';
 }
 buildAyahActions();
 document.addEventListener('qtv-lang', buildAyahActions);
@@ -6207,6 +6403,8 @@ function openAyahActions(word, x, y, keyboard = false, selectedWord = word){
   }
   bandHide();
   selectedAyah = word;
+  const [surah, ayah] = word.dataset.r.split(':').map(Number);
+  ayahActions.querySelector('.ayah-title').textContent = surahLabel(surah) + ' · ' + uiNum(ayah);
   selectedWordIndex = index;
   ayahActions.querySelector('[data-ayah-action="save"]').setAttribute('aria-pressed', String(savedAyahs.has(word.dataset.r)));
   // «متشابهات» is offered only where the dataset has a twin for this ayah
@@ -6808,6 +7006,7 @@ function webPushPage(){
   history.pushState({page: state.page}, '');
 }
 addEventListener('popstate', () => {
+  if (ov.open && ov.trail && ov.trail.length){ history.pushState({ov:1}, ''); ovBack(); return; }
   if (ov.open){ closeOverlay(true); return; }
   if (selectedRefs.size){ $('#cancelSelection').click(); return; }
   if (selectedAyah){ closeAyahActions(true); return; }
@@ -6821,7 +7020,7 @@ addEventListener('popstate', () => {
 });
 
 </script>
-<script src="recitation.js?v=08a43634c266161a"></script>
+<script src="recitation.js?v=b2ac00b143f6b801"></script>
 <script>
 
 /* boot */
@@ -6833,6 +7032,7 @@ trNode(document.body);
 render();
 hb();
 wakeUI();
+paintTabs();
 // a refresh drops the recitation dock back on the second it stopped at
 restorePlace();
 /* Keep the reader awake with the platform API, or try silent video where unavailable. */
