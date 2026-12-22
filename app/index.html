@@ -1390,7 +1390,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v203">
+<meta name="qtv-build" content="qtv-v204">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2476,7 +2476,7 @@ function loadTajweed(pages, done){
     const face = new FontFace('tj' + pg, 'url(' + TAJWEED_FONT + pg + '.woff2)');
     const [glyphs] = await Promise.all([tajweedPage(pg), face.load()]);
     const style = document.createElement('style');
-    style.textContent = '@font-palette-values --tj-night{font-family:tj' + pg + ';base-palette:1}' +
+    style.textContent = '@font-palette-values --tj-night{font-family:tj' + pg + ';base-palette:1;override-colors:' + TAJWEED_NIGHT + '}' +
       'html.night .tj' + pg + '{font-palette:--tj-night}';
     document.head.append(style);
     document.fonts.add(face);
@@ -2484,17 +2484,20 @@ function loadTajweed(pages, done){
   // a failed load (no signal, app suspended) is tried again the next time the page shows
   })().catch(() => { delete TAJWEED_JOBS[pg]; }))).then(done);
 }
-// names and colours as Quran.com's TajweedBar publishes them: [name, day, night]
+// names and colours as Quran.com's TajweedBar publishes them: [name, day, night, entry].
+// A row with an entry has its own night colour, painted over that entry of the font's dark
+// palette: every night colour keeps 4.5:1 on the dark pages and 3:1 on a marked ayah.
 const TAJWEED_KEY = [
   ['الحرف الساكن', '#a5a5a5', '#999999'],
   ['مدّ حركتان', '#ce9e00', '#ffc1e0'],
-  ['المد المنفصل (2 / 4 / 6 حركات)', '#ff7b00', '#ff8e3b'],
-  ['المد المتصل (4 أو 5 حركات)', '#f40000', '#ff5e8e'],
-  ['المد اللازم (6 حركات)', '#b50000', '#e30000'],
+  ['المد المنفصل (2 / 4 / 6 حركات)', '#ff7b00', '#ffa126', 4],
+  ['المد المتصل (4 أو 5 حركات)', '#f40000', '#ff66c4', 9],
+  ['المد اللازم (6 حركات)', '#b50000', '#ff4d40', 3],
   ['غنة / إخفاء', '#09b000', '#26b55d'],
   ['قلقلة', '#2fadff', '#00deff'],
-  ['تفخيم الصوت', '#3f48e6', '#3c84d5']
+  ['تفخيم الصوت', '#3f48e6', '#5c9dff', 7]
 ];
+const TAJWEED_NIGHT = TAJWEED_KEY.filter(k => k[3]).map(([, , night, entry]) => entry + ' ' + night).join(',');
 function showTajweedKey(){
   openOverlay('tajweed-key', 'دليل ألوان التجويد', '<div class="about"><ul class="tjkey">' +
     TAJWEED_KEY.map(([name, day, night]) => '<li><span class="tjdot" aria-hidden="true" style="background:' +
