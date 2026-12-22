@@ -1,4 +1,4 @@
-import {normalizeWord, locateRecitation, missedWords} from './prayer-follow.js?v=c8e5deaa4dadba22';
+import {normalizeWord, locateRecitation, missedWords} from './prayer-follow.js?v=bf276dbccaf3da5b';
 
 const reader = window.prayerReader;
 if (reader){
@@ -37,12 +37,21 @@ if (reader){
   quit.title = 'إيقاف التسميع';
   quit.setAttribute('aria-label', 'إيقاف التسميع');
   quit.innerHTML = '<b>إيقاف التسميع</b><span aria-hidden="true"></span>';
-  document.body.append(dialog, control, quit, announcement);
+  // the same ayahs from the top, hidden again
+  const again = document.createElement('button');
+  again.id = 'tasmeeAgain';
+  again.type = 'button';
+  again.hidden = true;
+  again.title = 'إعادة التسميع';
+  again.setAttribute('aria-label', 'إعادة التسميع');
+  again.innerHTML = '<b>إعادة التسميع</b><span aria-hidden="true">↻</span>';
+  document.body.append(dialog, control, quit, again, announcement);
   // built after the page was translated; the interface language decides its direction
   window.trNode?.(dialog);
   window.trNode?.(quit);
+  window.trNode?.(again);
   if (window.t) for (const name of ['title', 'aria-label'])   // trNode skips its root's own attributes
-    for (const button of [control, quit]) button.setAttribute(name, window.t(button.getAttribute(name)));
+    for (const button of [control, quit, again]) button.setAttribute(name, window.t(button.getAttribute(name)));
   const $ = selector => document.querySelector(selector);
   let session = null, turning = false, hiding = false;   // hiding: تسميع
   let passage = null;   // تسميع of chosen ayahs: flat indexes {from, to}; none means from this page on
@@ -84,7 +93,7 @@ if (reader){
       control.classList.remove('docked');
       control.removeAttribute('aria-expanded');
       control.setAttribute('aria-haspopup', 'dialog');
-      quit.hidden = true;
+      quit.hidden = again.hidden = true;
     }
     control.setAttribute('aria-pressed', 'false');
     status('');
@@ -135,10 +144,27 @@ if (reader){
     }
   }
   // تسميع: show each ayah once it is recited; the page turns, or the continuous view follows
+  // nothing before the chosen ayah is matched or marked: the surah before may share its words
+  const within = (s, page) => targets(page).filter(word => !s.tasmee || word.flat >= s.from);
+  // The ayah being recited is finished once its last word is heard along with most of it, though no
+  // run of three words lines up. After a pause, a misheard last word counts too. Its index, or null.
+  function finishedAyah(s, said, final){
+    if (s.revealed > s.end) return null;
+    const from = s.target.findIndex(word => word.flat >= s.revealed);
+    if (from < 0) return null;
+    let to = from;
+    while (s.target[to + 1]?.ref === s.target[from].ref) to++;
+    const count = to - from + 1, tail = said.slice(s.spent).slice(-(count + 2));
+    const missed = missedWords(s.target, tail, from, to), heard = count - missed.length;
+    if (!missed.includes(to)) return heard >= Math.ceil(count * .6) ? to : null;
+    const after = final && count > 2 && missed.length === 1 &&
+      !missedWords(s.target, tail.slice(0, -1), to - 1, to - 1).length;    // something followed the word before
+    return after ? to : null;
+  }
   function reveal(s, heard, final){
     if (s.stale){       // the reader turned the page: listen to the words now on screen
       s.stale = false;
-      s.target = targets();
+      s.target = within(s);
       const next = s.target.findIndex(word => word.flat >= s.revealed);
       s.cursor = next > 0 ? next - 1 : null;
       s.judged = null;
@@ -146,19 +172,38 @@ if (reader){
     }
     const confirmed = locateRecitation(s.target, heard, s.cursor);
     const position = confirmed ?? locateRecitation(s.target, heard.slice(0, -1), s.cursor);
-    if (position === null){ status('الميكروفون يعمل — بانتظار عبارة واضحة'); return; }
-    s.cursor = position;
-    const word = s.target[position];
-    if (final && confirmed !== null) judge(s, position);
-    // an ayah appears once its last word is reached; never hide one again
-    const done = s.target[position + 1]?.ref !== word.ref;
-    s.revealed = Math.max(s.revealed, word.flat + (done ? 1 : 0));
+    const said = `${s.before} ${s.lastText}`.trim().split(/\s+/);
+    const before = s.revealed;
+    if (position !== null){
+      s.cursor = position;
+      const word = s.target[position];
+      if (final && confirmed !== null) judge(s, position);
+      // an ayah appears once its last word is reached; never hide one again
+      const done = s.target[position + 1]?.ref !== word.ref;
+      s.revealed = Math.max(s.revealed, word.flat + (done ? 1 : 0));
+      // these words are used up: they cannot also finish the next ayah
+      if (done && s.revealed > before) s.spent = said.length - (confirmed === null ? 1 : 0);
+    }
+    const end = s.revealed === before ? finishedAyah(s, said, final) : null;
+    if (end !== null){
+      s.cursor = end;
+      if (final) judge(s, end);
+      s.revealed = s.target[end].flat + 1;
+      s.spent = said.length;
+    }
+    if (position === null && end === null){ status('الميكروفون يعمل — بانتظار عبارة واضحة'); return; }
     reader.veil(s.revealed, s.end);
     status('يتابع القراءة');
-    if (s.revealed > s.end && !s.finished){ s.finished = true; reader.notice('أتممت المقطع'); }
+    const word = s.target[s.cursor], sure = final && (end !== null || confirmed !== null);
+    if (s.revealed > s.end && !s.finished){
+      s.finished = true;
+      quit.hidden = again.hidden = false;          // done: offer another go without hunting for it
+      control.setAttribute('aria-expanded', 'true');
+      reader.notice('أتممت المقطع');
+    }
     const retarget = page => {
       const at = s.target[s.cursor];
-      s.target = targets(page);
+      s.target = within(s, page);
       const next = s.target.findIndex(w => w.ref === at.ref && w.index === at.index);
       s.cursor = next < 0 ? null : next;
     };
@@ -181,11 +226,11 @@ if (reader){
     };
     if (!reader.pages().includes(word.page)){
       // the last words of the page were missed: follow the reader onto the next one
-      if (word.page > last && final && confirmed !== null && !s.turnTimeout) turn(word.page);
+      if (word.page > last && sure && !s.turnTimeout) turn(word.page);
       return;
     }
-    if (final && confirmed !== null && word.page === last &&
-        (position === s.target.length - 1 || s.target[position + 1].page > last)){
+    if (sure && word.page === last &&
+        (s.cursor === s.target.length - 1 || s.target[s.cursor + 1].page > last)){
       if (last === reader.pageCount){ stop(); return; }
       // hold the page long enough to see its last ayah appear
       if (!s.turnTimeout) s.turnTimeout = setTimeout(turn, 1500, last + 1);
@@ -211,14 +256,10 @@ if (reader){
     if (hiding) reader.closePlayer();     // تسميع is the microphone alone: no player on screen
     const chosen = hiding ? passage : null;
     if (chosen) reader.openAyah(chosen.from);
-    const s = {target:targets(), cursor:null, page:Math.min(...reader.pages()),
+    const s = {from:chosen ? chosen.from : 0, start:chosen ? chosen.from : reader.firstFlat(), cursor:null, page:Math.min(...reader.pages()),
       tasmee:hiding, revealed:chosen ? chosen.from : reader.firstFlat(), end:chosen ? chosen.to : Infinity,
-      judged:null, before:''};
-    // listen for the chosen ayah first, not for whatever stands above it on the page
-    if (chosen){
-      const first = s.target.findIndex(word => word.flat === chosen.from);
-      if (first > 0) s.cursor = first - 1;
-    }
+      judged:null, before:'', spent:0};
+    s.target = within(s);
     session = s;
     if (dialog.open) dialog.close();
     reader.keepAwake();
@@ -310,9 +351,10 @@ if (reader){
     startBrowser(beginSession());
   }
   quit.onclick = () => stop();
+  again.onclick = () => startTasmee(session.start, session.end);
   control.onclick = () => {
     if (session?.tasmee){
-      quit.hidden = !quit.hidden;
+      quit.hidden = again.hidden = !quit.hidden;
       control.setAttribute('aria-expanded', String(!quit.hidden));
     }
     else if (session) stop();

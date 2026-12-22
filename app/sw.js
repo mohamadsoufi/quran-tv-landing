@@ -3,15 +3,15 @@
    it is drawn, so precaching all 48 faces (~36 MB) is not forced on anyone.
    Translation packs get their own cache, so a new build never wipes a pack the
    reader downloaded. Bump CACHE whenever index.html or data.js changes. */
-const CACHE = 'qtv-v189';
+const CACHE = 'qtv-v196';
 const PACKS = 'qtv-packs-v1';
 const ROOT = new URL('./', self.location).pathname;
 const PAGE = new URL('./index.html', self.location).href;
 const CATALOGUE = new URL('./translations/index.json', self.location).pathname;
 const HADITH_CATALOGUE = new URL('./hadith/index.json', self.location).pathname;
 const SHELL = ['./index.html', './data.js', './mutashabihat.js', './recitation.js?v=08a43634c266161a', './NOTICE.txt',
-               './prayer-mode.js?v=c8e5deaa4dadba22', './prayer-follow.js?v=c8e5deaa4dadba22',
-               './prayer-mode.css?v=c8e5deaa4dadba22',
+               './prayer-mode.js?v=bf276dbccaf3da5b', './prayer-follow.js?v=bf276dbccaf3da5b',
+               './prayer-mode.css?v=bf276dbccaf3da5b',
                './manifest.json', './wake.webm', './wake.mp4', './translations/index.json', './hadith/index.json',
                './icons/lg-book-192.png', './icons/lg-book-512.png', './icons/lg-book-180.png',
                 './icons/lg-book-maskable-192.png', './icons/lg-book-maskable-512.png',

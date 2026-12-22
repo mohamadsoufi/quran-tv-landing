@@ -610,6 +610,12 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   /* تسميع: an ayah not yet recited keeps its place and number, its words stay hidden */
   #spread .veiled{visibility:hidden}
   #spread .veiled :is(.m,.mg){visibility:visible}
+  /* each hidden word leaves a slot the size of the word, so the page does not move */
+  #spread [data-wr].veiled{position:relative}
+  #spread [data-wr].veiled::after{content:'…';visibility:visible;position:absolute;top:22%;bottom:22%;left:0;right:0;box-sizing:border-box;
+    display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;
+    border:1.5px dashed rgba(200,164,92,.75);border-radius:999px;background:rgba(200,164,92,.1);
+    color:#c8a45c;font:700 .7em/1 system-ui,sans-serif;text-decoration:none}
   /* a word skipped or said wrong: red, and underlined so colour is not the only sign */
   #spread .missed, #spread .missed *{color:#d03b30 !important}
   #spread .missed{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.45em}
@@ -768,6 +774,11 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   .pbody{overflow:auto;padding:14px 18px}
   .pbody::-webkit-scrollbar{width:10px}
   .pbody::-webkit-scrollbar-thumb{background:#31414f;border-radius:6px}
+  /* a finger scrolls the panel; a bar that never leaves only takes room on a phone */
+  @media (hover:none), (max-width:820px){
+    .pbody{scrollbar-width:none}
+    .pbody::-webkit-scrollbar{display:none}
+  }
 
   .menu{display:flex;flex-direction:column;gap:16px}
   .menu .it{padding:14px 18px;border-radius:10px;font-size:19px;display:flex;justify-content:space-between;
@@ -1378,7 +1389,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v189">
+<meta name="qtv-build" content="qtv-v196">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2115,6 +2126,7 @@ const UI_ROWS_WEB = [
 ['إلغاء', 'Cancel', 'İptal'],
 ['إيقاف الميكروفون', 'Stop the microphone', 'Mikrofonu kapat'],
 ['إيقاف التسميع', 'Stop the memory test', 'Ezber testini bitir'],
+['إعادة التسميع', 'Repeat the memory test', 'Ezber testini tekrarla'],
 ['خيارات التسميع', 'Memory test options', 'Ezber testi seçenekleri'],
 ['التعرّف على الصوت غير متاح. افتح القارئ عبر HTTPS في متصفح يدعم التعرّف على الكلام.', 'Speech recognition is unavailable. Open the reader over HTTPS in a browser that supports it.', 'Konuşma tanıma kullanılamıyor. Okuyucuyu HTTPS üzerinden, bunu destekleyen bir tarayıcıda açın.'],
 ['الميكروفون يعمل — بانتظار عبارة واضحة', 'Microphone on — waiting for a clear phrase', 'Mikrofon açık — net bir ifade bekleniyor'],
@@ -6007,14 +6019,16 @@ let recitingRef = null;
 let prayerAyahRef = null;
 // تسميع: the first ayah (flat index) not recited yet; it and all after it are hidden
 let veilFrom = null, veilTo = Infinity;
-const peeked = new Set();   // hidden ayahs the reader tapped to see
+const peeked = new Set();   // hidden words the reader tapped to see, as «ref word»
 const missed = new Set();   // words said wrong or skipped, as «ref word»
 function paintVeil(){
-  reading.querySelectorAll('[data-r], [data-tr]').forEach(el => {
-    const [s, a] = (el.dataset.r || el.dataset.tr).split(':').map(Number);
+  // word by word, so one can be looked at alone; a translation hides as one piece
+  reading.querySelectorAll('[data-wr], [data-tr]').forEach(el => {
+    const ref = el.dataset.wr || el.dataset.tr;
+    const [s, a] = ref.split(':').map(Number);
     const flat = SURAH_FIRST[s-1] + a - 1;
     el.classList.toggle('veiled', veilFrom !== null && flat >= veilFrom && flat <= veilTo &&
-      !peeked.has(el.dataset.r || el.dataset.tr));
+      !peeked.has(el.dataset.wr ? ref + ' ' + el.dataset.w : ref));
   });
   reading.querySelectorAll('[data-wr]').forEach(el =>
     el.classList.toggle('missed', missed.has(el.dataset.wr + ' ' + el.dataset.w)));
@@ -6267,7 +6281,7 @@ window.addEventListener('pointerdown', e => {
   if (!e.isPrimary || e.button !== 0) return;
   heldAyah = false;
   const word = e.target.closest?.('#spread [data-r]');
-  if (ov.open || !word) return;
+  if (ov.open || !word || e.target.closest('.veiled')) return;
   const {pointerId, clientX, clientY} = e;
   ayahHold = {pointerId, clientX, clientY, timer:setTimeout(() => {
     cancelAyahHold();
@@ -6294,6 +6308,7 @@ window.addEventListener('click', e => {
     e.preventDefault(); e.stopImmediatePropagation(); return;
   }
   if (ayahActions.contains(e.target) || ov.open) return;
+  if (e.target.closest?.('#spread .veiled')) return;   // a hidden word's tap only reveals it
   // in the study view a tap on a word is a question about that word; the ayah's
   // own number still opens the ayah actions, and the hint under it says so
   const tapped = e.target.closest?.('#spread [data-w]');
@@ -6942,14 +6957,14 @@ setInterval(() => {
   const d = new Date();
   $('#clock').textContent = padNum(d.getHours()) + ':' + padNum(d.getMinutes());
 }, 20000);
-// a hidden ayah takes no clicks of its own, so find it by where the tap landed
+// a hidden word is found by where the tap landed
 window.addEventListener('click', e => {
   if (veilFrom === null || !reading.contains(e.target)) return;
   const hit = [...reading.querySelectorAll('.veiled')].find(el => [...el.getClientRects()].some(box =>
     e.clientX >= box.left && e.clientX <= box.right && e.clientY >= box.top && e.clientY <= box.bottom));
   if (!hit) return;
   e.stopImmediatePropagation();
-  peeked.add(hit.dataset.r || hit.dataset.tr);
+  peeked.add(hit.dataset.wr ? hit.dataset.wr + ' ' + hit.dataset.w : hit.dataset.tr);
   paintVeil();
 }, true);
 window.prayerReader = {
@@ -7015,8 +7030,8 @@ window.prayerReader = {
   }
 };
 </script>
-<link rel="stylesheet" href="prayer-mode.css?v=c8e5deaa4dadba22">
-<script type="module" src="prayer-mode.js?v=c8e5deaa4dadba22"></script>
+<link rel="stylesheet" href="prayer-mode.css?v=bf276dbccaf3da5b">
+<script type="module" src="prayer-mode.js?v=bf276dbccaf3da5b"></script>
 
 <!-- the web copy only: on a phone or tablet, a quiet offer to install the reader -->
 <style>
