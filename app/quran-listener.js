@@ -6,7 +6,7 @@ const waiting = new Map();
 
 function load(){
   return ready ||= new Promise((done, failed) => {
-    worker = new Worker(new URL('./quran-worker.js?v=4a21529dcaa024a7', import.meta.url), {type:'module'});
+    worker = new Worker(new URL('./quran-worker.js?v=bfc19617cf33b613', import.meta.url), {type:'module'});
     const fail = error => {
       worker.terminate();
       ready = null;

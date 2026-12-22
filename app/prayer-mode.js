@@ -1,5 +1,5 @@
-import {normalizeWord, locateRecitation, missedWords} from './prayer-follow.js?v=4a21529dcaa024a7';
-import {listenToQuran} from './quran-listener.js?v=4a21529dcaa024a7';
+import {normalizeWord, locateRecitation, missedWords} from './prayer-follow.js?v=bfc19617cf33b613';
+import {listenToQuran} from './quran-listener.js?v=bfc19617cf33b613';
 
 const reader = window.prayerReader;
 if (reader){
@@ -245,12 +245,14 @@ if (reader){
     }
     if (position === null && end === null){ status('الميكروفون يعمل — بانتظار عبارة واضحة'); return; }
     reader.veil(s.revealed, s.end);
+    preview(s, said);
     status('يتابع القراءة');
     const word = s.target[s.cursor], sure = final && (end !== null || confirmed !== null);
     if (s.revealed > s.end && !s.finished){
       s.finished = true;
       choices(true);                               // done: offer another go without hunting for it
       reader.notice('أتممت المقطع');
+      setTimeout(summarize, 500, s);
     }
     const retarget = page => {
       const at = s.target[s.cursor];
@@ -287,8 +289,24 @@ if (reader){
       if (!s.turnTimeout) s.turnTimeout = setTimeout(turn, 1500, last + 1);
     }
   }
+  // after the last ayah: wait for the verdict on its last words, then show what went wrong
+  function summarize(s, waited = 500){
+    if (session !== s) return;
+    const unsure = s.soFar.length || s.dualFrom !== null && [...s.phoneMissed].some(([id, word]) =>
+      word.flat >= s.dualFrom && !s.modelMissed.has(id) && !s.modelHeard.has(id) && !s.overdue.has(id));
+    if (waited < 2000 || (unsure || !s.lastFinal) && waited < MODEL_WAIT + 2000)
+      return void setTimeout(summarize, 500, s, waited + 500);
+    s.reviewed = true;
+    const keys = reader.attempt();
+    if (keys.length) reader.review(keys);
+    else reader.notice('ما شاء الله، بلا أخطاء');
+  }
   // after each confirmed phrase, mark what was skipped or said wrong since the last one
   const key = word => word.flat * 1000 + word.index;
+  const MODEL_WAIT = 12000;     // longer than a phrase takes the model on a slow phone
+  // opening letters (الٓمٓ) are spelled out aloud, so they cannot be compared
+  const spelled = word => !word.index && /\u0653/.test(word.text) && word.normalized.length <= 5 &&
+    +word.ref.split(':')[1] <= 2;
   // by voice typing, or by the model with its own words and its own place
   function judge(s, to, by){
     const words = by?.words || s.target, mark = by?.mark || 'judged';
@@ -296,14 +314,26 @@ if (reader){
     if (from < 0 || from > to) return;
     let missed = missedWords(words, by?.said || `${s.before} ${s.lastText}`.split(/\s+/), from, to);
     // where the reader started is unknown: nothing before their first matched word counts
-    if (s[mark] === null) while (missed[0] === from){ missed.shift(); from++; }
+    // part of the passage's first ayah was heard, so the wrong words at its start were said wrong
+    const opening = words[from]?.flat === s.start && !words[from].index &&
+      words.some((word, i) => i <= to && word.flat === s.start && !missed.includes(i));
+    if (s[mark] === null && !opening) while (missed[0] === from){ missed.shift(); from++; }
     s[mark] = key(words[to]);
-    // opening letters (الٓمٓ) are spelled out aloud, so they cannot be compared
-    const letters = word => !word.index && /\u0653/.test(word.text) && word.normalized.length <= 5 &&
-      +word.ref.split(':')[1] <= 2;
-    const found = missed.map(i => words[i]).filter(word => !letters(word));
-    if (by) by.missed(found);
-    else found.forEach(word => s.phoneMissed.set(key(word), word));
+    const found = missed.map(i => words[i]).filter(word => !spelled(word));
+    if (by){
+      by.missed(found);
+      // what the model judged and did not miss, it heard said right
+      words.slice(from, to + 1).filter(word => !found.includes(word)).forEach(word => s.modelHeard.add(key(word)));
+    }
+    else found.forEach(word => {
+      s.phoneMissed.set(key(word), word);
+      // the model may never make this spot out: after a while voice typing decides alone
+      if (s.dualFrom !== null) setTimeout(() => {
+        if (session !== s) return;
+        s.overdue.add(key(word));
+        paintMissed(s);
+      }, MODEL_WAIT);
+    });
     paintMissed(s);
   }
   function beginSession(){
@@ -316,7 +346,7 @@ if (reader){
       tasmee:hiding, revealed:chosen ? chosen.from : reader.firstFlat(), end:chosen ? chosen.to : Infinity,
       judged:null, before:'', spent:0,
       // red needs both listeners to miss a word, from dualFrom on
-      phoneMissed:new Map(), modelMissed:new Set(), modelWords:[], modelAt:null, modelJudged:null, dualFrom:null};
+      phoneMissed:new Map(), modelMissed:new Set(), modelHeard:new Set(), overdue:new Set(), soFar:[], modelWords:[], modelAt:null, modelJudged:null, dualFrom:null};
     s.target = within(s);
     session = s;
     if (dialog.open) dialog.close();
@@ -373,8 +403,25 @@ if (reader){
     judge(s, at, {words, said:s.modelWords, mark:'modelJudged', missed:found => found.forEach(w => s.modelMissed.add(key(w)))});
   }
   function paintMissed(s){
-    reader.miss([...s.phoneMissed].filter(([id, word]) =>
-      s.dualFrom === null || word.flat < s.dualFrom || s.modelMissed.has(id)).map(([, word]) => word));
+    const red = [], unsure = [];                  // unsure: voice typing missed it, the model has not said
+    for (const [id, word] of s.phoneMissed){
+      if (s.dualFrom === null || word.flat < s.dualFrom || s.modelMissed.has(id) ||
+          s.overdue.has(id) && !s.modelHeard.has(id)) red.push(word);
+      else if (!s.modelHeard.has(id)) unsure.push(word);
+    }
+    reader.miss(red);
+    reader.doubt([...unsure, ...s.soFar]);
+  }
+  // what looks wrong so far, before voice typing has finished the phrase: shown in amber at once
+  function preview(s, said){
+    const ahead = s.target.findIndex(word => word.flat >= s.revealed);
+    const to = Math.max(s.cursor ?? -1, (ahead < 0 ? s.target.length : ahead) - 1);
+    let from = s.judged === null ? Math.max(0, to - 31) : s.target.findIndex(word => key(word) > s.judged);
+    let missed = from < 0 || from > to ? [] : missedWords(s.target, said, from, to);
+    const opening = s.target[from]?.flat === s.start && !s.target[from].index;
+    if (s.judged === null && !opening) while (missed[0] === from){ missed.shift(); from++; }
+    s.soFar = missed.map(i => s.target[i]).filter(word => !spelled(word) && !s.modelHeard.has(key(word)));
+    paintMissed(s);
   }
   function startBrowser(s){
     startModel(s);
@@ -389,7 +436,8 @@ if (reader){
         'network':'تعذّر الاتصال بخدمة التعرّف في المتصفح. تحقق من اتصال الإنترنت.',
         'language-not-supported':'خدمة التعرّف في هذا المتصفح لا تدعم اللغة العربية.'
       }[code];
-      stop(message || 'توقّف التعرّف عبر المتصفح. أعد المحاولة.');
+      // one that never started has nothing to keep
+      (s.started ? pause : stop)(message || 'توقّف التعرّف عبر المتصفح. أعد المحاولة.');
     };
     try {
       const recognition = s.recognition = new BrowserRecognition();
@@ -445,6 +493,12 @@ if (reader){
     }
     else show();
   }
+  // تسميع lets go of the microphone but stays on, so what was marked stays until the reader leaves
+  function pause(message = ''){
+    if (!session?.tasmee) return stop(message);
+    if (!session.muted) toggleMute();
+    if (message) reader.notice(message);
+  }
   // a chosen passage: with consent already given it opens the microphone at once
   function startTasmee(from, to = Infinity){
     stop();
@@ -455,8 +509,10 @@ if (reader){
     startBrowser(beginSession());
   }
   quit.onclick = () => {
-    if (session?.tasmee) stop();
-    else window.prayerMode.setEnabled(false);      // stop leaves prayer mode; mute only pauses it
+    if (!session?.tasmee) return window.prayerMode.setEnabled(false);      // stop leaves prayer mode; mute only pauses it
+    const keys = session.reviewed ? [] : reader.attempt();
+    stop();
+    if (keys.length) reader.review(keys);
   };
   again.onclick = () => {
     if (!session){ choices(false); return startListening(); }
@@ -469,7 +525,7 @@ if (reader){
   dialog.addEventListener('keydown', event => event.stopPropagation());
   dialog.addEventListener('close', () => control.focus({preventScroll:true}));
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden && session) stop();
+    if (document.hidden && session) pause();
   });
   addEventListener('pagehide', () => stop());
   // any playback, from the dock or an ayah, would be heard as the reader's own voice
