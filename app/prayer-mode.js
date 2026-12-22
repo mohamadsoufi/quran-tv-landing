@@ -167,10 +167,17 @@ if (reader){
     startBrowser(beginSession());
   }
   $('#prayerStart').onclick = start;
+  function startListening(){
+    if (session) return;
+    if (browserAvailable && reader.savedConsent()){
+      reader.closeMenu();
+      startBrowser(beginSession());
+    }
+    else show();
+  }
   control.onclick = () => {
     if (session) stop();
-    else if (browserAvailable && reader.savedConsent()) startBrowser(beginSession());
-    else show();
+    else startListening();
   };
   // Reader shortcuts must not cancel native dialog/input behavior (especially Escape).
   dialog.addEventListener('keydown', event => event.stopPropagation());
@@ -182,6 +189,7 @@ if (reader){
   $('#playRange').addEventListener('click', () => stop(), {capture:true});
   window.prayerMode = {
     enabled: reader.showControl,
+    startListening,
     setEnabled(enabled){
       reader.saveControl(enabled);
       control.hidden = !enabled;

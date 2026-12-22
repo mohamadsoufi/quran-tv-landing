@@ -157,7 +157,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
      the side pills differ in width, so the title is placed against the screen itself */
   header .mid{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
     color:var(--header-title);font-family:inherit;font-weight:700;
-    font-size:clamp(19px, calc(var(--fs) * .92), 40px);
+    font-size:24px;
     line-height:1.2;white-space:nowrap;pointer-events:none}
   header button.mid{border:0;background:none;padding:0;cursor:pointer;pointer-events:auto}
   header button.mid:hover,header button.mid:focus-visible{text-decoration:underline;text-underline-offset:6px}
@@ -1222,7 +1222,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v180">
+<meta name="qtv-build" content="qtv-v181">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -3051,6 +3051,7 @@ function pickMenu(act){
       spreadTile.setAttribute('aria-checked', String(spread));
       spreadTile.querySelector('.sw').classList.toggle('on', spread);
     }
+    if (enabled) window.prayerMode.startListening();
     return;
   }
   if (act === 'mutashabih') return showMutashabihat();
@@ -6375,7 +6376,7 @@ window.prayerReader = {
 };
 </script>
 <link rel="stylesheet" href="prayer-mode.css?v=179">
-<script type="module" src="prayer-mode.js?v=180"></script>
+<script type="module" src="prayer-mode.js?v=181"></script>
 
 <!-- the web copy only: on a phone or tablet, a quiet offer to install the reader -->
 <style>
