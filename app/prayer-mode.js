@@ -1,4 +1,4 @@
-import {normalizeWord, locateRecitation, missedWords} from './prayer-follow.js?v=02a59c45b24a5cce';
+import {normalizeWord, locateRecitation, missedWords} from './prayer-follow.js?v=c8e5deaa4dadba22';
 
 const reader = window.prayerReader;
 if (reader){
@@ -29,13 +29,23 @@ if (reader){
   const announcement = document.createElement('span');
   announcement.id = 'prayerStatus';
   announcement.setAttribute('role', 'status');
-  document.body.append(dialog, control, announcement);
+  // تسميع's way out, named by its own button beside the mic
+  const quit = document.createElement('button');
+  quit.id = 'tasmeeStop';
+  quit.type = 'button';
+  quit.hidden = true;
+  quit.title = 'إيقاف التسميع';
+  quit.setAttribute('aria-label', 'إيقاف التسميع');
+  quit.innerHTML = '<b>إيقاف التسميع</b><span aria-hidden="true"></span>';
+  document.body.append(dialog, control, quit, announcement);
   // built after the page was translated; the interface language decides its direction
   window.trNode?.(dialog);
+  window.trNode?.(quit);
   if (window.t) for (const name of ['title', 'aria-label'])   // trNode skips its root's own attributes
-    control.setAttribute(name, window.t(control.getAttribute(name)));
+    for (const button of [control, quit]) button.setAttribute(name, window.t(button.getAttribute(name)));
   const $ = selector => document.querySelector(selector);
   let session = null, turning = false, hiding = false;   // hiding: تسميع
+  let passage = null;   // تسميع of chosen ayahs: flat indexes {from, to}; none means from this page on
   const tr = text => window.t ? window.t(text) : text;
   const status = text => { $('#prayerStatus').textContent = tr(text); };
   const label = text => { control.title = tr(text); control.setAttribute('aria-label', tr(text)); };
@@ -49,6 +59,7 @@ if (reader){
   function show(tasmee = false){
     if (session) stop();
     hiding = tasmee;
+    if (!tasmee) passage = null;
     reader.closeMenu();
     $('#prayerTitle').textContent = tr(hiding ? 'التسميع' : 'وضع الصلاة');
     $('#prayerAbout').textContent = tr(hiding
@@ -70,6 +81,10 @@ if (reader){
       reader.veil(null);
       label('ميكروفون وضع الصلاة');
       control.hidden = !reader.showControl();
+      control.classList.remove('docked');
+      control.removeAttribute('aria-expanded');
+      control.setAttribute('aria-haspopup', 'dialog');
+      quit.hidden = true;
     }
     control.setAttribute('aria-pressed', 'false');
     status('');
@@ -121,6 +136,14 @@ if (reader){
   }
   // تسميع: show each ayah once it is recited; the page turns, or the continuous view follows
   function reveal(s, heard, final){
+    if (s.stale){       // the reader turned the page: listen to the words now on screen
+      s.stale = false;
+      s.target = targets();
+      const next = s.target.findIndex(word => word.flat >= s.revealed);
+      s.cursor = next > 0 ? next - 1 : null;
+      s.judged = null;
+      s.before = '';
+    }
     const confirmed = locateRecitation(s.target, heard, s.cursor);
     const position = confirmed ?? locateRecitation(s.target, heard.slice(0, -1), s.cursor);
     if (position === null){ status('الميكروفون يعمل — بانتظار عبارة واضحة'); return; }
@@ -130,8 +153,9 @@ if (reader){
     // an ayah appears once its last word is reached; never hide one again
     const done = s.target[position + 1]?.ref !== word.ref;
     s.revealed = Math.max(s.revealed, word.flat + (done ? 1 : 0));
-    reader.veil(s.revealed);
+    reader.veil(s.revealed, s.end);
     status('يتابع القراءة');
+    if (s.revealed > s.end && !s.finished){ s.finished = true; reader.notice('أتممت المقطع'); }
     const retarget = page => {
       const at = s.target[s.cursor];
       s.target = targets(page);
@@ -185,15 +209,27 @@ if (reader){
     stop();
     reader.stopPlayback();
     if (hiding) reader.closePlayer();     // تسميع is the microphone alone: no player on screen
+    const chosen = hiding ? passage : null;
+    if (chosen) reader.openAyah(chosen.from);
     const s = {target:targets(), cursor:null, page:Math.min(...reader.pages()),
-      tasmee:hiding, revealed:reader.firstFlat(), judged:null, before:''};
+      tasmee:hiding, revealed:chosen ? chosen.from : reader.firstFlat(), end:chosen ? chosen.to : Infinity,
+      judged:null, before:''};
+    // listen for the chosen ayah first, not for whatever stands above it on the page
+    if (chosen){
+      const first = s.target.findIndex(word => word.flat === chosen.from);
+      if (first > 0) s.cursor = first - 1;
+    }
     session = s;
     if (dialog.open) dialog.close();
     reader.keepAwake();
     if (s.tasmee){
-      control.hidden = false;               // the floating mic is the way out
-      label('إيقاف الميكروفون');
-      reader.veil(s.revealed);
+      // tucked into the screen's edge so it covers no ayah; a tap brings out the way to stop
+      control.hidden = false;
+      control.classList.add('docked');
+      control.setAttribute('aria-expanded', 'false');
+      control.removeAttribute('aria-haspopup');
+      label('خيارات التسميع');
+      reader.veil(s.revealed, s.end);
     }
     control.setAttribute('aria-pressed', 'true');
     status('بانتظار إذن الميكروفون…');
@@ -264,16 +300,22 @@ if (reader){
     }
     else show();
   }
-  // the menu switch: with consent already given it opens the microphone at once
-  function toggleTasmee(){
-    if (session?.tasmee){ stop(); return; }
+  // a chosen passage: with consent already given it opens the microphone at once
+  function startTasmee(from, to = Infinity){
+    stop();
+    passage = {from, to};
     if (!browserAvailable || !reader.savedConsent()){ show(true); return; }
     hiding = true;
     reader.closeMenu();
     startBrowser(beginSession());
   }
+  quit.onclick = () => stop();
   control.onclick = () => {
-    if (session) stop();
+    if (session?.tasmee){
+      quit.hidden = !quit.hidden;
+      control.setAttribute('aria-expanded', String(!quit.hidden));
+    }
+    else if (session) stop();
     else startListening();
   };
   // Reader shortcuts must not cancel native dialog/input behavior (especially Escape).
@@ -293,7 +335,14 @@ if (reader){
       control.hidden = !enabled;
       if (!enabled) stop();
     },
-    toggleTasmee, tasmeeOn:() => !!session?.tasmee,
-    onNavigate(){ if (!turning) stop(); }
+    startTasmee, stopTasmee:() => stop(), tasmeeOn:() => !!session?.tasmee,
+    onNavigate(){
+      if (turning) return;
+      // تسميع outlives a page change, so its red words are still there on the way back
+      if (!session?.tasmee) return stop();
+      clearTimeout(session.turnTimeout);
+      session.turnTimeout = null;
+      session.stale = true;
+    }
   };
 }

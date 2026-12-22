@@ -18,6 +18,18 @@
   background:var(--mic-surface);color:#e1e9f2;
   box-shadow:0 5px 16px #0006,inset 0 1px 0 #ffffff14;cursor:pointer}
 #prayerToggle[hidden]{display:none}
+/* تسميع: a tab on the screen's edge; its stop button comes out above it */
+#prayerToggle.docked{inset-inline-end:0;width:30px;height:56px;border-radius:0;
+  border-start-start-radius:28px;border-end-start-radius:28px;border-inline-end:0}
+#prayerToggle.docked .prayer-mic{transform:scale(.8)}
+#tasmeeStop{position:fixed;z-index:15;
+  bottom:calc(132px + var(--player-height,0px) + env(safe-area-inset-bottom,0px));
+  inset-inline-end:max(8px,env(safe-area-inset-left,0px));height:46px;padding:0 14px;
+  display:flex;align-items:center;gap:10px;border:1px solid #c0605a;border-radius:23px;
+  background:#2a1716;color:#f4efe4;font:600 14px system-ui;cursor:pointer;box-shadow:0 4px 14px #0007}
+#tasmeeStop[hidden]{display:none}
+#tasmeeStop:focus-visible{outline:2px solid #f8e9c9;outline-offset:3px}
+#tasmeeStop span{width:16px;height:16px;border-radius:3px;background:#f09a92}
 #prayerToggle:focus-visible{outline:2px solid #f8e9c9;outline-offset:3px}
 #prayerToggle[aria-pressed=true]{--mic-surface:#312719;color:#f6d58f;border-color:#e3ba69}
 #prayerToggle[aria-pressed=true]::after{content:'';position:absolute;top:3px;right:3px;
