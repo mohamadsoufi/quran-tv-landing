@@ -1,12 +1,12 @@
 {
-  "id": "/quran-tv-landing/app/",
+  "id": "/app/",
   "name": "القرآن الكريم — مصحف المدينة",
   "short_name": "القرآن الكريم",
   "description": "مصحف المدينة المطبوع على هيئة صفحة مجمع الملك فهد: ٦٠٤ صفحات تفتح كتطبيق مستقل، وتُقرأ دون إنترنت لما قُرئ.",
   "lang": "ar",
   "dir": "rtl",
-  "start_url": "/quran-tv-landing/app/",
-  "scope": "/quran-tv-landing/app/",
+  "start_url": "/app/",
+  "scope": "/app/",
   "display": "fullscreen",
   "related_applications": [
     {
