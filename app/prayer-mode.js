@@ -1,4 +1,5 @@
-import {normalizeWord, locateRecitation, missedWords} from './prayer-follow.js?v=bf276dbccaf3da5b';
+import {normalizeWord, locateRecitation, missedWords} from './prayer-follow.js?v=4a21529dcaa024a7';
+import {listenToQuran} from './quran-listener.js?v=4a21529dcaa024a7';
 
 const reader = window.prayerReader;
 if (reader){
@@ -12,6 +13,8 @@ if (reader){
     <p id="prayerAbout">يتابع قراءتك ويمرّر النص إلى الصفحة التالية عند تأكيد آخر كلماتها. قد يتأخر أو يخطئ؛ ليس لتصحيح التجويد.</p>
     <label for="prayerConsent" class="prayer-consent"><input id="prayerConsent" type="checkbox" required>
       <span>أوافق على استخدام الميكروفون. قد يرسل المتصفح الصوت إلى مزود خدمة التعرّف؛ لا يُرسل الصوت إلى خادم تطبيق القرآن.</span></label>
+    <label for="tasmeeModel" class="prayer-consent" hidden><input id="tasmeeModel" type="checkbox">
+      <span>تدقيق أدق: يُنزَّل نموذج القرآن (نحو 110 ميغابايت) من Hugging Face وjsDelivr ويعمل على جهازك، فلا تُلوَّن الكلمة بالأحمر إلا إذا فاتته وفاتت متصفحك معًا.</span></label>
     <p id="prayerError" role="alert"></p>
     <div class="prayer-buttons"><button id="prayerStart" type="button">ابدأ الاستماع</button>
       <button value="cancel">إلغاء</button></div>
@@ -20,10 +23,11 @@ if (reader){
   control.id = 'prayerToggle';
   control.type = 'button';
   control.hidden = !reader.showControl();
-  control.title = 'ميكروفون وضع الصلاة';
-  control.setAttribute('aria-label', 'ميكروفون وضع الصلاة');
+  control.className = 'docked';                  // tucked into the screen's edge so it covers no ayah
+  control.title = 'خيارات وضع الصلاة';
+  control.setAttribute('aria-label', 'خيارات وضع الصلاة');
   control.setAttribute('aria-pressed', 'false');
-  control.setAttribute('aria-haspopup', 'dialog');
+  control.setAttribute('aria-expanded', 'false');
   control.innerHTML = '<span class="prayer-mic" aria-hidden="true"><span class="prayer-mic-capsule"></span>' +
     '<span class="prayer-mic-cradle"></span><span class="prayer-mic-mute"></span></span>';
   const announcement = document.createElement('span');
@@ -45,23 +49,63 @@ if (reader){
   again.title = 'إعادة التسميع';
   again.setAttribute('aria-label', 'إعادة التسميع');
   again.innerHTML = '<b>إعادة التسميع</b><span aria-hidden="true">↻</span>';
-  document.body.append(dialog, control, quit, again, announcement);
+  const mute = document.createElement('button');
+  mute.id = 'tasmeeMute';
+  mute.type = 'button';
+  mute.hidden = true;
+  mute.title = 'كتم الميكروفون';
+  mute.setAttribute('aria-label', 'كتم الميكروفون');
+  mute.innerHTML = '<b>كتم الميكروفون</b><span aria-hidden="true">⏸</span>';
+  document.body.append(dialog, control, quit, again, mute, announcement);
   // built after the page was translated; the interface language decides its direction
   window.trNode?.(dialog);
   window.trNode?.(quit);
   window.trNode?.(again);
+  window.trNode?.(mute);
   if (window.t) for (const name of ['title', 'aria-label'])   // trNode skips its root's own attributes
-    for (const button of [control, quit, again]) button.setAttribute(name, window.t(button.getAttribute(name)));
+    for (const button of [control, quit, again, mute]) button.setAttribute(name, window.t(button.getAttribute(name)));
   const $ = selector => document.querySelector(selector);
   let session = null, turning = false, hiding = false;   // hiding: تسميع
   let passage = null;   // تسميع of chosen ayahs: flat indexes {from, to}; none means from this page on
   const tr = text => window.t ? window.t(text) : text;
   const status = text => { $('#prayerStatus').textContent = tr(text); };
   const label = text => { control.title = tr(text); control.setAttribute('aria-label', tr(text)); };
+  // the three choices behind the mic, worded for the mode that is running
+  function choices(open){
+    const tasmee = !!session?.tasmee, muted = !!session?.muted, idle = !session;
+    for (const [button, text, icon] of [
+      [quit, tasmee ? 'إيقاف التسميع' : 'إيقاف وضع الصلاة'],
+      [again, tasmee ? 'إعادة التسميع' : idle ? 'ابدأ الاستماع' : 'ابدأ من هنا'],
+      [mute, muted ? 'تشغيل الميكروفون' : 'كتم الميكروفون', muted ? '▶' : '⏸'],
+    ]){
+      button.querySelector('b').textContent = button.title = tr(text);
+      button.setAttribute('aria-label', tr(text));
+      if (icon) button.querySelector('span').textContent = icon;
+      button.hidden = !open || button === mute && idle;   // nothing to mute before it listens
+    }
+    control.setAttribute('aria-expanded', String(open));
+  }
+  // muted keeps the session and what it has heard; only the microphone lets go
+  function toggleMute(){
+    const s = session;
+    s.muted = !s.muted;
+    if (s.muted){
+      clearTimeout(s.restartTimeout);
+      const recognition = s.recognition;
+      recognition.onresult = recognition.onerror = recognition.onend = recognition.onaudiostart = () => {};
+      recognition.abort();
+      s.stopModel?.();
+      s.before = `${s.before} ${s.lastText || ''}`.slice(-4000);
+      s.lastText = undefined;
+      status('الميكروفون مكتوم');
+    } else startBrowser(s);
+    control.setAttribute('aria-pressed', String(!s.muted));
+    choices(true);
+  }
   const error = text => { $('#prayerError').textContent = tr(text); };
   const targets = page => reader.words(page).map(word => ({...word, normalized:normalizeWord(word.text)}));
 
-  const consent = $('#prayerConsent');
+  const consent = $('#prayerConsent'), model = $('#tasmeeModel');
   consent.onchange = () => { if (!consent.checked) reader.saveConsent(false); };
   consent.disabled = $('#prayerStart').disabled = !browserAvailable;
 
@@ -76,6 +120,8 @@ if (reader){
       : 'يتابع قراءتك ويمرّر النص إلى الصفحة التالية عند تأكيد آخر كلماتها. قد يتأخر أو يخطئ؛ ليس لتصحيح التجويد.');
     error(browserAvailable ? '' : 'التعرّف على الصوت غير متاح. افتح القارئ عبر HTTPS في متصفح يدعم التعرّف على الكلام.');
     consent.checked = reader.savedConsent();
+    model.parentElement.hidden = !hiding;
+    model.checked = reader.savedModel() === true;       // a big download: opt in
     dialog.showModal();
   }
   function stop(message = ''){
@@ -85,15 +131,14 @@ if (reader){
       clearTimeout(old.restartTimeout);
       clearTimeout(old.turnTimeout);
       old.recognition?.abort();
+      old.stopModel?.();
     }
-    if (old?.tasmee){
-      reader.veil(null);
-      label('ميكروفون وضع الصلاة');
+    if (old){
+      if (old.tasmee) reader.veil(null);
+      label('خيارات وضع الصلاة');
       control.hidden = !reader.showControl();
-      control.classList.remove('docked');
-      control.removeAttribute('aria-expanded');
-      control.setAttribute('aria-haspopup', 'dialog');
-      quit.hidden = again.hidden = true;
+      control.setAttribute('aria-expanded', 'false');
+      quit.hidden = again.hidden = mute.hidden = true;
     }
     control.setAttribute('aria-pressed', 'false');
     status('');
@@ -147,7 +192,8 @@ if (reader){
   // nothing before the chosen ayah is matched or marked: the surah before may share its words
   const within = (s, page) => targets(page).filter(word => !s.tasmee || word.flat >= s.from);
   // The ayah being recited is finished once its last word is heard along with most of it, though no
-  // run of three words lines up. After a pause, a misheard last word counts too. Its index, or null.
+  // run of three words lines up. After a pause, one or two misheard words at its end count too, when
+  // as many words followed as were left to say. Its index, or null.
   function finishedAyah(s, said, final){
     if (s.revealed > s.end) return null;
     const from = s.target.findIndex(word => word.flat >= s.revealed);
@@ -156,10 +202,16 @@ if (reader){
     while (s.target[to + 1]?.ref === s.target[from].ref) to++;
     const count = to - from + 1, tail = said.slice(s.spent).slice(-(count + 2));
     const missed = missedWords(s.target, tail, from, to), heard = count - missed.length;
-    if (!missed.includes(to)) return heard >= Math.ceil(count * .6) ? to : null;
-    const after = final && count > 2 && missed.length === 1 &&
-      !missedWords(s.target, tail.slice(0, -1), to - 1, to - 1).length;    // something followed the word before
-    return after ? to : null;
+    if (heard < Math.ceil(count * .6)) return null;
+    let last = to;                                             // the last word of it that was heard
+    while (missed.includes(last)) last--;
+    const left = to - last;
+    if (!left) return to;
+    // cut off in a long stretch (نَعِيمٍ arrives as «نع», then «يم»): wait for the rest of the word
+    const rest = normalizeWord(tail.at(-1) || '');
+    if (left === 1 && rest && s.target[to].normalized.startsWith(rest)) return null;
+    const followed = final && left <= 2 && !missedWords(s.target, tail.slice(0, -left), from, to).includes(last);
+    return followed ? to : null;
   }
   function reveal(s, heard, final){
     if (s.stale){       // the reader turned the page: listen to the words now on screen
@@ -197,8 +249,7 @@ if (reader){
     const word = s.target[s.cursor], sure = final && (end !== null || confirmed !== null);
     if (s.revealed > s.end && !s.finished){
       s.finished = true;
-      quit.hidden = again.hidden = false;          // done: offer another go without hunting for it
-      control.setAttribute('aria-expanded', 'true');
+      choices(true);                               // done: offer another go without hunting for it
       reader.notice('أتممت المقطع');
     }
     const retarget = page => {
@@ -237,18 +288,23 @@ if (reader){
     }
   }
   // after each confirmed phrase, mark what was skipped or said wrong since the last one
-  function judge(s, to){
-    const key = word => word.flat * 1000 + word.index;
-    let from = s.judged === null ? Math.max(0, to - 31) : s.target.findIndex(word => key(word) > s.judged);
+  const key = word => word.flat * 1000 + word.index;
+  // by voice typing, or by the model with its own words and its own place
+  function judge(s, to, by){
+    const words = by?.words || s.target, mark = by?.mark || 'judged';
+    let from = s[mark] === null ? Math.max(0, to - 31) : words.findIndex(word => key(word) > s[mark]);
     if (from < 0 || from > to) return;
-    let missed = missedWords(s.target, `${s.before} ${s.lastText}`.split(/\s+/), from, to);
+    let missed = missedWords(words, by?.said || `${s.before} ${s.lastText}`.split(/\s+/), from, to);
     // where the reader started is unknown: nothing before their first matched word counts
-    if (s.judged === null) while (missed[0] === from){ missed.shift(); from++; }
-    s.judged = key(s.target[to]);
+    if (s[mark] === null) while (missed[0] === from){ missed.shift(); from++; }
+    s[mark] = key(words[to]);
     // opening letters (الٓمٓ) are spelled out aloud, so they cannot be compared
     const letters = word => !word.index && /\u0653/.test(word.text) && word.normalized.length <= 5 &&
       +word.ref.split(':')[1] <= 2;
-    reader.miss(missed.map(i => s.target[i]).filter(word => !letters(word)));
+    const found = missed.map(i => words[i]).filter(word => !letters(word));
+    if (by) by.missed(found);
+    else found.forEach(word => s.phoneMissed.set(key(word), word));
+    paintMissed(s);
   }
   function beginSession(){
     stop();
@@ -258,28 +314,75 @@ if (reader){
     if (chosen) reader.openAyah(chosen.from);
     const s = {from:chosen ? chosen.from : 0, start:chosen ? chosen.from : reader.firstFlat(), cursor:null, page:Math.min(...reader.pages()),
       tasmee:hiding, revealed:chosen ? chosen.from : reader.firstFlat(), end:chosen ? chosen.to : Infinity,
-      judged:null, before:'', spent:0};
+      judged:null, before:'', spent:0,
+      // red needs both listeners to miss a word, from dualFrom on
+      phoneMissed:new Map(), modelMissed:new Set(), modelWords:[], modelAt:null, modelJudged:null, dualFrom:null};
     s.target = within(s);
     session = s;
     if (dialog.open) dialog.close();
     reader.keepAwake();
-    if (s.tasmee){
-      // tucked into the screen's edge so it covers no ayah; a tap brings out the way to stop
-      control.hidden = false;
-      control.classList.add('docked');
-      control.setAttribute('aria-expanded', 'false');
-      control.removeAttribute('aria-haspopup');
-      label('خيارات التسميع');
-      reader.veil(s.revealed, s.end);
-    }
+    control.hidden = false;
+    label(s.tasmee ? 'خيارات التسميع' : 'خيارات وضع الصلاة');
+    if (s.tasmee) reader.veil(s.revealed, s.end);
     control.setAttribute('aria-pressed', 'true');
     status('بانتظار إذن الميكروفون…');
     return s;
   }
+  function startModel(s){
+    s.stopModel?.();
+    s.stopModel = null;
+    if (!s.tasmee || s.noModel || reader.savedModel() !== true) return;
+    let told = 0;
+    s.stopModel = listenToQuran({
+      onProgress: percent => {
+        if (session !== s || percent < told) return;
+        reader.notice(`${tr('يتم تنزيل نموذج القرآن')} ${percent}%`);
+        told = percent + 20;
+      },
+      onReady: () => {
+        if (session !== s) return;
+        s.dualFrom ??= s.revealed + 1;      // the ayah under way may be half heard
+        if (told) reader.notice(tr('التدقيق الأدق يعمل الآن'));
+      },
+      onText: text => { if (session === s) judgeByModel(s, text); },
+      onFail: () => {
+        if (session !== s) return;
+        dropModel(s);
+        reader.notice(tr('تعذّر تشغيل نموذج القرآن؛ يستمر التسميع بمتصفحك'));
+      },
+    });
+  }
+  // voice typing alone decides again
+  function dropModel(s){
+    s.noModel = true;
+    s.stopModel?.();
+    s.stopModel = null;
+    s.dualFrom = null;
+    paintMissed(s);
+  }
+  function judgeByModel(s, text){
+    // a phone that cannot share its microphone: the model hears, voice typing stays silent
+    if (s.lastText === undefined && !s.before && (s.unanswered = (s.unanswered || 0) + 1) >= 3) return dropModel(s);
+    s.modelWords = [...s.modelWords, ...text.split(/\s+/)].slice(-80);
+    // the page before too: the model finishes an ayah after voice typing has turned the page
+    const words = targets().filter(word => word.flat >= s.from);      // the pages around those shown
+    const at = locateRecitation(words, s.modelWords, s.modelAt === null ? null : words.findIndex(w => key(w) === s.modelAt))
+      ?? locateRecitation(words, s.modelWords.slice(0, -1));
+    if (at === null) return;
+    s.modelAt = key(words[at]);
+    judge(s, at, {words, said:s.modelWords, mark:'modelJudged', missed:found => found.forEach(w => s.modelMissed.add(key(w)))});
+  }
+  function paintMissed(s){
+    reader.miss([...s.phoneMissed].filter(([id, word]) =>
+      s.dualFrom === null || word.flat < s.dualFrom || s.modelMissed.has(id)).map(([, word]) => word));
+  }
   function startBrowser(s){
+    startModel(s);
     const failBrowser = code => {
       if (session !== s) return;
       console.warn('[prayer] Browser speech recognition stopped:', code);
+      // the model holds the microphone too; let it go and voice typing restarts by itself
+      if (code === 'audio-capture' && s.stopModel) return dropModel(s);
       const message = {
         'not-allowed':'لم يأذن المتصفح باستخدام الميكروفون. تحقق من إذن الميكروفون.',
         'audio-capture':'تعذّر تشغيل الميكروفون. تحقق من توفره وإذنه.',
@@ -328,6 +431,7 @@ if (reader){
   }
   function start(){
     if (!browserAvailable || !dialog.querySelector('form').reportValidity()) return;
+    if (hiding) reader.saveModel(model.checked);
     startBrowser(beginSession());
   }
   $('#prayerStart').onclick = start;
@@ -345,21 +449,22 @@ if (reader){
   function startTasmee(from, to = Infinity){
     stop();
     passage = {from, to};
-    if (!browserAvailable || !reader.savedConsent()){ show(true); return; }
+    if (!browserAvailable || !reader.savedConsent() || reader.savedModel() === null){ show(true); return; }
     hiding = true;
     reader.closeMenu();
     startBrowser(beginSession());
   }
-  quit.onclick = () => stop();
-  again.onclick = () => startTasmee(session.start, session.end);
-  control.onclick = () => {
-    if (session?.tasmee){
-      quit.hidden = again.hidden = !quit.hidden;
-      control.setAttribute('aria-expanded', String(!quit.hidden));
-    }
-    else if (session) stop();
-    else startListening();
+  quit.onclick = () => {
+    if (session?.tasmee) stop();
+    else window.prayerMode.setEnabled(false);      // stop leaves prayer mode; mute only pauses it
   };
+  again.onclick = () => {
+    if (!session){ choices(false); return startListening(); }
+    if (session.tasmee) return startTasmee(session.start, session.end);
+    startBrowser(beginSession());                  // follow afresh from what is on screen
+  };
+  mute.onclick = toggleMute;
+  control.onclick = () => choices(quit.hidden);
   // Reader shortcuts must not cancel native dialog/input behavior (especially Escape).
   dialog.addEventListener('keydown', event => event.stopPropagation());
   dialog.addEventListener('close', () => control.focus({preventScroll:true}));
@@ -375,7 +480,7 @@ if (reader){
     setEnabled(enabled){
       reader.saveControl(enabled);
       control.hidden = !enabled;
-      if (!enabled) stop();
+      if (!enabled){ stop(); choices(false); }
     },
     startTasmee, stopTasmee:() => stop(), tasmeeOn:() => !!session?.tasmee,
     onNavigate(){

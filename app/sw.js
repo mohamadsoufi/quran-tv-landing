@@ -3,15 +3,16 @@
    it is drawn, so precaching all 48 faces (~36 MB) is not forced on anyone.
    Translation packs get their own cache, so a new build never wipes a pack the
    reader downloaded. Bump CACHE whenever index.html or data.js changes. */
-const CACHE = 'qtv-v196';
+const CACHE = 'qtv-v203';
 const PACKS = 'qtv-packs-v1';
+const PAGE_FACE = /\/fonts\/qcf\//;   // one per page of the mushaf, never changed under its name
 const ROOT = new URL('./', self.location).pathname;
 const PAGE = new URL('./index.html', self.location).href;
 const CATALOGUE = new URL('./translations/index.json', self.location).pathname;
 const HADITH_CATALOGUE = new URL('./hadith/index.json', self.location).pathname;
 const SHELL = ['./index.html', './data.js', './mutashabihat.js', './recitation.js?v=08a43634c266161a', './NOTICE.txt',
-               './prayer-mode.js?v=bf276dbccaf3da5b', './prayer-follow.js?v=bf276dbccaf3da5b',
-               './prayer-mode.css?v=bf276dbccaf3da5b',
+               './prayer-mode.js?v=4a21529dcaa024a7', './prayer-follow.js?v=4a21529dcaa024a7',
+               './prayer-mode.css?v=4a21529dcaa024a7', './quran-listener.js?v=4a21529dcaa024a7',
                './manifest.json', './wake.webm', './wake.mp4', './translations/index.json', './hadith/index.json',
                './icons/lg-book-192.png', './icons/lg-book-512.png', './icons/lg-book-180.png',
                 './icons/lg-book-maskable-192.png', './icons/lg-book-maskable-512.png',
@@ -28,9 +29,17 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   // the pack cache does not start with qtv-v, so a new build keeps every download
   e.waitUntil(caches.keys()
-    .then(keys => Promise.all(keys.filter(k => k.startsWith('qtv-v') && k !== CACHE).map(k => caches.delete(k))))
+    .then(keys => Promise.all(keys.filter(k => k.startsWith('qtv-v') && k !== CACHE).map(retire)))
     .then(() => self.clients.claim()));
 });
+
+/* an older build's cache goes, but the page faces it downloaded move to the cache that stays */
+async function retire(name) {
+  const old = await caches.open(name), packs = await caches.open(PACKS);
+  for (const req of await old.keys())
+    if (PAGE_FACE.test(req.url)) await packs.put(req, await old.match(req));
+  await caches.delete(name);
+}
 
 self.addEventListener('fetch', e => {
   const req = e.request;
@@ -63,7 +72,7 @@ async function page(req) {
 async function kept(req) {
   const url = new URL(req.url);
   const pack = url.pathname !== CATALOGUE && url.pathname !== HADITH_CATALOGUE && /\/(translations|words|hadith)\//.test(url.pathname);
-  const c = await caches.open(pack ? PACKS : CACHE);
+  const c = await caches.open(pack || PAGE_FACE.test(url.pathname) ? PACKS : CACHE);
   const hit = await c.match(req, { ignoreVary: true });
   if (hit) return hit;
   const res = await fetch(req);

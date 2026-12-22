@@ -4,6 +4,10 @@ export function normalizeWord(word){
   word = word.replace(/عَ?ـ?ٰلَم/gu, 'عالم');
   // a small alif sitting on a waw is read as the alif itself: ٱلصَّلَوٰةَ is الصلاة
   word = word.replace(/\u0648\u0670/g, 'ا');
+  // الليل is printed with one lam (ٱلَّيۡل)
+  word = word.replace(/\u0671\u0644(?=[\u064e\u0651]{2}\u064a\u06e1\u0644)/g, 'الل');
+  // and inside a word on ى: أَدْرَىٰكَ is أدراك
+  word = word.replace(/\u0649\u0670(?=\p{M}*[\u0621-\u064a])/gu, 'ا');
   return word.normalize('NFKC')
     .replace(/[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u0640]/g, '')
     .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي')
@@ -24,6 +28,7 @@ const TAKEN_BY = {ب:'م', ت:'دط', ث:'ذ', د:'ت', ذ:'ظ', ط:'ت', ق:'ك
 
 // how the first of two words may sound as it runs into the second (none at the end of the target)
 function sounds(word, next, form){
+  if (!word.text) return [];
   const bases = [form(word.normalized)];
   if (word.normalized.endsWith('ة')) bases.push(bases[0].slice(0, -1) + 'ت');   // carried on, ة is a ت
   if (tanween(word) && /ى[^\u0621-\u064a]*$/.test(word.text)) bases.push(bases[0].slice(0, -1));   // هُدٗى is «هدن»
@@ -71,18 +76,52 @@ function skeletons(recognized, target){
     .map(skeleton).flatMap(word => loose.get(word) || word);
 }
 
-// Which of target[from..to] were never said: word-level longest common subsequence.
+// Where `word` is first found in `text` with at most `slips` letters wrong, extra or missing:
+// the position just after it, or -1.
+function found(word, text, slips){
+  let row = Array.from({length:word.length + 1}, (_, i) => i), end = -1, best = slips + 1;
+  for (let j = 1; j <= text.length; j++){
+    const next = [0];
+    for (let i = 1; i <= word.length; i++)
+      next[i] = Math.min(row[i] + 1, next[i - 1] + 1, row[i - 1] + (word[i - 1] === text[j - 1] ? 0 : 1));
+    row = next;
+    if (row[word.length] < best){ best = row[word.length]; end = j; }
+  }
+  return end;
+}
+
+// Which of target[from..to] were never said. Whole words are matched first. Between two matched words
+// speech recognition may have cut or joined the rest, so each is then looked for as a run of letters,
+// spaces ignored; only a long word may have one letter wrong.
 export function missedWords(target, recognized, from, to){
   const said = skeletons(recognized, target).slice(-3 * (to - from + 1) - 20);
   const want = target.slice(from, to + 1).map(word => skeleton(word.normalized));
   const best = Array.from({length:want.length + 1}, () => new Array(said.length + 1).fill(0));
   for (let i = want.length - 1; i >= 0; i--) for (let j = said.length - 1; j >= 0; j--)
     best[i][j] = want[i] === said[j] ? best[i + 1][j + 1] + 1 : Math.max(best[i + 1][j], best[i][j + 1]);
+  const anchors = [];
+  for (let i = 0, j = 0; i < want.length && j < said.length; ){
+    if (want[i] === said[j]) anchors.push([i++, j++]);
+    else if (best[i][j + 1] >= best[i + 1][j]) j++;
+    else i++;
+  }
   const missed = [];
-  for (let i = 0, j = 0; i < want.length; ){
-    if (j < said.length && want[i] === said[j]){ i++; j++; }
-    else if (j < said.length && best[i][j + 1] >= best[i + 1][j]) j++;
-    else missed.push(from + i++);
+  let i = 0, j = 0;
+  for (const [nextWord, nextSaid] of [...anchors, [want.length, said.length]]){
+    let heard = said.slice(j, nextSaid).join('');
+    for (; i < nextWord; i++){
+      const word = want[i];
+      let end = found(word, heard, word.length >= 5 ? 1 : 0);
+      // run into the next word, tajweed may have changed or swallowed its last letter
+      const next = target[from + i + 1];
+      if (end < 0 && next) for (const sound of sounds(target[from + i], next, skeleton)){
+        const at = sound && found(sound + skeleton(next.normalized).slice(0, 2), heard, 0);
+        if (at > 0){ end = at - 2; break; }
+      }
+      if (end < 0) missed.push(from + i);
+      else heard = heard.slice(end);
+    }
+    i = nextWord + 1; j = nextSaid + 1;
   }
   return missed;
 }

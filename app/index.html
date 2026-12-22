@@ -180,6 +180,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   .tasmee-pick :is(select,button){min-height:48px;padding:8px 12px;border-radius:10px;font:inherit;
     border:1px solid #3a4b5a;background:#17232d;color:#e6edf3}
   .tasmee-pick select{flex:0 1 70%}
+  .tasmee-pick .tick input{flex:none;width:24px;height:24px}
   .tasmee-pick button{border-color:var(--accent);background:rgba(200,164,92,.18);cursor:pointer}
   .suras{display:flex;flex-direction:column}
   .suras .juzrow{display:flex;justify-content:space-between;margin:0;padding:10px 14px;
@@ -1389,7 +1390,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v196">
+<meta name="qtv-build" content="qtv-v203">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2123,10 +2124,22 @@ const UI_ROWS_WEB = [
 ['الصفحة التالية جاهزة — تابع القراءة', 'Next page ready — keep reciting', 'Sonraki sayfa hazır — okumaya devam edin'],
 ['أوافق على استخدام الميكروفون. قد يرسل المتصفح الصوت إلى مزود خدمة التعرّف؛ لا يُرسل الصوت إلى خادم تطبيق القرآن.', 'I agree to microphone use. The browser may send audio to its speech recognition provider; no audio is sent to the Quran app’s server.', 'Mikrofon kullanımını onaylıyorum. Tarayıcı sesi konuşma tanıma sağlayıcısına gönderebilir; Kur’ân uygulamasının sunucusuna ses gönderilmez.'],
 ['ابدأ الاستماع', 'Start listening', 'Dinlemeyi başlat'],
+['تدقيق أدق: يُنزَّل نموذج القرآن (نحو 110 ميغابايت) من Hugging Face وjsDelivr ويعمل على جهازك، فلا تُلوَّن الكلمة بالأحمر إلا إذا فاتته وفاتت متصفحك معًا.', 'Stricter checking: a Quran model (about 110 MB) is downloaded from Hugging Face and jsDelivr and runs on your device, so a word turns red only when both it and your browser missed it.', 'Daha dikkatli kontrol: bir Kur’ân modeli (yaklaşık 110 MB) Hugging Face ve jsDelivr’dan indirilir ve cihazınızda çalışır; bir kelime ancak hem model hem tarayıcınız kaçırırsa kırmızı olur.'],
+['تدقيق أدق بنموذج القرآن (تنزيل نحو 110 ميغابايت)', 'Stricter checking with a Quran model (about 110 MB download)', 'Kur’ân modeliyle daha dikkatli kontrol (yaklaşık 110 MB indirme)'],
+['التدقيق الأدق في التسميع (اختياري) يُنزّل نموذجًا من Hugging Face وjsDelivr؛ ويتلقّيان عنوان الشبكة ومعلومات المتصفح ضمن الطلب. النموذج يعمل على جهازك ولا يرسل الصوت.', 'Stricter checking in the memory test (optional) downloads a model from Hugging Face and jsDelivr, which receive your network address and browser information with the request. The model runs on your device and sends no audio.', 'Ezber testindeki daha dikkatli kontrol (isteğe bağlı) Hugging Face ve jsDelivr’dan bir model indirir; bunlar istekle birlikte ağ adresinizi ve tarayıcı bilginizi alır. Model cihazınızda çalışır ve ses göndermez.'],
+['يتم تنزيل نموذج القرآن', 'Downloading the Quran model', 'Kur’ân modeli indiriliyor'],
+['التدقيق الأدق يعمل الآن', 'Stricter checking is now on', 'Daha dikkatli kontrol şimdi açık'],
+['تعذّر تشغيل نموذج القرآن؛ يستمر التسميع بمتصفحك', 'The Quran model could not run; the memory test continues with your browser', 'Kur’ân modeli çalıştırılamadı; ezber testi tarayıcınızla sürüyor'],
 ['إلغاء', 'Cancel', 'İptal'],
 ['إيقاف الميكروفون', 'Stop the microphone', 'Mikrofonu kapat'],
 ['إيقاف التسميع', 'Stop the memory test', 'Ezber testini bitir'],
 ['إعادة التسميع', 'Repeat the memory test', 'Ezber testini tekrarla'],
+['إيقاف وضع الصلاة', 'Stop prayer mode', 'Namaz modunu bitir'],
+['خيارات وضع الصلاة', 'Prayer mode options', 'Namaz modu seçenekleri'],
+['ابدأ من هنا', 'Start from here', 'Buradan başla'],
+['كتم الميكروفون', 'Mute the microphone', 'Mikrofonu kapat'],
+['تشغيل الميكروفون', 'Unmute the microphone', 'Mikrofonu aç'],
+['الميكروفون مكتوم', 'Microphone muted', 'Mikrofon kapalı'],
 ['خيارات التسميع', 'Memory test options', 'Ezber testi seçenekleri'],
 ['التعرّف على الصوت غير متاح. افتح القارئ عبر HTTPS في متصفح يدعم التعرّف على الكلام.', 'Speech recognition is unavailable. Open the reader over HTTPS in a browser that supports it.', 'Konuşma tanıma kullanılamıyor. Okuyucuyu HTTPS üzerinden, bunu destekleyen bir tarayıcıda açın.'],
 ['الميكروفون يعمل — بانتظار عبارة واضحة', 'Microphone on — waiting for a clear phrase', 'Mikrofon açık — net bir ifade bekleniyor'],
@@ -3542,7 +3555,10 @@ function showTasmeePick(){
     '<label>' + t('السورة') + '<select id="tasmeeSurah">' + options(114, s => uiNum(s) + ' · ' + surahName(s)) + '</select></label>' +
     '<label>' + t('من آية') + '<select id="tasmeeFrom"></select></label>' +
     '<label>' + t('إلى آية') + '<select id="tasmeeTo"></select></label>' +
+    '<label class="tick">' + t('تدقيق أدق بنموذج القرآن (تنزيل نحو 110 ميغابايت)') +
+      '<input type="checkbox" id="tasmeeAccurate"' + (window.prayerReader.savedModel() ? ' checked' : '') + '></label>' +
     '<button type="submit">' + t('ابدأ التسميع') + '</button></form>', hint('✕ للإغلاق'));
+  $('#tasmeeAccurate').onchange = e => window.prayerReader.saveModel(e.target.checked);
   const pick = $('#tasmeeSurah'), from = $('#tasmeeFrom'), to = $('#tasmeeTo');
   const fill = first => {
     from.innerHTML = to.innerHTML = options(SURAH_COUNT[pick.value - 1], uiNum);
@@ -3785,6 +3801,7 @@ function showAbout(fromSettings = false){
     '<p>' + t('التطبيق يعمل دون إنترنت، بلا إعلانات، بلا حساب، ولا يجمع بيانات شخصية.') + '</p>' +
     '<p>' + t('يُحصى فتح القارئ عدًّا مجهولًا للجميع: وضع الفتح والإصدار، ويُشتق البلد من عنوان الطلب ثم يُهمل العنوان. وتفعيل «إحصاءات استخدام مجهولة» من القائمة يضيف عدادات النتيجة فقط: التلاوة والتنزيل والتثبيت والتحديث — بلا موضع قراءة ولا بحث ولا تعريف بالزائر — ') +
       '<a class="ltr" href="../privacy.html" target="_blank" rel="noopener">' + t('سياسة الخصوصية') + '</a>.</p>' +
+    '<p>' + t('التدقيق الأدق في التسميع (اختياري) يُنزّل نموذجًا من Hugging Face وjsDelivr؛ ويتلقّيان عنوان الشبكة ومعلومات المتصفح ضمن الطلب. النموذج يعمل على جهازك ولا يرسل الصوت.') + '</p>' +
     '<p>' + t('ألوان التجويد (عند تشغيلها) تُحمَّل من Quran Foundation وQuran.com وتحتاج اتصالًا؛ ويتلقّيان عنوان الشبكة ومعلومات المتصفح ضمن الطلب.') + '</p>' +
     '<p><b>' + t('الترجمة:') + '</b> ' + t('حزم من QuranEnc.com تُعاد كما هي، مع اسم الناشر وإصدارها؛ التفاصيل في ') +
       '<a class="ltr" href="translations/NOTICE.txt" target="_blank" rel="noopener">translations/NOTICE.txt</a>.</p>' +
@@ -4630,7 +4647,7 @@ document.addEventListener('keydown', e => {
 
   const ae = document.activeElement;
   if (ae?.closest('#player')) return;
-  if (k === 'ok' && (ae?.id === 'prayerToggle' || ae?.id === 'tasmeeStop')) return;
+  if (k === 'ok' && (ae?.id === 'prayerToggle' || ae?.id === 'tasmeeStop' || ae?.id === 'tasmeeAgain' || ae?.id === 'tasmeeMute')) return;
   if (k === 'ok' && ae?.matches('#ov[data-mode="index"] button.it, #ov[data-mode="playlist"] .res button')) return;
   if (k !== 'back' && (ae?.id === 'tafsirEdition' || ae?.parentElement?.id === 'tafsirNav')) return;
   if (k === 'ok' && ae?.closest('.tafsir-font')) return;
@@ -7013,6 +7030,8 @@ window.prayerReader = {
   firstFlat(){ return PAGE_START[shownPages()[0] - 1]; },
   savedConsent(){ return store.get('prayerBrowserConsent', false) === true; },
   saveConsent(value){ store.set('prayerBrowserConsent', value); },
+  savedModel(){ return store.get('tasmeeModel', null); },   // null: not asked yet
+  saveModel(value){ store.set('tasmeeModel', value); },
   words(page){
     const pages = page ? [page] : shownPages();
     const first = Math.max(1, Math.min(...pages) - 1);
@@ -7030,8 +7049,8 @@ window.prayerReader = {
   }
 };
 </script>
-<link rel="stylesheet" href="prayer-mode.css?v=bf276dbccaf3da5b">
-<script type="module" src="prayer-mode.js?v=bf276dbccaf3da5b"></script>
+<link rel="stylesheet" href="prayer-mode.css?v=4a21529dcaa024a7">
+<script type="module" src="prayer-mode.js?v=4a21529dcaa024a7"></script>
 
 <!-- the web copy only: on a phone or tablet, a quiet offer to install the reader -->
 <style>
