@@ -1420,6 +1420,31 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 (function(){
   // v157 resets the old preference once; future releases keep this key.
   var KEY = 'qtv.stats.v2', url = window.QTV_STATS_URL;
+  // PostHog's web analytics groups a visit by a UUIDv7; this one lasts as long as the page
+  function uuid7(){
+    var t = ('000000000000' + Date.now().toString(16)).slice(-12), r = '';
+    while (r.length < 18) r += Math.floor(Math.random() * 16).toString(16);
+    return t.slice(0, 8) + '-' + t.slice(8) + '-7' + r.slice(0, 3) + '-' +
+      '89ab'.charAt(Math.random() * 4 | 0) + r.slice(3, 6) + '-' + r.slice(6, 18);
+  }
+  var session = uuid7();
+  // coarse device facts for every event; never the query or the hash, which can name an ayah
+  function page(){
+    var ua = navigator.userAgent, from = '$direct';
+    try { if (document.referrer) from = new URL(document.referrer).hostname; } catch (e){}
+    return {
+      $lib: 'web', $session_id: session,
+      $current_url: location.origin + location.pathname, $host: location.host,
+      $pathname: location.pathname, $referring_domain: from,
+      $browser: /Edg/.test(ua) ? 'Microsoft Edge' : /SamsungBrowser/.test(ua) ? 'Samsung Internet' :
+        /Firefox|FxiOS/.test(ua) ? 'Firefox' : /Chrome|CriOS/.test(ua) ? 'Chrome' :
+        /Safari/.test(ua) ? 'Safari' : 'Other',
+      $os: /Android/.test(ua) ? 'Android' : /iPhone|iPad|iPod/.test(ua) ? 'iOS' : /Windows/.test(ua) ? 'Windows' :
+        /Mac OS/.test(ua) ? 'Mac OS X' : /Linux/.test(ua) ? 'Linux' : 'Other',
+      $device_type: /iPad|Tablet/.test(ua) ? 'Tablet' : /Mobi|iPhone|Android/.test(ua) ? 'Mobile' : 'Desktop',
+      $screen_width: screen.width, $screen_height: screen.height
+    };
+  }
   // PostHog needs an id: a fresh one for every load, never stored, so visits are not linked
   var visit = 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2);
   // Europe asks first (GDPR/ePrivacy); read from the clock's zone, so nothing is requested to find out
@@ -1434,8 +1459,9 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   }
   function allowed(){ return !needsConsent() || answer() === '1'; }
   function on(){
-    // on unless the reader turned it off: an absent key is the default
-    if (!allowed()) return false;
+    // in Europe the yes is the switch: turning it off in the menu records a no
+    if (needsConsent()) return answer() === '1';
+    // elsewhere on unless the reader turned it off: an absent key is the default
     try { return localStorage.getItem(KEY) !== '0'; } catch (e){ return true; }
   }
   function mode(){
@@ -1462,7 +1488,9 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 
     var build = document.querySelector('meta[name="qtv-build"]');
     var body = { e: e, m: mode(), b: build ? build.content : '' };
-    if (extra) for (var k in extra) body[k] = extra[k];
+    var facts = page(), k;
+    for (k in facts) body[k] = facts[k];
+    if (extra) for (k in extra) body[k] = extra[k];
     try {
       fetch(url, {
         method: 'POST', keepalive: true, credentials: 'omit', referrerPolicy: 'no-referrer',
@@ -1483,6 +1511,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   };
   function count(ms){
     send('start', { ms: ms });
+    send('$pageview');
     // the Cloudflare beacon reports the address, so never from a link that names a page or ayah
     if (dnt() || location.search || location.hash) return;
     if (localHost() && !window.QTV_STATS_FORCE) return;
@@ -1504,7 +1533,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
     box.setAttribute('role', 'region');
     box.setAttribute('aria-label', t('سياسة الخصوصية'));
     var text = document.createElement('span'), link = document.createElement('a');
-    text.textContent = t('هل نحصي زيارتك بلا تعريف بك؟') + ' ';
+    text.textContent = t('هل نحصي زيارتك واستعمالك بلا تعريف بك، لتحسين التطبيق؟') + ' ';
     link.href = '../privacy.html'; link.target = '_blank'; link.rel = 'noopener';
     link.textContent = t('سياسة الخصوصية');
     text.appendChild(link);
@@ -1515,7 +1544,10 @@ addEventListener('load', () => { document.documentElement.style.background = '';
       button.textContent = choice[1];
       if (choice[0] === '1') button.setAttribute('data-yes', '');
       button.onclick = function (){
-        try { localStorage.setItem(CONSENT, choice[0]); } catch (e){}
+        try {
+          localStorage.setItem(CONSENT, choice[0]);
+          if (choice[0] === '1') localStorage.setItem(KEY, '1');
+        } catch (e){}
         box.remove(); style.remove();
         if (choice[0] === '1') count(ms);
       };
@@ -1526,6 +1558,58 @@ addEventListener('load', () => { document.documentElement.style.background = '';
     document.head.appendChild(style);
     document.body.appendChild(box);
   }
+  // script errors, a few per load. Text in quotes and in other alphabets is cut: it could be
+  // something the reader typed or was reading
+  var errors = 0;
+  function scrub(text){
+    return String(text).replace(/[?#][^\s:)]*/g, '').replace(/(["'`]).*?\1/g, '$1…$1')
+      .replace(/[^\x20-\x7e]+/g, '…').slice(0, 200);
+  }
+  function report(error, message, file, line, column){
+    if (errors >= 5) return;
+    errors++;
+    send('$exception', { $exception_level: 'error', $exception_list: [{
+      type: scrub(error && error.name || 'Error'),
+      value: scrub(error && error.message || message),
+      mechanism: { handled: false, synthetic: false },
+      stacktrace: { type: 'raw', frames: [{ platform: 'web:javascript', function: '?',
+        filename: scrub(file || '').split('/').pop(), lineno: line || 0, colno: column || 0 }] }
+    }] });
+  }
+  addEventListener('error', function (e){
+    if (e.message) report(e.error, e.message, e.filename, e.lineno, e.colno);
+  });
+  addEventListener('unhandledrejection', function (e){ report(e.reason, e.reason); });
+  // which controls are used: fixed ids from the page, never the text on them
+  var CONTROLS = /^(tabRead|tabIndex|tabListen|tabSaved|bPageMark|bTheme|bView|bPlus|bMinus|playRange|stopAudio|listenSelection|downloadAudio|appShareGo|appShareCopy|mutReveal)$/;
+  addEventListener('click', function (e){
+    var el = e.target && e.target.closest && e.target.closest('[id],[data-act]');
+    if (!el) return;
+    var act = el.getAttribute('data-act') || '';
+    var name = /^[a-zA-Z-]+$/.test(act) ? act : CONTROLS.test(el.id) ? el.id : '';
+    if (name) send('feature', { f: name });
+  }, true);
+  // speed: the web vitals PostHog charts, sent once as the page is left
+  var vitals = {}, sentVitals = false;
+  function watch(type, each){
+    try {
+      new PerformanceObserver(function (list){ list.getEntries().forEach(each); })
+        .observe({ type: type, buffered: true, durationThreshold: 40 });
+    } catch (e){}
+  }
+  watch('paint', function (p){ if (p.name === 'first-contentful-paint') vitals.FCP = Math.round(p.startTime); });
+  watch('largest-contentful-paint', function (p){ vitals.LCP = Math.round(p.startTime); });
+  watch('layout-shift', function (p){ if (!p.hadRecentInput) vitals.CLS = (vitals.CLS || 0) + p.value; });
+  // shortcut: the slowest interaction stands for INP, use web-vitals' percentile if it reads high
+  watch('event', function (p){ if (p.interactionId) vitals.INP = Math.max(vitals.INP || 0, p.duration); });
+  document.addEventListener('visibilitychange', function (){
+    if (document.visibilityState !== 'hidden' || sentVitals || !on()) return;
+    var body = {}, k;
+    for (k in vitals) body['$web_vitals_' + k + '_value'] = vitals[k];
+    if (k === undefined) return;
+    sentVitals = true;
+    send('$web_vitals', body);
+  });
   addEventListener('load', function (){
     var ms = Math.round(performance.now());
     if (dnt() || (localHost() && !window.QTV_STATS_FORCE)) return;
@@ -1563,7 +1647,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v220">
+<meta name="qtv-build" content="qtv-v221">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2233,17 +2317,17 @@ const UI_ROWS = [
 /* the web copy's About names the opt-in counters: a TV has none, so these rows
    stay out of its bundle (the TV build rejects the statistics label by name) */
 ['التطبيق يعمل دون إنترنت، بلا إعلانات، بلا حساب، ولا يجمع بيانات شخصية.', 'The app works offline, with no ads, no account, and collects no personal data.', 'Uygulama çevrimdışı çalışır; reklam yok, hesap yok, kişisel veri toplanmaz.'],
-['يُحصى فتح القارئ عدًّا مجهولًا للجميع: وضع الفتح والإصدار، ويُشتق البلد من عنوان الطلب ثم يُهمل العنوان. و«إحصاءات استخدام مجهولة» مفعّلة افتراضيًا وتضيف عدادات النتيجة فقط: التلاوة والتنزيل والتثبيت والتحديث — بلا موضع قراءة ولا بحث ولا تعريف بالزائر — ويمكن إيقافها من القائمة — ',
-  'The reader being opened is counted anonymously for everyone: the launch mode and the build, and the country is derived from the request address, which is then dropped. «Anonymous usage statistics» is on by default and adds outcome counters only: recitation, download, install and update — no reading position, no search text, no identification of the reader — and can be turned off in the menu — ',
-  'Okuyucunun açılması herkes için anonim sayılır: açılış biçimi ve sürüm; ülke istek adresinden çıkarılır ve adres hemen silinir. «Anonim kullanım istatistikleri» varsayılan olarak açıktır ve yalnızca sonuç sayaçları ekler: tilavet, indirme, kurulum ve güncelleme — okuma konumu yok, arama metni yok, okuyucu kimliği yok — menüden kapatılabilir — '],
+['يُحصى فتح القارئ عدًّا مجهولًا للجميع: وضع الفتح والإصدار، ويُشتق البلد والمدينة من عنوان الطلب ثم يُهمل العنوان. و«إحصاءات استخدام مجهولة» مفعّلة افتراضيًا وتضيف الصفحات والأزرار المستعملة ونتائج التلاوة والتنزيل والتثبيت والتحديث وأخطاء التطبيق وسرعته — بلا موضع قراءة ولا نص بحث ولا تعريف بالزائر — ',
+  'The reader being opened is counted anonymously for everyone: the launch mode and the build; the country and city are derived from the request address, which is then dropped. «Anonymous usage statistics» is on by default and adds the screens and buttons used, recitation, download, install and update outcomes, and app errors and speed — no reading position, no search text, no identification of the reader — and can be turned off in the menu — ',
+  'Okuyucunun açılması herkes için anonim sayılır: açılış biçimi ve sürüm; ülke ve şehir istek adresinden çıkarılır ve adres hemen silinir. «Anonim kullanım istatistikleri» varsayılan olarak açıktır; kullanılan ekran ve düğmeleri, tilavet, indirme, kurulum ve güncelleme sonuçlarını, uygulama hatalarını ve hızını ekler — okuma konumu yok, arama metni yok, okuyucu kimliği yok — menüden kapatılabilir — '],
 ['في أوروبا لا يُحصى شيء قبل موافقتك. ويمر الاتصال بالموقع عبر Cloudflare الذي يتلقّى عنوان الشبكة ومعلومات المتصفح.', 'In Europe nothing is counted before you agree. Connections to the site pass through Cloudflare, which receives your network address and browser information.', 'Avrupa’da onayınız olmadan hiçbir şey sayılmaz. Siteye bağlantılar Cloudflare üzerinden geçer; Cloudflare ağ adresinizi ve tarayıcı bilginizi alır.'],
-['هل نحصي زيارتك بلا تعريف بك؟', 'May we count your visit anonymously?', 'Ziyaretinizi anonim olarak sayabilir miyiz?'],
+['هل نحصي زيارتك واستعمالك بلا تعريف بك، لتحسين التطبيق؟', 'May we count your visit and use anonymously, to improve the app?', 'Uygulamayı geliştirmek için ziyaretinizi ve kullanımınızı anonim olarak sayabilir miyiz?'],
 ['موافق', 'OK', 'Tamam'],
 ['لا، شكرًا', 'No thanks', 'Hayır, teşekkürler'],
 ['عن الإحصاءات', 'About the statistics', 'İstatistikler hakkında'],
-['عدّادات مجهولة لمعرفة ما ينجح وما يتعثر: فتح القارئ (تطبيق مثبّت أو نافذة متصفح، الإصدار، زمن الإقلاع)، ونتيجة تشغيل التلاوة، وتنزيل حزمة الترجمة، والتثبيت، والتحديث. لا يُرسل موضع القراءة ولا الآية ولا نص البحث ولا مدة القراءة ولا أي معرّف. يُستنتج البلد من عنوان الطلب ثم يُهمل العنوان. «عدم التعقب» يوقف كل شيء، ويمكن إيقاف العدّادات من هذا المفتاح في أي وقت.',
-  'Anonymous counters show what works and what fails: the reader opening (installed app or browser tab, build, startup time), recitation outcomes, translation-pack downloads, installation, and updates. No reading position, verse, search text, reading duration, or identifier is sent. Country is derived from the request address, which is then dropped. Do Not Track stops everything, and this switch turns the counters off at any time.',
-  'Anonim sayaçlar neyin çalıştığını ve neyin başarısız olduğunu gösterir: okuyucunun açılması (yüklü uygulama veya tarayıcı sekmesi, sürüm, açılış süresi), tilavet sonuçları, çeviri paketi indirmeleri, kurulum ve güncellemeler. Okuma konumu, âyet, arama metni, okuma süresi veya kimlik gönderilmez. Ülke istek adresinden çıkarılır ve adres hemen silinir. «İzleme Yok» her şeyi durdurur ve bu anahtar sayaçları istediğiniz zaman kapatır.'],
+['عدّادات مجهولة لمعرفة ما ينجح وما يتعثر: فتح القارئ (تطبيق مثبّت أو نافذة متصفح، الإصدار، زمن الإقلاع)، ونتيجة تشغيل التلاوة، وتنزيل حزمة الترجمة، والتثبيت، والتحديث، والصفحات والأزرار المستعملة، وأخطاء التطبيق وسرعته، ونوع الجهاز والمتصفح. لا يُرسل موضع القراءة ولا الآية ولا نص البحث ولا مدة القراءة ولا أي معرّف. يُستنتج البلد والمدينة من عنوان الطلب ثم يُهمل العنوان. «عدم التعقب» يوقف كل شيء، ويمكن إيقاف العدّادات من هذا المفتاح في أي وقت.',
+  'Anonymous counters show what works and what fails: the reader opening (installed app or browser tab, build, startup time), recitation outcomes, translation-pack downloads, installation, updates, the screens and buttons used, app errors and speed, and the device and browser type. No reading position, verse, search text, reading duration, or identifier is sent. Country and city are derived from the request address, which is then dropped. Do Not Track stops everything, and this switch turns the counters off at any time.',
+  'Anonim sayaçlar neyin çalıştığını ve neyin başarısız olduğunu gösterir: okuyucunun açılması (yüklü uygulama veya tarayıcı sekmesi, sürüm, açılış süresi), tilavet sonuçları, çeviri paketi indirmeleri, kurulum ve güncellemeler, kullanılan ekran ve düğmeler, uygulama hataları ve hızı, cihaz ve tarayıcı türü. Okuma konumu, âyet, arama metni, okuma süresi veya kimlik gönderilmez. Ülke ve şehir istek adresinden çıkarılır ve adres hemen silinir. «İzleme Yok» her şeyi durdurur ve bu anahtar sayaçları istediğiniz zaman kapatır.'],
 ['سياسة الخصوصية', 'Privacy policy', 'Gizlilik politikası'],
 ['حزم من QuranEnc.com تُعاد كما هي، مع اسم الناشر وإصدارها؛ التفاصيل في ', 'Packs from QuranEnc.com, republished unaltered with the publisher and the version; the details are in ', 'QuranEnc.com paketleri, yayıncı ve sürüm bilgisiyle değiştirilmeden yayımlanır; ayrıntılar: '],
 ['من بيانات الكلمة بكلمة في Quran.com (Quran Foundation) — ', 'From the word-by-word data on Quran.com (Quran Foundation) — ', 'Quran.com (Quran Foundation) kelime kelime verilerinden — '],
@@ -3356,6 +3440,7 @@ function openOverlay(mode, title, html, foot){
   else if (seen >= 0) ov.trail.length = seen;
   else if (ov.mode !== mode && ['menu', 'index', 'mutashabih-list', 'hadith-list'].includes(ov.mode)) ov.trail.push(ov.mode);
   if (!wasOpen) ov.playerReturnFocus = document.activeElement.closest('#player button');
+  if (window.qtvStats && (!wasOpen || ov.mode !== mode)) window.qtvStats('screen', {s: mode});
   ov.open = true; ov.mode = mode; ov.sel = 0; ov.items = []; ov.onPick = null;
   $('#ov').dataset.mode = mode;
   $('#ovTitle').textContent = title;
@@ -4117,7 +4202,7 @@ function showAbout(fromSettings = false){
     '<p><b>' + t('ترقيم الصفحات:') + '</b> ' + t('604 صفحات على ترتيب مصحف المدينة النبوية.') + '</p>' +
     '<p>' + t('التطبيق يعمل دون إنترنت، بلا إعلانات، بلا حساب، ولا يجمع بيانات شخصية.') + '</p>' +
     '<p>' + t('في أوروبا لا يُحصى شيء قبل موافقتك. ويمر الاتصال بالموقع عبر Cloudflare الذي يتلقّى عنوان الشبكة ومعلومات المتصفح.') + '</p>' +
-    '<p>' + t('يُحصى فتح القارئ عدًّا مجهولًا للجميع: وضع الفتح والإصدار، ويُشتق البلد من عنوان الطلب ثم يُهمل العنوان. وتفعيل «إحصاءات استخدام مجهولة» من القائمة يضيف عدادات النتيجة فقط: التلاوة والتنزيل والتثبيت والتحديث — بلا موضع قراءة ولا بحث ولا تعريف بالزائر — ') +
+    '<p>' + t('يُحصى فتح القارئ عدًّا مجهولًا للجميع: وضع الفتح والإصدار، ويُشتق البلد والمدينة من عنوان الطلب ثم يُهمل العنوان. و«إحصاءات استخدام مجهولة» مفعّلة افتراضيًا وتضيف الصفحات والأزرار المستعملة ونتائج التلاوة والتنزيل والتثبيت والتحديث وأخطاء التطبيق وسرعته — بلا موضع قراءة ولا نص بحث ولا تعريف بالزائر — ') +
       '<a class="ltr" href="../privacy.html" target="_blank" rel="noopener">' + t('سياسة الخصوصية') + '</a>.</p>' +
     '<p>' + t('التدقيق الأدق في التسميع (اختياري) يُنزّل نموذجًا من Hugging Face وjsDelivr؛ ويتلقّيان عنوان الشبكة ومعلومات المتصفح ضمن الطلب. النموذج يعمل على جهازك ولا يرسل الصوت.') + '</p>' +
     '<p>' + t('ألوان التجويد (عند تشغيلها) تُحمَّل من Quran Foundation وQuran.com وتحتاج اتصالًا؛ ويتلقّيان عنوان الشبكة ومعلومات المتصفح ضمن الطلب.') + '</p>' +
@@ -5989,7 +6074,7 @@ function showSourceInfo(kind, key){
   if (kind === 'mutashabih'){
     message = t('تشابه الآيات يساعدك على إيجاد الآيات المشابهة في السور لإحكام الحفظ، ويختبر حفظك: اكشف الكلمات المخفية وقارنها بالمرجعية.');
   } else if (kind === 'stats'){
-    message = t('عدّادات مجهولة لمعرفة ما ينجح وما يتعثر: فتح القارئ (تطبيق مثبّت أو نافذة متصفح، الإصدار، زمن الإقلاع)، ونتيجة تشغيل التلاوة، وتنزيل حزمة الترجمة، والتثبيت، والتحديث. لا يُرسل موضع القراءة ولا الآية ولا نص البحث ولا مدة القراءة ولا أي معرّف. يُستنتج البلد من عنوان الطلب ثم يُهمل العنوان. «عدم التعقب» يوقف كل شيء، ويمكن إيقاف العدّادات من هذا المفتاح في أي وقت.');
+    message = t('عدّادات مجهولة لمعرفة ما ينجح وما يتعثر: فتح القارئ (تطبيق مثبّت أو نافذة متصفح، الإصدار، زمن الإقلاع)، ونتيجة تشغيل التلاوة، وتنزيل حزمة الترجمة، والتثبيت، والتحديث، والصفحات والأزرار المستعملة، وأخطاء التطبيق وسرعته، ونوع الجهاز والمتصفح. لا يُرسل موضع القراءة ولا الآية ولا نص البحث ولا مدة القراءة ولا أي معرّف. يُستنتج البلد والمدينة من عنوان الطلب ثم يُهمل العنوان. «عدم التعقب» يوقف كل شيء، ويمكن إيقاف العدّادات من هذا المفتاح في أي وقت.');
   } else {
   const row = (kind === 'translation' ? TR.langs : TR.words).find(item => item.key === key);
   if (!row){
