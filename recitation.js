@@ -257,6 +257,7 @@ const {openRecitation, selectPassage, restorePlace} = (() => {
     if (current === ayah) return;
     current = ayah;
     recitingRef = ayah ? surah + ':' + ayah : null;
+    if (window.qtvStats) window.qtvStats('read', {v: recitingRef});
     $('#trackName').textContent = surahName(surah) + (ayah ? ' · ' + uiNum(ayah) : '');
     if (ayah){
       const page = ayahPage(SURAH_FIRST[surah-1] + ayah - 1);
