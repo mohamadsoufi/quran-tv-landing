@@ -1519,6 +1519,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
       var q = String(text).trim().slice(0, 100);
       if (!q) return;
       var n = count ? count() : 0;
+      if (n === null) return;                // too short to have searched at all
       send('search_results', { n: n, none: n === 0 });
       send('search', { q: q, n: n });
     }, 1500);
@@ -1770,7 +1771,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v231">
+<meta name="qtv-build" content="qtv-v232">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -5188,7 +5189,10 @@ function bindSearch(browse){
     collapsed.clear();
     limits.length = 0;
     surahLimit = firstPageSize;
-    if (window.qtvSearch) window.qtvSearch(inp.value, () => state.groups.reduce((n, group) => n + group.length, state.surahs.length));
+    if (window.qtvSearch) window.qtvSearch(inp.value, () => {
+      const n = state.groups.reduce((sum, group) => sum + group.length, state.surahs.length);
+      return state.short && !n ? null : n;
+    });
     if (browse){
       browse.hidden = !!inp.value.trim();
       if (!browse.hidden){
@@ -7926,13 +7930,21 @@ window.prayerReader = {
         hint('✕ للإغلاق'));
     }
   });
+  function report(r){ if (window.qtvStats) window.qtvStats('install', {r: r}); }
+  // the browser's own sheet: only its answer says whether the reader was accepted
+  function ask(prompt){
+    prompt.prompt();
+    Promise.resolve(prompt.userChoice).then(function(choice){
+      if (choice) report(choice.outcome === 'accepted' ? 'accepted' : 'dismissed');
+    });
+  }
   window.qtvInstall = function(){
     if (installed()) return;
     var prompt = deferred;
     deferred = null;
-    hide(true, 'accepted');
+    hide(true);
     closeOverlay();
-    if (prompt){ prompt.prompt(); return; }
+    if (prompt){ ask(prompt); return; }
     var steps = '<div class="about">' + (ios
       ? '<div class="ios-install"><p>' + t('يمكنك تثبيت القارئ من') + ' <b>Safari</b> ' + t('أو') + ' <b>Chrome</b> ' +
         t('على الآيفون والآيباد، دون App Store.') + '</p>' +
@@ -7947,7 +7959,7 @@ window.prayerReader = {
         '<p>' + t('لا يظهر الخيار في Chrome؟ افتح الصفحة نفسها في Safari وجرّب من هناك.') + '</p></div>'
       : '<p>' + t('من قائمة المتصفح ⋮ اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».') + '</p>') +
       '<p>' + t('بعد التثبيت يفتح كتطبيق مستقل، ويقرأ دون إنترنت لما حملته.') + '</p></div>';
-    if (ios){ openOverlay('about', t('تثبيت التطبيق'), steps, hint('✕ للإغلاق')); return; }
+    if (ios){ report('steps'); openOverlay('about', t('تثبيت التطبيق'), steps, hint('✕ للإغلاق')); return; }
     // Android with no prompt yet: Chrome may still be about to offer the install.
     // Prepare it and open the browser's own sheet the moment it arrives; the
     // menu steps stay the fallback if it never does.
@@ -7968,8 +7980,8 @@ window.prayerReader = {
     var n = 0;
     (function poll(){
       if (!ov.open || ov.mode !== 'about'){ alive = false; return; }   // the reader closed the wait: cancelled
-      if (deferred){ alive = false; var p = deferred; deferred = null; closeOverlay(); p.prompt(); return; }
-      if (++n > 20){ alive = false; $('#ovBody').innerHTML = steps; return; }
+      if (deferred){ alive = false; var p = deferred; deferred = null; closeOverlay(); ask(p); return; }
+      if (++n > 20){ alive = false; report('steps'); $('#ovBody').innerHTML = steps; return; }
       setTimeout(poll, 500);
     })();
   };

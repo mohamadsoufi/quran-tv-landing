@@ -9,7 +9,7 @@
     addEventListener('click', function (e){
       var link = e.target && e.target.closest && e.target.closest('a[href]');
       var href = link ? link.getAttribute('href') : '';
-      var target = /^app[/]/.test(href) ? 'reader' : /play[.]google[.]com/.test(href) ? 'play' : '';
+      var target = /^(app[/]|[/]$)/.test(href) ? 'reader' : /play[.]google[.]com/.test(href) ? 'play' : '';
       var off = false;
       try { off = localStorage.getItem('qtv.stats.v2') === '0'; } catch (x){}
       if (!target || off) return;
