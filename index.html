@@ -1604,10 +1604,10 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 
 <!-- the shared link unfurls as one card in WhatsApp: title, one line, the gold card -->
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="القرآن الكريم">
+<meta property="og:site_name" content="الدفتين">
 <meta property="og:url" content="https://aldaffatain.com/">
-<meta property="og:title" content="القرآن الكريم">
-<meta property="og:description" content="القرآن الكريم على هاتفك — افتح الرابط واقرأ مباشرة، دون تنزيل.">
+<meta property="og:title" content="الدفتين | القرآن الكريم">
+<meta property="og:description" content="اقرأ القرآن الكريم كاملًا مجانًا عبر موقع الدفتين، أو ثبّت الموقع على هاتفك.">
 <meta property="og:image" content="https://aldaffatain.com/share-preview.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
@@ -1617,8 +1617,8 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 <meta property="og:locale:alternate" content="en_US">
 <meta property="og:locale:alternate" content="tr_TR">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="القرآن الكريم">
-<meta name="twitter:description" content="القرآن الكريم على هاتفك — افتح الرابط واقرأ مباشرة، دون تنزيل.">
+<meta name="twitter:title" content="الدفتين | القرآن الكريم">
+<meta name="twitter:description" content="اقرأ القرآن الكريم كاملًا مجانًا عبر موقع الدفتين، أو ثبّت الموقع على هاتفك.">
 <meta name="twitter:image" content="https://aldaffatain.com/share-preview.png">
 
 <!-- the web copy only: can be installed as an app and keeps what was read offline -->
@@ -1626,7 +1626,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v224">
+<meta name="qtv-build" content="qtv-v225">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -4131,15 +4131,16 @@ function showAppShare(){
   const url = PUBLIC_READER_URL;
   const words = {
     ar:['مشاركة التطبيق','مشاركة سريعة','نسخ الرسالة والرابط','تم النسخ',
-      'القرآن الكريم على هاتفك — تقرأه مباشرة، دون تنزيل.',
+      'اقرأ القرآن الكريم كاملًا مجانًا عبر موقع الدفتين، أو ثبّت الموقع على هاتفك.',
       'امسح الرمز لفتح المصحف على جهاز آخر','انسخ الرسالة أدناه وأرسلها.'],
     en:['Share the app','Quick share','Copy message and link','Copied',
-      'The Qur’an on your phone — read it straight away, no download.',
+      'Read the entire Qur’an for free on the Aldaffatain website, or install it on your phone.',
       'Scan to open the Mushaf on another device','Copy the message below and send it.'],
     tr:['Uygulamayı paylaş','Hızlı paylaş','Mesajı ve bağlantıyı kopyala','Kopyalandı',
-      'Kur’ân telefonunuzda — doğrudan okuyun, indirmeye gerek yok.',
+      'Kur’ân’ın tamamını Aldaffatain sitesinde ücretsiz okuyun veya siteyi telefonunuza yükleyin.',
       'Mushafı başka bir cihazda açmak için tarayın','Aşağıdaki mesajı kopyalayıp gönderin.']
   }[uiLang] || [];
+  const title = {ar:'الدفتين | القرآن الكريم', en:'Aldaffatain | The Noble Qur’an', tr:'Aldaffatain | Kur’ân-ı Kerim'}[uiLang];
   const text = words[4] + '\n\n' + url;
   openOverlay('share', words[0], '<div class="about app-share">' +
     '<button class="it" id="appShareGo">' + words[1] + '</button>' +
@@ -4165,7 +4166,7 @@ function showAppShare(){
   };
   $('#appShareGo').onclick = async () => {
     if (!navigator.share){ $('#appShareCopy').click(); return; }
-    try { await navigator.share({title:words[0], text}); }
+    try { await navigator.share({title, text}); }
     catch (error){ if (error.name !== 'AbortError') selectMessage(); }
   };
   collectItems('.app-share .it');
