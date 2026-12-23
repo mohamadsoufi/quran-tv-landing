@@ -41,8 +41,10 @@
   if (answer === '1' || /^(US[/]|Pacific[/]Honolulu$|America[/](New_York|Detroit|Chicago|Denver|Phoenix|Los_Angeles|Anchorage|Juneau|Sitka|Yakutat|Nome|Adak|Metlakatla|Boise|Menominee|Indianapolis|Louisville|Indiana[/]|Kentucky[/]|North_Dakota[/]))/.test(zone)) return count();
 
   var ar = document.documentElement.lang !== 'en';
-  var words = ar ? ['هل نحصي زيارتك وضغطك على روابط الفتح والتنزيل بلا تعريف بك، لتحسين الموقع؟', 'سياسة الخصوصية', 'موافق', 'لا، شكرًا']
-                 : ['May we count your visit and the open and download links you press, anonymously, to improve the site?', 'Privacy policy', 'OK', 'No thanks'];
+  var words = ar ? ['هل نحصي زيارتك وضغطك على روابط الفتح والتنزيل بلا تعريف بك، لتحسين الموقع؟', 'سياسة الخصوصية', 'قبول', 'رفض']
+                 : ['May we count your visit and the open and download links you press, anonymously, to improve the site?', 'Privacy policy', 'Accept', 'Reject'];
+  // Europe: neither answer may stand out, so both buttons look the same there
+  var same = !zone || /^(Europe|Arctic)[/]|^Atlantic[/](Azores|Canary|Faroe|Madeira|Reykjavik)|^Africa[/]Ceuta|^Asia[/](Nicosia|Famagusta)/.test(zone);
   var box = document.createElement('div');
   box.id = 'consent';
   box.setAttribute('role', 'region');
@@ -63,7 +65,7 @@
     button.type = 'button';
     button.textContent = words[2 + i];
     button.style.cssText = 'min-height:44px;padding:0 18px;border-radius:10px;border:1px solid #c9a227;font:inherit;' +
-      (choice === '1' ? 'background:#c9a227;color:#14161f;font-weight:700;flex:1' : 'background:none;color:inherit');
+      (choice === '1' || same ? 'background:#c9a227;color:#14161f;font-weight:700;flex:1' : 'background:none;color:inherit');
     button.onclick = function (){
       answer = choice;
       try {
