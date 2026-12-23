@@ -1705,7 +1705,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v229">
+<meta name="qtv-build" content="qtv-v230">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -7735,13 +7735,13 @@ window.prayerReader = {
 
 <!-- the web copy only: on a phone or tablet, a quiet offer to install the reader -->
 <style>
-  #nudge{position:fixed;inset-inline:12px;bottom:64px;z-index:18;display:none;align-items:center;
+  #nudge{position:fixed;inset-inline:12px;top:calc(64px + env(safe-area-inset-top,0px));z-index:18;display:none;align-items:center;
     gap:11px;padding:10px 12px;border-radius:14px;background:#141A21;
     border:1px solid rgba(200,164,92,.35);box-shadow:0 10px 30px rgba(0,0,0,.45);
     color:#F4EFE4;font-family:-apple-system,system-ui,sans-serif;direction:rtl;
     transition:opacity .2s ease,transform .2s ease}
   #nudge.on{display:flex}
-  html.ui-hidden #nudge{opacity:0;pointer-events:none;transform:translateY(8px)}
+  html.ui-hidden #nudge{opacity:0;pointer-events:none;transform:translateY(-8px)}
   #nudge img{width:40px;height:40px;border-radius:10px;flex:0 0 auto}
   #nudge .ntx{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
   #nudge b{font-size:14px;font-weight:600;line-height:1.4}
@@ -7909,13 +7909,13 @@ window.prayerReader = {
 })();
 </script>
 <style>
-  #upd{position:fixed;inset-inline:12px;bottom:64px;z-index:18;display:none;align-items:center;
+  #upd{position:fixed;inset-inline:12px;top:calc(64px + env(safe-area-inset-top,0px));z-index:18;display:none;align-items:center;
     gap:10px;padding:10px 12px;border-radius:12px;background:#141A21;
     border:1px solid rgba(200,164,92,.35);box-shadow:0 10px 30px rgba(0,0,0,.45);
     color:#F4EFE4;font-family:-apple-system,system-ui,sans-serif;direction:rtl;
     transition:opacity .2s ease,transform .2s ease}
   #upd.on{display:flex}
-  html.ui-hidden #upd{opacity:0;pointer-events:none;transform:translateY(8px)}
+  html.ui-hidden #upd{opacity:0;pointer-events:none;transform:translateY(-8px)}
   #upd .utx{flex:1 1 auto;font-size:13px;line-height:1.6}
   #upd button{font-family:inherit;cursor:pointer}
   #updGo{flex:0 0 auto;height:32px;padding:0 12px;border-radius:8px;
