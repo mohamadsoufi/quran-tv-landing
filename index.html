@@ -1418,6 +1418,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
    the reader turns off «إحصاءات استخدام مجهولة» in the menu. Do Not Track
    silences it all. */
 (function(){
+  if (window.QTV_APP) return;          // the Android app counts nothing
   // v157 resets the old preference once; future releases keep this key.
   var KEY = 'qtv.stats.v2', url = window.QTV_STATS_URL;
   // PostHog's web analytics groups a visit by a UUIDv7; this one lasts as long as the page
@@ -1647,7 +1648,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v221">
+<meta name="qtv-build" content="qtv-v222">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1655,7 +1656,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 <script>
 /* a new version is checked while the app stays open; when it takes over, a quiet
    banner offers the reload. The menu row «تحديث التطبيق» forces the same check */
-if ('serviceWorker' in navigator) addEventListener('load', function(){
+if (!window.QTV_APP && 'serviceWorker' in navigator) addEventListener('load', function(){
   navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).then(function(reg){
     var had = !!navigator.serviceWorker.controller;
     var quiet = Date.now() + 8000;        // a fresh launch already holds the new copy
@@ -3717,9 +3718,9 @@ function showMenu(active){
     ].join(''), 'tr') +
     card('المزيد', [
       row('lang', 'lang', 'اللغة', '<em>' + (UI_LOCALES.find(([key]) => key === uiLang) || [])[1] + '</em>'),
-      (installedReader ? row('update', 'update', 'تحديث التطبيق') : ''),
+      (installedReader && !window.QTV_APP ? row('update', 'update', 'تحديث التطبيق') : ''),
       // on by default; the row turns the fixed-outcome counters off, the ⓘ says what they are
-      toggle('stats', 'gear', 'إحصاءات استخدام مجهولة',
+      window.QTV_APP ? '' : toggle('stats', 'gear', 'إحصاءات استخدام مجهولة',
         !!(window.qtvStatsOn && window.qtvStatsOn()), sourceInfoButton('stats')),
       // on a phone the download row is always there: Android installs through the
       // browser's prompt, iOS through Share
@@ -3915,7 +3916,7 @@ function showMistakes(open, only){
       .map(a => '<p class="ar" lang="ar" dir="rtl">' + ayah(bad, s, a) + '</p>').join('') + '</details>').join('');
   openOverlay('mistakes', only ? 'أخطاء هذه المحاولة' : 'أخطائي في التسميع',
     '<p class="note">' + t('قد لا تكون هذه القائمة دقيقة ١٠٠٪، فالتعرّف على الصوت قد يخطئ. احذف ما قرأته صحيحًا.') + '</p>' +
-    (list ? (only ? '' : '<button type="button" id="mistakesCsv">' + t('تنزيل القائمة (CSV)') + '</button>') + list
+    (list ? (only || window.QTV_APP ? '' : '<button type="button" id="mistakesCsv">' + t('تنزيل القائمة (CSV)') + '</button>') + list
       : '<p class="about">' + t('لا توجد أخطاء مسجّلة.') + '</p>') +
     (only && rest ? '<button type="button" id="mistakesRest">' + t('مراجعة باقي أخطائي') + ' (' + uiNum(rest) + ')</button>' : ''),
     hint('✕ للإغلاق'));
@@ -4201,9 +4202,10 @@ function showAbout(fromSettings = false){
     '<p><b>' + t('خط المصحف:') + '</b> ' + t('KFGQPC Uthmanic Script HAFS (v09) — مجمع الملك فهد لطباعة المصحف الشريف.') + '</p>' +
     '<p><b>' + t('ترقيم الصفحات:') + '</b> ' + t('604 صفحات على ترتيب مصحف المدينة النبوية.') + '</p>' +
     '<p>' + t('التطبيق يعمل دون إنترنت، بلا إعلانات، بلا حساب، ولا يجمع بيانات شخصية.') + '</p>' +
+    (window.QTV_APP ? '<p><a class="ltr" href="https://aldaffatain.com/privacy.html">' + t('سياسة الخصوصية') + '</a></p>' :
     '<p>' + t('في أوروبا لا يُحصى شيء قبل موافقتك. ويمر الاتصال بالموقع عبر Cloudflare الذي يتلقّى عنوان الشبكة ومعلومات المتصفح.') + '</p>' +
     '<p>' + t('يُحصى فتح القارئ عدًّا مجهولًا للجميع: وضع الفتح والإصدار، ويُشتق البلد والمدينة من عنوان الطلب ثم يُهمل العنوان. و«إحصاءات استخدام مجهولة» مفعّلة افتراضيًا وتضيف الصفحات والأزرار المستعملة ونتائج التلاوة والتنزيل والتثبيت والتحديث وأخطاء التطبيق وسرعته — بلا موضع قراءة ولا نص بحث ولا تعريف بالزائر — ') +
-      '<a class="ltr" href="../privacy.html" target="_blank" rel="noopener">' + t('سياسة الخصوصية') + '</a>.</p>' +
+      '<a class="ltr" href="../privacy.html" target="_blank" rel="noopener">' + t('سياسة الخصوصية') + '</a>.</p>') +
     '<p>' + t('التدقيق الأدق في التسميع (اختياري) يُنزّل نموذجًا من Hugging Face وjsDelivr؛ ويتلقّيان عنوان الشبكة ومعلومات المتصفح ضمن الطلب. النموذج يعمل على جهازك ولا يرسل الصوت.') + '</p>' +
     '<p>' + t('ألوان التجويد (عند تشغيلها) تُحمَّل من Quran Foundation وQuran.com وتحتاج اتصالًا؛ ويتلقّيان عنوان الشبكة ومعلومات المتصفح ضمن الطلب.') + '</p>' +
     '<p><b>' + t('الترجمة:') + '</b> ' + t('حزم من QuranEnc.com تُعاد كما هي، مع اسم الناشر وإصدارها؛ التفاصيل في ') +
@@ -6567,7 +6569,7 @@ function buildAyahActions(){
   ayahActions.innerHTML = [
     ['share', 'share', 'مشاركة'], ['tafsir', 'index', 'تفسير'], ['listen', 'listen', 'استماع'],
     ['mutashabih', 'mut', 'متشابهات'], ['hadith', 'hadith', 'حديث'], ['words', 'word', 'معاني'],
-    ['tasmee', 'mic', 'تسميع'],
+    ...(window.QTV_APP ? [] : [['tasmee', 'mic', 'تسميع']]),
     ['save', 'highlight', 'تظليل'], ['close', 'close', 'إغلاق']
   ].map(([act, icon, label]) => '<button type="button" class="' + (act === 'close' ? 'dismiss' : '') +
     '" data-ayah-action="' + act + '" aria-label="' + t(act === 'share' ? 'مشاركة الآية' : label) + '">' + mi(icon) +
@@ -7179,7 +7181,7 @@ if (linkedAyahPage) state.page = linkedAyahPage;
 
 /* Installed readers leave the app on Back; browser tabs keep page-turn history.
    In both modes an open sheet owns a separate entry and closes first. */
-const installedReader = matchMedia('(display-mode: fullscreen)').matches ||
+const installedReader = window.QTV_APP === true || matchMedia('(display-mode: fullscreen)').matches ||
   matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 let webRestoring = false;
 let webPendingClose = false;
@@ -7620,7 +7622,8 @@ window.prayerReader = {
   var KEY = 'qtv.installDismissed', WAIT = 30 * 864e5;
   var standalone = ['standalone', 'fullscreen', 'minimal-ui', 'window-controls-overlay']
     .some(function(m){ return matchMedia('(display-mode:' + m + ')').matches; }) ||
-    navigator.standalone === true || document.referrer.indexOf('android-app://') === 0;
+    navigator.standalone === true || document.referrer.indexOf('android-app://') === 0 ||
+    window.QTV_APP === true;
   var ios = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
             (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var go = document.getElementById('nudgeGo');
