@@ -567,6 +567,12 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   .about b{color:var(--accent);font-weight:700}
   .about .ltr{direction:ltr;unicode-bidi:embed}
   .about a{color:var(--accent);text-decoration:underline}
+  .about-credits{max-width:68ch;margin:0 auto}
+  .about-credits > * + *{border-top:1px solid #2b3a47;margin-top:16px;padding-top:16px}
+  .about-credits h3{margin:0 0 8px;color:var(--accent);font-size:1.05em}
+  .about-credits p:last-child{margin-bottom:0}
+  .about-credits .developer-link{display:inline-block;padding:8px 0;overflow-wrap:break-word}
+  .about-credits a:focus{outline:2px solid var(--accent);outline-offset:2px}
   #spread [data-r]{-webkit-touch-callout:none;cursor:pointer}
   .ayah-copy-text{width:100%;min-height:7em;font:inherit;color:inherit;background:transparent;
     -webkit-user-select:text;user-select:text}
@@ -1696,7 +1702,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v226">
+<meta name="qtv-build" content="qtv-v227">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2347,6 +2353,10 @@ const UI_ROWS = [
 ['مشاركة الآية', 'Share the ayah', 'Âyeti paylaş'],
 ['نسخ الآية', 'Copy the ayah', 'Âyeti kopyala'],
 ['حدّد النص ثم اختر «نسخ» من قائمة جهازك.', 'Select the text, then choose «Copy» from your device’s menu.', 'Metni seçin, sonra cihaz menüsünden «Kopyala»yı seçin.'],
+['تطوير التطبيق', 'Development', 'Uygulama geliştirme'],
+['محمد صوفي', 'Mohamad Soufi', 'Mohamad Soufi'],
+['المصادر وحقوق الاستخدام', 'Sources and credits', 'Kaynaklar ve lisanslar'],
+['الخصوصية والاتصال', 'Privacy and connectivity', 'Gizlilik ve bağlantı'],
 ['نص القرآن:', 'Qur’an text:', 'Kur’ân metni:'],
 ['خط المصحف:', 'Mushaf font:', 'Mushaf yazı tipi:'],
 ['ترقيم الصفحات:', 'Page numbering:', 'Sayfa numaralandırma:'],
@@ -4246,11 +4256,22 @@ function showAbout(fromSettings = false){
   const build = document.querySelector('meta[name="qtv-build"]');
   let mode = 'about';
   openOverlay(mode, 'معلومات وحقوق الاستخدام',
-    '<div class="about">' +
+    '<div class="about about-credits">' +
+    '<section><h3>' + t('تطوير التطبيق') + '</h3><p>' + t('محمد صوفي') +
+    '<br><a class="developer-link" dir="ltr" href="https://github.com/mohamadsoufi" target="_blank" rel="noopener noreferrer">github.com/mohamadsoufi</a>' +
+    '</p></section>' +
+    '<section><h3>' + t('المصادر وحقوق الاستخدام') + '</h3>' +
     '<p><b>' + t('نص القرآن:') + '</b> ' + t('«مصحف المدينة النبوية للنشر الحاسوبي» 3.16 — © مجمع الملك فهد لطباعة المصحف الشريف، المدينة المنورة') +
       ' — <a class="ltr" href="https://qurancomplex.gov.sa/mushaf-computer-publishing" target="_blank" rel="noopener">qurancomplex.gov.sa</a></p>' +
     '<p><b>' + t('خط المصحف:') + '</b> ' + t('KFGQPC Uthmanic Script HAFS (v09) — مجمع الملك فهد لطباعة المصحف الشريف.') + '</p>' +
     '<p><b>' + t('ترقيم الصفحات:') + '</b> ' + t('604 صفحات على ترتيب مصحف المدينة النبوية.') + '</p>' +
+    '<p><b>' + t('الترجمة:') + '</b> ' + t('حزم من QuranEnc.com تُعاد كما هي، مع اسم الناشر وإصدارها؛ التفاصيل في ') +
+      '<a class="ltr" href="translations/NOTICE.txt" target="_blank" rel="noopener">translations/NOTICE.txt</a>.</p>' +
+    '<p><b>' + t('معاني الكلمات:') + '</b> ' + t('من كتاب «السراج في بيان غريب القرآن» للدكتور محمد بن عبد العزيز الخضيري عبر الموسوعة القرآنية') +
+      ' <a class="ltr" href="https://quranpedia.net" target="_blank" rel="noopener">quranpedia.net</a>' +
+      t('، ويُكمّل ما لم يشرحه كتاب «معاني كلمات القرآن الكريم كلمة كلمة» — دار النفائس (CC BY-NC-ND) عبر Itqan.') +
+      ' <a class="ltr" href="translations/NOTICE.txt" target="_blank" rel="noopener">translations/NOTICE.txt</a></p>' +
+    '</section><section><h3>' + t('الخصوصية والاتصال') + '</h3>' +
     '<p>' + t('التطبيق يعمل دون إنترنت، بلا إعلانات، بلا حساب، ولا يجمع تفاصيل قراءتك إلا بموافقتك.') + '</p>' +
     (window.QTV_APP ? '<p><a class="ltr" href="https://aldaffatain.com/privacy.html">' + t('سياسة الخصوصية') + '</a></p>' :
     '<p>' + t('في أوروبا لا يُحصى شيء قبل موافقتك. ويمر الاتصال بالموقع عبر Cloudflare الذي يتلقّى عنوان الشبكة ومعلومات المتصفح.') + '</p>' +
@@ -4258,16 +4279,13 @@ function showAbout(fromSettings = false){
       '<a class="ltr" href="../privacy.html" target="_blank" rel="noopener">' + t('سياسة الخصوصية') + '</a>.</p>') +
     '<p>' + t('التدقيق الأدق في التسميع (اختياري) يُنزّل نموذجًا من Hugging Face وjsDelivr؛ ويتلقّيان عنوان الشبكة ومعلومات المتصفح ضمن الطلب. النموذج يعمل على جهازك ولا يرسل الصوت.') + '</p>' +
     '<p>' + t('ألوان التجويد (عند تشغيلها) تُحمَّل من Quran Foundation وQuran.com وتحتاج اتصالًا؛ ويتلقّيان عنوان الشبكة ومعلومات المتصفح ضمن الطلب.') + '</p>' +
-    '<p><b>' + t('الترجمة:') + '</b> ' + t('حزم من QuranEnc.com تُعاد كما هي، مع اسم الناشر وإصدارها؛ التفاصيل في ') +
-      '<a class="ltr" href="translations/NOTICE.txt" target="_blank" rel="noopener">translations/NOTICE.txt</a>.</p>' +
-    '<p><b>' + t('معاني الكلمات:') + '</b> ' + t('من كتاب «السراج في بيان غريب القرآن» للدكتور محمد بن عبد العزيز الخضيري عبر الموسوعة القرآنية') +
-      ' <a class="ltr" href="https://quranpedia.net" target="_blank" rel="noopener">quranpedia.net</a>' +
-      t('، ويُكمّل ما لم يشرحه كتاب «معاني كلمات القرآن الكريم كلمة كلمة» — دار النفائس (CC BY-NC-ND) عبر Itqan.') +
-      ' <a class="ltr" href="translations/NOTICE.txt" target="_blank" rel="noopener">translations/NOTICE.txt</a></p>' +
+    '</section>' +
+    (build || window.__qtvFlash ? '<div>' : '') +
     (build ? '<p>' + t('إصدار الصفحة: ') + '<span class="ltr">' + build.content + '</span></p>' : '') +
     (window.__qtvFlash ? '<p>' + t('آخر بحث: ') + '<span class="ltr">' + window.__qtvFlash.ref + ' · ' +
       window.__qtvFlash.picked + '/' + window.__qtvFlash.words + t(' كلمة · ') +
       window.__qtvFlash.bands + t(' شريط') + '</span></p>' : '') +
+    (build || window.__qtvFlash ? '</div>' : '') +
     '</div>',
     hint('✕ للإغلاق')
     );
@@ -5168,6 +5186,7 @@ document.addEventListener('keydown', e => {
   if (k !== 'back' && (ae?.id === 'tafsirEdition' || ae?.parentElement?.id === 'tafsirNav')) return;
   if (k === 'ok' && ae?.closest('.tafsir-font')) return;
   if (k === 'ok' && ae?.matches('.menu-share, .menu summary, .pinbtn, .app-share button, .app-share summary')) return;
+  if (k === 'ok' && ae?.matches('.about-credits a')) return;
   if (k !== 'back' && ae?.id === 'appShareText') return;
   if (ae && ae.tagName === 'INPUT'){
     // typing goes to the field (the TV shows its on-screen keyboard)
