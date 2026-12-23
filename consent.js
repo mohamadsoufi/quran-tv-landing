@@ -7,23 +7,6 @@
     beacon.src = 'https://static.cloudflareinsights.com/beacon.min.js';
     beacon.setAttribute('data-cf-beacon', '{"token":"4bd926f1348244c99c99ca079d851b28"}'); // gitleaks:allow
     document.head.appendChild(beacon);
-    pageview();
-  }
-  // the same anonymous page view the reader sends, so PostHog sees the whole site
-  function pageview(){
-    try { if (localStorage.getItem('qtv.stats.v2') === '0' && answer !== '1') return; } catch (e){}
-    var visit = 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2), from = '$direct';
-    try { if (document.referrer) from = new URL(document.referrer).hostname; } catch (e){}
-    try {
-      fetch('https://eu.i.posthog.com/i/v0/e/', {
-        method: 'POST', keepalive: true, credentials: 'omit', referrerPolicy: 'no-referrer',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ api_key: 'phc_kW9992Xv2BJNp8FfmkvVKd99uYmYdV4NmTZeeMLwrrHn', // gitleaks:allow
-          event: '$pageview', distinct_id: visit, properties: {
-            $process_person_profile: false, $lib: 'web', $referring_domain: from, $host: location.host,
-            $pathname: location.pathname, $current_url: location.origin + location.pathname } })
-      }).catch(function(){});
-    } catch (e){}
   }
   if (navigator.doNotTrack === '1' || (local && !window.QTV_STATS_FORCE)) return;
   var zone = '';
