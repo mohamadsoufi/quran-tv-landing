@@ -1599,12 +1599,13 @@ addEventListener('load', () => { document.documentElement.style.background = '';
       'border-radius:14px;background:#14161f;color:#f4efe2;border:1px solid #c9a227;font:15px/1.5 system-ui,sans-serif;text-align:center}' +
       '@media (max-width:820px){#consent{bottom:calc(76px + env(safe-area-inset-bottom))}}' +  // clear of the phone tabs
       '#consent span{flex:1 1 100vw}#consent a{color:#e6c65c}' +
-      '#consent button{min-height:44px;flex:1 1 0;padding:0 18px;border-radius:10px;border:1px solid #c9a227;background:none;color:inherit;font:inherit}';
+      '#consent button{min-height:44px;flex:1 1 0;padding:0 18px;border-radius:10px;border:1px solid #c9a227;background:none;color:inherit;font:inherit}' +
+      '#consent button[data-yes]{background:#c9a227;color:#14161f;font-weight:700}';
     box.id = 'consent';
     box.setAttribute('role', 'region');
     box.setAttribute('aria-label', t('سياسة الخصوصية'));
     var text = document.createElement('span'), link = document.createElement('a');
-    text.textContent = t('للبالغين (١٨ سنة فأكثر): هل توافق على أن نجمع، لتحسين التطبيق، الصفحة والآية التي تقرأ، وما تكتبه في البحث، ورقمًا عشوائيًا يُحفظ على جهازك لنعرف أنك عدت، وتسجيلًا لشاشة التطبيق أثناء استعماله؟ قد تكشف هذه البيانات معتقدك الديني. تعالجها PostHog على خوادم في الاتحاد الأوروبي، ويمكنك سحب موافقتك في أي وقت من القائمة.') + ' ';
+    text.textContent = t('هل تساعدنا على تحسين التطبيق لك؟ بموافقتك نسجّل استعمالك: ما تقرأ وتبحث عنه، وتسجيلًا للشاشة، ورقمًا يميّز جهازك عند عودتك.') + ' ';
     link.href = '../privacy.html'; link.target = '_blank'; link.rel = 'noopener';
     link.textContent = t('سياسة الخصوصية');
     text.appendChild(link);
@@ -1613,6 +1614,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
       var button = document.createElement('button');
       button.type = 'button';
       button.textContent = choice[1];
+      if (choice[0] === '1') button.setAttribute('data-yes', '');
       button.onclick = function (){
         var yes = choice[0] === '1';
         try {
@@ -1703,7 +1705,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v228">
+<meta name="qtv-build" content="qtv-v229">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2383,7 +2385,7 @@ const UI_ROWS = [
   'The reader being opened is counted anonymously for everyone: the launch mode and the build; the country and city are derived from the request address, which is then dropped. «Anonymous usage statistics» is on by default and adds the screens and buttons used, recitation, download, install and update outcomes, and app errors — and only after an explicit yes: the page and ayah, search text, a random number kept on your device, and a screen recording — and can be turned off in the menu — ',
   'Okuyucunun açılması herkes için anonim sayılır: açılış biçimi ve sürüm; ülke ve şehir istek adresinden çıkarılır ve adres hemen silinir. «Anonim kullanım istatistikleri» varsayılan olarak açıktır; kullanılan ekran ve düğmeleri, tilavet, indirme, kurulum ve güncelleme sonuçlarını, uygulama hatalarını ekler — ve yalnızca açık onaydan sonra: sayfa ve ayet, arama metni, cihazınızda saklanan rastgele bir numara ve ekran kaydı — menüden kapatılabilir — '],
 ['في أوروبا لا يُحصى شيء قبل موافقتك. ويمر الاتصال بالموقع عبر Cloudflare الذي يتلقّى عنوان الشبكة ومعلومات المتصفح.', 'In Europe nothing is counted before you agree. Connections to the site pass through Cloudflare, which receives your network address and browser information.', 'Avrupa’da onayınız olmadan hiçbir şey sayılmaz. Siteye bağlantılar Cloudflare üzerinden geçer; Cloudflare ağ adresinizi ve tarayıcı bilginizi alır.'],
-['للبالغين (١٨ سنة فأكثر): هل توافق على أن نجمع، لتحسين التطبيق، الصفحة والآية التي تقرأ، وما تكتبه في البحث، ورقمًا عشوائيًا يُحفظ على جهازك لنعرف أنك عدت، وتسجيلًا لشاشة التطبيق أثناء استعماله؟ قد تكشف هذه البيانات معتقدك الديني. تعالجها PostHog على خوادم في الاتحاد الأوروبي، ويمكنك سحب موافقتك في أي وقت من القائمة.', 'Adults (18+) only: do you agree that we collect, to improve the app, the page and ayah you read, what you type in search, a random number kept on your device so we know you came back, and a recording of the app screen while you use it? This data can reveal your religious beliefs. PostHog processes it on servers in the European Union, and you can withdraw at any time from the menu.', 'Yalnızca yetişkinler (18+): uygulamayı geliştirmek için okuduğunuz sayfa ve ayeti, aramaya yazdıklarınızı, geri döndüğünüzü bilmek için cihazınızda saklanan rastgele bir numarayı ve kullanım sırasında uygulama ekranının kaydını toplamamıza izin veriyor musunuz? Bu veriler dinî inancınızı açığa çıkarabilir. Verileri PostHog Avrupa Birliği’ndeki sunucularda işler; onayınızı istediğiniz zaman menüden geri çekebilirsiniz.'],
+['هل تساعدنا على تحسين التطبيق لك؟ بموافقتك نسجّل استعمالك: ما تقرأ وتبحث عنه، وتسجيلًا للشاشة، ورقمًا يميّز جهازك عند عودتك.', 'Will you help us make the app better for you? If you agree, we record how you use it: what you read and search, your screen, and a number that recognises this device when you return.', 'Uygulamayı sizin için daha iyi yapmamıza yardım eder misiniz? Onay verirseniz kullanımınızı kaydederiz: okuduğunuz ve aradığınız şeyler, ekran kaydı ve döndüğünüzde bu cihazı tanıyan bir numara.'],
 ['موافق', 'OK', 'Tamam'],
 ['لا، شكرًا', 'No thanks', 'Hayır, teşekkürler'],
 ['عن الإحصاءات', 'About the statistics', 'İstatistikler hakkında'],
