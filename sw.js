@@ -3,7 +3,7 @@
    it is drawn, so precaching all 48 faces (~36 MB) is not forced on anyone.
    Translation packs get their own cache, so a new build never wipes a pack the
    reader downloaded. Bump CACHE whenever index.html or data.js changes. */
-const CACHE = 'qtv-v219';
+const CACHE = 'qtv-v220';
 const PACKS = 'qtv-packs-v1';
 const PAGE_FACE = /\/fonts\/qcf\//;   // one per page of the mushaf, never changed under its name
 const ROOT = new URL('./', self.location).pathname;
@@ -48,7 +48,7 @@ self.addEventListener('fetch', e => {
   if (url.origin !== self.location.origin) return;      // visit counts stay online-only
   if (!url.pathname.startsWith(ROOT)) return;           // the reader only, never the site
   const path = url.pathname.slice(ROOT.length);
-  if (/^((app|about|assets)(\/|$)|privacy\.html)/.test(path)) return;  // the site shares the reader's folder
+  if (/^((app|about|assets)(\/|$)|privacy\.html|consent\.js)/.test(path)) return;  // the site shares the reader's folder
   if (req.mode !== 'navigate') e.respondWith(kept(req));
   else if (path === '' || path === 'index.html') e.respondWith(page(req));
 });
