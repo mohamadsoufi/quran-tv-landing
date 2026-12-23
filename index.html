@@ -1062,6 +1062,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   #resWrap mark b{color:var(--accent);font-weight:inherit}
   #resWrap .searchTotal{margin:0 14px 6px;color:#8fa1b0;font:500 clamp(13px, 1.1vw, 17px)/1.5 system-ui}
   #resWrap .searchHit{border-bottom:1px solid #232f3a}
+  #resWrap .surah-result .lbl{font-weight:700}
   #resWrap .secHead,#resWrap .secHead h3{margin:0}
   #resWrap .secToggle{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;
     padding:4px 14px;text-align:start;color:#e6edf3;background:#17212a;border:0;
@@ -1702,7 +1703,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v227">
+<meta name="qtv-build" content="qtv-v228">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2156,7 +2157,9 @@ const UI_ROWS = [
 ['لا توجد زيارات بعد — البقاء في أي صفحة نصف دقيقة يضيفها هنا', 'Nothing yet — stay on a page for half a minute and it lands here', 'Henüz yok — bir sayfada yarım dakika kal'],
 ['آخر الزيارات', 'Recently read', 'Son okunanlar'],
 ['بحث في القرآن', 'Search the Qur’an', 'Kur’ân’da ara'],
-['اكتب كلمة (مثال: الرحمن، الصلاة، الجنة)', 'Type a word (e.g. Ar-Rahman, As-Salah, Al-Jannah)', 'Bir kelime yazın (örn. Rahmân, Salât, Cennet)'],
+['بحث عن سورة أو كلمة', 'Search for a surah or a word', 'Sûre ya da kelime ara'],
+['السور', 'Surahs', 'Sûreler'],
+['اكتب اسم سورة أو كلمة (مثال: الكهف، الرحمن، الصلاة)', 'Type a surah or a word (e.g. Al-Kahf, Ar-Rahman, As-Salah)', 'Bir sûre ya da kelime yazın (örn. Kehf, Rahmân, Salât)'],
 ['اكتب حرفًا على الأقل', 'Type at least one letter', 'En az bir harf yazın'],
 ['لا نتائج', 'No results', 'Sonuç yok'],
 ['كلمات ذات صلة', 'Related words', 'İlgili kelimeler'],
@@ -4314,7 +4317,7 @@ function showIndex(currentSurah, pick = jumpSurah){
   html += '</div>';
   const phone = isPhone();
   // a phone gets plain name rows, with juz and page behind their own segments
-  if (phone) html = (inPlayer ? '' : searchBox('بحث عن كلمة')) + '<div id="idxBrowse"><div class="idxSeg" role="group" aria-label="' + t('طريقة الفهرس') + '">' +
+  if (phone) html = (inPlayer ? '' : searchBox('بحث عن سورة أو كلمة')) + '<div id="idxBrowse"><div class="idxSeg" role="group" aria-label="' + t('طريقة الفهرس') + '">' +
     [['surah', 'السورة'], ['juz', 'الجزء '], ['page', 'صفحة']].map(([key, label]) =>
       '<button type="button" data-idx="' + key + '" aria-pressed="' + (key === 'surah') + '">' + t(label) +
       '</button>').join('') + '</div>' +
@@ -4643,6 +4646,59 @@ const SEARCH_TITLES = ['تطابق تام', 'تصريفات الكلمة', 'نف
 const SEARCH_RELATIONS = ['', 'معنى مرتبط', 'ارتباط بالسياق', 'معنى أعمّ', 'معنى أخصّ'];
 const SEARCH_ALL = (1 << SEARCH_TITLES.length) - 1;
 const SEARCH_LETTERS = {'ٱ':'ا','أ':'ء','إ':'ء','ؤ':'ء','ئ':'ء','آ':'ء','ى':'ي','ٔ':'ء','ٕ':'ء','ۡ':'ْ'};
+/* A surah match is a name in Arabic or a Latin transliteration; the word index stays separate. */
+function surahLatinKey(value){
+  const key = String(value).toLowerCase().replace(/ı/g, 'i')
+    .normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[’'`]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  return key.replace(/^(?:surah|surat|sure)\s+/, '').replace(/\s+(?:suresi|surah|sura)$/, '').trim();
+}
+function surahBare(key, latin){
+  if (latin){
+    const parts = key.split(' ');
+    return parts.length > 1 && /^(?:al|ar|as|ash|ad|at|an|az|adh)$/.test(parts[0]) ?
+      parts.slice(1).join(' ') : '';
+  }
+  return key.startsWith('ال') && key.length > 2 ? key.slice(2).trim() : '';
+}
+function surahScore(key, variants, latin){
+  if (!key) return Infinity;
+  const bare = surahBare(key, latin), compact = text => text.replace(/ /g, '');
+  const keyC = compact(key), bareC = compact(bare);
+  let best = Infinity;
+  const tokenStarts = (text, query) => text.split(' ').some(word => word.startsWith(query));
+  for (const query of variants){
+    if (!query) continue;
+    const queryC = compact(query);
+    if (key === query || keyC === queryC) return 0;
+    if (bare && (bare === query || bareC === queryC)) best = Math.min(best, 1);
+    // a two-letter word like «في» is searched as a word, not pulled into سورة الفيل
+    if (queryC.length < 3) continue;
+    if (key.startsWith(query) || keyC.startsWith(queryC) ||
+        bare && (bare.startsWith(query) || bareC.startsWith(queryC)))
+      best = Math.min(best, 2);
+    else if (tokenStarts(key, query) || bare && tokenStarts(bare, query))
+      best = Math.min(best, 3);
+  }
+  return best;
+}
+function matchSurahs(input){
+  const ar = norm(input).replace(/^سوره\s+/, '').trim();
+  const latin = surahLatinKey(input);
+  if (!ar && !latin) return [];
+  const arVariants = ar ? [ar, surahBare(ar, false)].filter(Boolean) : [];
+  const latinVariants = latin ? [latin, surahBare(latin, true)].filter(Boolean) : [];
+  const found = [];
+  for (let s = 1; s <= 114; s++){
+    let score = Infinity;
+    if (arVariants.length) for (const name of [SURAH_NAMES[s-1], SURAH_TITLE[s-1]])
+      score = Math.min(score, surahScore(norm(name), arVariants, false));
+    if (latinVariants.length) for (const name of [SURAH_NAME_EN[s-1], SURAH_NAME_TR[s-1]])
+      score = Math.min(score, surahScore(surahLatinKey(name), latinVariants, true));
+    if (score < Infinity) found.push([score, s]);
+  }
+  return found.sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(item => item[1]);
+}
 function searchWordKey(word, vocalized){
   const text = word.replace(/ـ/g, '').normalize('NFKC').replace(/[ٱأإؤئآىٕٔۡ]/g, ch => SEARCH_LETTERS[ch]);
   return text.replace(vocalized ? /[^ء-غف-ْٰ]/g : /[^ء-غف-يّ]/g, '');
@@ -4836,7 +4892,7 @@ function searchQuery(input, options = {}){
       group.sort((a, b) => hits.get(b).strength - hits.get(a).strength || a - b);
     }
   }
-  return {hits, groups, partial, phrase, choices, lemmaChoices, rootChoices, short: !letter};
+  return {hits, groups, partial, phrase, choices, lemmaChoices, rootChoices, short: !letter, surahs: matchSurahs(input)};
 }
 // Find whole display words overlapped by a normalized text match, including phrases.
 function textMatchPositions(text, query, normalize){
@@ -4886,7 +4942,7 @@ function searchBox(placeholder){
     '" autocomplete="off" autocorrect="off" spellcheck="false"><div id="searchOptions"></div><div id="resWrap"></div></div>';
 }
 function showSearch(){
-  openOverlay('search', 'بحث في القرآن', searchBox('اكتب كلمة (مثال: الرحمن، الصلاة، الجنة)'),
+  openOverlay('search', 'بحث في القرآن', searchBox('اكتب اسم سورة أو كلمة (مثال: الكهف، الرحمن، الصلاة)'),
     hint('اكتب كلمة ثم Enter · اضغط على النتيجة للانتقال'));
   bindSearch();
   $('#srch').focus();
@@ -4911,8 +4967,9 @@ function bindSearch(browse){
     ov.sel = Math.max(0, ov.items.indexOf(selected));
     paint(ov.items, false);
   }
+  let surahLimit = firstPageSize;
   function renderSearch(focus){
-    controls.innerHTML = state.short && !state.hits.size ? '' :
+    controls.innerHTML = !state.hits.size ? '' :
       '<button type="button" class="searchOption" id="searchFilterToggle" aria-controls="searchFilters" aria-expanded="' +
       filtersOpen + '" aria-label="' + t('فئات البحث') + '" title="' + t('فئات البحث') + '">' +
       '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
@@ -4922,26 +4979,44 @@ function bindSearch(browse){
       SEARCH_TITLES.map((title, rank) => option('enabled', rank, t(title), !!(options.enabled & (1 << rank)))).join('') +
       choiceGroup('ترتيب نتائج المعنى', 'sort', state.groups.slice(3).some(group => group.length) ? [0, 1] : [],
         id => t(id ? 'ترتيب المصحف' : 'الأكثر صلة')) + '</div>';
-    const total = state.groups.reduce((sum, group) => sum + group.length, 0);
-    wrap.innerHTML = (total ? '<p class="searchTotal">' + uiNum(total) + ' ' + t('نتيجة للبحث عن') +
-      ' «' + escHTML($('#srch').value.trim()) + '»</p>' : '') + state.groups.map(resultGroup).join('') || '<div class="empty">' +
+    const total = state.groups.reduce((sum, group) => sum + group.length, 0) + state.surahs.length;
+    const html = (total ? '<p class="searchTotal">' + uiNum(total) + ' ' + t('نتيجة للبحث عن') +
+      ' «' + escHTML($('#srch').value.trim()) + '»</p>' : '') +
+      (state.surahs.length ? surahGroup(state.surahs) : '') +
+      state.groups.map(resultGroup).join('');
+    wrap.innerHTML = html || '<div class="empty">' +
       t(state.short && !state.hits.size ? 'اكتب حرفًا على الأقل' : 'لا نتائج') + '</div>';
     bindResults(focus);
+  }
+  function resultSection(key, title, count, blocks, more){
+    const id = 'searchSection' + key;
+    const expanded = !collapsed.has(id);
+    return '<section data-rank="' + key + '"><div class="secHead"><h3 aria-labelledby="' + id + '-title"><button type="button" class="secToggle" aria-expanded="' + expanded + '" aria-controls="' + id + '" aria-labelledby="' + id + '-title" aria-describedby="' + id + '-count">' +
+      '<span class="secLabel"><span class="secTitle" id="' + id + '-title">' + t(title) + '</span><span class="secMeta" id="' + id + '-count">' + t('عدد النتائج: ') + '<span class="secCount">' + uiNum(count) + '</span></span></span>' +
+      '<span class="secChevron" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="m5 8 5 5 5-5" stroke="currentColor" stroke-width="2"/></svg></span></button></h3></div>' +
+      '<div id="' + id + '" class="secBody"' + (expanded ? '' : ' hidden') + '>' + blocks + more + '</div></section>';
   }
   function resultGroup(verses, rank){
     if (!verses.length) return '';
     const title = rank === 0 && state.partial ? 'تطابق جزئي' : SEARCH_TITLES[rank];
     const limit = limits[rank] || firstPageSize;
-    const shown = verses.slice(0, limit);
-    const blocks = '<div class="res">' + shown.map(i => resultRow(i, rank)).join('') + '</div>';
-    const id = 'searchSection' + rank;
-    const expanded = !collapsed.has(id);
+    const blocks = '<div class="res">' + verses.slice(0, limit).map(i => resultRow(i, rank)).join('') + '</div>';
     const more = verses.length > limit ? '<button type="button" class="searchOption" data-more="' + rank + '">' +
       t('عرض المزيد') + '</button>' : '';
-    return '<section data-rank="' + rank + '"><div class="secHead"><h3 aria-labelledby="' + id + '-title"><button type="button" class="secToggle" aria-expanded="' + expanded + '" aria-controls="' + id + '" aria-labelledby="' + id + '-title" aria-describedby="' + id + '-count">' +
-      '<span class="secLabel"><span class="secTitle" id="' + id + '-title">' + t(title) + '</span><span class="secMeta" id="' + id + '-count">' + t('عدد النتائج: ') + '<span class="secCount">' + uiNum(verses.length) + '</span></span></span>' +
-      '<span class="secChevron" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="m5 8 5 5 5-5" stroke="currentColor" stroke-width="2"/></svg></span></button></h3></div>' +
-      '<div id="' + id + '" class="secBody"' + (expanded ? '' : ' hidden') + '>' + blocks + more + '</div></section>';
+    return resultSection(rank, title, verses.length, blocks, more);
+  }
+  function surahRow(s){
+    const page = pageOfAyah(SURAH_FIRST[s-1]);
+    return '<div class="searchHit"><button type="button" class="it surah-result" data-s="' + s + '"><span class="lbl">' +
+      surahLabel(s) + '</span><span class="ref">' + t('السورة') + ' ' + uiNum(s) + ' · ' +
+      t(MEDINAN.has(s) ? 'مدنية' : 'مكية') + ' · ' + countLabel(SURAH_COUNT[s-1]) + ' · ' +
+      t('صفحة') + ' ' + uiNum(page) + '</span></button></div>';
+  }
+  function surahGroup(surahs){
+    const blocks = '<div class="res">' + surahs.slice(0, surahLimit).map(surahRow).join('') + '</div>';
+    const more = surahs.length > surahLimit ? '<button type="button" class="searchOption" data-more="surahs">' +
+      t('عرض المزيد') + '</button>' : '';
+    return resultSection('surahs', 'السور', surahs.length, blocks, more);
   }
   function resultRow(i, rank){
     const r = AYAH_REF[i], marked = state.hits.get(i).words;
@@ -4998,8 +5073,10 @@ function bindSearch(browse){
     $('#ovBody .searchContent').querySelectorAll('button').forEach(el => {
       el.onfocus = () => { ov.sel = ov.items.indexOf(el); paint(ov.items); };
       el.onclick = e => {
-        const {i, why, kind, value, more} = el.dataset;
-        if (i != null){
+        const {i, s, why, kind, value, more} = el.dataset;
+        if (s != null){
+          jumpSurah(+s);
+        } else if (i != null){
           jumpAyah(+i, [...state.hits.get(+i).words.keys()]);
         } else if (kind){
           const id = +value;
@@ -5008,9 +5085,15 @@ function bindSearch(browse){
           state = searchQuery(inp.value, options);
           renderSearch('[data-kind="' + kind + '"][data-value="' + id + '"]');
         } else if (more != null){
-          const limit = limits[more] || firstPageSize;
-          limits[more] = limit + nextPageSize;
-          renderSearch('[data-i="' + state.groups[more][limit] + '"]');
+          if (more === 'surahs'){
+            const first = state.surahs[surahLimit];
+            surahLimit += nextPageSize;
+            renderSearch('#resWrap [data-s="' + first + '"]');
+          } else {
+            const limit = limits[more] || firstPageSize;
+            limits[more] = limit + nextPageSize;
+            renderSearch('[data-i="' + state.groups[more][limit] + '"]');
+          }
         } else {
           const panel = document.getElementById(el.getAttribute('aria-controls'));
           panel.hidden = !panel.hidden;
@@ -5035,6 +5118,7 @@ function bindSearch(browse){
   inp.addEventListener('input', () => {
     collapsed.clear();
     limits.length = 0;
+    surahLimit = firstPageSize;
     if (window.qtvSearch) window.qtvSearch(inp.value);
     if (browse){
       browse.hidden = !!inp.value.trim();
