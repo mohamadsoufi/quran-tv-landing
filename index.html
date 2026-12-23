@@ -543,6 +543,28 @@ addEventListener('load', () => { document.documentElement.style.background = '';
          width:min(1500px,94vw);max-height:86vh;display:flex;flex-direction:column;overflow:hidden;
          font-family:-apple-system,system-ui,sans-serif;box-shadow:0 24px 60px rgba(0,0,0,.6)}
   html.night .panel{background:#0a0e13}
+  #ov[data-mode="help"] .panel{width:min(720px,94vw)}
+  .help h3{margin:4px 4px 8px;color:var(--accent);font-size:17px}
+  .help details{margin:0 0 8px;border-radius:12px;background:rgba(255,255,255,.05);text-align:start}
+  .help details + h3{margin-top:22px}
+  .help summary{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 14px;border-radius:12px;cursor:pointer;list-style:none}
+  .help summary::-webkit-details-marker{display:none}
+  .help summary::after{content:'';flex:none;width:8px;height:8px;margin-inline-start:auto;border:solid currentColor;
+    border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);transition:transform .2s}
+  .help details[open] > summary::after{transform:translateY(2px) rotate(225deg)}
+  .help summary .ico{flex:none;width:24px;height:24px;margin:0;color:var(--accent)}
+  .help .htxt{display:block;min-width:0}
+  .help .htxt b{display:block;font-size:18px;font-weight:600}
+  .help .htxt small{display:block;font-size:14px;color:#a8bbca}
+  .help .hbody{padding:0 16px 14px;font-size:16px;line-height:1.75;color:#c9d5df}
+  .help .hbody ul{margin:0;padding-inline-start:20px}
+  .help .hbody li{margin:0 0 6px}
+  .help .hbody p{margin:0 0 8px}
+  .help .hbody a{display:inline-block;padding:6px 0;color:var(--accent);text-decoration:underline;overflow-wrap:anywhere}
+  .help .htry{min-height:44px;margin-top:10px;padding:0 22px;border:1px solid var(--accent);border-radius:22px;
+    background:transparent;color:var(--accent);font:600 16px system-ui,sans-serif;cursor:pointer}
+  .help :is(summary,.htry,a):focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+  @media (prefers-reduced-motion: reduce){ .help summary::after{transition:none} }
   /* settings and bookmarks are detail screens: 90 % of the screen, centred */
   #ov[data-mode="settings"] .panel,
   #ov[data-mode="marks"] .panel, #ov[data-mode="visited"] .panel, #ov[data-mode="playlist"] .panel{width:90vw;height:90vh;max-height:none}
@@ -1845,7 +1867,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v233">
+<meta name="qtv-build" content="qtv-v234">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2636,6 +2658,73 @@ const UI_ROWS_WEB = [
 ['تكبير الصفحة', 'Enlarge the page', 'Sayfayı büyüt'],
 ['عرض الصفحتين', 'Show both pages', 'İki sayfayı göster'],
 ['افتح تطبيق القرآن الكريم من الشاشة الرئيسية أو من قائمة تطبيقات جهازك.', 'Open the Quran app from your home screen or your device’s app list.', 'Kur’ân uygulamasını ana ekranınızdan veya cihazınızın uygulama listesinden açın.'],
+/* help screen */
+['قراءة المصحف', 'Reading the mushaf', 'Mushaf okuma'],
+['صفحات مصحف المدينة كما طُبعت', 'The Madinah mushaf pages, as printed', 'Medine mushafı sayfaları, basıldığı gibi'],
+['اسحب نحو اليمين للصفحة التالية، ونحو اليسار للسابقة.', 'Swipe right for the next page and left for the previous one.', 'Sonraki sayfa için sağa, önceki için sola kaydırın.'],
+['«عرض صفحتين» في القائمة يبدّل بين صفحة وصفحتين. على الهاتف أدره أفقيًا.', '“Two pages” in the menu switches between one page and two. On a phone, turn it sideways.', 'Menüdeki «İki sayfa» tek ve çift sayfa arasında geçiş yapar. Telefonu yan çevirin.'],
+['اختر لون الخلفية والخط العريض من قسم «العرض» في القائمة.', 'Pick the background colour and bold text under “Display” in the menu.', 'Arka plan rengini ve kalın yazıyı menüdeki «Görünüm» bölümünden seçin.'],
+['شغّل «ألوان التجويد» لتلوين الأحكام (تحتاج إلى اتصال).', 'Turn on “Tajweed colours” to colour the recitation rules (needs a connection).', 'Kuralları renklendirmek için «Tecvid renkleri»ni açın (bağlantı gerekir).'],
+['الاستماع للتلاوة', 'Listening', 'Tilâvet dinleme'],
+['اختر القارئ، وكرّر، وحمّل للاستماع دون إنترنت', 'Choose a reciter, repeat, and download for offline', 'Okuyucu seçin, tekrarlayın, çevrimdışı için indirin'],
+['اضغط على آية ثم «استماع»، أو افتح تبويب «استماع» على الهاتف.', 'Tap an ayah, then “Listen”, or open the “Listen” tab on a phone.', 'Bir âyete dokunup «Dinle»yi seçin veya telefonda «Dinle» sekmesini açın.'],
+['استمع لآية أو عدة آيات أو السورة كاملة، مع التكرار للحفظ.', 'Play one ayah, a range or the whole surah, with repeat for memorising.', 'Tek âyet, bir aralık veya sûrenin tamamını, ezber için tekrarla dinleyin.'],
+['لتحديد مقطع: اضغط مطولًا على أول آية ثم اضغط على آخرها.', 'To pick a passage: press and hold its first ayah, then tap its last.', 'Bölüm seçmek için ilk âyete basılı tutun, sonra son âyete dokunun.'],
+['يمكنك تغيير السرعة وضبط مؤقت النوم وتحميل السورة وحفظ المقطع في «قائمتي».', 'You can change the speed, set a sleep timer, download the surah and save the passage to “My playlist”.', 'Hızı değiştirebilir, uyku zamanlayıcısı kurabilir, sûreyi indirebilir ve bölümü «Oynatma listem»e kaydedebilirsiniz.'],
+['اضغط على أي آية', 'Tap any ayah', 'Herhangi bir âyete dokunun'],
+['التفسير والمعاني والحديث والمشاركة في مكان واحد', 'Tafsir, meanings, hadith and sharing in one place', 'Tefsir, anlamlar, hadis ve paylaşım tek yerde'],
+['«تفسير»: ابن كثير والبغوي والطبري والميسّر والمختصر.', '“Tafsir”: Ibn Kathir, Al-Baghawi, At-Tabari, Al-Muyassar and Al-Mukhtasar.', '«Tefsir»: İbn Kesîr, el-Begavî, et-Taberî, el-Müyesser ve el-Muhtasar.'],
+['«معاني»: معنى الكلمة التي ضغطت عليها.', '“Meanings”: what the word you tapped means.', '«Anlamlar»: dokunduğunuz kelimenin anlamı.'],
+['«تظليل»: يحفظ الآية في «الآيات المظللة».', '“Highlight”: keeps the ayah under “Highlighted ayahs”.', '«İşaretle»: âyeti «İşaretli âyetler»de saklar.'],
+['«مشاركة»: ترسل نص الآية مع رابطها.', '“Share”: sends the ayah text with its link.', '«Paylaş»: âyetin metnini bağlantısıyla gönderir.'],
+['يظهر «حديث» و«متشابهات» للآيات التي لها ذلك.', '“Hadith” and “Similar” appear on the ayahs that have them.', '«Hadis» ve «Benzerler» yalnızca ilgili âyetlerde görünür.'],
+['الترجمة تحت كل آية، ومعنى كل كلمة', 'A translation under every ayah, and each word explained', 'Her âyetin altında meal ve her kelimenin anlamı'],
+['من القائمة: «الترجمة ومعاني الكلمات» ثم «القراءة مع الترجمة» واختر اللغة.', 'In the menu, open “Translation and word meanings”, then “Read with translation” and pick a language.', 'Menüde «Çeviri ve kelime anlamları»nı, sonra «Çeviriyle oku»yu açıp dil seçin.'],
+['اضغط «تنزيل» بجوار اللغة لتبقى متاحة دون إنترنت.', 'Press “Download” beside a language to keep it offline.', 'Çevrimdışı kullanmak için dilin yanındaki «İndir»e basın.'],
+['معاني الكلمات بالعربية والإنجليزية والأردية والإندونيسية والتركية.', 'Word meanings come in Arabic, English, Urdu, Indonesian and Turkish.', 'Kelime anlamları Arapça, İngilizce, Urduca, Endonezce ve Türkçedir.'],
+['اقرأ من حفظك وراجع أخطاءك', 'Recite from memory and review your mistakes', 'Ezberden okuyun, hatalarınızı gözden geçirin'],
+['من القائمة اختر «التسميع»، ثم السورة والآيات.', 'Choose “Memorization test” in the menu, then the surah and ayahs.', 'Menüden «Ezber testi»ni, sonra sûreyi ve âyetleri seçin.'],
+['الآيات مخفية، وتظهر كل آية بعد أن تتمّها.', 'The ayahs are hidden; each one appears once you finish it.', 'Âyetler gizlidir; her biri tamamlayınca görünür.'],
+['ما فاتك يُحفظ في «أخطائي في التسميع». التعرّف على الصوت قد يخطئ، فاحذف ما قرأته صحيحًا.', 'What you miss is kept in “My memorization mistakes”. Speech recognition can be wrong, so remove what you recited correctly.', 'Kaçırdıklarınız «Ezber hatalarım»da tutulur. Ses tanıma yanılabilir; doğru okuduklarınızı silin.'],
+['الصفحة تتقلب مع قراءتك', 'The page follows your recitation', 'Sayfa okuyuşunuzu takip eder'],
+['شغّله من القائمة، ووافق على استخدام الميكروفون، ثم «ابدأ الاستماع».', 'Turn it on in the menu, allow the microphone, then “Start listening”.', 'Menüden açın, mikrofona izin verin, sonra «Dinlemeyi başlat».'],
+['يتابع قراءتك وينتقل إلى الصفحة التالية. قد يتأخر أو يخطئ.', 'It follows you and moves to the next page. It can lag or make mistakes.', 'Sizi takip eder ve sonraki sayfaya geçer. Gecikebilir veya hata yapabilir.'],
+['البحث والتنقل', 'Search and navigation', 'Arama ve gezinme'],
+['ابحث بكلمة أو جذر أو اسم سورة', 'Search by word, root or surah name', 'Kelime, kök veya sûre adıyla arayın'],
+['البحث يجد الكلمة وتصاريفها وجذرها والمعاني القريبة، دون إنترنت.', 'Search finds a word, its forms, its root and related meanings, offline.', 'Arama kelimeyi, çekimlerini, kökünü ve yakın anlamları çevrimdışı bulur.'],
+['الفهرس يعرض السور، و«انتقال إلى صفحة» يفتح أي صفحة برقمها.', 'The index lists the surahs, and “Go to page” opens any page by number.', 'Dizin sûreleri listeler; «Sayfaya git» herhangi bir sayfayı açar.'],
+['العلامات والسجل', 'Bookmarks and history', 'Yer imleri ve geçmiş'],
+['عد إلى موضعك بضغطة', 'Get back to your place in one tap', 'Kaldığınız yere tek dokunuşla dönün'],
+['ضع علامة على الصفحة برمز العلامة أعلى الصفحة أو من القائمة.', 'Bookmark a page with the bookmark icon on the page or from the menu.', 'Sayfadaki yer imi simgesiyle veya menüden sayfayı işaretleyin.'],
+['تجد العلامات والآيات المظللة وآخر الزيارات و«قائمتي» في تبويب «المحفوظات» أو في القائمة.', 'Bookmarks, highlights, recent visits and your playlist are in the “Saved” tab or the menu.', 'Yer imleri, işaretler, son ziyaretler ve listeniz «Kaydedilenler» sekmesinde veya menüdedir.'],
+['قارن بين الآيات التي تلتبس على الحافظ', 'Compare the verses memorisers confuse', 'Hafızların karıştırdığı âyetleri karşılaştırın'],
+['من القائمة اختر «الآيات المتشابهة» لعرض الآيتين معًا واختبار نفسك.', 'Choose “Similar verses” in the menu to see a pair side by side and test yourself.', 'İki âyeti yan yana görüp kendinizi sınamak için menüden «Benzer âyetler»i seçin.'],
+['التطبيق على جهازك', 'The app on your device', 'Cihazınızda uygulama'],
+['يفتح كتطبيق مستقل ويقرأ دون إنترنت', 'Opens as its own app and reads offline', 'Ayrı uygulama olarak açılır, çevrimdışı okur'],
+['من القائمة اختر «حمّل التطبيق».', 'Choose “Download as an app” in the menu.', 'Menüden «Uygulama olarak indir»i seçin.'],
+['على الآيفون والآيباد: زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».', 'On iPhone and iPad: the Share button, then “Add to Home Screen”.', 'iPhone ve iPad’de: Paylaş düğmesi, sonra «Ana Ekrana Ekle».'],
+['هل يعمل دون إنترنت؟', 'Does it work offline?', 'İnternetsiz çalışır mı?'],
+['نعم لما حُمّل على جهازك. للاستماع والترجمة دون إنترنت نزّلها أولًا، وألوان التجويد تحتاج إلى اتصال.', 'Yes, for what your device has loaded. Download recitations and translations first; tajweed colours need a connection.', 'Evet, cihazınıza yüklenenler için. Tilâvet ve mealleri önce indirin; tecvid renkleri bağlantı ister.'],
+['هل أحتاج إلى حساب؟ وأين تُحفظ علاماتي؟', 'Do I need an account? Where are my bookmarks kept?', 'Hesap gerekir mi? Yer imlerim nerede saklanır?'],
+['لا حساب ولا إعلانات. علاماتك وتظليلك وإعداداتك محفوظة على هذا الجهاز، ولا تنتقل إلى جهاز آخر، ويمحوها مسح بيانات المتصفح.', 'No account and no ads. Bookmarks, highlights and settings stay on this device. They do not move to another one, and clearing browser data removes them.', 'Hesap ve reklam yok. Yer imleri, işaretler ve ayarlar bu cihazda kalır. Başka cihaza aktarılmaz; tarayıcı verilerini silmek onları kaldırır.'],
+['لماذا لا أرى صفحتين على هاتفي؟', 'Why can’t I see two pages on my phone?', 'Telefonumda neden iki sayfa göremiyorum?'],
+['الشاشة الرأسية لا تتسع لصفحتين جنبًا إلى جنب. أدر الهاتف أفقيًا.', 'An upright screen is too narrow for two pages side by side. Turn the phone sideways.', 'Dik ekran iki sayfayı yan yana sığdıramaz. Telefonu yan çevirin.'],
+['لماذا لا يعمل الميكروفون؟', 'Why does the microphone not work?', 'Mikrofon neden çalışmıyor?'],
+['التسميع ووضع الصلاة يحتاجان إلى متصفح يدعم التعرّف على الكلام، وإلى إذنك باستخدام الميكروفون. تأكد من الإذن في إعدادات المتصفح.', 'The memorization test and prayer mode need a browser with speech recognition, and permission to use the microphone. Check the permission in your browser settings.', 'Ezber testi ve namaz modu, konuşma tanıyan bir tarayıcı ve mikrofon izni ister. İzni tarayıcı ayarlarından kontrol edin.'],
+['هل يُرسل صوتي إلى أحد؟', 'Is my voice sent anywhere?', 'Sesim bir yere gönderiliyor mu?'],
+['قد يرسل المتصفح الصوت إلى مزود خدمة التعرّف على الكلام. لا يُرسل الصوت إلى خادم التطبيق.', 'Your browser may send audio to its speech recognition provider. No audio is sent to the app’s server.', 'Tarayıcınız sesi konuşma tanıma sağlayıcısına gönderebilir. Uygulamanın sunucusuna ses gönderilmez.'],
+['ماذا يُحصى عن استخدامي؟', 'What is counted about my use?', 'Kullanımımla ilgili neler sayılıyor?'],
+['تفصّل سياسة الخصوصية ما يُحصى وما يحتاج إلى موافقتك. ويمكنك إيقاف «إحصاءات استخدام مجهولة» من القائمة.', 'The privacy policy lists what is counted and what needs your consent. You can turn off “Anonymous usage statistics” in the menu.', 'Gizlilik politikası nelerin sayıldığını ve nelerin onayınızı gerektirdiğini açıklar. «Anonim kullanım istatistikleri»ni menüden kapatabilirsiniz.'],
+['ما مصدر نص المصحف؟', 'Where does the Qur’an text come from?', 'Mushaf metni nereden geliyor?'],
+['من «مصحف المدينة النبوية للنشر الحاسوبي» لمجمع الملك فهد. بقية المصادر في «معلومات وحقوق الاستخدام».', 'From the King Fahd Complex’s “Madinah Mushaf for Computer Publishing”. The other sources are listed under “About and credits”.', 'Kral Fehd Kompleksi’nin «Medine Mushafı Bilgisayar Yayını»ndan. Diğer kaynaklar «Hakkında ve lisanslar»dadır.'],
+['هل توجد اختصارات لوحة مفاتيح؟', 'Are there keyboard shortcuts?', 'Klavye kısayolları var mı?'],
+['← → للصفحات، I للفهرس، S للبحث، G للانتقال، B للعلامة، L للعلامات، N للوضع الليلي، V للعرض، M للقائمة.', '← → turn pages, I index, S search, G go to page, B bookmark, L bookmarks, N night mode, V page view, M menu.', '← → sayfa, I dizin, S arama, G sayfaya git, B yer imi, L yer imleri, N gece modu, V görünüm, M menü.'],
+['وجدت خطأ أو لدي اقتراح', 'I found a mistake or have a suggestion', 'Bir hata buldum veya önerim var'],
+['راسلنا على البريد التالي.', 'Write to us at the address below.', 'Aşağıdaki adrese yazın.'],
+['طريقة الاستخدام والأسئلة', 'How to use and questions', 'Kullanım ve sorular'],
+['الميزات', 'Features', 'Özellikler'],
+['أسئلة شائعة', 'Common questions', 'Sık sorulanlar'],
+['جرّبها', 'Try it', 'Deneyin'],
 /* prayer mode */
 ['وضع الصلاة', 'Prayer mode', 'Namaz modu'],
 ['التسميع', 'Memorization test', 'Ezber testi'],
@@ -3669,7 +3758,7 @@ function openOverlay(mode, title, html, foot){
   const seen = (ov.trail || []).indexOf(mode);
   if (!wasOpen || TAB_SCREENS.includes(mode)) ov.trail = [];
   else if (seen >= 0) ov.trail.length = seen;
-  else if (ov.mode !== mode && ['menu', 'index', 'mutashabih-list', 'hadith-list'].includes(ov.mode)) ov.trail.push(ov.mode);
+  else if (ov.mode !== mode && ['menu', 'help', 'index', 'mutashabih-list', 'hadith-list'].includes(ov.mode)) ov.trail.push(ov.mode);
   if (!wasOpen) ov.playerReturnFocus = document.activeElement.closest('#player button');
   if (window.qtvStats && (!wasOpen || ov.mode !== mode)) window.qtvStats('screen', {s: mode});
   ov.open = true; ov.mode = mode; ov.sel = 0; ov.items = []; ov.onPick = null;
@@ -3737,7 +3826,7 @@ const TAB_SCREENS = ['menu', 'index', 'marks', 'ayahs', 'visited', 'playlist'];
 function ovBack(){
   const from = ov.trail.pop();
   if (!from) return closeOverlay();
-  ({menu: showMenu, index: () => showIndex(), 'mutashabih-list': showMutashabihat, 'hadith-list': showHadithList})[from]();
+  ({menu: showMenu, help: () => showHelp(), index: () => showIndex(), 'mutashabih-list': showMutashabihat, 'hadith-list': showHadithList})[from]();
 }
 $('#ovClose').onclick = ovBack;
 $('#ov').addEventListener('click', e => { if (e.target.id === 'ov') closeOverlay(); });
@@ -3948,6 +4037,7 @@ function showMenu(active){
     ].join(''), 'tr') +
     card('المزيد', [
       row('lang', 'lang', 'اللغة', '<em>' + (UI_LOCALES.find(([key]) => key === uiLang) || [])[1] + '</em>'),
+      row('help', 'info', 'طريقة الاستخدام والأسئلة'),
       (installedReader && !window.QTV_APP ? row('update', 'update', 'تحديث التطبيق') : ''),
       // on by default; the row turns the fixed-outcome counters off, the ⓘ says what they are
       window.QTV_APP ? '' : toggle('stats', 'gear', 'إحصاءات استخدام مجهولة',
@@ -4067,6 +4157,7 @@ function pickMenu(act){
   });
   if (act === 'tajweedKey') return showTajweedKey();
   if (act === 'about') return showAbout();
+  if (act === 'help') return showHelp();
   if (act === 'bold' || act === 'pgnum' || act === 'bands'){
     if (act === 'bold') toggleBold();
     else { state[act] = !state[act]; render(); }
@@ -4422,6 +4513,67 @@ function showAppShare(){
     catch (error){ if (error.name !== 'AbortError') selectMessage(); }
   };
   collectItems('.app-share .it');
+}
+/* ---------- how to use + questions ---------- */
+// [icon, title, teaser, steps, «try it» action, shown when]; the most used come first
+const HELP_FEATURES = [
+  ["view", "قراءة المصحف", "صفحات مصحف المدينة كما طُبعت", ["اسحب نحو اليمين للصفحة التالية، ونحو اليسار للسابقة.", "«عرض صفحتين» في القائمة يبدّل بين صفحة وصفحتين. على الهاتف أدره أفقيًا.", "اختر لون الخلفية والخط العريض من قسم «العرض» في القائمة.", "شغّل «ألوان التجويد» لتلوين الأحكام (تحتاج إلى اتصال)."], "", ""],
+  ["listen", "الاستماع للتلاوة", "اختر القارئ، وكرّر، وحمّل للاستماع دون إنترنت", ["اضغط على آية ثم «استماع»، أو افتح تبويب «استماع» على الهاتف.", "استمع لآية أو عدة آيات أو السورة كاملة، مع التكرار للحفظ.", "لتحديد مقطع: اضغط مطولًا على أول آية ثم اضغط على آخرها.", "يمكنك تغيير السرعة وضبط مؤقت النوم وتحميل السورة وحفظ المقطع في «قائمتي»."], "listen", ""],
+  ["highlight", "اضغط على أي آية", "التفسير والمعاني والحديث والمشاركة في مكان واحد", ["«تفسير»: ابن كثير والبغوي والطبري والميسّر والمختصر.", "«معاني»: معنى الكلمة التي ضغطت عليها.", "«تظليل»: يحفظ الآية في «الآيات المظللة».", "«مشاركة»: ترسل نص الآية مع رابطها.", "يظهر «حديث» و«متشابهات» للآيات التي لها ذلك."], "", ""],
+  ["tr", "الترجمة ومعاني الكلمات", "الترجمة تحت كل آية، ومعنى كل كلمة", ["من القائمة: «الترجمة ومعاني الكلمات» ثم «القراءة مع الترجمة» واختر اللغة.", "اضغط «تنزيل» بجوار اللغة لتبقى متاحة دون إنترنت.", "معاني الكلمات بالعربية والإنجليزية والأردية والإندونيسية والتركية."], "trShow", ""],
+  ["mic", "التسميع", "اقرأ من حفظك وراجع أخطاءك", ["من القائمة اختر «التسميع»، ثم السورة والآيات.", "الآيات مخفية، وتظهر كل آية بعد أن تتمّها.", "ما فاتك يُحفظ في «أخطائي في التسميع». التعرّف على الصوت قد يخطئ، فاحذف ما قرأته صحيحًا."], "tasmee", "tasmee"],
+  ["prayer", "وضع الصلاة", "الصفحة تتقلب مع قراءتك", ["شغّله من القائمة، ووافق على استخدام الميكروفون، ثم «ابدأ الاستماع».", "يتابع قراءتك وينتقل إلى الصفحة التالية. قد يتأخر أو يخطئ."], "prayer", "prayer"],
+  ["search", "البحث والتنقل", "ابحث بكلمة أو جذر أو اسم سورة", ["البحث يجد الكلمة وتصاريفها وجذرها والمعاني القريبة، دون إنترنت.", "الفهرس يعرض السور، و«انتقال إلى صفحة» يفتح أي صفحة برقمها."], "search", ""],
+  ["mark", "العلامات والسجل", "عد إلى موضعك بضغطة", ["ضع علامة على الصفحة برمز العلامة أعلى الصفحة أو من القائمة.", "تجد العلامات والآيات المظللة وآخر الزيارات و«قائمتي» في تبويب «المحفوظات» أو في القائمة."], "marks", ""],
+  ["mut", "الآيات المتشابهة", "قارن بين الآيات التي تلتبس على الحافظ", ["من القائمة اختر «الآيات المتشابهة» لعرض الآيتين معًا واختبار نفسك."], "mutashabih", ""],
+  ["install", "التطبيق على جهازك", "يفتح كتطبيق مستقل ويقرأ دون إنترنت", ["من القائمة اختر «حمّل التطبيق».", "على الآيفون والآيباد: زر المشاركة ثم «إضافة إلى الشاشة الرئيسية»."], "", "install"]
+];
+// [question, answer lines, extra link, shown when]
+const HELP_QUESTIONS = [
+  ["هل يعمل دون إنترنت؟", ["نعم لما حُمّل على جهازك. للاستماع والترجمة دون إنترنت نزّلها أولًا، وألوان التجويد تحتاج إلى اتصال."], "", ""],
+  ["هل أحتاج إلى حساب؟ وأين تُحفظ علاماتي؟", ["لا حساب ولا إعلانات. علاماتك وتظليلك وإعداداتك محفوظة على هذا الجهاز، ولا تنتقل إلى جهاز آخر، ويمحوها مسح بيانات المتصفح."], "", ""],
+  ["لماذا لا أرى صفحتين على هاتفي؟", ["الشاشة الرأسية لا تتسع لصفحتين جنبًا إلى جنب. أدر الهاتف أفقيًا."], "", ""],
+  ["لماذا لا يعمل الميكروفون؟", ["التسميع ووضع الصلاة يحتاجان إلى متصفح يدعم التعرّف على الكلام، وإلى إذنك باستخدام الميكروفون. تأكد من الإذن في إعدادات المتصفح."], "", "tasmee"],
+  ["هل يُرسل صوتي إلى أحد؟", ["قد يرسل المتصفح الصوت إلى مزود خدمة التعرّف على الكلام. لا يُرسل الصوت إلى خادم التطبيق."], "", "tasmee"],
+  ["ماذا يُحصى عن استخدامي؟", ["تفصّل سياسة الخصوصية ما يُحصى وما يحتاج إلى موافقتك. ويمكنك إيقاف «إحصاءات استخدام مجهولة» من القائمة."], "privacy", ""],
+  ["ما مصدر نص المصحف؟", ["من «مصحف المدينة النبوية للنشر الحاسوبي» لمجمع الملك فهد. بقية المصادر في «معلومات وحقوق الاستخدام»."], "", ""],
+  ["هل توجد اختصارات لوحة مفاتيح؟", ["← → للصفحات، I للفهرس، S للبحث، G للانتقال، B للعلامة، L للعلامات، N للوضع الليلي، V للعرض، M للقائمة."], "", "desktop"],
+  ["وجدت خطأ أو لدي اقتراح", ["راسلنا على البريد التالي."], "mail", ""]
+];
+const HELP_TRY = {
+  listen:() => $('#tabListen').onclick(),
+  trShow:() => showTrPicker(true),
+  tasmee:() => showTasmeePick(),
+  prayer:() => window.prayerMode.enabled() ? closeOverlay() : pickMenu('prayer'),
+  search:() => showSearch(),
+  marks:() => showMarks(),
+  mutashabih:() => showMutashabihat()
+};
+const helpOpen = new Set();   // stays unfolded across a «try it» and back
+function showHelp(){
+  const shows = when => !when ||
+    (when === 'desktop' ? !isPhone() : when === 'install' ? !installedReader : !!window.prayerMode);
+  const say = text => escHTML(t(text));
+  const fold = (key, head, body) => '<details data-help="' + key + '"' + (helpOpen.has(key) ? ' open' : '') +
+    '><summary>' + head + '</summary><div class="hbody">' + body + '</div></details>';
+  const features = HELP_FEATURES.map(([icon, title, teaser, steps, act, when], i) => !shows(when) ? '' :
+    fold('f' + i, mi(icon) + '<span class="htxt"><b>' + say(title) + '</b><small>' + say(teaser) + '</small></span>',
+      '<ul>' + steps.map(step => '<li>' + say(step) + '</li>').join('') + '</ul>' +
+      (act ? '<button type="button" class="htry" data-try="' + act + '" aria-label="' + say('جرّبها') + ' — ' +
+        say(title) + '">' + say('جرّبها') + '</button>' : ''))).join('');
+  const links = {
+    privacy:'<a href="' + (window.QTV_APP ? 'https://aldaffatain.com/privacy.html' : '../privacy.html') +
+      '" target="_blank" rel="noopener">' + say('سياسة الخصوصية') + '</a>',
+    mail:'<a dir="ltr" href="mailto:qurantv.tv.app@gmail.com">qurantv.tv.app@gmail.com</a>'
+  };
+  const questions = HELP_QUESTIONS.map(([question, answers, extra, when], i) => !shows(when) ? '' :
+    fold('q' + i, '<span class="htxt"><b>' + say(question) + '</b></span>',
+      answers.map(line => '<p>' + say(line) + '</p>').join('') + (links[extra] || ''))).join('');
+  openOverlay('help', 'طريقة الاستخدام والأسئلة', '<div class="help"><h3>' + say('الميزات') + '</h3>' + features +
+    '<h3>' + say('أسئلة شائعة') + '</h3>' + questions + '</div>', hint('✕ للإغلاق'));
+  $('#ovBody').querySelectorAll('details[data-help]').forEach(el => el.ontoggle = () =>
+    helpOpen[el.open ? 'add' : 'delete'](el.dataset.help));
+  $('#ovBody').querySelectorAll('[data-try]').forEach(el => el.onclick = () => HELP_TRY[el.dataset.try]());
 }
 function showAbout(fromSettings = false){
   const build = document.querySelector('meta[name="qtv-build"]');
@@ -5442,7 +5594,7 @@ document.addEventListener('keydown', e => {
   if (k === 'ok' && ae?.matches('#ov[data-mode="index"] button.it, #ov[data-mode="playlist"] .res button')) return;
   if (k !== 'back' && (ae?.id === 'tafsirEdition' || ae?.parentElement?.id === 'tafsirNav')) return;
   if (k === 'ok' && ae?.closest('.tafsir-font')) return;
-  if (k === 'ok' && ae?.matches('.menu-share, .menu summary, .pinbtn, .app-share button, .app-share summary')) return;
+  if (k === 'ok' && ae?.matches('.menu-share, .menu summary, .pinbtn, .app-share button, .app-share summary, .help summary, .help button, .help a')) return;
   if (k === 'ok' && ae?.matches('.about-credits a')) return;
   if (k !== 'back' && ae?.id === 'appShareText') return;
   if (ae && ae.tagName === 'INPUT'){
