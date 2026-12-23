@@ -84,8 +84,8 @@
     <div class="hero-stage">
       <div class="tv tv-hero">
         <div class="tv-screen">
-          <img src="/assets/img/reading-spread.webp" width="1280" height="720"
-               alt="شاشة التطبيق: صفحتا الفاتحة والبقرة مفتوحتان جنبًا إلى جنب بخط عثماني على ورق فاتح" fetchpriority="high">
+          <video id="film" src="/assets/video/intro.mp4" poster="/assets/img/intro.webp" width="1280" height="720"
+                 muted playsinline preload="none" role="img" aria-label="فيديو افتتاحية التطبيق: مصحف مغلق على حامله الخشبي ينفتح على صفحتي الفاتحة والبقرة"></video>
         </div>
       </div>
       <div class="tv-foot" aria-hidden="true"></div>
@@ -324,6 +324,13 @@
 </footer>
 
 <script>
+(function(){
+  // plays once and rests on the open pages; whoever asked for less motion keeps the still
+  var film = document.getElementById('film');
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  var playing = film.play();
+  if (playing) playing.catch(function(){});       // a phone saving power refuses: the still stays
+})();
 (function(){
   var rail = document.getElementById('rail');
   if (!rail) return;
