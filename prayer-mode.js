@@ -1,5 +1,5 @@
-import {normalizeWord, locateRecitation, missedWords} from './prayer-follow.js?v=bfc19617cf33b613';
-import {listenToQuran} from './quran-listener.js?v=bfc19617cf33b613';
+import {normalizeWord, locateRecitation, missedWords} from './prayer-follow.js?v=324c20a5d9a9ec8d';
+import {listenToQuran} from './quran-listener.js?v=324c20a5d9a9ec8d';
 
 const reader = window.prayerReader;
 if (reader){
@@ -127,6 +127,8 @@ if (reader){
   function stop(message = ''){
     const old = session;
     session = null;
+    if (old?.started) window.qtvStats?.('practice', {k:old.tasmee ? 'memory' : 'prayer',
+      r:old.finished ? 'done' : 'stopped', s:Math.round((Date.now() - old.startedAt) / 1000)});
     if (old){
       clearTimeout(old.restartTimeout);
       clearTimeout(old.turnTimeout);
@@ -449,6 +451,8 @@ if (reader){
         if (!s.started){
           reader.saveConsent(true);
           s.started = true;
+          s.startedAt = Date.now();
+          window.qtvStats?.('practice', {k:s.tasmee ? 'memory' : 'prayer', r:'start', model:!!s.tasmee && reader.savedModel() === true});
         }
         status(s.tasmee ? 'الميكروفون يعمل — اقرأ من حفظك' : 'الميكروفون يعمل — اقرأ من الصفحة الظاهرة');
       };

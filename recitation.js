@@ -177,6 +177,7 @@ const {openRecitation, selectPassage, restorePlace} = (() => {
   audio.onloadedmetadata = audio.ondurationchange = paintProgress;
   function controls(next, message){
     mode = next;
+    if (window.qtvStats) window.qtvStats('player', {m: next, done: message === 'اكتملت التلاوة', sc: scope, n: count});
     const playing = mode === 'playing';
     const target = scope === 'all' ? t('السورة كاملة') : first.value === last.value ?
       ayahLabel(first.value) : t('الآيات ') + uiNum(first.value) + ' – ' + uiNum(last.value);
@@ -352,7 +353,9 @@ const {openRecitation, selectPassage, restorePlace} = (() => {
         if (mode === 'idle') reset();
       }
       ayahNotice(removing ? 'حُذفت التلاوة من الجهاز' : 'حُفظت التلاوة للاستماع دون إنترنت');
+    if (window.qtvStats) window.qtvStats('download', {r: removing ? 'removed' : 'ok', k: 'audio'});
     } catch {
+    if (window.qtvStats) window.qtvStats('download', {r: 'fail', k: 'audio'});
       ayahNotice('تعذّر تحديث التنزيل. تحقق من الاتصال والمساحة المتاحة.');
     } finally {
       downloading.delete(item.url);

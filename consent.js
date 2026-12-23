@@ -2,7 +2,30 @@
 (function(){
   var KEY = 'qtv.consent', src = document.currentScript.src;
   var local = /^(localhost|127\.|\[::1\])/.test(location.hostname);
+  // Cloudflare cannot count a press, so the links that open the reader or get the app go to PostHog
+  var counting = false;
+  function presses(){
+    var visit = 's' + Date.now().toString(36) + Math.random().toString(36).slice(2);
+    addEventListener('click', function (e){
+      var link = e.target && e.target.closest && e.target.closest('a[href]');
+      var href = link ? link.getAttribute('href') : '';
+      var target = /^app[/]/.test(href) ? 'reader' : /play[.]google[.]com/.test(href) ? 'play' : '';
+      var off = false;
+      try { off = localStorage.getItem('qtv.stats.v2') === '0'; } catch (x){}
+      if (!target || off) return;
+      fetch('https://eu.i.posthog.com/i/v0/e/', {
+        method: 'POST', keepalive: true, credentials: 'omit', referrerPolicy: 'no-referrer',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({api_key: 'phc_kW9992Xv2BJNp8FfmkvVKd99uYmYdV4NmTZeeMLwrrHn', // gitleaks:allow
+          event: 'site_click', distinct_id: visit, properties: {t: target, $host: location.host,
+            $pathname: location.pathname, $process_person_profile: false}})
+      }).catch(function(){});
+    }, true);
+  }
   function count(){
+    if (counting) return;
+    counting = true;
+    presses();
     var beacon = document.createElement('script');
     beacon.src = 'https://static.cloudflareinsights.com/beacon.min.js';
     beacon.setAttribute('data-cf-beacon', '{"token":"4bd926f1348244c99c99ca079d851b28"}'); // gitleaks:allow
@@ -14,11 +37,12 @@
   var answer = null;
   try { answer = localStorage.getItem(KEY); } catch (e){}
   if (answer === '0') return;
-  if (answer === '1' || (zone && !/^(Europe|Arctic)\/|^Atlantic\/(Azores|Canary|Faroe|Madeira|Reykjavik)|^Africa\/Ceuta|^Asia\/(Nicosia|Famagusta)/.test(zone))) return count();
+  // as in the reader: every clock asks first except a US one
+  if (answer === '1' || /^(US[/]|Pacific[/]Honolulu$|America[/](New_York|Detroit|Chicago|Denver|Phoenix|Los_Angeles|Anchorage|Juneau|Sitka|Yakutat|Nome|Adak|Metlakatla|Boise|Menominee|Indianapolis|Louisville|Indiana[/]|Kentucky[/]|North_Dakota[/]))/.test(zone)) return count();
 
   var ar = document.documentElement.lang !== 'en';
-  var words = ar ? ['هل نحصي زيارتك بلا تعريف بك، لتحسين الموقع؟', 'سياسة الخصوصية', 'موافق', 'لا، شكرًا']
-                 : ['May we count your visit anonymously, to improve the site?', 'Privacy policy', 'OK', 'No thanks'];
+  var words = ar ? ['هل نحصي زيارتك وضغطك على روابط الفتح والتنزيل بلا تعريف بك، لتحسين الموقع؟', 'سياسة الخصوصية', 'موافق', 'لا، شكرًا']
+                 : ['May we count your visit and the open and download links you press, anonymously, to improve the site?', 'Privacy policy', 'OK', 'No thanks'];
   var box = document.createElement('div');
   box.id = 'consent';
   box.setAttribute('role', 'region');
