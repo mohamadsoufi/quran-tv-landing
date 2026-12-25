@@ -1,7 +1,7 @@
-import {normalizeWord, locateRecitation, missedWords} from './prayer-follow.js?v=fb726eacbdf598be';
-import {listenToQuran} from './quran-listener.js?v=fb726eacbdf598be';
-import {listenForTilawa, tasmeeMode} from './tilawa-tasmee.js?v=fb726eacbdf598be';
-import {listenForJudgement, judgeAvailable} from './quranlab-judge.js?v=fb726eacbdf598be';
+import {normalizeWord, locateRecitation, missedWords} from './prayer-follow.js?v=02089e2ff0a1c5ca';
+import {listenToQuran} from './quran-listener.js?v=02089e2ff0a1c5ca';
+import {listenForTilawa, tasmeeMode} from './tilawa-tasmee.js?v=02089e2ff0a1c5ca';
+import {listenForJudgement, judgeAvailable} from './quranlab-judge.js?v=02089e2ff0a1c5ca';
 
 const reader = window.prayerReader;
 if (reader){
@@ -423,17 +423,18 @@ if (reader){
   const BAR = {listening:['أستمع إليك…', 'اقرأ الآية ثم قف قليلًا'], checking:['أتحقق…', 'انتظر، لن تُقلب الصفحة'],
     muted:['الميكروفون متوقف', 'اضغط هنا للمتابعة'],
     loading:['يُجهَّز التسميع…', 'أول مرة يُنزَّل نحو 70 ميغابايت'],
+    preparing:['يُجهَّز التجويد…', 'انتظر قبل القراءة'],
     passed:['صحيحة، تابع', 'اقرأ الآية التالية'], unjudged:['لم أتمكن من الحكم', 'أعد الآية كاملة']};
   let barTimeout = null;
   const judging = (state, progress) => {
     clearTimeout(barTimeout);
     bar.hidden = !BAR[state];
     if (bar.hidden) return;
-    bar.dataset.state = state;
+    bar.dataset.state = state === 'preparing' ? 'loading' : state;   // the same spinner
     const [title, hint] = BAR[state];
     bar.querySelector('b').textContent = tr(title);
     bar.querySelector('span').textContent = state === 'loading' ? progress ? tr(hint) + ' · ' + progress : ''
-      : state === 'muted' || session?.judging ? tr(hint) : '';          // no judge, no pause to make
+      : state === 'muted' || state === 'preparing' || session?.judging ? tr(hint) : '';          // no judge, no pause to make
     unmute.hidden = state !== 'muted';
     if (state === 'passed' || state === 'unjudged') barTimeout = setTimeout(judging, state === 'passed' ? 2500 : 4000, 'listening');
   };
@@ -603,6 +604,7 @@ if (reader){
       if (session !== s) return;
       ready[part] = true;
       if (ready.follow && ready.judge && !s.held) judging('listening');
+      else if (ready.follow && !ready.judge && !s.held) judging('preparing');   // following is ready, tajweed is not yet
     };
     judging('loading');
     let stopJudge = null;
@@ -615,7 +617,9 @@ if (reader){
             const flat = s.held?.flat ?? s.judgeAt;
             if (session !== s || s.muted || s.deaf || flat > s.end) return null;
             const [surah, ayah] = reader.ref(flat);
-            return {flat, surah, ayah, word:s.held?.queue[0] && s.held.queue[0].number - 1};
+            // checking follows the words: soon after the ayah's last one, later while the reader is still in it
+            const pause = s.held ? 1.5 : s.revealed > flat ? .7 : 2.5;
+            return {flat, surah, ayah, pause, word:s.held?.queue[0] && s.held.queue[0].number - 1};
           },
           onReady:() => readied('judge'),
           onState:state => {
@@ -634,7 +638,8 @@ if (reader){
         // lit as soon as the microphone listens, before anything is said
         reader.now(s.now ??= reader.words().find(w => w.flat === s.revealed));
       },
-      onProgress:percent => { if (session === s) judging('loading', (window.uiNum || String)(percent) + '٪'); },
+      // a saved model reports 100 at once: that is not a download
+      onProgress:percent => { if (session === s) judging('loading', percent < 100 ? (window.uiNum || String)(percent) + '٪' : ''); },
       onWord:word => followTilawa(s, word),
       // a wrong, missing or added word is حفظ; a wrong sound on the right word is تلاوة
       onMistake:({surah, ayah, word}, kind) => {

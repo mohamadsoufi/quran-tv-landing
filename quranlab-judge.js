@@ -1,6 +1,6 @@
 // Quran Lab's TajweedFormer judges تلاوة: one take of one ayah, read after the reader pauses.
 // Nothing of Quran Lab loads unless a judged mode is started (and only where a key is set: the local trial).
-import {judgeTake, expectedMarks, flagsAt} from './tajweed-engine.js?v=fb726eacbdf598be';
+import {judgeTake, expectedMarks, flagsAt} from './tajweed-engine.js?v=02089e2ff0a1c5ca';
 
 const HEADS = ['log_probs', 'inter1_log_probs', 'timing_log_probs', 'attr_qalqalah', 'gem'];
 // the engine's checks, in the words of the تلاوة mistakes list
@@ -137,9 +137,9 @@ function trim(samples, threshold){
 // Cuts the microphone into takes at the reader's pauses. A take too short for the ayah waits for more
 // (a breath in a long ayah); one far longer holds something else (the basmalah, two ayahs) and is dropped.
 export function takes({read, target, onVerdict, onState = () => {}, onLimit}){
-  let kept = [], length = 0, voiced = false, quiet = 0, floor = null, asked = false, short = 0, busy = Promise.resolve(), ayah = null;
+  let kept = [], length = 0, voiced = false, quiet = 0, floor = null, asked = false, spoken = 0, short = 0, busy = Promise.resolve(), ayah = null;
   const threshold = () => Math.max((floor ?? -60) + 12, -55);
-  const clear = () => { kept = []; length = 0; voiced = false; asked = false; short = 0; };
+  const clear = () => { kept = []; length = 0; voiced = false; asked = false; spoken = 0; short = 0; };
   function push(chunk){
     const now = target();
     if (!now) return clear();                     // deaf or muted: what came before is not part of the next try
@@ -149,13 +149,15 @@ export function takes({read, target, onVerdict, onState = () => {}, onLimit}){
     // room: taken for it, every later noise would count as speech and no pause would ever be heard
     if (level > -90) floor = Math.min(level, floor === null ? -50 : floor + .02);
     const loud = level > threshold();
-    if (loud){ voiced = true; asked = false; quiet = 0; }
+    if (loud){ voiced = true; asked = false; quiet = 0; spoken += chunk.length / RATE; }
     else quiet += chunk.length / RATE;
     kept.push(chunk);
     length += chunk.length;
     // only the last moment of silence before speech is worth keeping; a minute is the most one take holds
     while (kept.length > 1 && length > RATE * (voiced ? 60 : .1)) length -= kept.shift().length;
-    if (!voiced || asked || quiet < .7) return;
+    // the pause that ends a take: target() makes it long while the reader is still mid-ayah
+    if (!voiced || asked || quiet < (now.pause ?? .7)) return;
+    if (spoken < .25) return clear();             // a click or a cough, not a reading
     asked = true;
     const samples = new Float32Array(length);
     let at = 0;
@@ -175,7 +177,7 @@ export function takes({read, target, onVerdict, onState = () => {}, onLimit}){
           const word = await read(part, now.surah, now.ayah, asked.word);
           if (word.covered >= .8 && word.covered <= 1.5){
             const verdict = word.judge();
-            if (verdict.flags.length <= 2) take = {covered:word.covered, judge:() => verdict};
+            if (verdict.flags.length <= 2) take = {covered:word.covered, alone:true, judge:() => verdict};
           }
         }
         log('take', now.surah + ':' + now.ayah, (part.length / RATE).toFixed(1) + 's', 'covered', take.covered.toFixed(2), 'heard', take.heard);
@@ -184,10 +186,11 @@ export function takes({read, target, onVerdict, onState = () => {}, onLimit}){
       // after a try that was too short: what came since may be the whole ayah read again, so it goes first;
       // if it is not, this was one ayah with a breath in it
       let take = short ? await hear(samples.subarray(short)) : null;
-      if (!take || take.covered < .9 || take.covered > 1.2) take = await hear(samples);
+      // the word on its own has had its own check of how much was said; the ayah's limits are not for it
+      if (!take || !take.alone && (take.covered < .9 || take.covered > 1.2)) take = await hear(samples);
       if (target()?.flat !== now.flat) return;
-      if (take.covered < .9){ short = samples.length; onState('partial'); return; }   // a breath, so far
-      if (take.covered > 1.2){ kept = kept.slice(parts); length = kept.reduce((n, p) => n + p.length, 0); voiced = false; short = 0; onState('unjudged'); return; }
+      if (!take.alone && take.covered < .9){ short = samples.length; onState('partial'); return; }   // a breath, so far
+      if (!take.alone && take.covered > 1.2){ kept = kept.slice(parts); length = kept.reduce((n, p) => n + p.length, 0); voiced = false; spoken = 0; short = 0; onState('unjudged'); return; }
       const verdict = take.judge();
       // most of the ayah wrong means the sound did not line up with it (a restart, other words), not that
       // every letter was misread: marking them all would tell the reader nothing true
