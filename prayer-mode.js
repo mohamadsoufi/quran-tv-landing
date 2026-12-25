@@ -1,7 +1,7 @@
-import {normalizeWord, locateRecitation, missedWords} from './prayer-follow.js?v=c8506a1f753dbfd9';
-import {listenToQuran} from './quran-listener.js?v=c8506a1f753dbfd9';
-import {listenForTilawa, tasmeeMode} from './tilawa-tasmee.js?v=c8506a1f753dbfd9';
-import {listenForJudgement, judgeAvailable} from './quranlab-judge.js?v=c8506a1f753dbfd9';
+import {normalizeWord, locateRecitation, missedWords} from './prayer-follow.js?v=d0536f0d118f34dd';
+import {listenToQuran} from './quran-listener.js?v=d0536f0d118f34dd';
+import {listenForTilawa, tasmeeMode} from './tilawa-tasmee.js?v=d0536f0d118f34dd';
+import {listenForJudgement, judgeAvailable} from './quranlab-judge.js?v=d0536f0d118f34dd';
 
 const reader = window.prayerReader;
 if (reader){

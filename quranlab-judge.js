@@ -1,6 +1,6 @@
 // Quran Lab's TajweedFormer judges تلاوة: one take of one ayah, read after the reader pauses.
 // Nothing of Quran Lab loads unless a judged mode is started (and only where a key is set: the local trial).
-import {judgeTake, expectedMarks, flagsAt} from './tajweed-engine.js?v=c8506a1f753dbfd9';
+import {judgeTake, expectedMarks, flagsAt} from './tajweed-engine.js?v=d0536f0d118f34dd';
 
 const HEADS = ['log_probs', 'inter1_log_probs', 'timing_log_probs', 'attr_qalqalah', 'gem'];
 // the engine's checks, in the words of the تلاوة mistakes list
@@ -32,10 +32,19 @@ export function explain(flag, {path, pathWord}, words, name){
   return {at, heard:sound(flag.heard), right:sound(flag.expected)};
 }
 
-// a cap on the app's own use per visit: far above honest reading (the longest surah is 286 ayahs),
-// it stops a runaway loop or a script driving the page. It cannot stop someone who rewrites the page.
-export const VISIT_LIMIT = 400;
-let checked = 0;                             // takes checked since the page loaded
+// a cap on tajweed checks per device per day: twice the ayahs of the longest day of memorizing we expect (the last
+// juz alone is 564), it stops a runaway loop or a script driving the page. It cannot stop someone who rewrites the page.
+export const DAY_LIMIT = 1200;
+let used = {};
+function spend(){
+  const day = new Date().toDateString();
+  try { used = JSON.parse(localStorage.getItem('qtv.tajweedDay')) ?? used; } catch {}   // no storage: counts this visit
+  if (used.day !== day) used = {day, count:0};
+  if (used.count >= DAY_LIMIT) return false;
+  used.count++;
+  try { localStorage.setItem('qtv.tajweedDay', JSON.stringify(used)); } catch {}
+  return true;
+}
 export const judgeAvailable = () => !!window.QTV_QURANLAB_KEY;
 
 let opened;                                  // one Client per page
@@ -156,8 +165,7 @@ export function takes({read, target, onVerdict, onState = () => {}, onLimit}){
     busy = busy.then(async () => {
       const asked = target();                      // the word asked for, when one is
       if (asked?.flat !== now.flat) return;
-      if (checked >= VISIT_LIMIT) return onLimit?.();
-      checked++;
+      if (!spend()) return onLimit?.();
       const hear = async audio => {
         const part = trim(audio, threshold());
         let take = await read(part, now.surah, now.ayah);
@@ -217,7 +225,7 @@ export function listenForJudgement({stream, target, onVerdict, onState, onReady,
         stopped = true;
         context?.close().catch(() => {});
         context = null;
-        notice(tr('بلغت حدّ ملاحظات التجويد لهذه الزيارة'));
+        notice(tr('بلغت حدّ ملاحظات التجويد لهذا اليوم'));
         onFail();
       }});
     const tap = new AudioWorkletNode(context, 'qtv-tap');

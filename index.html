@@ -1979,7 +1979,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v241">
+<meta name="qtv-build" content="qtv-v242">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2839,13 +2839,14 @@ const UI_ROWS_WEB = [
 ['يُحمَّل نموذج التجويد…', 'Loading the tajweed model…', 'Tecvid modeli yükleniyor…'],
 ['ملاحظات التجويد جاهزة — قف بعد كل آية', 'Tajweed notes are ready: pause after each ayah', 'Tecvid notları hazır: her âyetten sonra durun'],
 ['تعذّر تشغيل ملاحظات التجويد', 'Tajweed notes could not run', 'Tecvid notları çalıştırılamadı'],
-['بلغت حدّ ملاحظات التجويد لهذه الزيارة', 'You reached the tajweed notes limit for this visit', 'Bu ziyaret için tecvid notu sınırına ulaştınız'],
+['بلغت حدّ ملاحظات التجويد لهذا اليوم', 'You reached today’s tajweed notes limit', 'Bugünkü tecvid notu sınırına ulaştınız'],
 ['اسمع الكلمة', 'Hear the word', 'Kelimeyi dinle'],
 ['تعذّر تشغيل الكلمة', 'Could not play the word', 'Kelime çalınamadı'],
 ['نوع التسميع', 'Kind of practice', 'Çalışma türü'],
 ['تسميع الحفظ', 'Memorisation check', 'Ezber dinletme'],
 ['ممارسة التلاوة', 'Recitation practice', 'Tilavet alıştırması'],
 ['تسميع مع التجويد', 'Memorisation with tajweed', 'Tecvidli ezber dinletme'],
+['تجريبي', 'Beta', 'Deneme'],
 ['الآيات مخفية، وتُسجَّل أخطاء الحفظ', 'Ayahs hidden; memorisation mistakes are kept', 'Âyetler gizli; ezber hataları kaydedilir'],
 ['الآيات ظاهرة، وتُسجَّل أخطاء التلاوة فقط', 'Ayahs shown; only recitation mistakes are kept', 'Âyetler görünür; yalnızca tilavet hataları kaydedilir'],
 ['الآيات مخفية حتى تقرأها، وتُسجَّل أخطاء الحفظ والتلاوة', 'Ayahs hidden until recited; both kinds of mistake are kept', 'Âyetler okunana kadar gizli; iki tür hata da kaydedilir'],
@@ -5023,8 +5024,8 @@ const TILAWA_ABOUT = 'يعمل Tilawa على جهازك ولا يُرسل صوت
 const QURANLAB_ABOUT = 'وفي التلاوة يفحص Quran Lab كل آية بعد أن تقف، على جهازك. تُرسل إليهم أعداد يومية مجهولة تشمل الآيات المقروءة وساعتها، وقد يسألك هل تشارك تسجيلاتك.';
 const TASMEE_MODES = [                       // name, what it is for, what is hidden, what is corrected
   ['hifz', 'تسميع الحفظ', 'اقرأ من حفظك', 'الآيات مخفية', 'يصحّح: الكلمات'],
-  ['tilawa', 'ممارسة التلاوة', 'حسّن نطقك وأنت تنظر', 'الآيات ظاهرة', 'يصحّح: الحروف والتجويد'],
-  ['both', 'تسميع مع التجويد', 'من حفظك وبأحكامه', 'الآيات مخفية', 'يصحّح: الكلمات والحروف والتجويد']];
+  ['tilawa', 'ممارسة التلاوة', 'حسّن نطقك وأنت تنظر', 'الآيات ظاهرة', 'يصحّح: الحروف والتجويد', 'تجريبي'],
+  ['both', 'تسميع مع التجويد', 'من حفظك وبأحكامه', 'الآيات مخفية', 'يصحّح: الكلمات والحروف والتجويد', 'تجريبي']];
 // which passage to recite from memory; it opens on the surah being read
 function showTasmeePick(flat){
   const here = flat ?? PAGE_START[shownPages()[0] - 1];
@@ -9001,8 +9002,8 @@ window.prayerReader = {
   }
 };
 </script>
-<link rel="stylesheet" href="prayer-mode.css?v=c8506a1f753dbfd9">
-<script type="module" src="prayer-mode.js?v=c8506a1f753dbfd9"></script>
+<link rel="stylesheet" href="prayer-mode.css?v=d0536f0d118f34dd">
+<script type="module" src="prayer-mode.js?v=d0536f0d118f34dd"></script>
 
 <!-- the web copy only: on a phone or tablet, a quiet offer to install the reader -->
 <style>
