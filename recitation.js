@@ -264,7 +264,8 @@ const {openRecitation, selectPassage, restorePlace} = (() => {
       const page = ayahPage(SURAH_FIRST[surah-1] + ayah - 1);
       if (continuousReading()) followStudyAyah(page, recitingRef);
       else if (!shownPages().includes(page)) goPage(page);
-      if (!continuousReading() && phoneScroll()){
+      // the TV pages drop the phone layout, and phoneScroll with it
+      if (!continuousReading() && typeof phoneScroll === 'function' && phoneScroll()){
         const word = reading.querySelector('[data-r="' + recitingRef + '"]');
         if (word) word.scrollIntoView({block:'nearest'});
       }
@@ -461,6 +462,9 @@ const {openRecitation, selectPassage, restorePlace} = (() => {
     }
   }
 
+  // the adhan speaks over nothing: it pauses whatever is being recited
+  window.qtvPauseRecitation = () => { if (mode === 'playing') audio.pause(); };
+  window.qtvReciting = () => mode === 'playing' || mode === 'loading';
   play.onclick = () => {
     if (mode === 'playing') audio.pause();
     else if (mode === 'paused'){ layout(true); resume(); }

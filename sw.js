@@ -3,16 +3,18 @@
    it is drawn, so precaching all 48 faces (~36 MB) is not forced on anyone.
    Translation packs get their own cache, so a new build never wipes a pack the
    reader downloaded. Bump CACHE whenever index.html or data.js changes. */
-const CACHE = 'qtv-v234';
+const CACHE = 'qtv-v238';
 const PACKS = 'qtv-packs-v1';
 const PAGE_FACE = /\/fonts\/qcf\//;   // one per page of the mushaf, never changed under its name
 const ROOT = new URL('./', self.location).pathname;
 const PAGE = new URL('./index.html', self.location).href;
 const CATALOGUE = new URL('./translations/index.json', self.location).pathname;
 const HADITH_CATALOGUE = new URL('./hadith/index.json', self.location).pathname;
-const SHELL = ['./index.html', './data.js', './mutashabihat.js', './recitation.js?v=3fd13a953d12b143', './NOTICE.txt',
+const SHELL = ['./index.html', './data.js', './mutashabihat.js', './recitation.js?v=3ab9e37ea153f505', './NOTICE.txt',
                './prayer-mode.js?v=324c20a5d9a9ec8d', './prayer-follow.js?v=324c20a5d9a9ec8d',
                './prayer-mode.css?v=324c20a5d9a9ec8d', './quran-listener.js?v=324c20a5d9a9ec8d',
+               './adhan-lib.js?v=2812d2a9d22958bc', './adhan.js?v=2812d2a9d22958bc', './adhan.css?v=2812d2a9d22958bc', './adhan-beautiful.mp3',
+               './adhan-plex-light.woff2', './adhan-plex-medium.woff2',
                './manifest.json', './wake.webm', './wake.mp4', './translations/index.json', './hadith/index.json',
                './icons/lg-book-192.png', './icons/lg-book-512.png', './icons/lg-book-180.png',
                 './icons/lg-book-maskable-192.png', './icons/lg-book-maskable-512.png',
@@ -70,11 +72,31 @@ async function page(req) {
   }
 }
 
+/* an adhan: kept whole the first time it is played, and handed out in the byte ranges
+   a media element asks for (iPhones play nothing without a 206) */
+async function sound(req, c) {
+  let full = await c.match(req.url, { ignoreVary: true });
+  if (!full) {
+    full = await fetch(req.url);
+    if (!full.ok) return full;
+    await c.put(req.url, full.clone());
+  }
+  const range = /^bytes=(\d+)-(\d*)$/.exec(req.headers.get('range') || '');
+  if (!range) return full;
+  const body = await full.blob(), from = +range[1];
+  const to = Math.min(range[2] ? +range[2] : body.size - 1, body.size - 1);
+  if (from > to) return new Response(null, { status: 416, headers: { 'Content-Range': 'bytes */' + body.size } });
+  return new Response(body.slice(from, to + 1), { status: 206, headers: { 'Content-Type': 'audio/mpeg',
+    'Accept-Ranges': 'bytes', 'Content-Length': String(to - from + 1),
+    'Content-Range': 'bytes ' + from + '-' + to + '/' + body.size } });
+}
+
 /* faces, data, icons and the downloaded packs: cache-first, filled on first use */
 async function kept(req) {
   const url = new URL(req.url);
   const pack = url.pathname !== CATALOGUE && url.pathname !== HADITH_CATALOGUE && /\/(translations|words|hadith)\//.test(url.pathname);
   const c = await caches.open(pack || PAGE_FACE.test(url.pathname) ? PACKS : CACHE);
+  if (/\/adhan-[a-z]+\.mp3$/.test(url.pathname)) return sound(req, c);
   const hit = await c.match(req, { ignoreVary: true });
   if (hit) return hit;
   const res = await fetch(req);

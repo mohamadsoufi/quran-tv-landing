@@ -299,6 +299,10 @@ addEventListener('load', () => { document.documentElement.style.background = '';
     html:not(.single) #spread{--side:0px;container-type:size}
     html:not(.single) .page{max-width:90cqh}
   }
+  /* the turning leaf is drawn in WebGL over the two pages */
+  .flipLayer{position:absolute;z-index:10;pointer-events:none}
+  html.sheets #pageR{background:linear-gradient(to right,var(--sheet)),linear-gradient(180deg,var(--page),var(--page2))}
+  html.sheets #pageL{background:linear-gradient(to left,var(--sheet)),linear-gradient(180deg,var(--page),var(--page2))}
   html.single .pgbody{display:block;line-height:2.15}
   .flow{position:relative;display:block;min-width:0;direction:rtl;font-family:'Mushaf',serif}
   .flow>span{position:relative;z-index:1}
@@ -1436,6 +1440,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
     }
   }
 </style>
+<link rel="stylesheet" href="adhan.css?v=2812d2a9d22958bc">
 <!-- the web copy only: flag + anonymous counters with an opt-out -->
 <script>window.QTV_WEB = true; window.QTV_STATS_URL = 'https://eu.i.posthog.com/i/v0/e/';</script>
 <script>
@@ -1565,7 +1570,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
       autocapture: false, capture_pageview: false, capture_pageleave: false, capture_performance: false,
       capture_exceptions: false, capture_heatmaps: false, capture_dead_clicks: false, disable_surveys: true, disable_session_recording: true,
       bootstrap: { distinctID: visitor(), sessionID: session },
-      session_recording: { maskAllInputs: true, maskTextSelector: '.searchContent, .searchContent *' },
+      session_recording: { maskAllInputs: true, maskTextSelector: '.searchContent, .searchContent *, .adhan-ui, .adhan-ui *, .adhan-entry small, #adhanScreen *' },
       loaded: function (made){ if (detailed()) made.startSessionRecording(); }
     }]];
     stub.__SV = 1;
@@ -1867,7 +1872,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v234">
+<meta name="qtv-build" content="qtv-v238">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2163,6 +2168,78 @@ const AR = '٠١٢٣٤٥٦٧٨٩';
    switching back to Arabic restores the original wording. */
 const UI_LOCALES = [['ar', 'العربية'], ['en', 'English'], ['tr', 'Türkçe']];
 const UI_ROWS = [
+['أذان', 'Adhan', 'Ezan'],
+['الأذان', 'Adhan', 'Ezan'],
+['الأذان ومواقيت الصلاة', 'Adhan and prayer times', 'Ezan ve namaz vakitleri'],
+['الفجر', 'Fajr', 'İmsak'],
+['الشروق', 'Sunrise', 'Güneş'],
+['الظهر', 'Dhuhr', 'Öğle'],
+['العصر', 'Asr', 'İkindi'],
+['المغرب', 'Maghrib', 'Akşam'],
+['العشاء', 'Isha', 'Yatsı'],
+['اختر مدينتك', 'Choose your city', 'Şehrinizi seçin'],
+['بعد', 'in', 'kalan'],
+['المدينة', 'City', 'Şehir'],
+['طريقة الحساب', 'Calculation method', 'Hesaplama yöntemi'],
+['ضبط الدقائق', 'Adjust minutes', 'Dakika ayarı'],
+['طابِق مسجدك', 'Match your mosque', 'Caminizle eşleştirin'],
+['يؤذّن حتى والتطبيق في الخلفية', 'Play even when the app is in the background', 'Uygulama arka plandayken de okunsun'],
+['يؤذّن ما دام التطبيق مفتوحًا.', 'The adhan plays while the app is open.', 'Ezan, uygulama açıkken okunur.'],
+['يفتح التطبيق وقت الصلاة ويؤذّن، ولو كنت تشاهد شيئًا آخر.', 'At prayer time the app opens and calls the adhan, even over what you are watching.', 'Namaz vaktinde uygulama açılır ve ezanı okur, başka bir şey izliyor olsanız bile.'],
+['عرض شاشة الصلاة', 'Show prayer screen', 'Namaz ekranını göster'],
+['شاشة الصلاة', 'Prayer screen', 'Namaz ekranı'],
+['الطقس على شاشة الصلاة', 'Weather on the prayer screen', 'Namaz ekranında hava durumu'],
+['عند تشغيل الطقس تُرسل إحداثيات مدينتك إلى Open-Meteo.', 'With weather on, your city’s coordinates are sent to Open-Meteo.', 'Hava durumu açıkken şehrinizin koordinatları Open-Meteo’ya gönderilir.'],
+['اسم المسجد', 'Mosque name', 'Cami adı'],
+['صوت الأذان', 'Adhan sound', 'Ezan sesi'],
+['أذان هادئ', 'Calm adhan', 'Sakin ezan'],
+['عاقب عزيز', 'Aaqib Azeez', 'Aaqib Azeez'],
+['الحرم المكي', 'Makkah, Grand Mosque', 'Mekke, Mescid-i Haram'],
+['الحرم المدني', 'Madinah, Prophet’s Mosque', 'Medine, Mescid-i Nebevi'],
+['الحرم المكي ٢', 'Makkah, Grand Mosque 2', 'Mekke, Mescid-i Haram 2'],
+['ناصر القطامي', 'Nasser Al Qatami', 'Nasır el-Katami'],
+['حمد الدغريري', 'Hamad Al Daghriri', 'Hamad ed-Dagriri'],
+['منصور الزهراني', 'Mansour Al Zahrani', 'Mansur ez-Zehrani'],
+['رعد الكردي', 'Raad Al Kurdi', 'Raad El-Kurdi'],
+['اضغط لتسمع الأذان، واضغط مرة أخرى للإيقاف.', 'Press to hear an adhan, press again to stop.', 'Dinlemek için basın, durdurmak için tekrar basın.'],
+['تجربة أذان الخلفية بعد دقيقة', 'Test the background adhan in one minute', 'Arka plan ezanını bir dakika sonra dene'],
+['انتقل الآن إلى تطبيق آخر: سيؤذّن بعد دقيقة.', 'Switch to another app now: the adhan plays in one minute.', 'Şimdi başka bir uygulamaya geçin: ezan bir dakika sonra okunacak.'],
+['استخدم موقعي', 'Use my location', 'Konumumu kullan'],
+['إدخال الإحداثيات', 'Enter coordinates', 'Koordinat gir'],
+['تعذّر تحديد الموقع.', 'Your location could not be found.', 'Konumunuz bulunamadı.'],
+['خط العرض', 'Latitude', 'Enlem'],
+['خط الطول', 'Longitude', 'Boylam'],
+['حفظ', 'Save', 'Kaydet'],
+['وقت العصر', 'Asr time', 'İkindi vakti'],
+['الجمهور (الشافعي والمالكي والحنبلي)', 'Standard (Shafi, Maliki, Hanbali)', 'Cumhur (Şafiî, Malikî, Hanbelî)'],
+['الحنفي', 'Hanafi', 'Hanefî'],
+['دقيقة أقل', 'One minute less', 'Bir dakika az'],
+['دقيقة أكثر', 'One minute more', 'Bir dakika fazla'],
+['رابطة العالم الإسلامي', 'Muslim World League', 'Dünya İslam Birliği'],
+['أم القرى', 'Umm al-Qura', 'Ümmü’l-Kurâ'],
+['الهيئة المصرية للمساحة', 'Egyptian Survey Authority', 'Mısır Ölçme Kurumu'],
+['رئاسة الشؤون الدينية التركية', 'Diyanet (Turkey)', 'Diyanet İşleri Başkanlığı'],
+['جامعة العلوم الإسلامية بكراتشي', 'University of Karachi', 'Karaçi İslam İlimleri Üniversitesi'],
+['الجمعية الإسلامية لأمريكا الشمالية', 'ISNA (North America)', 'ISNA (Kuzey Amerika)'],
+['دبي', 'Dubai', 'Dubai'],
+['الكويت', 'Kuwait', 'Kuveyt'],
+['قطر', 'Qatar', 'Katar'],
+['سنغافورة', 'Singapore', 'Singapur'],
+['لجنة رؤية الهلال', 'Moonsighting Committee', 'Hilal Gözlem Komitesi'],
+['حان وقت صلاة', 'It is time for', 'Vakit girdi:'],
+['تشغيل الأذان', 'Play the adhan', 'Ezanı oynat'],
+['صحو', 'Clear', 'Açık'],
+['غائم', 'Cloudy', 'Bulutlu'],
+['ضباب', 'Fog', 'Sisli'],
+['ممطر', 'Rain', 'Yağmurlu'],
+['ثلج', 'Snow', 'Karlı'],
+['عاصفة رعدية', 'Thunderstorm', 'Gök gürültülü'],
+['الآن', 'Now', 'Şimdi'],
+['أذان اليوم', 'Today’s adhans', 'Bugünün ezanları'],
+['الصلاة القادمة', 'Next prayer', 'Sıradaki namaz'],
+['الأذان بعد', 'Adhan in', 'Ezana kalan'],
+['ساعة : دقيقة', 'hours : minutes', 'saat : dakika'],
+['مواقيت الصلاة تُحسب على جهازك. وعند تشغيل الطقس تُرسل إحداثيات المكان المختار إلى Open-Meteo، ويتلقّى عنوان الشبكة ضمن الطلب.', 'Prayer times are calculated on your device. With weather on, the chosen place’s coordinates are sent to Open-Meteo, which receives your network address with the request.', 'Namaz vakitleri cihazınızda hesaplanır. Hava durumu açıkken seçilen yerin koordinatları Open-Meteo’ya gönderilir; istekle birlikte ağ adresinizi de alır.'],
 ['القرآن الكريم', 'The Holy Qur’an', 'Kur’ân-ı Kerîm'],
 ['فهرس السور', 'Surah index', 'Sûre dizini'],
   ['فهرس السور والبحث', 'Surah index and search', 'Sûre dizini ve arama'],
@@ -2222,6 +2299,7 @@ const UI_ROWS = [
 ['العرض', 'Display', 'Görünüm'],
 ['عرض صفحتين', 'Two pages', 'İki sayfa'],
 ['أدر الهاتف لعرض صفحتين', 'Rotate your phone to see two pages', 'İki sayfayı görmek için telefonu çevirin'],
+['تقليب الورق', 'Page flip', 'Sayfa çevirme'],
 ['الوضع الليلي', 'Night mode', 'Gece modu'],
 ['لون الخلفية', 'Background colour', 'Arka plan rengi'],
 ['ليلي', 'Dark', 'Koyu'],
@@ -2615,6 +2693,11 @@ const UI_ROWS = [
 ];
 /* the web's own wording for the same overlays: a finger or a keyboard, not the remote */
 const UI_ROWS_WEB = [
+['مواقيت مدينتك، وأذان في وقته', 'Your city’s times, and the adhan when it is due', 'Şehrinizin vakitleri ve vaktinde ezan'],
+['من القائمة اختر «الأذان ومواقيت الصلاة»، ثم مدينتك وطريقة الحساب.', 'In the menu, choose “Adhan and prayer times”, then your city and calculation method.', 'Menüden «Ezan ve namaz vakitleri»ni, ardından şehrinizi ve hesaplama yöntemini seçin.'],
+['«ضبط الدقائق» يطابق المواقيت مع مسجدك.', '“Adjust minutes” matches the times to your mosque.', '«Dakika ayarı» vakitleri caminizle eşleştirir.'],
+['«عرض شاشة الصلاة» تبقي الصلاة القادمة على الشاشة.', '“Show prayer screen” keeps the next prayer on screen.', '«Namaz ekranını göster» sıradaki namazı ekranda tutar.'],
+['يؤذّن ما دام التطبيق مفتوحًا، وفي تطبيقي أندرويد وLG حتى في الخلفية.', 'The adhan plays while the app is open, and in the Android and LG apps in the background too.', 'Ezan uygulama açıkken, Android ve LG uygulamalarında arka planda da okunur.'],
 ['اختر بندًا بالضغط عليه', 'Tap a row to open it', 'Bir satıra dokunun'],
 ['اضغط على السورة للانتقال إليها', 'Tap a surah to open it', 'Sûreye dokunarak gidin'],
 ['اكتب رقم الصفحة ثم اضغط «انتقال»', 'Type the page number, then press “Go”', 'Sayfa numarasını yazıp «Git»e basın'],
@@ -2754,6 +2837,9 @@ const UI_ROWS_WEB = [
 ['التدقيق الأدق يعمل الآن', 'Stricter checking is now on', 'Daha dikkatli kontrol şimdi açık'],
 ['تعذّر تشغيل نموذج القرآن؛ يستمر التسميع بمتصفحك', 'The Quran model could not run; the memory test continues with your browser', 'Kur’ân modeli çalıştırılamadı; ezber testi tarayıcınızla sürüyor'],
 ['إلغاء', 'Cancel', 'İptal'],
+['الخروج من التطبيق؟', 'Exit the app?', 'Uygulamadan çıkılsın mı?'],
+['خروج', 'Exit', 'Çık'],
+['متابعة القراءة', 'Keep reading', 'Okumaya devam et'],
 ['إيقاف الميكروفون', 'Stop the microphone', 'Mikrofonu kapat'],
 ['إيقاف التسميع', 'Stop the memory test', 'Ezber testini bitir'],
 ['إعادة التسميع', 'Repeat the memory test', 'Ezber testini tekrarla'],
@@ -2900,6 +2986,7 @@ const state = {
   // the reader has already picked a mode
   mode: store.get('mode', isPhone() ? 'single' : 'spread'),
   bands: store.get('bands', true),      // book-block indicator on the edges
+  pageFlip: store.get('pageFlip', false),   // paper turn, two pages only
   pgnum: store.get('pgnum', true),      // page number under each page
   zooms: store.get('zooms', null),      // remembered size per layout
   bold: store.get('bold', false),
@@ -3445,6 +3532,7 @@ function labelAyahs(root){
 }
 function fitReader(){
   if (continuousReading()){ studyFit(); return; }
+  endFlip();                           // the pages are about to be measured and redrawn
   const single = isSingle();
   const phone = isPhone();
   // two-column reference size: the font at which a spread fills the screen
@@ -3473,6 +3561,7 @@ function fitReader(){
   if (!single){ fillLines(); markShortLines(); }
   paintSavedAyahs();
   updateChrome();
+  preloadFlip();
 }
 function pageSuras(pages){
   // every surah on the visible pages, in mushaf order: a spread can open with one
@@ -3555,6 +3644,7 @@ function updateChrome(){
   // by swipe, so they are off there whatever the saved setting says (the setting is
   // kept for the TV and comes back unchanged on a wide screen)
   document.documentElement.classList.toggle('nobands', !state.bands || phone);
+  showSheets();
   document.documentElement.classList.toggle('nopgnum', !state.pgnum);
   const d = new Date();
   $('#clock').textContent = padNum(d.getHours()) + ':' + padNum(d.getMinutes());
@@ -3593,6 +3683,8 @@ function hb(){}   // the web page has no host to report to
 /* ---------- navigation ---------- */
 function goPage(p, highlightRef, term){
   if (window.prayerMode) window.prayerMode.onNavigate();
+  endFlip();
+  const leaf = captureFlip(Math.min(NPAGES, Math.max(1, p)));   // before the old pages are replaced
   state.page = Math.min(NPAGES, Math.max(1, p));
   if (continuousReading()) studyRange = null;
   const highlightInPaper = isPhone() && !continuousReading() && (isSingle() || phoneZoom);
@@ -3605,6 +3697,321 @@ function goPage(p, highlightRef, term){
   }
   hb();
   webPushPage();      // back returns to the page the reader came from
+  if (leaf){ leaf.build(); leaf.run(1, 850); }
+}
+/* ---------- page flip (two pages): the paper curls round a fold that travels to the spine ----------
+   The pages are copied into pictures and drawn on a bent sheet. Everything is worked out
+   as if the leaf starts right of the spine; `side` mirrors it for the left page. */
+let flipping = null;
+function flipAllowed(){
+  return state.pageFlip && !isSingle() && !phoneScroll() && !hold.raf &&
+    !matchMedia('(prefers-reduced-motion:reduce)').matches && !!flipGl();
+}
+function endFlip(){
+  if (!flipping) return;
+  const leaf = flipping;
+  flipping = null;
+  cancelAnimationFrame(leaf.raf);
+  leaf.layer?.remove();
+  leaf.done?.();
+}
+// the two spreads either side are a turn away: their fonts are fetched ahead
+function preloadFlip(){
+  if (!flipAllowed()) return;
+  const r = spreadPages()[0];
+  ensureQcf(qcfIdsOf([r - 2, r - 1, r + 2, r + 3].filter(p => p >= 1 && p <= NPAGES)), () => {});
+}
+const SHEET_SHADE = {sepia:'128,92,36', cream:'150,104,28', white:'96,90,78', green:'70,100,52', dark:'0,0,0'};
+// only a soft fold at the binding: the rest of the page is lit evenly, so no band crosses the text
+function sheetStops(){
+  const shade = SHEET_SHADE[state.theme] || SHEET_SHADE.sepia;
+  return [[0, .11], [.02, .05], [.07, 0], [1, 0]].map(([at, alpha]) => [at, 'rgba(' + shade + ',' + alpha + ')']);
+}
+function showSheets(){
+  const on = state.pageFlip && !isSingle() && state.theme !== 'black';
+  document.documentElement.classList.toggle('sheets', on);
+  if (on) document.documentElement.style.setProperty('--sheet',
+    sheetStops().map(([at, colour]) => colour + ' ' + at * 100 + '%').join(','));
+}
+/* a picture of a page as it is laid out: paper, highlights, then every printed word
+   where the browser put it */
+function pagePicture(page){
+  const box = page.getBoundingClientRect(), scale = Math.min(2, devicePixelRatio || 1);
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(box.width * scale);
+  canvas.height = Math.round(box.height * scale);
+  const g = canvas.getContext('2d');
+  g.scale(scale, scale);
+  const W = box.width, H = box.height, css = getComputedStyle(page);
+  const paint = (colours, x0, x1) => {
+    const fill = g.createLinearGradient(x0, 0, x1, x1 === x0 ? H : 0);
+    colours.forEach(([at, colour]) => fill.addColorStop(at, colour));
+    g.fillStyle = fill;
+    g.fillRect(0, 0, W, H);
+  };
+  paint([[0, css.getPropertyValue('--page').trim()], [1, css.getPropertyValue('--page2').trim()]], 0, 0);
+  // the gutter and the outer edge, as the stylesheet shades them
+  if (document.documentElement.classList.contains('sheets')){
+    const right = page.id === 'pageR';
+    paint(sheetStops(), right ? 0 : W, right ? W : 0);
+  } else if (!state.night){
+    const right = page.id === 'pageR', from = right ? 0 : W, way = right ? 1 : -1;
+    paint([[0, 'rgba(0,0,0,.17)'], [.29, 'rgba(0,0,0,.05)'], [1, 'rgba(0,0,0,0)']], from, from + 42 * way);
+    paint([[0, 'rgba(0,0,0,.07)'], [1, 'rgba(0,0,0,0)']], W - from, W - from - 18 * way);
+  }
+  g.strokeStyle = css.getPropertyValue('--frame').trim();
+  // no line along the spine, like the pages: that side of the frame falls outside the picture
+  g.strokeRect(page.id === 'pageR' ? -1.5 : .5, .5, W + 1, H - 1);
+  for (const mark of page.querySelectorAll('.ayah-band, .hlmark, .hlword')){
+    const at = mark.getBoundingClientRect();
+    g.fillStyle = getComputedStyle(mark).backgroundColor;
+    g.fillRect(at.left - box.left, at.top - box.top, at.width, at.height);
+  }
+  // the colour fonts keep their day palette on a canvas: at night their black ink is
+  // drawn apart and repainted in the page's own ink
+  const coloured = document.createElement('canvas');
+  coloured.width = canvas.width; coloured.height = canvas.height;
+  const cg = coloured.getContext('2d');
+  cg.scale(scale, scale);
+  let hasColoured = false;
+  const range = document.createRange();
+  const walker = document.createTreeWalker(page, NodeFilter.SHOW_TEXT);
+  for (let node; (node = walker.nextNode());){
+    const text = node.data.trim(), el = node.parentElement, style = text && getComputedStyle(el);
+    if (!text || style.visibility === 'hidden') continue;
+    range.setStart(node, node.data.indexOf(text));
+    range.setEnd(node, node.data.indexOf(text) + text.length);
+    const at = range.getBoundingClientRect();
+    if (!at.width) continue;
+    const night = state.night && /(^|\s)tj\d/.test(el.className);
+    const to = night ? cg : g;
+    hasColoured ||= night;
+    to.font = style.fontStyle + ' ' + style.fontWeight + ' ' + style.fontSize + ' ' + style.fontFamily;
+    to.fillStyle = style.color;
+    to.direction = 'rtl';
+    to.textAlign = 'left';
+    to.fillText(text, at.left - box.left, at.top - box.top + to.measureText(text).fontBoundingBoxAscent);
+  }
+  if (hasColoured){
+    const pixels = cg.getImageData(0, 0, coloured.width, coloured.height), d = pixels.data;
+    const ink = getComputedStyle(page).color.match(/\d+/g).map(Number);
+    for (let i = 0; i < d.length; i += 4){
+      if (d[i + 3] && d[i] < 60 && d[i + 1] < 60 && d[i + 2] < 60){ d[i] = ink[0]; d[i + 1] = ink[1]; d[i + 2] = ink[2]; }
+    }
+    cg.putImageData(pixels, 0, 0);
+    g.drawImage(coloured, 0, 0, W, H);
+  }
+  return canvas;
+}
+// both shaders share uniforms, so both ask for the same precision
+const FLIP_PRECISION = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif`;
+const FLIP_VERTEX = `
+attribute vec2 at;
+uniform float kind, W, H, fold, radius, tilt, side, camera;
+uniform vec2 half_;
+varying float s, v, angle, x;
+void main(){
+  float y = (at.y - .5) * H, z = 0.;
+  angle = 0.; v = at.y;
+  if (kind < .5){                       // the leaf: flat up to the fold, round it, then back
+    s = at.x * W;
+    float f = clamp(fold + tilt * (at.y - .5), 0., W), past = s - f, round_ = 3.14159265 * radius;
+    x = s;
+    if (past > 0.){
+      if (past < round_){ angle = past / radius; x = f + radius * sin(angle); z = radius * (1. - cos(angle)); }
+      else { angle = 3.14159265; x = f - (past - round_); z = 2. * radius; }
+    }
+  } else {                              // a flat half: kind 1 the page being covered, 2 the one uncovered
+    x = (kind < 1.5 ? -at.x : at.x) * W;
+    s = abs(x);
+  }
+  float w = (camera - z) / camera;
+  gl_Position = vec4(side * x / half_.x, -y / half_.y, -z / camera, w);
+}`;
+const FLIP_PIXEL = `
+uniform sampler2D front, back;
+uniform float kind, W, side, lift, fold, tilt, radius, paper, warmth;
+varying float s, v, angle, x;
+void main(){
+  float f = clamp(fold + tilt * (v - .5), 0., W), past = W - f, round_ = 3.14159265 * radius;
+  float edge = past < round_ ? f + radius * sin(past / radius) : f - (past - round_);
+  float reach = f + radius * sin(min(past / radius, 1.5707963));
+  vec3 warm = vec3(1.) + warmth * vec3(-1.5, 0., 2.3);
+  float raised = min(1., lift * 2.5);
+  float far = x > reach ? (x - reach) / (radius * 1.2 + W * .03) : max(edge - x, 0.) / (radius * 1.8 + W * .05);
+  float fall = 1. - clamp(far, 0., 1.);
+  float shade = mix(.30, .08, paper) * fall * fall * raised * smoothstep(0., radius * 2., past);
+  if (kind > 1.5){ gl_FragColor = vec4(vec3(1., .55, 0.) * warmth * shade, shade); return; }
+  bool under = kind > .5 || (gl_FrontFacing == (side > 0.));
+  float u = s / W;
+  float across = under ? (side > 0. ? 1. - u : u) : (side > 0. ? u : 1. - u);
+  vec3 colour = under ? texture2D(back, vec2(across, v)).rgb : texture2D(front, vec2(across, v)).rgb;
+  if (kind > .5) colour *= 1. - shade * warm;
+  else {
+    colour *= 1. - shade * (1. - smoothstep(0., 1.4, angle)) * warm;
+    float steep = sin(angle);
+    colour *= 1. - mix(.45, .09, paper) * steep * steep * raised * warm;
+    float gleam = (steep - .55) / .2;
+    colour += mix(.045, .05, paper) * exp(-gleam * gleam) * step(1.5707963, angle) * raised;
+    float dim = (1. - paper) * raised * smoothstep(0., 1.6, angle);
+    colour += (.045 + .05 * step(W - 2., s)) * dim;
+    colour *= 1. - .2 * raised * step(W - 1.2, s) * warm;
+  }
+  gl_FragColor = vec4(colour, 1.);
+}`;
+let flipContext;
+function flipGl(){
+  if (flipContext !== undefined) return flipContext;
+  const canvas = document.createElement('canvas');
+  const gl = canvas.getContext('webgl', {premultipliedAlpha: true, antialias: true});
+  if (!gl) return flipContext = null;
+  canvas.addEventListener('webglcontextlost', () => { flipContext = undefined; endFlip(); });
+  const program = gl.createProgram();
+  for (const [type, source] of [[gl.VERTEX_SHADER, FLIP_VERTEX], [gl.FRAGMENT_SHADER, FLIP_PIXEL]]){
+    const shader = gl.createShader(type);
+    gl.shaderSource(shader, FLIP_PRECISION + source);
+    gl.compileShader(shader);
+    gl.attachShader(program, shader);
+  }
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)){
+    console.warn('page flip unavailable', gl.getProgramInfoLog(program));
+    return flipContext = null;
+  }
+  gl.useProgram(program);
+  // one grid of small squares serves the bent leaf and the flat halves
+  const cols = 120, rows = 24, points = [];
+  for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++){
+    for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [0, 1], [1, 0], [1, 1]]) points.push((i + dx) / cols, (j + dy) / rows);
+  }
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(points), gl.STATIC_DRAW);
+  const at = gl.getAttribLocation(program, 'at');
+  gl.enableVertexAttribArray(at);
+  gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
+  const uniforms = {};
+  for (const name of ['kind', 'W', 'H', 'fold', 'radius', 'tilt', 'side', 'camera', 'half_', 'front', 'back', 'lift', 'paper', 'warmth']){
+    uniforms[name] = gl.getUniformLocation(program, name);
+  }
+  const textures = [0, 1].map(unit => {
+    gl.activeTexture(gl.TEXTURE0 + unit);
+    const texture = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+    for (const [name, value] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE],
+      [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, name, value);
+    return texture;
+  });
+  gl.uniform1i(uniforms.front, 0);
+  gl.uniform1i(uniforms.back, 1);
+  gl.enable(gl.DEPTH_TEST);
+  gl.depthFunc(gl.LEQUAL);
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  return flipContext = {canvas, gl, uniforms, textures, count: points.length / 2};
+}
+// the sheet at progress p: where the fold is, how fat the roll is, where the free edge lands
+function flipShape(W, p){
+  const fold = W * (1 - p), radius = Math.max(.001, W * .17 * Math.sin(Math.PI * p));
+  const past = W - fold, round = Math.PI * radius;
+  const edge = past < round ? fold + radius * Math.sin(past / radius) : fold - (past - round);
+  return {fold, radius, edge, to: fold + (past < Math.PI / 2 * radius ? radius * Math.sin(past / radius) : radius)};
+}
+// the progress that puts the free edge at x, so the paper stays under the finger
+function flipProgressAt(W, x){
+  let low = 0, high = 1;
+  for (let i = 0; i < 20; i++){
+    const mid = (low + high) / 2;
+    if (flipShape(W, mid).edge > x) low = mid; else high = mid;
+  }
+  return low;
+}
+// call with the old spread on screen; build() once the new one has been rendered
+function captureFlip(target){
+  if (!flipAllowed()) return null;
+  const from = spreadPages()[0];
+  const to = target % 2 ? target : target - 1;
+  if (Math.abs(to - from) !== 2 || !qcfReady([to, to + 1])) return null;   // a jump just appears
+  const forward = to > from;            // an Arabic book turns its left leaf to the right
+  const source = () => $(forward ? '#pageL' : '#pageR');
+  const landing = () => $(forward ? '#pageR' : '#pageL');
+  const srcBox = source().getBoundingClientRect(), dstBox = landing().getBoundingClientRect();
+  if (!srcBox.width || !dstBox.width) return null;
+  const front = pagePicture(source()), cover = pagePicture(landing());
+  const leaf = {progress:0, raf:0, layer:null, done:null, width:srcBox.width, tilt:.5};
+  leaf.build = () => {
+    const back = pagePicture(landing());
+    const {canvas, gl, uniforms, textures, count} = flipGl();
+    const layer = leaf.layer = canvas;
+    layer.setAttribute('class', 'flipLayer');
+    layer.setAttribute('aria-hidden', 'true');
+    reading.appendChild(layer);
+    layer.style.left = layer.style.top = '0px';
+    const origin = layer.getBoundingClientRect(), scale = Math.min(2, devicePixelRatio || 1);
+    const W = srcBox.width, H = srcBox.height, spine = forward ? srcBox.right : srcBox.left;
+    const camera = W * 3.4, pad = Math.round(H * .08), side = forward ? -1 : 1;
+    layer.style.left = (spine - W - origin.left) + 'px';
+    layer.style.top = (srcBox.top - pad - origin.top) + 'px';
+    layer.style.width = 2 * W + 'px';
+    layer.style.height = H + 2 * pad + 'px';
+    layer.width = Math.round(2 * W * scale);
+    layer.height = Math.round((H + 2 * pad) * scale);
+    gl.viewport(0, 0, layer.width, layer.height);
+    // the cover and the back of the leaf are the landing side, the front is the old page
+    const bind = (unit, picture) => {
+      gl.activeTexture(gl.TEXTURE0 + unit);
+      gl.bindTexture(gl.TEXTURE_2D, textures[unit]);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, picture);
+    };
+    gl.uniform1f(uniforms.W, W);
+    gl.uniform1f(uniforms.H, H);
+    gl.uniform1f(uniforms.side, side);
+    gl.uniform1f(uniforms.camera, camera);
+    gl.uniform2f(uniforms.half_, W, H / 2 + pad);
+    bind(0, front);
+    const tint = getComputedStyle(source()).getPropertyValue('--page').trim().slice(1);
+    const full = tint.length === 3 ? tint.replace(/./g, '$&$&') : tint;
+    const [red, , blue] = [0, 2, 4].map(at => parseInt(full.slice(at, at + 2), 16) / 255); gl.uniform1f(uniforms.paper, red); gl.uniform1f(uniforms.warmth, Math.max(0, red - blue));
+    leaf.draw = p => {
+      leaf.progress = p;
+      const shape = flipShape(W, p), lift = Math.sin(Math.PI * p);
+      gl.uniform1f(uniforms.fold, shape.fold);
+      gl.uniform1f(uniforms.radius, shape.radius);
+      gl.uniform1f(uniforms.tilt, -leaf.tilt * W * .28 * lift);
+      gl.uniform1f(uniforms.lift, lift);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      const piece = (kind, picture) => {
+        if (picture) bind(1, picture);
+        gl.uniform1f(uniforms.kind, kind);
+        gl.depthMask(kind !== 2);
+        gl.drawArrays(gl.TRIANGLES, 0, count);
+      };
+      piece(1, cover);
+      piece(2);
+      piece(0, back);
+    };
+    flipping = leaf;
+    leaf.draw(0);
+  };
+  leaf.run = (end, ms, after) => {
+    const start = leaf.progress, t0 = performance.now();
+    const frame = now => {
+      const t = Math.max(0, Math.min(1, (now - t0) / ms));
+      // a hand picks the paper up gently and lets it settle; released paper just coasts down
+      const ease = start === 0 ? (1 - Math.cos(Math.PI * t)) / 2 : Math.sin(t * Math.PI / 2);
+      leaf.draw(start + (end - start) * ease);
+      if (t < 1){ leaf.raf = requestAnimationFrame(frame); return; }
+      endFlip();
+      after?.();
+    };
+    cancelAnimationFrame(leaf.raf);
+    leaf.raf = requestAnimationFrame(frame);
+  };
+  return leaf;
 }
 function step(d){
   if (isSingle()) goPage(state.page + d);
@@ -3758,7 +4165,7 @@ function openOverlay(mode, title, html, foot){
   const seen = (ov.trail || []).indexOf(mode);
   if (!wasOpen || TAB_SCREENS.includes(mode)) ov.trail = [];
   else if (seen >= 0) ov.trail.length = seen;
-  else if (ov.mode !== mode && ['menu', 'help', 'index', 'mutashabih-list', 'hadith-list'].includes(ov.mode)) ov.trail.push(ov.mode);
+  else if (ov.mode !== mode && ['menu', 'help', 'index', 'mutashabih-list', 'hadith-list', 'adhan'].includes(ov.mode)) ov.trail.push(ov.mode);
   if (!wasOpen) ov.playerReturnFocus = document.activeElement.closest('#player button');
   if (window.qtvStats && (!wasOpen || ov.mode !== mode)) window.qtvStats('screen', {s: mode});
   ov.open = true; ov.mode = mode; ov.sel = 0; ov.items = []; ov.onPick = null;
@@ -3826,7 +4233,7 @@ const TAB_SCREENS = ['menu', 'index', 'marks', 'ayahs', 'visited', 'playlist'];
 function ovBack(){
   const from = ov.trail.pop();
   if (!from) return closeOverlay();
-  ({menu: showMenu, help: () => showHelp(), index: () => showIndex(), 'mutashabih-list': showMutashabihat, 'hadith-list': showHadithList})[from]();
+  ({menu: showMenu, adhan: () => qtvAdhan.open(), help: () => showHelp(), index: () => showIndex(), 'mutashabih-list': showMutashabihat, 'hadith-list': showHadithList})[from]();
 }
 $('#ovClose').onclick = ovBack;
 $('#ov').addEventListener('click', e => { if (e.target.id === 'ov') closeOverlay(); });
@@ -3845,10 +4252,32 @@ function moveSel(d){
   paint(ov.items);
   if (ov.mode === 'search') ov.items[ov.sel].focus({preventScroll:true});
 }
+// the adhan screens mix columns, grids and rows: go to the nearest item that way on screen
+function screenStep(k){
+  const boxes = ov.items.map(el => el.getBoundingClientRect()), here = boxes[ov.sel];
+  if (!here) return 0;
+  const beside = k === 'left' || k === 'right';
+  const ahead = b => k === 'left' ? b.right <= here.left + 1 : k === 'right' ? b.left >= here.right - 1 :
+    k === 'up' ? b.bottom <= here.top + 1 : k === 'down' && b.top >= here.bottom - 1;
+  const mid = b => [(b.left + b.right) / 2, (b.top + b.bottom) / 2];
+  const from = mid(here);
+  let best = -1, least = Infinity;
+  boxes.forEach((b, i) => {
+    if (!ahead(b)) return;
+    const to = mid(b), dx = Math.abs(to[0] - from[0]), dy = Math.abs(to[1] - from[1]);
+    // the next row wins over a straighter line, and the same column over its neighbour
+    const inLine = beside ? b.top < here.bottom && b.bottom > here.top : b.left < here.right && b.right > here.left;
+    const cost = (inLine ? 0 : 1e6) + (beside ? dx + dy * 9 : dy * 9 + dx);
+    if (cost < least){ least = cost; best = i; }
+  });
+  if (best < 0) return k === 'up' ? -ov.sel - 1 : 0;      // up off the top reaches the way out
+  return best - ov.sel;
+}
 // grid overlays follow the screen: left goes left, down goes a row down
 function overlayStep(k){
+  if (/^adhan/.test(ov.mode)) return screenStep(k);
   // the columns on screen, not a fixed six: the desktop drawer and phones show fewer
-  const grid = ov.mode === 'index' && $('#ovBody .grid');
+  const grid = (ov.mode === 'index' && $('#ovBody .grid'));
   const cols = grid ? getComputedStyle(grid).gridTemplateColumns.split(' ').length : 1;
   if (cols === 1){
     // a list is one column: left/right walk it too, since the LG remote has no
@@ -3988,6 +4417,7 @@ function showMenu(active){
   if (isPhone()) marksCard = findCard = () => '';
   const html = '<div class="menu">' +
     shareCard('data-act') +
+    (window.qtvAdhan ? qtvAdhan.card('data-act') : '') +
     findCard([
       (isPhone() ? '' : row('index', 'index', 'الفهرس — السور', '<em>114</em>')),
       row('goto', 'goto', 'انتقال إلى صفحة', '<em>1–' + NPAGES + '</em>'),
@@ -4018,6 +4448,7 @@ function showMenu(active){
       tile('pgnum', 'pgnum', 'رقم الصفحة', state.pgnum),
       (studyFlag ? '' : tile('spread', 'view', 'عرض صفحتين', !prayerView && state.mode === 'spread')),
       (!isPhone() ? tile('bands', 'view', 'مؤشر الصفحات', state.bands) : ''),
+      (!isSingle() && !prayerView ? tile('pageFlip', 'view', 'تقليب الورق', state.pageFlip) : ''),
       '</div>',
       // the switch, and beside it its guide once the colours are on
       '<div class="tiles tjrow">' + tile('tajweed', 'theme', 'ألوان التجويد', state.tajweed) +
@@ -4092,6 +4523,7 @@ function showMenu(active){
   });
 }
 function pickMenu(act){
+  if (act === 'adhan') return qtvAdhan.open(undefined, () => showMenu('adhan'));
   if (act === 'index') return showIndex();
   if (act === 'goto') return showGoto();
   if (act === 'search') return showSearch();
@@ -4164,6 +4596,16 @@ function pickMenu(act){
     const row = ov.items.find(el => el.dataset.act === act);
     row.setAttribute('aria-checked', String(state[act]));
     row.querySelector('.sw').classList.toggle('on', state[act]);
+    return;
+  }
+  if (act === 'pageFlip'){
+    state.pageFlip = !state.pageFlip;
+    store.set('pageFlip', state.pageFlip);
+    showSheets();
+    preloadFlip();
+    const row = ov.items.find(el => el.dataset.act === act);
+    row.setAttribute('aria-checked', String(state.pageFlip));
+    row.querySelector('.sw').classList.toggle('on', state.pageFlip);
     return;
   }
   if (act === 'trLang') return showTrPicker();
@@ -4359,7 +4801,7 @@ function addPinButtons(){
     const hint = document.createElement('p');
     hint.className = 'pinhint';
     hint.textContent = t('اضغط على الدبوس لإضافة زر إلى الشريط السفلي.');
-    menu.insertBefore(hint, menu.querySelector(':scope > :not(.menu-share)'));
+    menu.insertBefore(hint, menu.querySelector(':scope > :not(.menu-share):not(.adhan-entry)'));
   }
   $('#ovBody').querySelectorAll('.it[data-act]').forEach(row => {
     const act = row.dataset.act;
@@ -4523,6 +4965,7 @@ const HELP_FEATURES = [
   ["tr", "الترجمة ومعاني الكلمات", "الترجمة تحت كل آية، ومعنى كل كلمة", ["من القائمة: «الترجمة ومعاني الكلمات» ثم «القراءة مع الترجمة» واختر اللغة.", "اضغط «تنزيل» بجوار اللغة لتبقى متاحة دون إنترنت.", "معاني الكلمات بالعربية والإنجليزية والأردية والإندونيسية والتركية."], "trShow", ""],
   ["mic", "التسميع", "اقرأ من حفظك وراجع أخطاءك", ["من القائمة اختر «التسميع»، ثم السورة والآيات.", "الآيات مخفية، وتظهر كل آية بعد أن تتمّها.", "ما فاتك يُحفظ في «أخطائي في التسميع». التعرّف على الصوت قد يخطئ، فاحذف ما قرأته صحيحًا."], "tasmee", "tasmee"],
   ["prayer", "وضع الصلاة", "الصفحة تتقلب مع قراءتك", ["شغّله من القائمة، ووافق على استخدام الميكروفون، ثم «ابدأ الاستماع».", "يتابع قراءتك وينتقل إلى الصفحة التالية. قد يتأخر أو يخطئ."], "prayer", "prayer"],
+  ["clock", "الأذان ومواقيت الصلاة", "مواقيت مدينتك، وأذان في وقته", ["من القائمة اختر «الأذان ومواقيت الصلاة»، ثم مدينتك وطريقة الحساب.", "«ضبط الدقائق» يطابق المواقيت مع مسجدك.", "«عرض شاشة الصلاة» تبقي الصلاة القادمة على الشاشة.", "يؤذّن ما دام التطبيق مفتوحًا، وفي تطبيقي أندرويد وLG حتى في الخلفية."], "adhan", ""],
   ["search", "البحث والتنقل", "ابحث بكلمة أو جذر أو اسم سورة", ["البحث يجد الكلمة وتصاريفها وجذرها والمعاني القريبة، دون إنترنت.", "الفهرس يعرض السور، و«انتقال إلى صفحة» يفتح أي صفحة برقمها."], "search", ""],
   ["mark", "العلامات والسجل", "عد إلى موضعك بضغطة", ["ضع علامة على الصفحة برمز العلامة أعلى الصفحة أو من القائمة.", "تجد العلامات والآيات المظللة وآخر الزيارات و«قائمتي» في تبويب «المحفوظات» أو في القائمة."], "marks", ""],
   ["mut", "الآيات المتشابهة", "قارن بين الآيات التي تلتبس على الحافظ", ["من القائمة اختر «الآيات المتشابهة» لعرض الآيتين معًا واختبار نفسك."], "mutashabih", ""],
@@ -4602,6 +5045,7 @@ function showAbout(fromSettings = false){
       '<a class="ltr" href="../privacy.html" target="_blank" rel="noopener">' + t('سياسة الخصوصية') + '</a>.</p>') +
     '<p>' + t('التدقيق الأدق في التسميع (اختياري) يُنزّل نموذجًا من Hugging Face وjsDelivr؛ ويتلقّيان عنوان الشبكة ومعلومات المتصفح ضمن الطلب. النموذج يعمل على جهازك ولا يرسل الصوت.') + '</p>' +
     '<p>' + t('ألوان التجويد (عند تشغيلها) تُحمَّل من Quran Foundation وQuran.com وتحتاج اتصالًا؛ ويتلقّيان عنوان الشبكة ومعلومات المتصفح ضمن الطلب.') + '</p>' +
+    '<p>' + t('مواقيت الصلاة تُحسب على جهازك. وعند تشغيل الطقس تُرسل إحداثيات المكان المختار إلى Open-Meteo، ويتلقّى عنوان الشبكة ضمن الطلب.') + '</p>' +
     '</section>' +
     (build || window.__qtvFlash ? '<div>' : '') +
     (build ? '<p>' + t('إصدار الصفحة: ') + '<span class="ltr">' + build.content + '</span></p>' : '') +
@@ -5594,7 +6038,7 @@ document.addEventListener('keydown', e => {
   if (k === 'ok' && ae?.matches('#ov[data-mode="index"] button.it, #ov[data-mode="playlist"] .res button')) return;
   if (k !== 'back' && (ae?.id === 'tafsirEdition' || ae?.parentElement?.id === 'tafsirNav')) return;
   if (k === 'ok' && ae?.closest('.tafsir-font')) return;
-  if (k === 'ok' && ae?.matches('.menu-share, .menu summary, .pinbtn, .app-share button, .app-share summary, .help summary, .help button, .help a')) return;
+  if (k === 'ok' && ae?.matches('.menu-share, .adhan-entry, .adhan-ui button, .menu summary, .pinbtn, .app-share button, .app-share summary, .help summary, .help button, .help a')) return;
   if (k === 'ok' && ae?.matches('.about-credits a')) return;
   if (k !== 'back' && ae?.id === 'appShareText') return;
   if (ae && ae.tagName === 'INPUT'){
@@ -5615,7 +6059,7 @@ document.addEventListener('keydown', e => {
     if (k === 'back'){ e.preventDefault(); closeOverlay(); return; }
     const closeBtn = $('#ovClose');
     if (document.activeElement === closeBtn){
-      if (k === 'ok'){ e.preventDefault(); closeOverlay(); return; }
+      if (k === 'ok'){ e.preventDefault(); closeBtn.click(); return; }
       if (k === 'down' || k === 'left' || k === 'right'){ e.preventDefault(); closeBtn.blur(); paint(ov.items); return; }
       return;
     }
@@ -5792,7 +6236,7 @@ window.addEventListener('mousemove', e => {
 // a click while the chrome is hidden only brings it back, it does not act
 document.addEventListener('click', e => {
   if (ayahActions.contains(e.target)) return;
-  if (e.target.closest && e.target.closest('#player,#playerShade')) return;
+  if (e.target.closest && e.target.closest('#player,#playerShade,#adhanCall,#adhanScreen')) return;
   if (isPhone()) return;
   if (document.documentElement.classList.contains('ui-hidden')){
     // the page-edge stack acts at once: its click jumps, it does not only reveal the bar
@@ -7499,6 +7943,85 @@ function cancelPaperSwipe(){
 window.addEventListener('touchcancel', () => { swipe.on = false; cancelPaperSwipe(); }, {passive:true});
 window.addEventListener('resize', cancelPaperSwipe);
 
+/* with page flip on, a drag on a page picks the leaf up and carries it */
+let flipDrag = null;
+function flipDragStart(x, y, target){
+  flipDrag = null;
+  if (ov.open || prayerView || !flipAllowed() || !target?.closest?.('#spread .page')) return;
+  flipDrag = {x, y, at:x, t:performance.now(), speed:0, leaf:null, from:0, sign:0};
+}
+function flipDragMove(x, y){
+  const d = flipDrag;
+  if (!d) return false;
+  const dx = x - d.x;
+  if (!d.leaf){
+    if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(y - d.y)) return false;
+    endFlip();
+    d.sign = Math.sign(dx);              // rightwards is forward, as with a swipe
+    d.from = state.page;
+    const target = spreadPages()[0] + d.sign * 2;
+    const leaf = target >= 1 && target <= NPAGES ? captureFlip(target) : null;
+    if (!leaf){ flipDrag = null; return false; }
+    cancelAyahHold();
+    closeAyahActions();
+    if (window.prayerMode) window.prayerMode.onNavigate();
+    const paper = $('#pageR').getBoundingClientRect();
+    leaf.tilt = Math.max(-1, Math.min(1, ((d.y - paper.top) / paper.height - .5) * 2));
+    state.page = target;
+    render();
+    leaf.build();
+    leaf.done = () => { flipDrag = null; hb(); webPushPage(); };
+    d.leaf = leaf;
+  }
+  const now = performance.now();
+  d.speed = (x - d.at) * d.sign / Math.max(1, now - d.t);
+  d.at = x; d.t = now;
+  const W = d.leaf.width;
+  d.leaf.draw(flipProgressAt(W, W - Math.max(0, dx * d.sign) * 1.35));
+  swipe.on = drag.on = false;            // the leaf owns this gesture now
+  return true;
+}
+function flipDragEnd(cancelled){
+  const d = flipDrag;
+  flipDrag = null;
+  if (!d?.leaf || flipping !== d.leaf) return;
+  swipeDoneTs = Date.now();
+  const p = d.leaf.progress;
+  const fresh = performance.now() - d.t < 120;
+  const turn = !cancelled && (fresh && Math.abs(d.speed) > .35 ? d.speed > 0 : p > .35);
+  if (turn){ d.leaf.run(1, 180 + 420 * (1 - p)); return; }
+  const leaf = d.leaf, from = d.from;
+  leaf.done = null;                      // an interrupted fall-back keeps the new spread
+  leaf.run(0, 180 + 420 * p, () => { state.page = from; render(); });
+}
+window.addEventListener('pointerdown', e => {
+  if (e.pointerType !== 'touch' && e.isPrimary && e.button === 0) flipDragStart(e.clientX, e.clientY, e.target);
+}, {passive:true});
+window.addEventListener('pointermove', e => {
+  if (e.pointerType !== 'touch') flipDragMove(e.clientX, e.clientY);
+}, {passive:true});
+window.addEventListener('pointerup', e => { if (e.pointerType !== 'touch') flipDragEnd(false); }, {passive:true});
+// The listeners sit on the touched node itself: starting the turn redraws the page,
+// and a finger on a replaced node no longer reaches the window.
+window.addEventListener('touchstart', e => {
+  if (e.touches.length > 1){ flipDragEnd(true); return; }
+  const node = e.target;
+  flipDragStart(e.touches[0].clientX, e.touches[0].clientY, node);
+  if (!flipDrag) return;
+  const move = ev => {
+    if (flipDragMove(ev.touches[0].clientX, ev.touches[0].clientY) && ev.cancelable) ev.preventDefault();
+  };
+  const end = ev => {
+    node.removeEventListener('touchmove', move);
+    node.removeEventListener('touchend', end);
+    node.removeEventListener('touchcancel', end);
+    flipDragEnd(ev.type === 'touchcancel');
+  };
+  node.addEventListener('touchmove', move, {passive:false});
+  node.addEventListener('touchend', end, {passive:true});
+  node.addEventListener('touchcancel', end, {passive:true});
+}, {passive:true});
+
 /* ---------- similar verses (المتشابهات) ----------
    Pairs come from Waqar144/Quran_Mutashabihat_Data (CC0); build-mutashabihat.py
    precomputes the word spans that tell each pair apart, so the screen only
@@ -7694,7 +8217,9 @@ addEventListener('popstate', () => {
 });
 
 </script>
-<script src="recitation.js?v=3fd13a953d12b143"></script>
+<script src="recitation.js?v=3ab9e37ea153f505"></script>
+<script src="adhan-lib.js?v=2812d2a9d22958bc"></script>
+<script src="adhan.js?v=2812d2a9d22958bc"></script>
 <script>
 
 /* boot */
