@@ -8,6 +8,8 @@
   border:1.5px solid var(--accent);border-radius:23px 23px 6px 6px;color:var(--accent);font-family:'Mushaf',serif;font-size:17px}
 .adhan-entry .lbl small{display:block;margin-top:4px;font-size:.8em;color:var(--accent)}
 #ov .menu .adhan-entry.sel{background:#2a2416}
+/* a phone: the next prayer is what the eye looks for */
+#ov .menu .adhan-phone .lbl small{margin-top:6px;font-size:1.12em;font-weight:700;color:#f0cd80}
 
 @font-face{font-family:'Adhan Plex';src:url('adhan-plex-light.woff2') format('woff2');font-weight:300;font-display:swap}
 @font-face{font-family:'Adhan Plex';src:url('adhan-plex-medium.woff2') format('woff2');font-weight:500;font-display:swap}
@@ -55,6 +57,19 @@
 @media (max-width:620px){
   .adhan-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* the phone's list of the day */
+.adhan-today{display:grid;grid-template-columns:minmax(0,1fr);grid-gap:6px}
+.adhan-ui .adhan-where,.adhan-ui .adhan-where.sel{background:none;border-color:transparent;text-align:center}
+.adhan-where b{display:block;font-size:1.15em}
+.adhan-where span{display:block;font-size:.8em;color:#93a1ae}
+.adhan-hero{text-align:center;padding:14px 10px;margin-bottom:6px;border:1px solid var(--accent);border-radius:16px;background:#1d1a12}
+.adhan-hero span{display:block;font-size:.85em;color:#a6b0ba}
+.adhan-hero b{display:block;font-size:2em;font-weight:700;line-height:1.5;color:#f0cd80}
+.adhan-today .adhan-row{min-height:52px;font-size:1.05em}
+.adhan-ui .adhan-today .adhan-coming{background:#2b2413;border-color:var(--accent);font-weight:700}
+.adhan-sun{padding:8px 16px;color:#8d9aa6}
+.adhan-sun .sw{visibility:hidden}
 
 /* the call */
 #adhanCall{position:fixed;z-index:60;left:50%;transform:translateX(-50%);bottom:24px;display:flex;align-items:center;white-space:nowrap;

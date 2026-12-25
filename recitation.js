@@ -464,6 +464,7 @@ const {openRecitation, selectPassage, restorePlace} = (() => {
 
   // the adhan speaks over nothing: it pauses whatever is being recited
   window.qtvPauseRecitation = () => { if (mode === 'playing') audio.pause(); };
+  window.qtvPlaying = () => mode === 'playing';
   window.qtvReciting = () => mode === 'playing' || mode === 'loading';
   play.onclick = () => {
     if (mode === 'playing') audio.pause();

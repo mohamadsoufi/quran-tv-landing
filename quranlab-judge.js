@@ -1,6 +1,6 @@
 // Quran Lab's TajweedFormer judges تلاوة: one take of one ayah, read after the reader pauses.
 // Nothing of Quran Lab loads unless a judged mode is started (and only where a key is set: the local trial).
-import {judgeTake, expectedMarks, flagsAt} from './tajweed-engine.js?v=4da775ce86c1744a';
+import {judgeTake, expectedMarks, flagsAt} from './tajweed-engine.js?v=7ef0b2ef7e0beaf4';
 
 const HEADS = ['log_probs', 'inter1_log_probs', 'timing_log_probs', 'attr_qalqalah', 'gem'];
 // the engine's checks, in the words of the تلاوة mistakes list
@@ -161,8 +161,9 @@ function dip(samples, near){
 
 export function takes({read, target, onVerdict, onState = () => {}, onLimit}){
   let kept = [], length = 0, voiced = false, quiet = 0, floor = null, asked = false, spoken = 0, short = 0, checking = 0, busy = Promise.resolve(), ayah = null;
+  let probed = 0, probing = false, early = null;          // what a check made mid-ayah has already found
   const threshold = () => Math.max((floor ?? -60) + 12, -55);
-  const clear = () => { kept = []; length = 0; voiced = false; asked = false; spoken = 0; short = 0; };
+  const clear = () => { kept = []; length = 0; voiced = false; asked = false; spoken = 0; short = 0; probed = 0; early = null; };
   function push(chunk){
     const now = target();
     if (!now) return clear();                     // deaf or muted: what came before is not part of the next try
@@ -178,6 +179,21 @@ export function takes({read, target, onVerdict, onState = () => {}, onLimit}){
     length += chunk.length;
     // only the last moment of silence before speech is worth keeping; a minute is the most one take holds
     while (kept.length > 1 && length > RATE * (voiced ? 60 : .1)) length -= kept.shift().length;
+    // every three words, what has been said so far is checked behind the reading; the last word heard is
+    // left out, its end may not be in yet
+    if (voiced && !probing && !checking && now.word === undefined && now.at >= probed + 3 && now.at <= now.count - 2){
+      const upto = probed = now.at, so = new Float32Array(length);
+      let filled = 0;
+      for (const part of kept){ so.set(part, filled); filled += part.length; }
+      probing = true;
+      busy = busy.then(async () => {
+        const take = await read(trim(so, threshold()), now.surah, now.ayah, 0, upto - 1);
+        if (take.covered < .6 || take.covered > 1.3 || ayah !== now.flat) return;
+        const {words, flags} = take.judge();
+        const sure = flags.filter(flag => flag.word < upto - 1);
+        if (sure.length && sure.length <= 4) early = {flat:now.flat, words, flags:sure};
+      }).catch(error => log('failed', error.message)).finally(() => { probing = false; });
+    }
     // the pause that ends a take: target() makes it long while the reader is still mid-ayah
     // a reader already into the next ayah gave no pause to wait for
     const joined = !!now.joined && !checking && spoken >= 1;
@@ -210,6 +226,17 @@ export function takes({read, target, onVerdict, onState = () => {}, onLimit}){
         log('take', now.surah + ':' + now.ayah, (part.length / RATE).toFixed(1) + 's', 'covered', take.covered.toFixed(2), 'heard', take.heard);
         return take;
       };
+      // a mistake already found is shown as the ayah ends, while the whole of it is still being checked
+      if (early?.flat === now.flat && !joined && now.pause <= .7){
+        const found = early;
+        clear();
+        onVerdict(now.flat, {words:found.words, flags:found.flags});
+        const take = await hear(samples);
+        if (take.covered < .9 || take.covered > 1.2) return;
+        const verdict = take.judge();
+        if (verdict.flags.length <= Math.max(4, verdict.words * .6)) onVerdict(now.flat, {...verdict, more:true});
+        return;
+      }
       // after a try that was too short: what came since may be the whole ayah read again, so it goes first;
       // if it is not, this was one ayah with a breath in it
       let take = short ? await hear(samples.subarray(short)) : null;

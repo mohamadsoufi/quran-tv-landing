@@ -126,6 +126,8 @@ body:has(#judgeBar:not([hidden])) #ayahFeedback:not(:empty){bottom:calc(86px + e
   gap:4px 12px;padding:calc(8px + env(safe-area-inset-top,0px)) 16px 6px;background:var(--page);color:var(--ink);
   border-bottom:1px solid var(--frame);font:14px system-ui,sans-serif;pointer-events:none}
 #tasmeeTop[hidden]{display:none}
+#tasmeeTop button{min-height:44px;padding:0 16px;border:1.5px solid #758293;border-radius:12px;background:transparent;color:inherit;
+  font:600 15px system-ui,sans-serif;cursor:pointer;pointer-events:auto}
 #tasmeeTop b{color:#d9b870}
 #tasmeeTop i{display:flex;gap:4px;width:100%}
 #tasmeeTop u{flex:1;height:4px;border-radius:2px;background:#4a5568}

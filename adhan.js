@@ -117,6 +117,8 @@ melbourne|ملبورن|Melbourne|Melbourne|-37.8136|144.9631|Australia/Melbourne
   const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;'})[c]);
   const two = n => (n < 10 ? '0' : '') + n;
   const langAt = () => uiLang === 'en' ? 1 : uiLang === 'tr' ? 2 : 0;
+  // a phone is glanced at and put away: today's times in a list, no screen that stays on
+  const phone = () => onWeb && isPhone();
   const hintClose = () => onWeb ? hint('✕ للإغلاق') : hint('▲▼ تنقل', 'OK اختيار', 'رجوع خروج');
 
   /* ---------- settings ---------- */
@@ -287,7 +289,7 @@ melbourne|ملبورن|Melbourne|Melbourne|-37.8136|144.9631|Australia/Melbourne
     dismiss();
     if (window.qtvIntro) qtvIntro.end();      // the opening never covers a prayer
     if (window.qtvPauseRecitation) qtvPauseRecitation();
-    if (!$('#adhanScreen')){ showScreen(); callScreen = !!$('#adhanScreen'); }
+    if (!phone() && !$('#adhanScreen')){ showScreen(); callScreen = !!$('#adhanScreen'); }
     const box = document.createElement('div');
     box.id = 'adhanCall';
     box.setAttribute('role', 'alertdialog');
@@ -332,7 +334,7 @@ melbourne|ملبورن|Melbourne|Melbourne|-37.8136|144.9631|Australia/Melbourne
       if (next) line = esc(t(NAMES[next.id])) + ' <bdi>' + hhmm(next.at, p.tz) + '</bdi> · ' + esc(t('بعد')) + ' <bdi>' + until(next.at, now) + '</bdi>';
     }
     // data-key: the LG drawer remembers its rows by it
-    return '<button type="button" class="it adhan-entry" data-key="adhan" ' + attribute + '="adhan">' +
+    return '<button type="button" class="it adhan-entry' + (phone() ? ' adhan-phone' : '') + '" data-key="adhan" ' + attribute + '="adhan">' +
       '<span class="adhan-arch" aria-hidden="true" data-notr>أذان</span>' +
       '<span class="lbl">' + esc(t('الأذان ومواقيت الصلاة')) + '<small data-notr>' + line + '</small></span></button>';
   }
@@ -350,9 +352,41 @@ melbourne|ملبورن|Melbourne|Melbourne|-37.8136|144.9631|Australia/Melbourne
     collectItems('.it');
     ov.items.forEach(el => el.onclick = () => act(el.dataset.k));
   }
+  const nextLine = (next, now) => next ? '<span>' + esc(t('الصلاة القادمة')) + '</span><b>' + esc(t(NAMES[next.id])) +
+    ' <bdi>' + hhmm(next.at, place(load()).tz) + '</bdi></b><span>' + esc(t('بعد')) + ' <bdi>' + until(next.at, now) + '</bdi></span>' : '';
+  // the phone's first screen: where and when, the next prayer, the day's times with their switches
+  function today(at, s, p){
+    const now = Date.now(), times = around(s, p, now);
+    const html = '<button type="button" class="it adhan-where" data-k="city"><b data-notr>' + esc(p.name) + '</b>' +
+      '<span data-notr>' + esc(hijri(now, p.tz)) + '</span></button>' +
+      '<div class="adhan-hero" id="adhanHero">' + nextLine(times.next, now) + '</div>' +
+      times.strip.map(x => {
+        const label = esc(t(NAMES[x.id])), time = '<em data-notr>' + hhmm(x.at, p.tz) + '</em>';
+        const row = x.id === 'sunrise' ? '<div class="adhan-row adhan-sun"><span class="lbl">' + label + '</span>' + time +
+          '<span class="sw" aria-hidden="true"></span></div>' : toggle('on:' + x.id, label, s.on[x.id], time);
+        return x === times.next ? row.replace('adhan-row', 'adhan-row adhan-coming') : row;
+      }).join('') +
+      (native ? '' : '<p class="adhan-note">' + esc(t('يؤذّن ما دام التطبيق مفتوحًا.')) + '</p>') +
+      item('settings', esc(t('الإعدادات')), '');
+    sheet('adhan', 'الأذان ومواقيت الصلاة', '<div class="adhan-today">' + html + '</div>', at, pick);
+    ov.onPick = () => back ? back() : closeOverlay();
+  }
+  // what the prayer screen alone shows (the mosque's name, the weather) is not offered on a phone
+  function settings(at){
+    const s = load(), p = place(s);
+    const method = METHODS.filter(m => m[0] === s.method)[0] || METHODS[0];
+    sub('adhan-pick', 'الإعدادات', item('city', esc(t('المدينة')), esc(p.name)) +
+      item('sound', esc(t('صوت الأذان')), esc(t(soundOf(s)[1]))) +
+      item('method', esc(t('طريقة الحساب')), esc(t(method[1]))) +
+      item('adjust', esc(t('ضبط الدقائق')), esc(t('طابِق مسجدك'))) +
+      (native ? toggle('background', esc(t('يؤذّن حتى والتطبيق في الخلفية')), s.background) : '') +
+      (native && s.background ? item('test', esc(t('تجربة أذان الخلفية بعد دقيقة'))) : '') +
+      '<p class="adhan-note" id="adhanStatus" role="status"></p>', at || 'city', pick);
+  }
   function open(at, from){
     if (from !== undefined) back = from;
     const s = load(), p = place(s), now = Date.now();
+    if (p && phone()) return today(at, s, p);
     const method = METHODS.filter(m => m[0] === s.method)[0] || METHODS[0];
     let html = '', setup = '<h3>' + esc(t('الإعدادات')) + '</h3>' +
       item('city', esc(t('المدينة')), esc(p ? p.name : t('اختر مدينتك')), 'adhan-row' + (p ? '' : ' adhan-first')) +
@@ -383,6 +417,7 @@ melbourne|ملبورن|Melbourne|Melbourne|-37.8136|144.9631|Australia/Melbourne
     if (k === 'adjust') return adjust('+fajr');
     if (k === 'masjid') return masjid();
     if (k === 'screen') return showScreen();
+    if (k === 'settings') return settings();
     if (k === 'sound') return sounds();
     if (k === 'test'){
       if (native) native.test(t('الأذان')); else sync({at: Date.now() + 60000, id: 'test'});
@@ -391,6 +426,7 @@ melbourne|ملبورن|Melbourne|Melbourne|-37.8136|144.9631|Australia/Melbourne
     }
     if (k.indexOf('on:') === 0){ const id = k.slice(3); s.on[id] = !s.on[id]; save({on: s.on}); }
     else save({[k]: !s[k]});
+    if (k === 'background' && phone()) return settings(k);
     open(k);
   }
   function sub(mode, title, html, at, act){
@@ -470,6 +506,11 @@ melbourne|ملبورن|Melbourne|Melbourne|-37.8136|144.9631|Australia/Melbourne
     });
   }
   let previewing = false;
+  // the countdown on the open phone list keeps up with the clock
+  setInterval(() => {
+    const el = $('#adhanHero'), s = el && load(), p = s && place(s), now = Date.now();
+    if (p){ const html = nextLine(around(s, p, now).next, now); if (el.innerHTML !== html) el.innerHTML = html; }
+  }, 10000);
   setInterval(() => {
     if (previewing && !(ov.open && ov.mode === 'adhan-pick')){ previewing = false; if (!$('#adhanCall')) dismiss(); }
   }, 300);

@@ -3,18 +3,18 @@
    it is drawn, so precaching all 48 faces (~36 MB) is not forced on anyone.
    Translation packs get their own cache, so a new build never wipes a pack the
    reader downloaded. Bump CACHE whenever index.html or data.js changes. */
-const CACHE = 'qtv-v248';
+const CACHE = 'qtv-v250';
 const PACKS = 'qtv-packs-v1';
 const PAGE_FACE = /\/fonts\/qcf\//;   // one per page of the mushaf, never changed under its name
 const ROOT = new URL('./', self.location).pathname;
 const PAGE = new URL('./index.html', self.location).href;
 const CATALOGUE = new URL('./translations/index.json', self.location).pathname;
 const HADITH_CATALOGUE = new URL('./hadith/index.json', self.location).pathname;
-const SHELL = ['./index.html', './data.js', './mutashabihat.js', './recitation.js?v=3ab9e37ea153f505', './NOTICE.txt',
-               './prayer-mode.js?v=4da775ce86c1744a', './prayer-follow.js?v=4da775ce86c1744a',
-               './prayer-mode.css?v=4da775ce86c1744a', './quran-listener.js?v=4da775ce86c1744a',
-               './tilawa-tasmee.js?v=4da775ce86c1744a', './quranlab-judge.js?v=4da775ce86c1744a', './tajweed-engine.js?v=4da775ce86c1744a',
-               './adhan-lib.js?v=74b6c6a39fca37e1', './adhan.js?v=74b6c6a39fca37e1', './adhan.css?v=74b6c6a39fca37e1', './adhan-makkah.mp3',
+const SHELL = ['./index.html', './data.js', './mutashabihat.js', './recitation.js?v=15c8c2ca2fc282e1', './NOTICE.txt',
+               './prayer-mode.js?v=7ef0b2ef7e0beaf4', './prayer-follow.js?v=7ef0b2ef7e0beaf4',
+               './prayer-mode.css?v=7ef0b2ef7e0beaf4', './quran-listener.js?v=7ef0b2ef7e0beaf4',
+               './tilawa-tasmee.js?v=7ef0b2ef7e0beaf4', './quranlab-judge.js?v=7ef0b2ef7e0beaf4', './tajweed-engine.js?v=7ef0b2ef7e0beaf4',
+               './adhan-lib.js?v=ee09be0b900e7f14', './adhan.js?v=ee09be0b900e7f14', './adhan.css?v=ee09be0b900e7f14', './adhan-makkah.mp3',
                './adhan-plex-light.woff2', './adhan-plex-medium.woff2',
                './manifest.json', './wake.webm', './wake.mp4', './translations/index.json', './hadith/index.json',
                './icons/lg-book-192.png', './icons/lg-book-512.png', './icons/lg-book-180.png',

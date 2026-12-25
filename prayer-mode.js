@@ -1,7 +1,7 @@
-import {normalizeWord, locateRecitation, missedWords} from './prayer-follow.js?v=4da775ce86c1744a';
-import {listenToQuran} from './quran-listener.js?v=4da775ce86c1744a';
-import {listenForTilawa, tasmeeMode} from './tilawa-tasmee.js?v=4da775ce86c1744a';
-import {listenForJudgement, judgeAvailable} from './quranlab-judge.js?v=4da775ce86c1744a';
+import {normalizeWord, locateRecitation, missedWords} from './prayer-follow.js?v=7ef0b2ef7e0beaf4';
+import {listenToQuran} from './quran-listener.js?v=7ef0b2ef7e0beaf4';
+import {listenForTilawa, tasmeeMode} from './tilawa-tasmee.js?v=7ef0b2ef7e0beaf4';
+import {listenForJudgement, judgeAvailable} from './quranlab-judge.js?v=7ef0b2ef7e0beaf4';
 
 const reader = window.prayerReader;
 if (reader){
@@ -341,10 +341,12 @@ if (reader){
       return void setTimeout(summarize, 500, s, waited + 500);
     report(s);
   }
+  // the ayat this try covered, for its summary
+  const run = s => ({from:s.start, to:s.finished ? s.end : Math.min(s.end, s.revealed - 1), done:!!s.finished});
   function report(s){
     s.reviewed = true;
     const keys = reader.attempt(), slips = reader.slips();
-    if (keys.length || slips.length) reader.review(keys, slips);
+    if (keys.length || slips.length) reader.review(keys, slips, run(s));
     else reader.notice('ما شاء الله، بلا أخطاء');
   }
   // after each confirmed phrase, mark what was skipped or said wrong since the last one
@@ -426,23 +428,33 @@ if (reader){
   const top = document.createElement('div');
   top.id = 'tasmeeTop';
   top.hidden = true;
-  top.innerHTML = '<b></b><span></span><i aria-hidden="true"></i>';
+  top.innerHTML = '<b></b><span></span><button type="button"></button><i aria-hidden="true"></i>';
+  top.querySelector('button').textContent = tr('إنهاء');
+  top.querySelector('button').onclick = () => quit.onclick();
   document.body.append(bar, top);
-  const BAR = {listening:['أستمع إليك…', 'اقرأ الآية ثم قف قليلًا'], checking:['أتحقق…', 'انتظر، لن تُقلب الصفحة'],
+  const BAR = {listening:['أستمع إليك…', 'اقرأ الآية ثم قف قليلًا'], checking:['أتحقق…', ''],
     muted:['الميكروفون متوقف', 'اضغط هنا للمتابعة'],
     loading:['يُجهَّز التسميع…', 'أول مرة يُنزَّل نحو 70 ميغابايت'],
     preparing:['يُجهَّز التجويد…', 'انتظر قبل القراءة'],
-    passed:['صحيحة، تابع', 'اقرأ الآية التالية'], unjudged:['لم أتمكن من الحكم', 'أعد الآية كاملة']};
+    passed:['صحيحة، تابع', ''], unjudged:['لم أتمكن من الحكم', 'أعد الآية كاملة']};
   let barTimeout = null;
   const judging = (state, progress) => {
     clearTimeout(barTimeout);
+    const flat = session?.judgeAt;
+    reader.tint(state === 'checking' || state === 'passed' ? flat : null, state);
     bar.hidden = !BAR[state];
     if (bar.hidden) return;
     bar.dataset.state = state === 'preparing' ? 'loading' : state;   // the same spinner
     const [title, hint] = BAR[state];
     bar.querySelector('b').textContent = tr(title);
     bar.querySelector('span').textContent = state === 'loading' ? progress ? tr(hint) + ' · ' + progress : ''
-      : state === 'muted' || state === 'preparing' || session?.judging ? tr(hint) : '';          // no judge, no pause to make
+      : hint && (state === 'muted' || state === 'preparing' || session?.judging) ? tr(hint) : '';   // no judge, no pause to make
+    // the ayah being checked, and after a pass the one to read next
+    if (session && (state === 'checking' || state === 'passed' && flat < session.end)){
+      const next = flat + (state === 'passed'), number = (window.uiNum || String)(next - reader.place(next).first + 1);
+      if (state === 'checking') bar.querySelector('b').textContent = tr('أتحقق من الآية') + ' ' + number + '…';
+      else bar.querySelector('span').textContent = tr('اقرأ الآية') + ' ' + number;
+    }
     unmute.hidden = state !== 'muted';
     if (state === 'passed' || state === 'unjudged') barTimeout = setTimeout(judging, state === 'passed' ? 2500 : 4000, 'listening');
   };
@@ -673,7 +685,8 @@ if (reader){
             const near = s.revealed > flat || s.now?.ref === ayahWords[0]?.ref &&
               ayahWords.findIndex(w => w.index === s.now.index) >= ayahWords.length - 2;
             const pause = s.held ? 1 : near ? .7 : 1.3;
-            return {flat, surah, ayah, pause, joined:!s.held && s.now?.flat > flat, word:s.held?.queue[0] && s.held.queue[0].from - 1,
+            const at = !s.held && s.now?.ref === ayahWords[0]?.ref ? ayahWords.findIndex(w => w.index === s.now.index) : 0;
+            return {flat, surah, ayah, pause, at, count:ayahWords.length, joined:!s.held && s.now?.flat > flat, word:s.held?.queue[0] && s.held.queue[0].from - 1,
               to:s.held?.queue[0] && s.held.queue[0].to - 1,
               wasl:s.held?.queue[0]?.words[0].text.startsWith('ٱ')};
           },
@@ -734,7 +747,7 @@ if (reader){
   // read again, until it passes or has had three more judged tries. One word at a time.
   const TRIES = 3;
   function judged(s, flat, verdict){
-    if (session !== s || s.deaf) return;
+    if (session !== s || s.deaf && !verdict.more) return;
     const words = reader.words().filter(w => w.flat === flat);
     const lone = words.length === 1;                      // الم is one word here and three letters' names to the judge
     const fits = lone || words.length === verdict.words;  // otherwise a mark could land on another word
@@ -773,6 +786,13 @@ if (reader){
         marked:wordsOf(numbers), tries:0, kind:wrong.get(numbers[0])}));
     };
     const held = s.held;
+    if (verdict.more){                                    // the rest of an ayah whose correction has begun
+      if (held?.flat !== flat) return wrong.forEach((kind, n) => mark(n));   // done already: kept in the list
+      const unseen = [...wrong.keys()].filter(n => !held.seen.has(n));
+      unseen.forEach(n => { held.seen.add(n); mark(n); });
+      held.queue.push(...phrases(unseen));
+      return;
+    }
     if (!held){
       if (wrong.size) (s.bad ??= new Set()).add(flat);
       judging(wrong.size ? null : 'passed');
@@ -783,6 +803,7 @@ if (reader){
       cover(s);
       wrong.forEach((kind, n) => mark(n));
       s.held = {flat, queue:phrases(wrong.keys()), seen:new Set(wrong.keys())};
+      reader.tint(flat, 'wrong');
       return ask(s);
     }
     if (held.flat !== flat || !fits || held.passing) return;
@@ -852,6 +873,7 @@ if (reader){
   }
   // the ayah is done with: on to the next
   function advance(s, flat){
+    reader.tint(null, 'wrong');
     s.judgeAt = flat + 1;
     progress();
     if (flat >= s.end) return complete(s);
@@ -1008,7 +1030,7 @@ if (reader){
     }
     const keys = s.reviewed ? [] : reader.attempt(), slips = s.reviewed ? [] : reader.slips();
     stop();
-    if (keys.length || slips.length) reader.review(keys, slips);
+    if (keys.length || slips.length) reader.review(keys, slips, run(s));
   };
   again.onclick = () => {
     if (!session){ choices(false); return startListening(); }

@@ -220,6 +220,15 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   .bad .del{margin-inline-start:auto;width:32px;height:44px;color:var(--muted);font:15px system-ui,sans-serif}
   .bad .play + .del{margin-inline-start:0}
   .bad .del:hover,.bad .del:focus-visible{color:#ff7a6e}
+  .trySum{display:flex;gap:10px;text-align:center}
+  .trySum p{flex:1;margin:0 0 10px;padding:10px;border-radius:14px;background:rgba(63,157,90,.18);font-size:13px}
+  .trySum .redo{background:rgba(224,134,0,.18)}
+  .trySum b{display:block;font-size:26px}
+  .tryHead{margin:0 0 12px;font-size:22px;color:var(--accent)}
+  .tryReview{margin:0 0 8px;font-size:17px}
+  .tryDo{position:sticky;bottom:0;display:flex;flex-direction:column;gap:8px;padding-block:10px;background:var(--page)}
+  .tryDo button{min-height:48px;border:1px solid #758293;border-radius:12px;background:transparent;color:inherit;font:inherit;cursor:pointer}
+  .tryDo #mistakesPractise{border:0;background:var(--accent);color:#14100a;font-weight:700}
   .mistakeKinds{display:flex;gap:4px;margin-bottom:12px;padding:4px;border:1px solid #3a4b5a;border-radius:14px}
   .mistakeKinds button{flex:1;min-height:44px;background:transparent;color:var(--muted);border:0;border-radius:10px;font:inherit;cursor:pointer}
   .mistakeKinds [aria-pressed=true]{background:var(--accent);color:#14100a;font-weight:700}
@@ -247,7 +256,14 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   .tasmee-pick [hidden]{display:none}
   .tasmee-pick button[type=submit]{border-color:var(--accent);background:var(--accent);color:#14100a;font-weight:700;cursor:pointer}
   .tasmee-pick .about{font-size:13px;color:var(--muted);text-align:center}
-  .tasmee-pick summary{min-height:32px;cursor:pointer;text-decoration:underline}
+  .tasmee-pick .about summary{min-height:32px;cursor:pointer;text-decoration:underline}
+  .tasmee-pick .about{margin:0}
+  .range-pick{border:1px solid #3a4b5a;border-radius:14px;padding:0 12px}
+  .range-pick summary{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;cursor:pointer;list-style:none}
+  .range-pick summary::-webkit-details-marker{display:none}
+  .range-pick summary b{color:var(--accent)}
+  .range-pick[open]{padding-bottom:12px}
+  .range-pick[open]>*+*{margin-top:8px}
   .tasmee-pick .about p{margin:6px 0 0;text-align:start}
   .suras{display:flex;flex-direction:column}
   .suras .juzrow{display:flex;justify-content:space-between;margin:0;padding:10px 14px;
@@ -344,6 +360,9 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   }
   /* the turning leaf is drawn in WebGL over the two pages */
   .flipLayer{position:absolute;z-index:10;pointer-events:none}
+  #pullDot{position:fixed;z-index:80;top:4px;left:50%;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;
+    justify-content:center;font-size:22px;background:#141a21;color:#8d9aa6;border:1px solid #2b3a47;pointer-events:none}
+  #pullDot.ready{color:#f0cd80;border-color:var(--accent)}
   html.sheets #pageR{background:linear-gradient(to right,var(--sheet)),linear-gradient(180deg,var(--page),var(--page2))}
   html.sheets #pageL{background:linear-gradient(to left,var(--sheet)),linear-gradient(180deg,var(--page),var(--page2))}
   html.single .pgbody{display:block;line-height:2.15}
@@ -435,6 +454,10 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   .study-page .v{scroll-margin-block:14px}
   .study-page .v.prayer-ayah,
   .study-page .v.audio-ayah,.study-page .tr.audio-ayah{background:var(--hl);border-radius:4px}
+  .study-page .v[data-judge]{border-radius:12px;box-shadow:inset 0 0 0 1.5px var(--judge);background:var(--judge-fill)}
+  .study-page .v[data-judge=checking]{--judge:#6ea8e8;--judge-fill:#6ea8e82e}
+  .study-page .v[data-judge=passed]{--judge:#5cc07a;--judge-fill:#5cc07a2e}
+  .study-page .v[data-judge=wrong]{--judge:#e08600;--judge-fill:#e0860026}
   html.prayer-view #bodyR{touch-action:pan-y pinch-zoom}
   html.prayer-view .study-page .v{display:block;text-align:center;padding:.15em .25em;margin-block:.6em}
   html.prayer-view .study-page .v .m{white-space:nowrap;margin-inline:.25em}
@@ -1540,7 +1563,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
     }
   }
 </style>
-<link rel="stylesheet" href="adhan.css?v=74b6c6a39fca37e1">
+<link rel="stylesheet" href="adhan.css?v=ee09be0b900e7f14">
 <!-- the web copy only: flag + anonymous counters with an opt-out -->
 <script>window.QTV_WEB = true; window.QTV_STATS_URL = 'https://eu.i.posthog.com/i/v0/e/';</script>
 <script>
@@ -1972,7 +1995,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v248">
+<meta name="qtv-build" content="qtv-v250">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2641,7 +2664,6 @@ const UI_ROWS = [
 ['السورة', 'Surah', 'Sûre'],
 ['رجوع', 'Back', 'Geri'],
 ['طريقة الفهرس', 'Index view', 'Dizin görünümü'],
-['ابدأ التسميع', 'Start the test', 'Teste başla'],
 ['تسميع', 'Memorise', 'Ezber'],
 ['أتممت المقطع', 'You finished the passage', 'Bölümü tamamladınız'],
 ['نتيجة للبحث عن', 'results for', 'sonuç:'],
@@ -2811,9 +2833,7 @@ const UI_ROWS_WEB = [
 ['أستمع إليك…', 'Listening…', 'Dinliyorum…'],
 ['أتحقق…', 'Checking…', 'Kontrol ediliyor…'],
 ['اقرأ الآية ثم قف قليلًا', 'Read the ayah, then pause briefly', 'Âyeti okuyun, sonra kısa bir an durun'],
-['انتظر، لن تُقلب الصفحة', 'Wait, the page won’t turn yet', 'Bekleyin, sayfa henüz çevrilmeyecek'],
 ['صحيحة، تابع', 'Correct, go on', 'Doğru, devam edin'],
-['اقرأ الآية التالية', 'Read the next ayah', 'Sonraki âyeti okuyun'],
 ['لم أتمكن من الحكم', 'Couldn’t judge it', 'Değerlendiremedim'],
 ['أعد الآية كاملة', 'Repeat the whole ayah', 'Âyetin tamamını tekrarlayın'],
 ['اسمع الكلمة ثم أعدها', 'Hear the word, then repeat it', 'Kelimeyi dinleyip tekrarlayın'],
@@ -2837,7 +2857,6 @@ const UI_ROWS_WEB = [
 ['بلغت حدّ ملاحظات التجويد لهذا اليوم', 'You reached today’s tajweed notes limit', 'Bugünkü tecvid notu sınırına ulaştınız'],
 ['اسمع الكلمة', 'Hear the word', 'Kelimeyi dinle'],
 ['تعذّر تشغيل الكلمة', 'Could not play the word', 'Kelime çalınamadı'],
-['نوع التسميع', 'Kind of practice', 'Çalışma türü'],
 ['تسميع الحفظ', 'Memorisation check', 'Ezber dinletme'],
 ['ممارسة التلاوة', 'Recitation practice', 'Tilavet alıştırması'],
 ['تسميع مع التجويد', 'Memorisation with tajweed', 'Tecvidli ezber dinletme'],
@@ -2999,6 +3018,23 @@ const UI_ROWS_WEB = [
 ['الكلمة', 'Word', 'Kelime'],
 ['عدد المرات', 'Times', 'Tekrar sayısı'],
 ['أخطاء هذه المحاولة', 'Mistakes in this try', 'Bu denemedeki hatalar'],
+['آيات صحيحة', 'Ayat right', 'Doğru ayet'],
+['آيات للمراجعة', 'Ayat to review', 'Tekrar edilecek ayet'],
+['تدرّب على الآية', 'Practise ayah', 'Şu ayeti çalış:'],
+['تدرّب على الآيات', 'Practise ayat', 'Şu ayetleri çalış:'],
+['تدرّب على ما أخطأت فيه', 'Practise what you missed', 'Hata yaptıklarını çalış'],
+['أحسنت على التدريب', 'Good practice', 'Güzel çalışma'],
+['أحسنت، أنهيت', 'Well done, you finished', 'Aferin, bitirdin:'],
+['أحسنت، أنهيت المقطع', 'Well done, you finished the passage', 'Aferin, bölümü bitirdin'],
+['راجِع', 'Review', 'Tekrar et'],
+['ابدأ', 'Start', 'Başla'],
+['تغيير', 'Change', 'Değiştir'],
+['إلى', 'to', '–'],
+['إنهاء', 'End', 'Bitir'],
+['قد يخطئ ولا يغني عن معلّم.', 'It can be wrong and does not replace a teacher.', 'Yanılabilir, hocanın yerini tutmaz.'],
+['أتحقق من الآية', 'Checking ayah', 'Ayet kontrol ediliyor:'],
+['اقرأ الآية', 'Read ayah', 'Şu ayeti oku:'],
+['ماذا تريد أن تتدرّب عليه؟', 'What do you want to practise?', 'Ne çalışmak istersin?'],
 ['مراجعة باقي أخطائي', 'Review my other mistakes', 'Diğer hatalarımı gözden geçir'],
 ['ما شاء الله، بلا أخطاء', 'Well done, no mistakes', 'Maşallah, hatasız'],
 ['اقرأ من حفظك، وتظهر كل آية بعد أن تتمّها. قد يتأخر أو يخطئ؛ ليس لتصحيح التجويد.', 'Recite from memory and each ayah appears once you finish it. It may lag or make mistakes; it does not correct tajweed.', 'Ezberden okuyun; her âyet tamamlayınca görünür. Gecikebilir veya hata yapabilir; tecvid düzeltmez.'],
@@ -3873,14 +3909,15 @@ function goPage(p, highlightRef, term){
   }
   hb();
   webPushPage();      // back returns to the page the reader came from
-  if (leaf){ leaf.build(); leaf.run(1, 850); }
+  if (leaf){ leaf.build(); leaf.run(leaf.end, 850); }
 }
-/* ---------- page flip (two pages): the paper curls round a fold that travels to the spine ----------
+/* ---------- page flip: the paper curls round a fold that travels to the spine ----------
    The pages are copied into pictures and drawn on a bent sheet. Everything is worked out
-   as if the leaf starts right of the spine; `side` mirrors it for the left page. */
+   as if the leaf starts right of the spine; `side` mirrors it for the left page. On one page the
+   binding is on the right: forward lifts the page into it, back unrolls the earlier page out. */
 let flipping = null;
 function flipAllowed(){
-  return state.pageFlip && !isSingle() && !phoneScroll() && !hold.raf &&
+  return state.pageFlip && !phoneScroll() && !continuousReading() && !(isSingle() && prayerView) && !hold.raf &&
     !matchMedia('(prefers-reduced-motion:reduce)').matches && !!flipGl();
 }
 function endFlip(){
@@ -3894,8 +3931,8 @@ function endFlip(){
 // the two spreads either side are a turn away: their fonts are fetched ahead
 function preloadFlip(){
   if (!flipAllowed()) return;
-  const r = spreadPages()[0];
-  ensureQcf(qcfIdsOf([r - 2, r - 1, r + 2, r + 3].filter(p => p >= 1 && p <= NPAGES)), () => {});
+  const r = isSingle() ? state.page : spreadPages()[0];
+  ensureQcf(qcfIdsOf((isSingle() ? [r - 1, r + 1] : [r - 2, r - 1, r + 2, r + 3]).filter(p => p >= 1 && p <= NPAGES)), () => {});
 }
 const SHEET_SHADE = {sepia:'128,92,36', cream:'150,104,28', white:'96,90,78', green:'70,100,52', dark:'0,0,0'};
 // only a soft fold at the binding: the rest of the page is lit evenly, so no band crosses the text
@@ -3926,18 +3963,20 @@ function pagePicture(page){
     g.fillRect(0, 0, W, H);
   };
   paint([[0, css.getPropertyValue('--page').trim()], [1, css.getPropertyValue('--page2').trim()]], 0, 0);
+  // a phone's paper runs edge to edge: no frame, no shading of its own
+  const flat = document.documentElement.classList.contains('phone-paper');
   // the gutter and the outer edge, as the stylesheet shades them
   if (document.documentElement.classList.contains('sheets')){
     const right = page.id === 'pageR';
     paint(sheetStops(), right ? 0 : W, right ? W : 0);
-  } else if (!state.night){
+  } else if (!state.night && !flat){
     const right = page.id === 'pageR', from = right ? 0 : W, way = right ? 1 : -1;
     paint([[0, 'rgba(0,0,0,.17)'], [.29, 'rgba(0,0,0,.05)'], [1, 'rgba(0,0,0,0)']], from, from + 42 * way);
     paint([[0, 'rgba(0,0,0,.07)'], [1, 'rgba(0,0,0,0)']], W - from, W - from - 18 * way);
   }
   g.strokeStyle = css.getPropertyValue('--frame').trim();
   // no line along the spine, like the pages: that side of the frame falls outside the picture
-  g.strokeRect(page.id === 'pageR' ? -1.5 : .5, .5, W + 1, H - 1);
+  if (!flat) g.strokeRect(page.id === 'pageR' ? -1.5 : .5, .5, W + 1, H - 1);
   for (const mark of page.querySelectorAll('.ayah-band, .hlmark, .hlword')){
     const at = mark.getBoundingClientRect();
     g.fillStyle = getComputedStyle(mark).backgroundColor;
@@ -3988,7 +4027,7 @@ precision mediump float;
 #endif`;
 const FLIP_VERTEX = `
 attribute vec2 at;
-uniform float kind, W, H, fold, radius, tilt, side, camera;
+uniform float kind, W, H, fold, radius, tilt, side, camera, single;
 uniform vec2 half_;
 varying float s, v, angle, x;
 void main(){
@@ -4003,7 +4042,7 @@ void main(){
       else { angle = 3.14159265; x = f - (past - round_); z = 2. * radius; }
     }
   } else {                              // a flat half: kind 1 the page being covered, 2 the one uncovered
-    x = (kind < 1.5 ? -at.x : at.x) * W;
+    x = (kind < 1.5 && single < .5 ? -at.x : at.x) * W;
     s = abs(x);
   }
   float w = (camera - z) / camera;
@@ -4011,7 +4050,7 @@ void main(){
 }`;
 const FLIP_PIXEL = `
 uniform sampler2D front, back;
-uniform float kind, W, side, lift, fold, tilt, radius, paper, warmth;
+uniform float kind, W, side, lift, fold, tilt, radius, paper, warmth, single;
 varying float s, v, angle, x;
 void main(){
   float f = clamp(fold + tilt * (v - .5), 0., W), past = W - f, round_ = 3.14159265 * radius;
@@ -4025,7 +4064,7 @@ void main(){
   if (kind > 1.5){ gl_FragColor = vec4(vec3(1., .55, 0.) * warmth * shade, shade); return; }
   bool under = kind > .5 || (gl_FrontFacing == (side > 0.));
   float u = s / W;
-  float across = under ? (side > 0. ? 1. - u : u) : (side > 0. ? u : 1. - u);
+  float across = under ? (side > 0. || (single > .5 && kind > .5) ? 1. - u : u) : (side > 0. ? u : 1. - u);
   vec3 colour = under ? texture2D(back, vec2(across, v)).rgb : texture2D(front, vec2(across, v)).rgb;
   if (kind > .5) colour *= 1. - shade * warm;
   else {
@@ -4071,7 +4110,7 @@ function flipGl(){
   gl.enableVertexAttribArray(at);
   gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
   const uniforms = {};
-  for (const name of ['kind', 'W', 'H', 'fold', 'radius', 'tilt', 'side', 'camera', 'half_', 'front', 'back', 'lift', 'paper', 'warmth']){
+  for (const name of ['kind', 'W', 'H', 'fold', 'radius', 'tilt', 'side', 'camera', 'half_', 'front', 'back', 'lift', 'paper', 'warmth', 'single']){
     uniforms[name] = gl.getUniformLocation(program, name);
   }
   const textures = [0, 1].map(unit => {
@@ -4109,18 +4148,31 @@ function flipProgressAt(W, x){
 // call with the old spread on screen; build() once the new one has been rendered
 function captureFlip(target){
   if (!flipAllowed()) return null;
-  const from = spreadPages()[0];
-  const to = target % 2 ? target : target - 1;
-  if (Math.abs(to - from) !== 2 || !qcfReady([to, to + 1])) return null;   // a jump just appears
+  const single = isSingle();
+  const from = single ? state.page : spreadPages()[0];
+  const to = single || target % 2 ? target : target - 1;
+  if (Math.abs(to - from) !== (single ? 1 : 2) || !qcfReady(single ? [to] : [to, to + 1])) return null;   // a jump just appears
   const forward = to > from;            // an Arabic book turns its left leaf to the right
-  const source = () => $(forward ? '#pageL' : '#pageR');
-  const landing = () => $(forward ? '#pageR' : '#pageL');
+  const source = () => $(!single && forward ? '#pageL' : '#pageR');
+  const landing = () => $(!single && !forward ? '#pageL' : '#pageR');
   const srcBox = source().getBoundingClientRect(), dstBox = landing().getBoundingClientRect();
   if (!srcBox.width || !dstBox.width) return null;
-  const front = pagePicture(source()), cover = pagePicture(landing());
-  const leaf = {progress:0, raf:0, layer:null, done:null, width:srcBox.width, tilt:.5};
+  let front = pagePicture(source());
+  // going back on one page, the old page stays put while the earlier one unrolls over it
+  const reverse = single && !forward;
+  const cover = single && forward ? null : pagePicture(landing());
+  const leaf = {progress:0, raf:0, layer:null, done:null, width:srcBox.width, tilt:.5,
+    start: reverse ? 1 : 0, end: reverse ? 0 : 1};
   leaf.build = () => {
-    const back = pagePicture(landing());
+    let back = single && forward ? null : pagePicture(landing());
+    if (single){
+      if (reverse) front = back;
+      back = document.createElement('canvas');      // one page has a plain reverse side
+      back.width = back.height = 4;
+      const g = back.getContext('2d');
+      g.fillStyle = getComputedStyle(source()).getPropertyValue('--page').trim();
+      g.fillRect(0, 0, 4, 4);
+    }
     const {canvas, gl, uniforms, textures, count} = flipGl();
     const layer = leaf.layer = canvas;
     layer.setAttribute('class', 'flipLayer');
@@ -4128,8 +4180,8 @@ function captureFlip(target){
     reading.appendChild(layer);
     layer.style.left = layer.style.top = '0px';
     const origin = layer.getBoundingClientRect(), scale = Math.min(2, devicePixelRatio || 1);
-    const W = srcBox.width, H = srcBox.height, spine = forward ? srcBox.right : srcBox.left;
-    const camera = W * 3.4, pad = Math.round(H * .08), side = forward ? -1 : 1;
+    const W = srcBox.width, H = srcBox.height, spine = single || forward ? srcBox.right : srcBox.left;
+    const camera = W * 3.4, pad = Math.round(H * .08), side = single || forward ? -1 : 1;
     layer.style.left = (spine - W - origin.left) + 'px';
     layer.style.top = (srcBox.top - pad - origin.top) + 'px';
     layer.style.width = 2 * W + 'px';
@@ -4148,6 +4200,9 @@ function captureFlip(target){
     gl.uniform1f(uniforms.side, side);
     gl.uniform1f(uniforms.camera, camera);
     gl.uniform2f(uniforms.half_, W, H / 2 + pad);
+    // one page: the sheet leaves into the binding and stays behind the bars around the page
+    layer.style.clipPath = single ? 'inset(' + pad + 'px 50% ' + pad + 'px 0)' : '';
+    gl.uniform1f(uniforms.single, single ? 1 : 0);
     bind(0, front);
     const tint = getComputedStyle(source()).getPropertyValue('--page').trim().slice(1);
     const full = tint.length === 3 ? tint.replace(/./g, '$&$&') : tint;
@@ -4166,19 +4221,19 @@ function captureFlip(target){
         gl.depthMask(kind !== 2);
         gl.drawArrays(gl.TRIANGLES, 0, count);
       };
-      piece(1, cover);
+      if (cover) piece(1, cover);
       piece(2);
       piece(0, back);
     };
     flipping = leaf;
-    leaf.draw(0);
+    leaf.draw(leaf.start);
   };
   leaf.run = (end, ms, after) => {
     const start = leaf.progress, t0 = performance.now();
     const frame = now => {
       const t = Math.max(0, Math.min(1, (now - t0) / ms));
       // a hand picks the paper up gently and lets it settle; released paper just coasts down
-      const ease = start === 0 ? (1 - Math.cos(Math.PI * t)) / 2 : Math.sin(t * Math.PI / 2);
+      const ease = start === leaf.start ? (1 - Math.cos(Math.PI * t)) / 2 : Math.sin(t * Math.PI / 2);
       leaf.draw(start + (end - start) * ease);
       if (t < 1){ leaf.raf = requestAnimationFrame(frame); return; }
       endFlip();
@@ -4556,10 +4611,13 @@ function showPhoneCode(){
     '<p>' + t('ثم أضف المصحف إلى الشاشة الرئيسية') + '</p>' +
     '<p dir="ltr">aldaffatain.com</p></div>', hint(close));
 }
-// the web menu, desktop and phone alike: eight shortcuts, the last one used first, then two tabs
+// the web menu, desktop and phone alike: every destination in one list, the last one used first.
+// The first eight are shortcuts, the rest are rows in the saved tab, so none is ever lost
 const QUICK = [['index','index','السور'], ['search','search','بحث'], ['tasmee','mic','التسميع'],
   ['prayer','prayer','وضع الصلاة'], ['goto','goto','صفحة'], ['mutashabih','mut','المتشابهات'],
-  ['hadithList','hadith','الأحاديث'], ['mistakes','mistake','أخطائي']];
+  ['hadithList','hadith','الأحاديث'], ['mistakes','mistake','أخطائي'],
+  ['marks','marks','العلامات المرجعية'], ['visited','clock','آخر الزيارات'], ['playlist','playlist','قائمتي'],
+  ['ayahs','mark','الآيات المظللة']];
 function quickOrder(){
   const have = QUICK.filter(([act]) => window.prayerMode || !['tasmee', 'prayer', 'mistakes'].includes(act));
   const used = store.get('quickOrder', []);
@@ -4571,7 +4629,10 @@ function useQuick(act){
 }
 function quickMenu(row, toggle, tile, swatches){
   const tab = store.get('menuTab', 'saved') === 'set' ? 'set' : 'saved';
-  const quick = quickOrder().map(([act, icon, label]) => {
+  const order = quickOrder();
+  const count = {marks: state.bookmarks.size, visited: state.visited.length, playlist: playlist().length,
+    ayahs: savedAyahs.size};
+  const quick = order.slice(0, 8).map(([act, icon, label]) => {
     const on = window.prayerMode &&
       (act === 'tasmee' ? prayerMode.tasmeeOn() : act === 'prayer' && prayerMode.enabled());
     return '<div class="it" data-act="' + act + '">' + mi(icon) + '<span class="lbl">' + label + '</span>' +
@@ -4587,10 +4648,8 @@ function quickMenu(row, toggle, tile, swatches){
     '<div class="seg" role="tablist">' + seg('saved', 'محفوظاتي') + seg('set', 'الإعدادات') + '</div>' +
     pane('saved',
       row('mark', 'mark', 'العلامة المرجعية', '<em>' + (state.bookmarks.has(anchorPage()) ? 'موجودة' : 'إضافة') + '</em>') +
-      row('marks', 'marks', 'العلامات المرجعية', '<em>' + uiNum(state.bookmarks.size) + '</em>') +
-      row('visited', 'clock', 'آخر الزيارات', '<em>' + uiNum(state.visited.length) + '</em>') +
-      row('playlist', 'playlist', 'قائمتي', '<em>' + uiNum(playlist().length) + '</em>') +
-      row('ayahs', 'mark', 'الآيات المظللة', '<em>' + uiNum(savedAyahs.size) + '</em>')) +
+      order.slice(8).map(([act, icon, label]) =>
+        row(act, icon, label, act in count ? '<em>' + uiNum(count[act]) + '</em>' : '')).join('')) +
     pane('set',
       row('theme', 'theme', 'لون الخلفية', swatches()) +
       '<div class="tiles">' +
@@ -4598,7 +4657,7 @@ function quickMenu(row, toggle, tile, swatches){
         tile('pgnum', 'pgnum', 'رقم الصفحة', state.pgnum) +
         (studyFlag ? '' : tile('spread', 'view', 'عرض صفحتين', !prayerView && state.mode === 'spread')) +
         (!isPhone() ? tile('bands', 'view', 'مؤشر الصفحات', state.bands) : '') +
-        (!isSingle() && !prayerView ? tile('pageFlip', 'view', 'تقليب الورق', state.pageFlip) : '') +
+        (!prayerView && !continuousReading() && !phoneScroll() ? tile('pageFlip', 'view', 'تقليب الورق', state.pageFlip) : '') +
         '<div class="tjrow">' + tile('tajweed', 'theme', 'ألوان التجويد', state.tajweed) +
         (state.tajweed ? '<div class="it tile" data-act="tajweedKey"><span class="tlbl">' + mi('info') +
           '<span class="lbl">دليل الألوان</span></span><span class="tjdots" aria-hidden="true">' +
@@ -4648,8 +4707,8 @@ function showMenu(active){
   shown = '.menu > .it, .menu .quick .it, .menu .seg .it, .menu .mpane:not([hidden]) .it';
   collectItems(shown);
   $('#ovBody').querySelectorAll('.it[data-act]').forEach(el => el.onclick = () => pickMenu(el.dataset.act));
-  // a shortcut moves to the front the next time the menu opens
-  $('#ovBody').querySelectorAll('.quick .it').forEach(el => el.onclick = () => {
+  // whatever was opened is the first shortcut the next time the menu opens
+  $('#ovBody').querySelectorAll('.quick .it, .mpane[data-pane="saved"] .it:not([data-act="mark"])').forEach(el => el.onclick = () => {
     useQuick(el.dataset.act);
     pickMenu(el.dataset.act);
   });
@@ -4867,12 +4926,41 @@ function showMistakes(open, only, kind = 'hifz'){
     [['hifz', 'أخطاء الحفظ'], ['tilawa', 'أخطاء التلاوة']].map(([id, name]) => '<button type="button" data-kind="' + id +
       '" aria-pressed="' + (id === kind) + '">' + t(name) + ' (' + uiNum(only ? only[id].size : mistakeList(id).length) +
       ')</button>').join('') + '</div>' : '';
-  openOverlay('mistakes', only ? 'أخطاء هذه المحاولة' : 'أخطائي في التسميع', tabs +
+  let summary = '', actions = '';
+  // after a try: how many ayat were right, how many to go back to, and one button to do that
+  if (only?.run){
+    const flats = [...new Set(['hifz', 'tilawa'].flatMap(id => mistakeList(id).filter(m => only[id].has(m[0]))
+      .map(([, s, a]) => SURAH_FIRST[s-1] + a - 1)))].sort((a, b) => a - b);
+    const {from, to} = only.run, right = Math.max(0, to - from + 1 - flats.filter(f => f >= from && f <= to).length);
+    if (flats.length){
+      const first = AYAH_REF[flats[0]], last = AYAH_REF[flats[flats.length - 1]];
+      const practise = flats.length === 1 ? t('تدرّب على الآية') + ' ' + uiNum(first[1])
+        : first[0] === last[0] ? t('تدرّب على الآيات') + ' ' + uiNum(first[1]) + '–' + uiNum(last[1])
+        : t('تدرّب على ما أخطأت فيه');
+      const [surah, start] = AYAH_REF[from], [lastSurah, end] = AYAH_REF[Math.max(from, to)];
+      const head = !only.run.done ? t('أحسنت على التدريب')
+        : surah === lastSurah && start === 1 && end === SURAH_COUNT[surah - 1] ? t('أحسنت، أنهيت') + ' ' + surahName(surah)
+        : t('أحسنت، أنهيت المقطع');
+      summary = '<h3 class="tryHead">' + escHTML(head) + '</h3><div class="trySum"><p><b>' + uiNum(right) + '</b>' + t('آيات صحيحة') + '</p><p class="redo"><b>' +
+        uiNum(flats.length) + '</b>' + t('آيات للمراجعة') + '</p></div><h4 class="tryReview">' + t('راجِع') + '</h4>';
+      actions = '<div class="tryDo"><button type="button" id="mistakesPractise" data-from="' + flats[0] + '" data-to="' +
+        flats[flats.length - 1] + '">' + practise + '</button><button type="button" id="mistakesDone">' + t('إغلاق') + '</button></div>';
+    }
+  }
+  openOverlay('mistakes', only ? 'أخطاء هذه المحاولة' : 'أخطائي في التسميع', summary + tabs +
     '<p class="note">' + t('قد لا تكون هذه القائمة دقيقة ١٠٠٪، فالتعرّف على الصوت قد يخطئ. احذف ما قرأته صحيحًا.') + '</p>' +
     (list ? (window.QTV_APP ? '' : '<button type="button" id="mistakesCsv">' + t('تنزيل القائمة (CSV)') + '</button>') + list
       : '<p class="about">' + t('لا توجد أخطاء مسجّلة.') + '</p>') +
-    (only && rest ? '<button type="button" id="mistakesRest">' + t('مراجعة باقي أخطائي') + ' (' + uiNum(rest) + ')</button>' : ''),
+    (only && rest ? '<button type="button" id="mistakesRest">' + t('مراجعة باقي أخطائي') + ' (' + uiNum(rest) + ')</button>' : '') + actions,
     hint('✕ للإغلاق'));
+  const done = $('#mistakesDone');
+  if (done) done.onclick = () => closeOverlay();
+  const practise = $('#mistakesPractise');
+  if (practise) practise.onclick = () => {
+    const {from, to} = practise.dataset;
+    closeOverlay();
+    window.prayerMode.startTasmee(+from, +to);
+  };
   const more = $('#mistakesRest');
   if (more) more.onclick = () => showMistakes(undefined, undefined, kind);
   $('#ovBody').querySelectorAll('[data-kind]').forEach(button => button.onclick = () => {
@@ -4924,15 +5012,18 @@ function showTasmeePick(flat){
   const options = (count, label) => Array.from({length: count}, (_, i) =>
     '<option value="' + (i+1) + '">' + escHTML(label(i+1)) + '</option>').join('');
   openOverlay('tasmee', 'التسميع', '<form class="tasmee-pick">' +
-    (window.QTV_TILAWA ? '<fieldset><legend>' + t('نوع التسميع') + '</legend>' + TASMEE_MODES.filter(([id]) => id === 'hifz' || !window.QTV_NEEDS_KEY || window.QTV_QURANLAB_KEY).map(([id, name, about, ...chips]) =>
+    (window.QTV_TILAWA ? '<fieldset><legend>' + t('ماذا تريد أن تتدرّب عليه؟') + '</legend>' + TASMEE_MODES.filter(([id]) => id === 'hifz' || !window.QTV_NEEDS_KEY || window.QTV_QURANLAB_KEY).map(([id, name, about, ...chips]) =>
       '<label class="mode"><input type="radio" name="tasmeeMode" value="' + id + '"' +
       (id === (window.QTV_NEEDS_KEY && !window.QTV_QURANLAB_KEY ? 'hifz' : store.get('tasmeeMode', 'hifz')) ? ' checked' : '') + '><span>' + t(name) + '<small>' + t(about) + '</small>' +
       '<span class="chips">' + chips.map(chip => '<i>' + t(chip) + '</i>').join('') + '</span></span></label>').join('') +
       '</fieldset>' : '') +
+    // the passage is one line until it needs changing
+    '<details class="range-pick"><summary><span></span><b>' + t('تغيير') + '</b></summary>' +
     '<label class="stack">' + t('السورة') + '<select id="tasmeeSurah">' + options(114, s => uiNum(s) + ' · ' + surahName(s)) + '</select></label>' +
     '<div class="range"><label class="stack">' + t('من آية') + '<input id="tasmeeFrom" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="go"></label>' +
-    '<label class="stack">' + t('إلى آية') + '<input id="tasmeeTo" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="go"></label></div>' +
-    '<button type="submit">' + t('ابدأ التسميع') + '</button>' +
+    '<label class="stack">' + t('إلى آية') + '<input id="tasmeeTo" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="go"></label></div></details>' +
+    '<button type="submit">' + t('ابدأ') + '</button>' +
+    '<p class="about">' + t('قد يخطئ ولا يغني عن معلّم.') + '</p>' +
     (window.QTV_TILAWA ? '<details class="about"><summary>' + t('الخصوصية والتنزيل') + '</summary><p class="note" id="tilawaAbout"></p></details>' : '') +
     '</form>', hint('✕ للإغلاق'));
   $('#ovBody').querySelectorAll('[name=tasmeeMode]').forEach(radio => radio.onchange = () => {
@@ -4949,13 +5040,16 @@ function showTasmeePick(flat){
   const pick = $('#tasmeeSurah'), from = $('#tasmeeFrom'), to = $('#tasmeeTo');
   // an ayah number is typed, not scrolled to: Al-Baqarah has 286
   const ayahIn = input => Number(input.value.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+  const line = () => { $('#ovBody .range-pick span').textContent = surahName(+pick.value) + ' · ' + t('الآيات') + ' ' +
+    from.value + ' ' + t('إلى') + ' ' + to.value; };
   const set = (input, n) => { input.value = uiNum(n); input.dataset.n = n; };
   // what was typed, kept inside the surah; the other end follows rather than leave an empty range
   const settle = input => {
     set(input, Math.min(Math.max(Math.trunc(ayahIn(input)) || +input.dataset.n, 1), SURAH_COUNT[pick.value - 1]));
     if (ayahIn(to) < ayahIn(from)) set(input === from ? to : from, +input.dataset.n);
+    line();
   };
-  const fill = first => { set(from, first); set(to, SURAH_COUNT[pick.value - 1]); };
+  const fill = first => { set(from, first); set(to, SURAH_COUNT[pick.value - 1]); line(); };
   pick.value = surah;
   fill(ayah);
   pick.onchange = () => fill(1);
@@ -8131,7 +8225,8 @@ window.addEventListener('touchstart', e => {
   if (tg && tg.closest && tg.closest('header,footer,#player,#playerShade,#ov,#nudge,#bandTip')) return;
   swipe.on = true; swipe.x = t.clientX; swipe.y = t.clientY; swipe.t = Date.now();
   bandHide();
-  if (tg?.closest?.('#spread') && document.documentElement.matches('.single.phone-portrait.phone-paper')){
+  const slide = !flipAllowed();      // with page flip on the finger carries the leaf instead
+  if (slide && tg?.closest?.('#spread') && document.documentElement.matches('.single.phone-portrait.phone-paper')){
     const page = anchorPage();
     const paper = swipePaper = {page, width:reading.clientWidth, dx:0, ready:false, preview:null};
     const neighbors = [page - 1, page + 1].filter(p => p >= 1 && p <= NPAGES);
@@ -8213,7 +8308,7 @@ function flipDragMove(x, y){
     endFlip();
     d.sign = Math.sign(dx);              // rightwards is forward, as with a swipe
     d.from = state.page;
-    const target = spreadPages()[0] + d.sign * 2;
+    const target = isSingle() ? state.page + d.sign : spreadPages()[0] + d.sign * 2;
     const leaf = target >= 1 && target <= NPAGES ? captureFlip(target) : null;
     if (!leaf){ flipDrag = null; return false; }
     cancelAyahHold();
@@ -8231,7 +8326,8 @@ function flipDragMove(x, y){
   d.speed = (x - d.at) * d.sign / Math.max(1, now - d.t);
   d.at = x; d.t = now;
   const W = d.leaf.width;
-  d.leaf.draw(flipProgressAt(W, W - Math.max(0, dx * d.sign) * 1.35));
+  const at = flipProgressAt(W, W - Math.max(0, dx * d.sign) * 1.35);
+  d.leaf.draw(d.leaf.start ? 1 - at : at);
   swipe.on = drag.on = false;            // the leaf owns this gesture now
   return true;
 }
@@ -8240,13 +8336,13 @@ function flipDragEnd(cancelled){
   flipDrag = null;
   if (!d?.leaf || flipping !== d.leaf) return;
   swipeDoneTs = Date.now();
-  const p = d.leaf.progress;
+  const p = Math.abs(d.leaf.progress - d.leaf.start);
   const fresh = performance.now() - d.t < 120;
   const turn = !cancelled && (fresh && Math.abs(d.speed) > .35 ? d.speed > 0 : p > .35);
-  if (turn){ d.leaf.run(1, 180 + 420 * (1 - p)); return; }
+  if (turn){ d.leaf.run(d.leaf.end, 180 + 420 * (1 - p)); return; }
   const leaf = d.leaf, from = d.from;
   leaf.done = null;                      // an interrupted fall-back keeps the new spread
-  leaf.run(0, 180 + 420 * p, () => { state.page = from; render(); });
+  leaf.run(leaf.start, 180 + 420 * p, () => { state.page = from; render(); });
 }
 window.addEventListener('pointerdown', e => {
   if (e.pointerType !== 'touch' && e.isPrimary && e.button === 0) flipDragStart(e.clientX, e.clientY, e.target);
@@ -8275,6 +8371,56 @@ window.addEventListener('touchstart', e => {
   node.addEventListener('touchend', end, {passive:true});
   node.addEventListener('touchcancel', end, {passive:true});
 }, {passive:true});
+
+/* pull to refresh, on a phone: a long pull down that starts at the top edge (or on the menu scrolled
+   to its top) reloads. Lower down a downward swipe still turns the page; never while reciting */
+const PULL_FAR = 140;
+let pull = null;
+function pullAllowed(y, target){
+  if (!isPhone() || prayerView || (window.qtvPlaying && window.qtvPlaying()) ||
+    (window.prayerMode && (window.prayerMode.enabled() || window.prayerMode.tasmeeOn())) ||
+    $('#adhanCall') || $('#adhanScreen')) return false;
+  if (ov.open) return ov.mode === 'menu' && !!target.closest?.('#ovBody') && $('#ovBody').scrollTop <= 0;
+  return y < 96 && $('#spread').scrollTop <= 0 && !!target.closest?.('header, #spread');
+}
+function pullShow(far){
+  let dot = $('#pullDot');
+  if (!far){ dot?.remove(); return; }
+  if (!dot){
+    dot = document.createElement('div');
+    dot.id = 'pullDot';
+    dot.setAttribute('aria-hidden', 'true');
+    dot.textContent = '↻';
+    document.body.appendChild(dot);
+  }
+  dot.classList.toggle('ready', far >= PULL_FAR);
+  dot.style.transform = 'translate(-50%,' + Math.min(far, PULL_FAR) * .55 + 'px) rotate(' + far * 2 + 'deg)';
+}
+window.addEventListener('touchstart', e => {
+  const t = e.touches[0];
+  pull = e.touches.length === 1 && pullAllowed(t.clientY, e.target) ? {x:t.clientX, y:t.clientY, far:0} : null;
+  pullShow(0);
+}, {passive:true});
+window.addEventListener('touchmove', e => {
+  if (!pull) return;
+  const t = e.touches[0], dy = t.clientY - pull.y;
+  if (e.touches.length !== 1 || (!pull.far && (dy < -8 || Math.abs(t.clientX - pull.x) > Math.max(8, dy)))){
+    pull = null; pullShow(0); return;
+  }
+  if (dy < 12) return;
+  pull.far = dy;
+  swipe.on = false;              // this finger is pulling, not turning the page
+  resetPaperSwipe();
+  pullShow(dy);
+}, {passive:true});
+window.addEventListener('touchend', () => {
+  const far = pull?.far || 0;
+  pull = null;
+  if (far) swipeDoneTs = Date.now();
+  if (far < PULL_FAR){ pullShow(0); return; }
+  if (window.qtvUpdate) window.qtvUpdate(); else location.reload();
+}, {passive:true});
+window.addEventListener('touchcancel', () => { pull = null; pullShow(0); }, {passive:true});
 
 /* ---------- similar verses (المتشابهات) ----------
    Pairs come from Waqar144/Quran_Mutashabihat_Data (CC0); build-mutashabihat.py
@@ -8471,9 +8617,9 @@ addEventListener('popstate', () => {
 });
 
 </script>
-<script src="recitation.js?v=3ab9e37ea153f505"></script>
-<script src="adhan-lib.js?v=74b6c6a39fca37e1"></script>
-<script src="adhan.js?v=74b6c6a39fca37e1"></script>
+<script src="recitation.js?v=15c8c2ca2fc282e1"></script>
+<script src="adhan-lib.js?v=ee09be0b900e7f14"></script>
+<script src="adhan.js?v=ee09be0b900e7f14"></script>
 <script>
 
 /* boot */
@@ -8814,6 +8960,16 @@ window.prayerReader = {
   },
   closePlayer(){ if (!$('#player').hidden) $('#miniClose').click(); },
   veil(flat, to = Infinity){ veilFrom = flat; veilTo = to; if (flat === null){ peeked.clear(); cleared.clear(); missed.clear(); doubted.clear(); slipped.clear(); corrected.clear(); nowKey = labelKey = null; } paintVeil(); },
+  // the ayah the judge has: blue while it checks, green when right, orange on a mistake
+  tint(flat, state){
+    // 'wrong' with no ayah only takes the orange off, so a pass keeps its green
+    studyFlow.querySelectorAll(flat === null && state === 'wrong' ? '.v[data-judge=wrong]' : '.v[data-judge]')
+      .forEach(el => delete el.dataset.judge);
+    if (flat === null || flat === undefined) return;
+    const [s, a] = AYAH_REF[flat];
+    const verse = studyFlow.querySelector('.v[data-r="' + s + ':' + a + '"]');
+    if (verse) verse.dataset.judge = state;
+  },
   attempt(){ return [...missed]; },
   passed(words){ words.forEach(w => cleared.add(w.ref + ' ' + w.index)); paintVeil(); },
   slips(){ return [...slipped]; },
@@ -8846,8 +9002,8 @@ window.prayerReader = {
     slipped.delete(key);
     paintVeil();
   },
-  review(keys, slips = []){
-    showMistakes(undefined, {hifz:new Set(keys), tilawa:new Set(slips)}, keys.length ? 'hifz' : 'tilawa');
+  review(keys, slips = [], run){
+    showMistakes(undefined, {hifz:new Set(keys), tilawa:new Set(slips), run}, keys.length ? 'hifz' : 'tilawa');
   },
   slip(word, kind, detail){                     // kept apart from the حفظ mistakes
     const key = word.ref + ' ' + word.index, log = store.get('tilawaMistakes', {});
@@ -8899,8 +9055,8 @@ window.prayerReader = {
   }
 };
 </script>
-<link rel="stylesheet" href="prayer-mode.css?v=4da775ce86c1744a">
-<script type="module" src="prayer-mode.js?v=4da775ce86c1744a"></script>
+<link rel="stylesheet" href="prayer-mode.css?v=7ef0b2ef7e0beaf4">
+<script type="module" src="prayer-mode.js?v=7ef0b2ef7e0beaf4"></script>
 
 <!-- the web copy only: on a phone or tablet, a quiet offer to install the reader -->
 <style>
