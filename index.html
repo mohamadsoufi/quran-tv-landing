@@ -1001,6 +1001,52 @@ addEventListener('load', () => { document.documentElement.style.background = '';
     margin-inline:8px 0;padding:0 10px;border:1px solid rgba(200,164,92,.45);border-radius:8px;
     background:transparent;color:#edcb83;font:500 12px/1 -apple-system,system-ui,sans-serif;
     white-space:nowrap;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .12s}
+  /* the desktop drawer: a header share button, a grid of shortcuts, two tabs */
+  #ov[data-mode="menu"] .panel{position:relative}
+  #ov .menu.desk{gap:10px}
+  #ov .menu.desk .menu-share[data-act="share"]{position:absolute;top:14px;inset-inline-end:68px;width:40px;min-height:40px;
+    height:40px;margin:0;padding:0;justify-content:center;border-radius:12px}
+  html:not([lang="ar"]) #ov .menu.desk .menu-share[data-act="share"]{inset-inline-end:74px}
+  #ov .menu.desk .menu-share[data-act="share"] :is(.lbl,.menu-share-arrow){position:absolute;width:1px;height:1px;
+    overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  #ov .menu.desk .menu-share[data-act="share"] .mi{margin:0}
+  .menu.desk .quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .menu.desk .quick .it{position:relative;flex-direction:column;justify-content:center;gap:8px;min-height:82px;
+    padding:8px 4px;border-radius:16px;background:#1a222b;font-size:13px;text-align:center;cursor:pointer}
+  .menu.desk .quick .it:hover{background:#222c37}
+  .menu.desk .quick .it.sel{background:#2b2413;border-color:var(--accent)}
+  .menu.desk .quick .it .mi{width:24px;height:24px;margin:0}
+  .menu.desk .quick .it .lbl{flex:none;text-align:center}
+  .menu.desk .quick .it em{font-size:11px;color:#edcb83}
+  /* the pin is a small corner dot on a shortcut: its words would not fit the tile */
+  #ov .menu.desk .quick .pinbtn{position:absolute;top:4px;inset-inline-end:4px;width:22px;height:22px;margin:0;padding:0;
+    border-radius:50%;font-size:0}
+  #ov .menu.desk .quick .pinbtn::after{content:'+';font-size:15px;line-height:1}
+  #ov .menu.desk .quick .pinbtn[data-on]{background:var(--accent);color:#14100a}
+  #ov .menu.desk .quick .pinbtn[data-on]::after{content:'✓';font-size:12px}
+  .menu.desk .seg{display:flex;gap:4px;padding:4px;border-radius:12px;background:#080b0f}
+  .menu.desk .seg .it{flex:1;justify-content:center;padding:7px 0;border-radius:9px;background:none;
+    color:#8fa1b0;font:600 14px/1.4 inherit;cursor:pointer}
+  .menu.desk .seg .it[aria-selected="true"]{background:var(--accent);color:#14100a}
+  .menu.desk .seg .it.sel{border-color:#edcb83}
+  .menu.desk .mpane{display:flex;flex-direction:column;gap:2px}
+  .menu.desk .mpane[hidden]{display:none}
+  .menu.desk .mpane > .it{min-height:46px;padding:4px 12px;font-size:16px;flex:none}
+  .menu.desk .mpane > .it[data-act="theme"]{flex-wrap:wrap;row-gap:10px}
+  .menu.desk .mpane .swatches{width:100%;justify-content:center}
+  /* the display switches as chips: filled means on */
+  .menu.desk .tiles{display:flex;flex-wrap:wrap;gap:8px;padding:8px 4px}
+  .menu.desk .tiles .tile{position:relative;display:flex;flex-direction:row;align-items:center;gap:6px;
+    min-height:36px;padding:4px 14px;border:1px solid #333f4b;border-radius:20px;font-size:14px;color:#aab7c2;cursor:pointer}
+  .menu.desk .tiles .tile[aria-checked="true"]{background:#2b2413;border-color:var(--accent);color:#edcb83}
+  .menu.desk .tiles .tile.sel{border-color:#edcb83}
+  .menu.desk .tjrow{display:flex;gap:8px}
+  #ov .menu.desk .tjrow .tile{flex-direction:row;align-items:center;min-height:36px}
+  .menu.desk .tiles .tile .tjdots{display:inline-flex;gap:3px}
+  .menu.desk .tiles .tile .tjdots i{width:8px;height:8px;border-radius:50%}
+  .menu.desk .tiles .tile .sw,.menu.desk .tiles .tile .tlbl > .mi{display:none}
+  #ov .menu.desk .tiles .tile .pinbtn{position:static;height:22px;margin:0;display:none}
+  #ov .menu.desk .tiles .tile:is(:hover,:focus-within) .pinbtn{display:inline-flex}
   /* says what the + or − just did */
   #pinNote{position:fixed;left:16px;right:16px;bottom:24px;z-index:200;max-width:420px;margin:0 auto;
     padding:14px 18px;border:1px solid var(--accent);border-radius:14px;background:#1b222b;color:#f4efe4;
@@ -1933,7 +1979,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v240">
+<meta name="qtv-build" content="qtv-v241">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2558,6 +2604,10 @@ const UI_ROWS = [
 ['احفظ في قائمتي', 'Save to my playlist', 'Oynatma listeme kaydet'],
 ['محفوظ في قائمتي', 'Saved to my playlist', 'Oynatma listemde'],
 ['قائمتي', 'My playlist', 'Oynatma listem'],
+['المتشابهات', 'Similar', 'Benzerler'],
+['الأحاديث', 'Hadiths', 'Hadisler'],
+['أخطائي', 'Mistakes', 'Hatalarım'],
+['محفوظاتي', 'My saved', 'Kayıtlarım'],
 ['حُفظ المقطع في قائمتي', 'The passage was saved to my playlist', 'Bölüm oynatma listeme kaydedildi'],
 ['حُذف المقطع من قائمتي', 'The passage was removed from my playlist', 'Bölüm oynatma listemden kaldırıldı'],
 ['حذف المقطع من قائمتي', 'Remove from my playlist', 'Oynatma listemden kaldır'],
@@ -4509,6 +4559,68 @@ function showPhoneCode(){
     '<p dir="ltr">aldaffatain.com</p></div>', hint(close));
 }
 function menuGroups(){ return store.get('menuGroups', {find: true}); }
+// the desktop drawer: eight shortcuts, the last one used first, then two tabs
+const QUICK = [['index','index','السور'], ['search','search','بحث'], ['tasmee','mic','التسميع'],
+  ['prayer','prayer','وضع الصلاة'], ['goto','goto','صفحة'], ['mutashabih','mut','المتشابهات'],
+  ['hadithList','hadith','الأحاديث'], ['mistakes','mistake','أخطائي']];
+function quickOrder(){
+  const have = QUICK.filter(([act]) => window.prayerMode || !['tasmee', 'prayer', 'mistakes'].includes(act));
+  const used = store.get('quickOrder', []);
+  const rank = ([act]) => used.includes(act) ? used.indexOf(act) : used.length;
+  return have.sort((a, b) => rank(a) - rank(b));
+}
+function useQuick(act){
+  store.set('quickOrder', [act, ...store.get('quickOrder', []).filter(a => a !== act)]);
+}
+function deskMenu(row, toggle, tile, swatches){
+  const tab = store.get('menuTab', 'saved') === 'set' ? 'set' : 'saved';
+  const quick = quickOrder().map(([act, icon, label]) => {
+    const on = window.prayerMode &&
+      (act === 'tasmee' ? prayerMode.tasmeeOn() : act === 'prayer' && prayerMode.enabled());
+    return '<div class="it" data-act="' + act + '">' + mi(icon) + '<span class="lbl">' + label + '</span>' +
+      (on ? '<em>إيقاف</em>' : '') + '</div>';
+  }).join('');
+  const seg = (key, label) => '<button type="button" class="it" role="tab" data-tab="' + key +
+    '" aria-selected="' + (tab === key) + '">' + label + '</button>';
+  const pane = (key, inner) => '<div class="mpane" role="tabpanel" data-pane="' + key + '"' +
+    (tab === key ? '' : ' hidden') + '>' + inner + '</div>';
+  return '<div class="menu desk">' + shareCard('data-act') +
+    (window.qtvAdhan ? qtvAdhan.card('data-act') : '') +
+    '<div class="quick">' + quick + '</div>' +
+    '<div class="seg" role="tablist">' + seg('saved', 'محفوظاتي') + seg('set', 'الإعدادات') + '</div>' +
+    pane('saved',
+      row('mark', 'mark', 'العلامة المرجعية', '<em>' + (state.bookmarks.has(anchorPage()) ? 'موجودة' : 'إضافة') + '</em>') +
+      row('marks', 'marks', 'العلامات المرجعية', '<em>' + uiNum(state.bookmarks.size) + '</em>') +
+      row('visited', 'clock', 'آخر الزيارات', '<em>' + uiNum(state.visited.length) + '</em>') +
+      row('playlist', 'playlist', 'قائمتي', '<em>' + uiNum(playlist().length) + '</em>') +
+      row('ayahs', 'mark', 'الآيات المظللة', '<em>' + uiNum(savedAyahs.size) + '</em>')) +
+    pane('set',
+      row('theme', 'theme', 'لون الخلفية', swatches()) +
+      '<div class="tiles">' +
+        tile('bold', 'bold', 'الخط العريض', state.bold) +
+        tile('pgnum', 'pgnum', 'رقم الصفحة', state.pgnum) +
+        (studyFlag ? '' : tile('spread', 'view', 'عرض صفحتين', !prayerView && state.mode === 'spread')) +
+        tile('bands', 'view', 'مؤشر الصفحات', state.bands) +
+        (!isSingle() && !prayerView ? tile('pageFlip', 'view', 'تقليب الورق', state.pageFlip) : '') +
+        '<div class="tjrow">' + tile('tajweed', 'theme', 'ألوان التجويد', state.tajweed) +
+        (state.tajweed ? '<div class="it tile" data-act="tajweedKey"><span class="tlbl">' + mi('info') +
+          '<span class="lbl">دليل الألوان</span></span><span class="tjdots" aria-hidden="true">' +
+          TAJWEED_KEY.map(([, day, night]) => '<i style="background:' + (state.night ? night : day) + '"></i>').join('') +
+          '</span></div>' : '') +
+        '</div>' +
+        tile('trShow', 'tr', 'القراءة مع الترجمة', state.trShow) +
+      '</div>' +
+      row('trLang', 'tr', 'لغة الترجمة', '<em>' + (trRow() ? trRow().label : 'بدون') + '</em>') +
+      (isSingle() ? row('plus', 'view', 'تكبير الخط', '<em>A+</em>') +
+        row('minus', 'view', 'تصغير الخط', '<em>A−</em>') : '') +
+      row('lang', 'lang', 'اللغة', '<em>' + (UI_LOCALES.find(([key]) => key === uiLang) || [])[1] + '</em>') +
+      row('help', 'info', 'طريقة الاستخدام والأسئلة') +
+      (installedReader && !window.QTV_APP ? row('update', 'update', 'تحديث التطبيق') : '') +
+      (window.QTV_APP ? '' : toggle('stats', 'gear', 'إحصاءات استخدام مجهولة',
+        !!(window.qtvStatsOn && window.qtvStatsOn()), sourceInfoButton('stats'))) +
+      row('about', 'about', 'معلومات وحقوق الاستخدام')) +
+    '</div>';
+}
 function showMenu(active){
   let rowTag = 'div';
   const row = (act, icon, label, extra) =>
@@ -4543,7 +4655,7 @@ function showMenu(active){
   let findCard = inner => card('الفهرس والبحث', inner, 'find');
   // a phone has tabs for these: «المحفوظات» and «الفهرس»
   if (isPhone()) marksCard = findCard = () => '';
-  const html = '<div class="menu">' +
+  let html = '<div class="menu">' +
     shareCard('data-act') +
     (window.qtvAdhan ? qtvAdhan.card('data-act') : '') +
     findCard([
@@ -4606,6 +4718,7 @@ function showMenu(active){
       row('about', 'about', 'معلومات وحقوق الاستخدام'),
     ].join(''), 'more') +
     '</div>';
+  if (!isPhone()) html = deskMenu(row, toggle, tile, swatches);
   openOverlay('menu', 'القائمة', html, hint('اختر بندًا بالضغط عليه'));
   // the list is ready before the menu opens in practice; a cold start fills the count in
   if (!hadithRefs.length) loadHadithIndex().then(refs => {
@@ -4614,9 +4727,22 @@ function showMenu(active){
   });
   let shown = '.it';
   // the keyboard walks the headings and only the rows that can be seen
-  shown = '.menu summary, .menu > .it, .menu details[open] .it';
+  shown = '.menu summary, .menu > .it, .menu details[open] .it, .menu .quick .it, .menu .seg .it, .menu .mpane:not([hidden]) .it';
   collectItems(shown);
   $('#ovBody').querySelectorAll('.it[data-act]').forEach(el => el.onclick = () => pickMenu(el.dataset.act));
+  // a shortcut moves to the front the next time the menu opens
+  $('#ovBody').querySelectorAll('.quick .it').forEach(el => el.onclick = () => {
+    useQuick(el.dataset.act);
+    pickMenu(el.dataset.act);
+  });
+  $('#ovBody').querySelectorAll('.seg .it').forEach(el => el.onclick = () => {
+    store.set('menuTab', el.dataset.tab);
+    $('#ovBody').querySelectorAll('.seg .it').forEach(b => b.setAttribute('aria-selected', String(b === el)));
+    $('#ovBody').querySelectorAll('.mpane').forEach(pane => { pane.hidden = pane.dataset.pane !== el.dataset.tab; });
+    ov.items = Array.from($('#ovBody').querySelectorAll(shown));
+    ov.sel = ov.items.indexOf(el);
+    paint(ov.items, false);
+  });
   addPinButtons();
   $('#ovBody').querySelectorAll('details[data-group]').forEach(group => {
     // a closed heading says what it holds, in whatever language the rows are in
