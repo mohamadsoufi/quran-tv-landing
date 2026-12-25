@@ -1,6 +1,6 @@
 // Quran Lab's TajweedFormer judges تلاوة: one take of one ayah, read after the reader pauses.
 // Nothing of Quran Lab loads unless a judged mode is started (and only where a key is set: the local trial).
-import {judgeTake, expectedMarks, flagsAt} from './tajweed-engine.js?v=26d095444ab2d145';
+import {judgeTake, expectedMarks, flagsAt} from './tajweed-engine.js?v=fb726eacbdf598be';
 
 const HEADS = ['log_probs', 'inter1_log_probs', 'timing_log_probs', 'attr_qalqalah', 'gem'];
 // the engine's checks, in the words of the تلاوة mistakes list

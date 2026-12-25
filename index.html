@@ -719,6 +719,8 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   /* a word skipped or said wrong: red, and underlined so colour is not the only sign */
   #spread .missed, #spread .missed *{color:#d03b30 !important}
   #spread .missed{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.45em}
+  /* an ayah the check passed: a green line under it */
+  #spread .passed:not(.slip, .missed){text-decoration:underline;text-decoration-color:#2e9e5b;text-decoration-thickness:2px;text-underline-offset:.45em}
   /* a wrong sound on the right word (تلاوة): an orange nudge with a wavy line, apart from a حفظ mistake */
   #spread .slip:not(.missed), #spread .slip:not(.missed) *{color:#e08600 !important}
   #spread .slip:not(.missed){text-decoration:underline wavy;text-decoration-thickness:1px;text-underline-offset:.45em}
@@ -1970,7 +1972,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v245">
+<meta name="qtv-build" content="qtv-v246">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -7697,6 +7699,7 @@ let nowKey = null, nowPaused = false;         // the word being recited, in تل
 let labelKey = null, labelText = '', labelSort = '';
 const slippedAt = new Map(), corrected = new Set();                  // one reading of a word can be flagged more than once
 const missed = new Set();   // words said wrong or skipped, as «ref word»
+const cleared = new Set();  // words of the ayat the tajweed check passed
 let doubted = new Set();    // missed by voice typing, still being checked by the Quran model
 function paintVeil(){
   // word by word, so one can be looked at alone; a translation hides as one piece
@@ -7710,6 +7713,7 @@ function paintVeil(){
   reading.querySelectorAll('[data-wr]').forEach(el => {
     const key = el.dataset.wr + ' ' + el.dataset.w;
     el.classList.toggle('missed', missed.has(key));
+    el.classList.toggle('passed', cleared.has(key));
     el.classList.toggle('slip', slipped.has(key) && !corrected.has(key));
     el.classList.toggle('now', key === nowKey);
     if (key === labelKey){
@@ -8802,8 +8806,9 @@ window.prayerReader = {
     if (!shownPages().includes(page) && !inView) goPage(page, ref);
   },
   closePlayer(){ if (!$('#player').hidden) $('#miniClose').click(); },
-  veil(flat, to = Infinity){ veilFrom = flat; veilTo = to; if (flat === null){ peeked.clear(); missed.clear(); doubted.clear(); slipped.clear(); corrected.clear(); nowKey = labelKey = null; } paintVeil(); },
+  veil(flat, to = Infinity){ veilFrom = flat; veilTo = to; if (flat === null){ peeked.clear(); cleared.clear(); missed.clear(); doubted.clear(); slipped.clear(); corrected.clear(); nowKey = labelKey = null; } paintVeil(); },
   attempt(){ return [...missed]; },
+  passed(words){ words.forEach(w => cleared.add(w.ref + ' ' + w.index)); paintVeil(); },
   slips(){ return [...slipped]; },
   now(word, paused = false){ nowKey = word ? word.ref + ' ' + word.index : null; nowPaused = paused; paintVeil(); },
   fixed(word){                                  // said right on a later try: it stays on the list, marked so
@@ -8887,8 +8892,8 @@ window.prayerReader = {
   }
 };
 </script>
-<link rel="stylesheet" href="prayer-mode.css?v=26d095444ab2d145">
-<script type="module" src="prayer-mode.js?v=26d095444ab2d145"></script>
+<link rel="stylesheet" href="prayer-mode.css?v=fb726eacbdf598be">
+<script type="module" src="prayer-mode.js?v=fb726eacbdf598be"></script>
 
 <!-- the web copy only: on a phone or tablet, a quiet offer to install the reader -->
 <style>

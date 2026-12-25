@@ -1,7 +1,7 @@
-import {normalizeWord, locateRecitation, missedWords} from './prayer-follow.js?v=26d095444ab2d145';
-import {listenToQuran} from './quran-listener.js?v=26d095444ab2d145';
-import {listenForTilawa, tasmeeMode} from './tilawa-tasmee.js?v=26d095444ab2d145';
-import {listenForJudgement, judgeAvailable} from './quranlab-judge.js?v=26d095444ab2d145';
+import {normalizeWord, locateRecitation, missedWords} from './prayer-follow.js?v=fb726eacbdf598be';
+import {listenToQuran} from './quran-listener.js?v=fb726eacbdf598be';
+import {listenForTilawa, tasmeeMode} from './tilawa-tasmee.js?v=fb726eacbdf598be';
+import {listenForJudgement, judgeAvailable} from './quranlab-judge.js?v=fb726eacbdf598be';
 
 const reader = window.prayerReader;
 if (reader){
@@ -520,6 +520,7 @@ if (reader){
     if (!act || !opened) return;
     if (act === 'listen') return playWord();
     const {s, found} = opened;
+    if (act === 'next' && s.held) s.held.failed = true;       // moved on without saying it right
     if (act === 'right'){ reader.unslip(found); reader.label(null); }   // Quran Lab or Tilawa was wrong: forget this one
     dropWord();
     if (!s.held || act === 'again') return;
@@ -684,7 +685,7 @@ if (reader){
     if (!held){
       if (wrong.size) (s.bad ??= new Set()).add(flat);
       judging(wrong.size ? null : 'passed');
-      if (!wrong.size) return advance(s, flat);
+      if (!wrong.size){ if (fits) reader.passed(words); return advance(s, flat); }
       clearTimeout(s.turnTimeout);
       s.turnTimeout = null;
       s.revealed = flat + 1;                              // it was recited: shown, the ones after it are not
@@ -702,7 +703,9 @@ if (reader){
       if (!wrong.has(item.number)){ reader.fixed(item.word); return false; }
       mark(item.number);
       item.kind = wrong.get(item.number);
-      return item !== current || ++item.tries < TRIES;    // out of tries: it stays on the list as wrong
+      const stays = item !== current || ++item.tries < TRIES;
+      if (!stays) held.failed = true;
+      return stays;                                       // out of tries: it stays on the list as wrong
     });
     for (const number of wrong.keys()) if (!held.seen.has(number)){
       held.seen.add(number);
@@ -738,7 +741,8 @@ if (reader){
     openWord(s, item.word, item.number, true);
   }
   function release(s){
-    const {flat} = s.held;
+    const {flat, failed} = s.held;
+    if (!failed) reader.passed(reader.words().filter(w => w.flat === flat));
     s.held = null;
     reader.label(null);
     dropWord();
