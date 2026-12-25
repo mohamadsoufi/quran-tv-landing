@@ -15,7 +15,7 @@ window.qtvAdhan = (() => {
     ['Dubai', 'دبي'], ['Kuwait', 'الكويت'], ['Qatar', 'قطر'], ['Singapore', 'سنغافورة'],
     ['MoonsightingCommittee', 'لجنة رؤية الهلال']];
   // adhan-<id>.mp3 beside this file; webapp.py ships every recording it finds. Sources: NOTICE.txt
-  const SOUNDS = [['beautiful', 'أذان هادئ'], ['azeez', 'عاقب عزيز']];
+  const SOUNDS = [['makkah', 'الحرم المكي'], ['qatami', 'ناصر القطامي'], ['daghriri', 'حمد الدغريري'], ['zahrani', 'منصور الزهراني']];
   // a package built for one TV offers its owner's recordings instead (package-webos.sh)
   const OWN = [['makkah', 'الحرم المكي'], ['makkahb', 'الحرم المكي ٢'], ['madinah', 'الحرم المدني'], ['raad', 'رعد الكردي'],
     ['qatami', 'ناصر القطامي'], ['daghriri', 'حمد الدغريري'], ['zahrani', 'منصور الزهراني']]
