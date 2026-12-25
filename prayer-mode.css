@@ -63,8 +63,19 @@
 #hearWord>b[data-sort=haraka]{background:#e08600;color:#14100a}
 #hearWord>b[data-sort=tajweed]{background:#6d46b8}
 #hearWord>small{opacity:.8;font:14px system-ui,sans-serif;align-self:center}
-#hearWord>em{width:100%;text-align:center;font:15px system-ui,sans-serif}
-#hearWord>em[data-state=unjudged]{color:#ffb020}
+/* what the microphone is doing, as a band of its own: colour, icon and words all say it */
+#hearWord>em{width:100%;display:flex;align-items:center;justify-content:center;gap:12px;min-height:56px;padding:6px 12px;box-sizing:border-box;
+  border:2px solid #758293;border-radius:14px;text-align:center;font:700 18px system-ui,sans-serif;font-style:normal}
+#hearWord>em::before{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#758293;color:#14100a}
+#hearWord>em[data-state=reciter]::before{content:'🔊' / ''}
+#hearWord>em[data-state=listening]{border-color:#5cc07a;background:#5cc07a2e}
+#hearWord>em[data-state=listening]::before{content:'🎙' / '';background:#5cc07a;animation:mic-pulse 1.2s ease-out infinite}
+#hearWord>em[data-state=checking]{border-color:#6ea8e8;background:#6ea8e82e}
+#hearWord>em[data-state=checking]::before{content:'';background:transparent;border:4px solid #6ea8e855;border-top-color:#6ea8e8;box-sizing:border-box;animation:judge-spin 1s linear infinite}
+#hearWord>em[data-state=unjudged]{border-color:#ffb020;background:#ffb0202e}
+#hearWord>em[data-state=unjudged]::before{content:'↻' / '';background:#ffb020}
+@keyframes mic-pulse{from{box-shadow:0 0 0 0 #5cc07ac0}to{box-shadow:0 0 0 12px #5cc07a00}}
+@media (prefers-reduced-motion:reduce){#hearWord>em::before{animation:none!important}}
 #hearWord>p{width:100%;margin:0;text-align:center;font-size:30px}
 #hearWord mark,.bad mark{background:none;color:#ff6b5e}
 #hearWord>span{width:100%;display:flex;flex-direction:column;gap:8px}
@@ -73,6 +84,7 @@
 #hearWord .pair>.heard{border:1px dashed #e08600}
 #hearWord .pair i{font:13px system-ui,sans-serif;font-style:normal}
 #hearWord .pair b{font-size:32px;font-weight:400}
+#hearWord .pair b.count{font-family:system-ui,sans-serif}   /* the Quran face draws digits as ayah marks */
 #hearWord>em:empty,#hearWord>small:empty,#hearWord>b:empty,#hearWord>span:empty,#hearWord button[hidden]{display:none}
 #hearWord button{flex:1;min-height:44px;padding:6px 14px;border-radius:12px;border:1px solid #758293;background:transparent;
   color:inherit;font:600 15px system-ui,sans-serif;cursor:pointer}

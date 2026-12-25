@@ -914,26 +914,6 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   /* the menu as cards: one surface per section, display switches as tiles */
   .menu .card{background:#121a22;border:1px solid #1f2b36;border-radius:16px;overflow:hidden}
   html.night .menu .card{background:#0f151c;border-color:#1b2630}
-  /* a section is a drop-down: its name, what is inside, and a chevron */
-  .menu summary.card-h{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:12px;
-    min-height:58px;padding:8px 16px;cursor:pointer;list-style:none;font-size:16px;color:#f0e9da}
-  .menu summary.card-h::-webkit-details-marker{display:none}
-  .menu summary .mi{grid-column:1;grid-row:1 / 3;box-sizing:border-box;width:40px;height:40px;padding:9px;border-radius:12px;
-    color:var(--accent);background:rgba(200,164,92,.12)}
-  .menu summary .gname{grid-column:2}
-  .menu summary .gsub{grid-column:2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-    color:#8fa1b0;font-size:12px;font-weight:400}
-  .menu summary::after{content:'';grid-column:3;grid-row:1 / 3;width:8px;height:8px;margin-inline:4px;
-    border:solid var(--accent);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .15s}
-  .menu details[open]:not(.closing) > summary{border-bottom:1px solid #1b2530}
-  .menu details[open]:not(.closing) > summary .gsub{display:none}
-  .menu details[open]:not(.closing) > summary::after{transform:rotate(225deg)}
-  .menu summary:focus-visible,.menu summary.sel{outline:2px solid var(--accent);outline-offset:-2px;border-radius:14px}
-  .menu details.card{flex:none;margin-bottom:4px;transition:background-color .24s,border-color .24s}
-  /* the open section stands out from the closed ones */
-  .menu details.card[open]:not(.closing),html.night .menu details.card[open]:not(.closing){background:#1a2634;border-color:rgba(200,164,92,.5)}
-  .menu details[open]:not(.closing) > summary{color:#edcb83}
-  .menu .mgroup{margin:14px 6px 0;color:#8fa1b0;font-size:13px;font-weight:600}
   .menu .card-h{margin:0;padding:12px 16px 2px;font-size:12.5px;font-weight:600;
                 color:#8fa1b1;letter-spacing:.02em}
   /* rows inside a card lose the standalone pill and share the card surface */
@@ -1002,52 +982,62 @@ addEventListener('load', () => { document.documentElement.style.background = '';
     margin-inline:8px 0;padding:0 10px;border:1px solid rgba(200,164,92,.45);border-radius:8px;
     background:transparent;color:#edcb83;font:500 12px/1 -apple-system,system-ui,sans-serif;
     white-space:nowrap;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .12s}
-  /* the desktop drawer: a header share button, a grid of shortcuts, two tabs */
+  /* the web menu: a header share button, a grid of shortcuts, two tabs */
   #ov[data-mode="menu"] .panel{position:relative}
-  #ov .menu.desk{gap:10px}
-  #ov .menu.desk .menu-share[data-act="share"]{position:absolute;top:14px;inset-inline-end:68px;width:40px;min-height:40px;
+  #ov .menu.quickmenu{gap:10px}
+  #ov .menu.quickmenu .menu-share[data-act="share"]{position:absolute;top:14px;inset-inline-end:68px;width:40px;min-height:40px;
     height:40px;margin:0;padding:0;justify-content:center;border-radius:12px}
-  html:not([lang="ar"]) #ov .menu.desk .menu-share[data-act="share"]{inset-inline-end:74px}
-  #ov .menu.desk .menu-share[data-act="share"] :is(.lbl,.menu-share-arrow){position:absolute;width:1px;height:1px;
+  html:not([lang="ar"]) #ov .menu.quickmenu .menu-share[data-act="share"]{inset-inline-end:74px}
+  /* a phone's head has Back on one side and nothing on the other: the share button takes that corner */
+  @media (max-width:820px), (max-height:520px), (pointer:coarse) and (orientation:landscape) and (max-width:1024px){
+    #ov .menu.quickmenu .menu-share[data-act="share"]{top:7px;inset-inline-end:12px}
+    html:not([lang="ar"]) #ov .menu.quickmenu .menu-share[data-act="share"]{inset-inline-end:12px}
+  }
+  /* a phone on its side is short and wide: the shortcuts fit one row */
+  @media (max-height:520px) and (min-width:640px){
+    #ov .menu.quickmenu .quick{grid-template-columns:repeat(auto-fit,minmax(72px,1fr))}
+    #ov .menu.quickmenu .quick .it{min-height:64px;padding:6px 2px;gap:4px}
+  }
+  #ov .menu.quickmenu .menu-share[data-act="share"] :is(.lbl,.menu-share-arrow){position:absolute;width:1px;height:1px;
     overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-  #ov .menu.desk .menu-share[data-act="share"] .mi{margin:0}
-  .menu.desk .quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-  .menu.desk .quick .it{position:relative;flex-direction:column;justify-content:center;gap:8px;min-height:82px;
+  #ov .menu.quickmenu .menu-share[data-act="share"] .mi{margin:0}
+  .menu.quickmenu .quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .menu.quickmenu .quick .it{position:relative;flex-direction:column;justify-content:center;gap:8px;min-height:82px;
     padding:8px 4px;border-radius:16px;background:#1a222b;font-size:13px;text-align:center;cursor:pointer}
-  .menu.desk .quick .it:hover{background:#222c37}
-  .menu.desk .quick .it.sel{background:#2b2413;border-color:var(--accent)}
-  .menu.desk .quick .it .mi{width:24px;height:24px;margin:0}
-  .menu.desk .quick .it .lbl{flex:none;text-align:center}
-  .menu.desk .quick .it em{font-size:11px;color:#edcb83}
+  .menu.quickmenu .quick .it:hover{background:#222c37}
+  .menu.quickmenu .quick .it.sel{background:#2b2413;border-color:var(--accent)}
+  .menu.quickmenu .quick .it .mi{width:24px;height:24px;margin:0}
+  .menu.quickmenu .quick .it .lbl{flex:none;text-align:center}
+  .menu.quickmenu .quick .it em{font-size:11px;color:#edcb83}
   /* the pin is a small corner dot on a shortcut: its words would not fit the tile */
-  #ov .menu.desk .quick .pinbtn{position:absolute;top:4px;inset-inline-end:4px;width:22px;height:22px;margin:0;padding:0;
+  #ov .menu.quickmenu .quick .pinbtn{position:absolute;top:4px;inset-inline-end:4px;width:22px;height:22px;margin:0;padding:0;
     border-radius:50%;font-size:0}
-  #ov .menu.desk .quick .pinbtn::after{content:'+';font-size:15px;line-height:1}
-  #ov .menu.desk .quick .pinbtn[data-on]{background:var(--accent);color:#14100a}
-  #ov .menu.desk .quick .pinbtn[data-on]::after{content:'✓';font-size:12px}
-  .menu.desk .seg{display:flex;gap:4px;padding:4px;border-radius:12px;background:#080b0f}
-  .menu.desk .seg .it{flex:1;justify-content:center;padding:7px 0;border-radius:9px;background:none;
+  #ov .menu.quickmenu .quick .pinbtn::after{content:'+';font-size:15px;line-height:1}
+  #ov .menu.quickmenu .quick .pinbtn[data-on]{background:var(--accent);color:#14100a}
+  #ov .menu.quickmenu .quick .pinbtn[data-on]::after{content:'✓';font-size:12px}
+  .menu.quickmenu .seg{display:flex;gap:4px;padding:4px;border-radius:12px;background:#080b0f}
+  .menu.quickmenu .seg .it{flex:1;justify-content:center;padding:7px 0;border-radius:9px;background:none;
     color:#8fa1b0;font:600 14px/1.4 inherit;cursor:pointer}
-  .menu.desk .seg .it[aria-selected="true"]{background:var(--accent);color:#14100a}
-  .menu.desk .seg .it.sel{border-color:#edcb83}
-  .menu.desk .mpane{display:flex;flex-direction:column;gap:2px}
-  .menu.desk .mpane[hidden]{display:none}
-  .menu.desk .mpane > .it{min-height:46px;padding:4px 12px;font-size:16px;flex:none}
-  .menu.desk .mpane > .it[data-act="theme"]{flex-wrap:wrap;row-gap:10px}
-  .menu.desk .mpane .swatches{width:100%;justify-content:center}
+  .menu.quickmenu .seg .it[aria-selected="true"]{background:var(--accent);color:#14100a}
+  .menu.quickmenu .seg .it.sel{border-color:#edcb83}
+  .menu.quickmenu .mpane{display:flex;flex-direction:column;gap:2px}
+  .menu.quickmenu .mpane[hidden]{display:none}
+  .menu.quickmenu .mpane > .it{min-height:46px;padding:4px 12px;font-size:16px;flex:none}
+  .menu.quickmenu .mpane > .it[data-act="theme"]{flex-wrap:wrap;row-gap:10px}
+  .menu.quickmenu .mpane .swatches{width:100%;justify-content:center}
   /* the display switches as chips: filled means on */
-  .menu.desk .tiles{display:flex;flex-wrap:wrap;gap:8px;padding:8px 4px}
-  .menu.desk .tiles .tile{position:relative;display:flex;flex-direction:row;align-items:center;gap:6px;
+  .menu.quickmenu .tiles{display:flex;flex-wrap:wrap;gap:8px;padding:8px 4px}
+  .menu.quickmenu .tiles .tile{position:relative;display:flex;flex-direction:row;align-items:center;gap:6px;
     min-height:36px;padding:4px 14px;border:1px solid #333f4b;border-radius:20px;font-size:14px;color:#aab7c2;cursor:pointer}
-  .menu.desk .tiles .tile[aria-checked="true"]{background:#2b2413;border-color:var(--accent);color:#edcb83}
-  .menu.desk .tiles .tile.sel{border-color:#edcb83}
-  .menu.desk .tjrow{display:flex;gap:8px}
-  #ov .menu.desk .tjrow .tile{flex-direction:row;align-items:center;min-height:36px}
-  .menu.desk .tiles .tile .tjdots{display:inline-flex;gap:3px}
-  .menu.desk .tiles .tile .tjdots i{width:8px;height:8px;border-radius:50%}
-  .menu.desk .tiles .tile .sw,.menu.desk .tiles .tile .tlbl > .mi{display:none}
-  #ov .menu.desk .tiles .tile .pinbtn{position:static;height:22px;margin:0;display:none}
-  #ov .menu.desk .tiles .tile:is(:hover,:focus-within) .pinbtn{display:inline-flex}
+  .menu.quickmenu .tiles .tile[aria-checked="true"]{background:#2b2413;border-color:var(--accent);color:#edcb83}
+  .menu.quickmenu .tiles .tile.sel{border-color:#edcb83}
+  .menu.quickmenu .tjrow{display:flex;gap:8px}
+  #ov .menu.quickmenu .tjrow .tile{flex-direction:row;align-items:center;min-height:36px}
+  .menu.quickmenu .tiles .tile .tjdots{display:inline-flex;gap:3px}
+  .menu.quickmenu .tiles .tile .tjdots i{width:8px;height:8px;border-radius:50%}
+  .menu.quickmenu .tiles .tile .sw,.menu.quickmenu .tiles .tile .tlbl > .mi{display:none}
+  #ov .menu.quickmenu .tiles .tile .pinbtn{position:static;height:22px;margin:0;display:none}
+  #ov .menu.quickmenu .tiles .tile:is(:hover,:focus-within) .pinbtn{display:inline-flex}
   /* says what the + or − just did */
   #pinNote{position:fixed;left:16px;right:16px;bottom:24px;z-index:200;max-width:420px;margin:0 auto;
     padding:14px 18px;border:1px solid var(--accent);border-radius:14px;background:#1b222b;color:#f4efe4;
@@ -1980,7 +1970,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v243">
+<meta name="qtv-build" content="qtv-v245">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2914,7 +2904,7 @@ const UI_ROWS_WEB = [
 ['صفحات مصحف المدينة كما طُبعت', 'The Madinah mushaf pages, as printed', 'Medine mushafı sayfaları, basıldığı gibi'],
 ['اسحب نحو اليمين للصفحة التالية، ونحو اليسار للسابقة.', 'Swipe right for the next page and left for the previous one.', 'Sonraki sayfa için sağa, önceki için sola kaydırın.'],
 ['«عرض صفحتين» في القائمة يبدّل بين صفحة وصفحتين. على الهاتف أدره أفقيًا.', '“Two pages” in the menu switches between one page and two. On a phone, turn it sideways.', 'Menüdeki «İki sayfa» tek ve çift sayfa arasında geçiş yapar. Telefonu yan çevirin.'],
-['اختر لون الخلفية والخط العريض من قسم «العرض» في القائمة.', 'Pick the background colour and bold text under “Display” in the menu.', 'Arka plan rengini ve kalın yazıyı menüdeki «Görünüm» bölümünden seçin.'],
+['اختر لون الخلفية والخط العريض من «الإعدادات» في القائمة.', 'Pick the background colour and bold text under “Settings” in the menu.', 'Arka plan rengini ve kalın yazıyı menüdeki «Ayarlar» bölümünden seçin.'],
 ['شغّل «ألوان التجويد» لتلوين الأحكام (تحتاج إلى اتصال).', 'Turn on “Tajweed colours” to colour the recitation rules (needs a connection).', 'Kuralları renklendirmek için «Tecvid renkleri»ni açın (bağlantı gerekir).'],
 ['الاستماع للتلاوة', 'Listening', 'Tilâvet dinleme'],
 ['اختر القارئ، وكرّر، وحمّل للاستماع دون إنترنت', 'Choose a reciter, repeat, and download for offline', 'Okuyucu seçin, tekrarlayın, çevrimdışı için indirin'],
@@ -2930,7 +2920,7 @@ const UI_ROWS_WEB = [
 ['«مشاركة»: ترسل نص الآية مع رابطها.', '“Share”: sends the ayah text with its link.', '«Paylaş»: âyetin metnini bağlantısıyla gönderir.'],
 ['يظهر «حديث» و«متشابهات» للآيات التي لها ذلك.', '“Hadith” and “Similar” appear on the ayahs that have them.', '«Hadis» ve «Benzerler» yalnızca ilgili âyetlerde görünür.'],
 ['الترجمة تحت كل آية، ومعنى كل كلمة', 'A translation under every ayah, and each word explained', 'Her âyetin altında meal ve her kelimenin anlamı'],
-['من القائمة: «الترجمة ومعاني الكلمات» ثم «القراءة مع الترجمة» واختر اللغة.', 'In the menu, open “Translation and word meanings”, then “Read with translation” and pick a language.', 'Menüde «Çeviri ve kelime anlamları»nı, sonra «Çeviriyle oku»yu açıp dil seçin.'],
+['من القائمة: «الإعدادات» ثم «القراءة مع الترجمة» واختر اللغة.', 'In the menu, open “Settings”, then “Read with translation” and pick a language.', 'Menüde «Ayarlar»ı, sonra «Çeviriyle oku»yu açıp dil seçin.'],
 ['اضغط «تنزيل» بجوار اللغة لتبقى متاحة دون إنترنت.', 'Press “Download” beside a language to keep it offline.', 'Çevrimdışı kullanmak için dilin yanındaki «İndir»e basın.'],
 ['معاني الكلمات بالعربية والإنجليزية والأردية والإندونيسية والتركية.', 'Word meanings come in Arabic, English, Urdu, Indonesian and Turkish.', 'Kelime anlamları Arapça, İngilizce, Urduca, Endonezce ve Türkçedir.'],
 ['اقرأ من حفظك وراجع أخطاءك', 'Recite from memory and review your mistakes', 'Ezberden okuyun, hatalarınızı gözden geçirin'],
@@ -4560,8 +4550,7 @@ function showPhoneCode(){
     '<p>' + t('ثم أضف المصحف إلى الشاشة الرئيسية') + '</p>' +
     '<p dir="ltr">aldaffatain.com</p></div>', hint(close));
 }
-function menuGroups(){ return store.get('menuGroups', {find: true}); }
-// the desktop drawer: eight shortcuts, the last one used first, then two tabs
+// the web menu, desktop and phone alike: eight shortcuts, the last one used first, then two tabs
 const QUICK = [['index','index','السور'], ['search','search','بحث'], ['tasmee','mic','التسميع'],
   ['prayer','prayer','وضع الصلاة'], ['goto','goto','صفحة'], ['mutashabih','mut','المتشابهات'],
   ['hadithList','hadith','الأحاديث'], ['mistakes','mistake','أخطائي']];
@@ -4574,7 +4563,7 @@ function quickOrder(){
 function useQuick(act){
   store.set('quickOrder', [act, ...store.get('quickOrder', []).filter(a => a !== act)]);
 }
-function deskMenu(row, toggle, tile, swatches){
+function quickMenu(row, toggle, tile, swatches){
   const tab = store.get('menuTab', 'saved') === 'set' ? 'set' : 'saved';
   const quick = quickOrder().map(([act, icon, label]) => {
     const on = window.prayerMode &&
@@ -4586,7 +4575,7 @@ function deskMenu(row, toggle, tile, swatches){
     '" aria-selected="' + (tab === key) + '">' + label + '</button>';
   const pane = (key, inner) => '<div class="mpane" role="tabpanel" data-pane="' + key + '"' +
     (tab === key ? '' : ' hidden') + '>' + inner + '</div>';
-  return '<div class="menu desk">' + shareCard('data-act') +
+  return '<div class="menu quickmenu">' + shareCard('data-act') +
     (window.qtvAdhan ? qtvAdhan.card('data-act') : '') +
     '<div class="quick">' + quick + '</div>' +
     '<div class="seg" role="tablist">' + seg('saved', 'محفوظاتي') + seg('set', 'الإعدادات') + '</div>' +
@@ -4599,10 +4588,10 @@ function deskMenu(row, toggle, tile, swatches){
     pane('set',
       row('theme', 'theme', 'لون الخلفية', swatches()) +
       '<div class="tiles">' +
-        tile('bold', 'bold', 'الخط العريض', state.bold) +
+        (!isPhone() || !phoneLandscape() ? tile('bold', 'bold', 'الخط العريض', state.bold) : '') +
         tile('pgnum', 'pgnum', 'رقم الصفحة', state.pgnum) +
         (studyFlag ? '' : tile('spread', 'view', 'عرض صفحتين', !prayerView && state.mode === 'spread')) +
-        tile('bands', 'view', 'مؤشر الصفحات', state.bands) +
+        (!isPhone() ? tile('bands', 'view', 'مؤشر الصفحات', state.bands) : '') +
         (!isSingle() && !prayerView ? tile('pageFlip', 'view', 'تقليب الورق', state.pageFlip) : '') +
         '<div class="tjrow">' + tile('tajweed', 'theme', 'ألوان التجويد', state.tajweed) +
         (state.tajweed ? '<div class="it tile" data-act="tajweedKey"><span class="tlbl">' + mi('info') +
@@ -4612,8 +4601,9 @@ function deskMenu(row, toggle, tile, swatches){
         '</div>' +
         tile('trShow', 'tr', 'القراءة مع الترجمة', state.trShow) +
       '</div>' +
+      (portraitPhone() ? '<div class="chint">' + mi('rotate') + t('أدر الهاتف لعرض صفحتين') + '</div>' : '') +
       row('trLang', 'tr', 'لغة الترجمة', '<em>' + (trRow() ? trRow().label : 'بدون') + '</em>') +
-      (isSingle() ? row('plus', 'view', 'تكبير الخط', '<em>A+</em>') +
+      (!isPhone() && isSingle() ? row('plus', 'view', 'تكبير الخط', '<em>A+</em>') +
         row('minus', 'view', 'تصغير الخط', '<em>A−</em>') : '') +
       row('lang', 'lang', 'اللغة', '<em>' + (UI_LOCALES.find(([key]) => key === uiLang) || [])[1] + '</em>') +
       row('help', 'info', 'طريقة الاستخدام والأسئلة') +
@@ -4633,15 +4623,6 @@ function showMenu(active){
     '<' + rowTag + ' class="it" data-act="' + act + '" role="switch" aria-checked="' + (on ? 'true' : 'false') +
     '">' + mi(icon) + '<span class="lbl">' + label + '</span>' + (info || '') +
     '<span class="sw' + (on ? ' on' : '') + '" aria-hidden="true"></span></' + rowTag + '>';
-  // one surface per section: the menu reads as a few cards instead of one long list
-  let card = (title, inner) =>
-    '<section class="card"><h2 class="card-h">' + title + '</h2>' + inner + '</section>';
-  // phone and desktop fold each section away, and remember which the reader opened
-  card = (title, inner, key) =>
-    '<details class="card" data-group="' + key + '"' + (menuGroups()[key] ? ' open' : '') + '>' +
-    '<summary class="card-h">' + mi({find:'search', learn:'learn', marks:'mark', view:'view', tr:'tr', more:'more'}[key]) +
-    '<span class="gname">' + title + '</span><span class="gsub" aria-hidden="true"></span></summary>' +
-    inner + '</details>';
   // a display option as a tile: icon and label above, its switch at the end of the tile
   const tile = (act, icon, label, on) =>
     '<' + rowTag + ' class="it tile" data-act="' + act + '" role="switch" aria-checked="' + (on ? 'true' : 'false') +
@@ -4653,83 +4634,12 @@ function showMenu(active){
       '" data-thm="' + p[0] + '" role="radio" aria-checked="' + (state.theme === p[0]) +
       '" title="' + t(p[1]) + '" aria-label="' + t(p[1]) + '" style="background:' + p[2] + '"></button>').join('') +
     '</div>';
-  let marksCard = inner => card('العلامات', inner, 'marks');
-  let findCard = inner => card('الفهرس والبحث', inner, 'find');
-  // a phone has tabs for these: «المحفوظات» and «الفهرس»
-  if (isPhone()) marksCard = findCard = () => '';
-  let html = '<div class="menu">' +
-    shareCard('data-act') +
-    (window.qtvAdhan ? qtvAdhan.card('data-act') : '') +
-    findCard([
-      (isPhone() ? '' : row('index', 'index', 'الفهرس — السور', '<em>114</em>')),
-      row('goto', 'goto', 'انتقال إلى صفحة', '<em>1–' + NPAGES + '</em>'),
-      row('search', 'search', 'بحث عن كلمة'),
-    ].join('')) +
-    card('التعلّم والحفظ', [
-      (window.prayerMode ? row('tasmee', 'mic', 'التسميع', window.prayerMode.tasmeeOn() ? '<em>إيقاف</em>' : '') : ''),
-      (window.prayerMode ? row('prayer', 'prayer', 'وضع الصلاة', window.prayerMode.enabled() ? '<em>إيقاف</em>' : '') : ''),
-      row('mutashabih', 'mut', 'الآيات المتشابهة', '<em>' + MUT_PAIRS.length + '</em>'),
-      row('hadithList', 'hadith', 'آيات لها أحاديث', '<em data-hadith-count>' + uiNum(hadithRefs.length) + '</em>'),
-      (window.prayerMode ? row('mistakes', 'mistake', 'أخطائي في التسميع',
-        '<em>' + uiNum(Object.keys(store.get('mistakes', {})).length) + '</em>') : ''),
-    ].join(''), 'learn') +
-    marksCard([
-      // the desktop has no bar: the page's own bookmark is a row here
-      (isPhone() ? '' : row('mark', 'mark', 'العلامة المرجعية',
-        '<em>' + (state.bookmarks.has(anchorPage()) ? 'موجودة' : 'إضافة') + '</em>')),
-      row('marks', 'marks', 'العلامات المرجعية', '<em>' + uiNum(state.bookmarks.size) + '</em>'),
-      row('visited', 'clock', 'آخر الزيارات', '<em>' + uiNum(state.visited.length) + '</em>'),
-      row('playlist', 'playlist', 'قائمتي', '<em>' + uiNum(playlist().length) + '</em>'),
-      row('ayahs', 'mark', 'الآيات المظللة', '<em>' + uiNum(savedAyahs.size) + '</em>'),
-    ].join('')) +
-    '<h2 class="mgroup">' + t('الإعدادات') + '</h2>' +
-    card('العرض', [
-      row('theme', 'theme', 'لون الخلفية', swatches()),
-      '<div class="tiles">',
-      (!isPhone() || !phoneLandscape() ? tile('bold', 'bold', 'الخط العريض', state.bold) : ''),
-      tile('pgnum', 'pgnum', 'رقم الصفحة', state.pgnum),
-      (studyFlag ? '' : tile('spread', 'view', 'عرض صفحتين', !prayerView && state.mode === 'spread')),
-      (!isPhone() ? tile('bands', 'view', 'مؤشر الصفحات', state.bands) : ''),
-      (!isSingle() && !prayerView ? tile('pageFlip', 'view', 'تقليب الورق', state.pageFlip) : ''),
-      '</div>',
-      // the switch, and beside it its guide once the colours are on
-      '<div class="tiles tjrow">' + tile('tajweed', 'theme', 'ألوان التجويد', state.tajweed) +
-        (state.tajweed ? '<div class="it tile" data-act="tajweedKey"><span class="tlbl">' + mi('info') +
-          '<span class="lbl">دليل الألوان</span></span><span class="tjdots" aria-hidden="true">' +
-          TAJWEED_KEY.map(([, day, night]) => '<i style="background:' + (state.night ? night : day) + '"></i>').join('') +
-          '</span></div>' : '') +
-      '</div>',
-      // text size, which the desktop bar used to carry: it only applies to one page
-      (!isPhone() && isSingle() ? row('plus', 'view', 'تكبير الخط', '<em>A+</em>') +
-        row('minus', 'view', 'تصغير الخط', '<em>A−</em>') : ''),
-      (portraitPhone() ? '<div class="chint">' + mi('rotate') + t('أدر الهاتف لعرض صفحتين') + '</div>' : ''),
-    ].join(''), 'view') +
-    card('الترجمة ومعاني الكلمات', [
-      toggle('trShow', 'tr', 'القراءة مع الترجمة', state.trShow),
-      row('trLang', 'tr', 'لغة الترجمة', '<em>' + (trRow() ? trRow().label : 'بدون') + '</em>'),
-    ].join(''), 'tr') +
-    card('المزيد', [
-      row('lang', 'lang', 'اللغة', '<em>' + (UI_LOCALES.find(([key]) => key === uiLang) || [])[1] + '</em>'),
-      row('help', 'info', 'طريقة الاستخدام والأسئلة'),
-      (installedReader && !window.QTV_APP ? row('update', 'update', 'تحديث التطبيق') : ''),
-      // on by default; the row turns the fixed-outcome counters off, the ⓘ says what they are
-      window.QTV_APP ? '' : toggle('stats', 'gear', 'إحصاءات استخدام مجهولة',
-        !!(window.qtvStatsOn && window.qtvStatsOn()), sourceInfoButton('stats')),
-      // on a phone the download row is always there: Android installs through the
-      // browser's prompt, iOS through Share
-      row('about', 'about', 'معلومات وحقوق الاستخدام'),
-    ].join(''), 'more') +
-    '</div>';
-  if (!isPhone()) html = deskMenu(row, toggle, tile, swatches);
+  let html;
+  html = quickMenu(row, toggle, tile, swatches);
   openOverlay('menu', 'القائمة', html, hint('اختر بندًا بالضغط عليه'));
-  // the list is ready before the menu opens in practice; a cold start fills the count in
-  if (!hadithRefs.length) loadHadithIndex().then(refs => {
-    const count = $('#ovBody [data-hadith-count]');
-    if (count) count.textContent = uiNum(refs.length);
-  });
   let shown = '.it';
-  // the keyboard walks the headings and only the rows that can be seen
-  shown = '.menu summary, .menu > .it, .menu details[open] .it, .menu .quick .it, .menu .seg .it, .menu .mpane:not([hidden]) .it';
+  // the keyboard walks only the rows that can be seen
+  shown = '.menu > .it, .menu .quick .it, .menu .seg .it, .menu .mpane:not([hidden]) .it';
   collectItems(shown);
   $('#ovBody').querySelectorAll('.it[data-act]').forEach(el => el.onclick = () => pickMenu(el.dataset.act));
   // a shortcut moves to the front the next time the menu opens
@@ -4746,32 +4656,6 @@ function showMenu(active){
     paint(ov.items, false);
   });
   addPinButtons();
-  $('#ovBody').querySelectorAll('details[data-group]').forEach(group => {
-    // a closed heading says what it holds, in whatever language the rows are in
-    group.querySelector('.gsub').textContent =
-      Array.from(group.querySelectorAll('.lbl'), el => el.textContent).slice(0, 3).join(' · ');
-    const summary = group.querySelector('summary');
-    summary.onclick = e => {
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      // a details snaps by itself: hold it open and slide its height instead
-      e.preventDefault();
-      const opening = !group.open || group.classList.contains('closing');
-      const from = group.offsetHeight;
-      if (group.slide) group.slide.cancel();
-      group.open = true;
-      group.classList.toggle('closing', !opening);
-      const to = opening ? group.offsetHeight : summary.offsetHeight + 2;
-      group.slide = group.animate({height: [from + 'px', to + 'px']}, {duration: 240, easing: 'ease'});
-      group.slide.onfinish = () => { group.classList.remove('closing'); group.open = opening; };
-    };
-    group.ontoggle = () => {
-      store.set('menuGroups', {...menuGroups(), [group.dataset.group]: group.open});
-      const at = ov.items[ov.sel];
-      ov.items = Array.from($('#ovBody').querySelectorAll(shown));
-      ov.sel = Math.max(0, ov.items.indexOf(at));
-      paint(ov.items, false);
-    };
-  });
   // a swatch picks its tint directly; the row around it only steps through the tints
   $('#ovBody').querySelectorAll('.swatch').forEach(el => el.onclick = e => {
     e.stopPropagation();
@@ -4930,7 +4814,7 @@ function explainWord(text, detail = []){
       ' · ' + t('الصحيح') + ': ' + sound(right));
     else if (counts) lines.push(t('سمعنا') + ': ' + count([heardCount]) + ' · ' + t('الصحيح') + ': ' + count(counts));
     if (right !== undefined) pairs.push({right, heard});
-    else if (counts) pairs.push({right:count(counts), heard:count([heardCount])});
+    else if (counts) pairs.push({right:count(counts), heard:count([heardCount]), count:true});
   }
   return {word:clusters.map((cluster, i) => marked.has(i) ? '<mark>' + escHTML(cluster) + '</mark>' : escHTML(cluster)).join(''),
     lines:lines.join('<br>'), pairs};
@@ -5299,10 +5183,10 @@ function showAppShare(){
 /* ---------- how to use + questions ---------- */
 // [icon, title, teaser, steps, «try it» action, shown when]; the most used come first
 const HELP_FEATURES = [
-  ["view", "قراءة المصحف", "صفحات مصحف المدينة كما طُبعت", ["اسحب نحو اليمين للصفحة التالية، ونحو اليسار للسابقة.", "«عرض صفحتين» في القائمة يبدّل بين صفحة وصفحتين. على الهاتف أدره أفقيًا.", "اختر لون الخلفية والخط العريض من قسم «العرض» في القائمة.", "شغّل «ألوان التجويد» لتلوين الأحكام (تحتاج إلى اتصال)."], "", ""],
+  ["view", "قراءة المصحف", "صفحات مصحف المدينة كما طُبعت", ["اسحب نحو اليمين للصفحة التالية، ونحو اليسار للسابقة.", "«عرض صفحتين» في القائمة يبدّل بين صفحة وصفحتين. على الهاتف أدره أفقيًا.", "اختر لون الخلفية والخط العريض من «الإعدادات» في القائمة.", "شغّل «ألوان التجويد» لتلوين الأحكام (تحتاج إلى اتصال)."], "", ""],
   ["listen", "الاستماع للتلاوة", "اختر القارئ، وكرّر، وحمّل للاستماع دون إنترنت", ["اضغط على آية ثم «استماع»، أو افتح تبويب «استماع» على الهاتف.", "استمع لآية أو عدة آيات أو السورة كاملة، مع التكرار للحفظ.", "لتحديد مقطع: اضغط مطولًا على أول آية ثم اضغط على آخرها.", "يمكنك تغيير السرعة وضبط مؤقت النوم وتحميل السورة وحفظ المقطع في «قائمتي»."], "listen", ""],
   ["highlight", "اضغط على أي آية", "التفسير والمعاني والحديث والمشاركة في مكان واحد", ["«تفسير»: ابن كثير والبغوي والطبري والميسّر والمختصر.", "«معاني»: معنى الكلمة التي ضغطت عليها.", "«تظليل»: يحفظ الآية في «الآيات المظللة».", "«مشاركة»: ترسل نص الآية مع رابطها.", "يظهر «حديث» و«متشابهات» للآيات التي لها ذلك."], "", ""],
-  ["tr", "الترجمة ومعاني الكلمات", "الترجمة تحت كل آية، ومعنى كل كلمة", ["من القائمة: «الترجمة ومعاني الكلمات» ثم «القراءة مع الترجمة» واختر اللغة.", "اضغط «تنزيل» بجوار اللغة لتبقى متاحة دون إنترنت.", "معاني الكلمات بالعربية والإنجليزية والأردية والإندونيسية والتركية."], "trShow", ""],
+  ["tr", "الترجمة ومعاني الكلمات", "الترجمة تحت كل آية، ومعنى كل كلمة", ["من القائمة: «الإعدادات» ثم «القراءة مع الترجمة» واختر اللغة.", "اضغط «تنزيل» بجوار اللغة لتبقى متاحة دون إنترنت.", "معاني الكلمات بالعربية والإنجليزية والأردية والإندونيسية والتركية."], "trShow", ""],
   ["mic", "التسميع", "اقرأ من حفظك وراجع أخطاءك", ["من القائمة اختر «التسميع»، ثم السورة والآيات.", "الآيات مخفية، وتظهر كل آية بعد أن تتمّها.", "ما فاتك يُحفظ في «أخطائي في التسميع». التعرّف على الصوت قد يخطئ، فاحذف ما قرأته صحيحًا."], "tasmee", "tasmee"],
   ["prayer", "وضع الصلاة", "الصفحة تتقلب مع قراءتك", ["شغّله من القائمة، ووافق على استخدام الميكروفون، ثم «ابدأ الاستماع».", "يتابع قراءتك وينتقل إلى الصفحة التالية. قد يتأخر أو يخطئ."], "prayer", "prayer"],
   ["clock", "الأذان ومواقيت الصلاة", "مواقيت مدينتك، وأذان في وقته", ["من القائمة اختر «الأذان ومواقيت الصلاة»، ثم مدينتك وطريقة الحساب.", "«ضبط الدقائق» يطابق المواقيت مع مسجدك.", "«عرض شاشة الصلاة» تبقي الصلاة القادمة على الشاشة.", "يؤذّن ما دام التطبيق مفتوحًا، وفي تطبيقي أندرويد وLG حتى في الخلفية."], "adhan", ""],
@@ -9003,8 +8887,8 @@ window.prayerReader = {
   }
 };
 </script>
-<link rel="stylesheet" href="prayer-mode.css?v=efa4fe2934db65cd">
-<script type="module" src="prayer-mode.js?v=efa4fe2934db65cd"></script>
+<link rel="stylesheet" href="prayer-mode.css?v=26d095444ab2d145">
+<script type="module" src="prayer-mode.js?v=26d095444ab2d145"></script>
 
 <!-- the web copy only: on a phone or tablet, a quiet offer to install the reader -->
 <style>

@@ -1,7 +1,7 @@
-import {normalizeWord, locateRecitation, missedWords} from './prayer-follow.js?v=efa4fe2934db65cd';
-import {listenToQuran} from './quran-listener.js?v=efa4fe2934db65cd';
-import {listenForTilawa, tasmeeMode} from './tilawa-tasmee.js?v=efa4fe2934db65cd';
-import {listenForJudgement, judgeAvailable} from './quranlab-judge.js?v=efa4fe2934db65cd';
+import {normalizeWord, locateRecitation, missedWords} from './prayer-follow.js?v=26d095444ab2d145';
+import {listenToQuran} from './quran-listener.js?v=26d095444ab2d145';
+import {listenForTilawa, tasmeeMode} from './tilawa-tasmee.js?v=26d095444ab2d145';
+import {listenForJudgement, judgeAvailable} from './quranlab-judge.js?v=26d095444ab2d145';
 
 const reader = window.prayerReader;
 if (reader){
@@ -464,9 +464,9 @@ if (reader){
     hear.setAttribute('aria-label', tr('اسمع الكلمة'));
     const told = reader.explain(found);              // the letter marked in the word, what was heard, what is right
     hear.querySelector('p').innerHTML = told.word;
-    hear.querySelector('span').innerHTML = (told.pairs || []).map(({right, heard}) =>
-      '<span class="pair"><span class="right"><i>' + tr('الصحيح') + '</i><b lang="ar" dir="rtl">' + escape(right) + '</b></span>' +
-      '<span class="heard"><i>' + tr(heard ? 'سمعنا' : 'لم يُسمع الحرف') + '</i><b lang="ar" dir="rtl">' + escape(heard || '—') + '</b></span></span>').join('');
+    hear.querySelector('span').innerHTML = (told.pairs || []).map(({right, heard, count}) =>
+      '<span class="pair"><span class="right"><i>' + tr('الصحيح') + '</i><b lang="ar" dir="rtl"' + (count ? ' class="count"' : '') + '>' + escape(right) + '</b></span>' +
+      '<span class="heard"><i>' + tr(heard ? 'سمعنا' : 'لم يُسمع الحرف') + '</i><b lang="ar" dir="rtl"' + (count ? ' class="count"' : '') + '>' + escape(heard || '—') + '</b></span></span>').join('');
     // held on a mistake: read the ayah again, or move on and keep it for later
     hear.querySelector('small').textContent = held ? tr('أعد الكلمة أو الآية') + ' · ' + tr('محاولة') + ' ' +
       (window.uiNum || String)(held.queue[0].tries + 1) + '/' + (window.uiNum || String)(TRIES) : '';
