@@ -1972,7 +1972,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v247">
+<meta name="qtv-build" content="qtv-v248">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2805,6 +2805,8 @@ const UI_ROWS_WEB = [
 ['قرأتها صحيحة', 'I read it correctly', 'Doğru okudum'],
 ['أعد الآية', 'Read the ayah again', 'Âyeti tekrar okuyun'],
 ['أعد الكلمة أو الآية', 'Repeat the word or the ayah', 'Kelimeyi veya âyeti tekrarlayın'],
+['أعد هذه الكلمات معًا', 'Repeat these words together', 'Bu kelimeleri birlikte tekrarlayın'],
+['اسمع الكلمات ثم أعدها', 'Hear the words, then repeat them', 'Kelimeleri dinleyip tekrarlayın'],
 ['استمع للقارئ…', 'Listen to the reciter…', 'Kâriyi dinleyin…'],
 ['أستمع إليك…', 'Listening…', 'Dinliyorum…'],
 ['أتحقق…', 'Checking…', 'Kontrol ediliyor…'],
@@ -2845,7 +2847,7 @@ const UI_ROWS_WEB = [
 ['الآيات مخفية حتى تقرأها، وتُسجَّل أخطاء الحفظ والتلاوة', 'Ayahs hidden until recited; both kinds of mistake are kept', 'Âyetler okunana kadar gizli; iki tür hata da kaydedilir'],
 ['أخطاء الحفظ', 'Memorisation mistakes', 'Ezber hataları'],
 ['أخطاء التلاوة', 'Recitation mistakes', 'Tilavet hataları'],
-['يعمل Tilawa على جهازك ولا يُرسل صوتك. يُنزَّل النموذج أول مرة من tilawa.dev ومكتبته من cdn.jsdelivr.net، فيتلقّيان عنوان الشبكة. وعند سماع كلمة تُحمَّل من Quran.com. قد يخطئ ولا يغني عن معلّم.', 'Tilawa runs on your device and your voice is not sent. The model downloads once from tilawa.dev and its library from cdn.jsdelivr.net, which see your network address. Hearing a word loads it from Quran.com. It can be wrong and does not replace a teacher.', 'Tilawa cihazınızda çalışır, sesiniz gönderilmez. Model ilk seferde tilawa.dev adresinden, kitaplığı cdn.jsdelivr.net adresinden indirilir; bu siteler ağ adresinizi görür. Bir kelimeyi dinlediğinizde Quran.com’dan yüklenir. Yanılabilir; bir hocanın yerini tutmaz.'],
+['يعمل Tilawa على جهازك ولا يُرسل صوتك. يُنزَّل النموذج أول مرة من tilawa.dev ومكتبته من cdn.jsdelivr.net، فيتلقّيان عنوان الشبكة. وما تسمعه للتصحيح بصوت الحصري من Quran.com وquranicaudio.com. قد يخطئ ولا يغني عن معلّم.', 'Tilawa runs on your device and your voice is not sent. The model downloads once from tilawa.dev and its library from cdn.jsdelivr.net, which see your network address. The correction you hear is Al-Husary’s, from Quran.com and quranicaudio.com. It can be wrong and does not replace a teacher.', 'Tilawa cihazınızda çalışır, sesiniz gönderilmez. Model ilk seferde tilawa.dev adresinden, kitaplığı cdn.jsdelivr.net adresinden indirilir; bu siteler ağ adresinizi görür. Düzeltme için dinlediğiniz ses Husarî’nindir; Quran.com ve quranicaudio.com’dan yüklenir. Yanılabilir; bir hocanın yerini tutmaz.'],
 ['ملاحظات التلاوة جاهزة', 'Recitation notes are ready', 'Tilavet notları hazır'],
 ['تعذّر تشغيل ملاحظات التلاوة', 'Recitation notes could not run', 'Tilavet notları çalıştırılamadı'],
 ['حركة مغايرة', 'Different vowel', 'Farklı hareke'],
@@ -4909,7 +4911,7 @@ function downloadMistakes(kind, shown){
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
-const TILAWA_ABOUT = 'يعمل Tilawa على جهازك ولا يُرسل صوتك. يُنزَّل النموذج أول مرة من tilawa.dev ومكتبته من cdn.jsdelivr.net، فيتلقّيان عنوان الشبكة. وعند سماع كلمة تُحمَّل من Quran.com. قد يخطئ ولا يغني عن معلّم.';
+const TILAWA_ABOUT = 'يعمل Tilawa على جهازك ولا يُرسل صوتك. يُنزَّل النموذج أول مرة من tilawa.dev ومكتبته من cdn.jsdelivr.net، فيتلقّيان عنوان الشبكة. وما تسمعه للتصحيح بصوت الحصري من Quran.com وquranicaudio.com. قد يخطئ ولا يغني عن معلّم.';
 const QURANLAB_ABOUT = 'وفي التلاوة يفحص Quran Lab كل آية بعد أن تقف، على جهازك. تُرسل إليهم أعداد يومية مجهولة تشمل الآيات المقروءة وساعتها، وقد يسألك هل تشارك تسجيلاتك.';
 const TASMEE_MODES = [                       // name, what it is for, what is hidden, what is corrected
   ['hifz', 'تسميع الحفظ', 'اقرأ من حفظك', 'الآيات مخفية', 'يصحّح: الكلمات'],
@@ -8766,7 +8768,10 @@ window.prayerReader = {
     const [surah] = AYAH_REF[Math.min(flat, TOTAL - 1)], first = SURAH_FIRST[surah - 1];
     return {name:surahName(surah), first, last:(SURAH_FIRST[surah] ?? TOTAL) - 1};
   },
-  modeName(mode){ return t((TASMEE_MODES.find(([id]) => id === mode) || TASMEE_MODES[0])[1]); },
+  modeName(mode){
+    const [, name, , , , beta] = TASMEE_MODES.find(([id]) => id === mode) || TASMEE_MODES[0];
+    return beta ? t(name) + ' · ' + t(beta) : t(name);
+  },
   visiblePages(){
     const viewport = studyBody.getBoundingClientRect();
     return [...studyFlow.querySelectorAll('.study-page')].filter(page => {
@@ -8894,8 +8899,8 @@ window.prayerReader = {
   }
 };
 </script>
-<link rel="stylesheet" href="prayer-mode.css?v=02089e2ff0a1c5ca">
-<script type="module" src="prayer-mode.js?v=02089e2ff0a1c5ca"></script>
+<link rel="stylesheet" href="prayer-mode.css?v=4da775ce86c1744a">
+<script type="module" src="prayer-mode.js?v=4da775ce86c1744a"></script>
 
 <!-- the web copy only: on a phone or tablet, a quiet offer to install the reader -->
 <style>

@@ -1,6 +1,6 @@
 // Quran Lab's TajweedFormer judges تلاوة: one take of one ayah, read after the reader pauses.
 // Nothing of Quran Lab loads unless a judged mode is started (and only where a key is set: the local trial).
-import {judgeTake, expectedMarks, flagsAt} from './tajweed-engine.js?v=02089e2ff0a1c5ca';
+import {judgeTake, expectedMarks, flagsAt} from './tajweed-engine.js?v=4da775ce86c1744a';
 
 const HEADS = ['log_probs', 'inter1_log_probs', 'timing_log_probs', 'attr_qalqalah', 'gem'];
 // the engine's checks, in the words of the تلاوة mistakes list
@@ -85,15 +85,23 @@ export function dropLeadIn(flags, said, expected){
   return flags;
 }
 
-async function read({model, context}, samples, surah, ayah, only){
+// The first sounds of a take. A hamzat wasl word said alone may keep its hamza or be said as it joins on,
+// and the microphone often loses the opening hamza's short vowel: neither is the reader's mistake.
+export function onset(flags, path, said, name, wasl){
+  if (name(path[0]) !== 'ء') return flags;
+  if (wasl && said[0] !== 'ء') return flags.filter(flag => flag.unit >= 3);       // hamza, its vowel, the joined letter
+  return flags.filter(flag => !(flag.check === 'vowel_del' && flag.unit <= 1));
+}
+
+async function read({model, context}, samples, surah, ayah, only, last = only){
   let {units} = await model.reference.units(surah, ayah);
   let words = await model.reference.words(surah, ayah);
   const all = words.length;
   if (only !== undefined){
     const spoken = [[]];                          // the units of each word: 1 is the bar between words
     for (const id of units) if (id === 1) spoken.push([]); else spoken.at(-1).push(id);
-    units = spoken[only];
-    words = [words[only]];
+    units = spoken.slice(only, last + 1).flatMap((word, i) => i ? [1, ...word] : word);
+    words = words.slice(only, last + 1);
   }
   const session = await model.session({context, heads:HEADS});
   let heard = '';
@@ -104,19 +112,23 @@ async function read({model, context}, samples, surah, ayah, only){
   // how much of the ayah this take holds: it decides where a take ends, never what is a mistake
   const said = heard.split(/\s+/).filter(Boolean), expected = units.filter(id => id !== 1);
   const covered = said.length / expected.length;
-  return {covered, heard, judge(){
+  return {covered, heard, judge(joined, wasl){
     const marks = expectedMarks(words);
     const matches = marks.length === units.filter(id => id !== 1).length;
     const result = judgeTake({heads:Object.fromEntries(HEADS.map(name => [name, heads.get(name)])),
       calibration:model.calibration.json, context, units,
       lengthening:matches ? marks.lengthening : [], geminate:matches ? marks.geminate : []});
-    const flags = dropLeadIn(flagsAt(result), said, expected.map(id => model.tokens.name(id)));
+    let flags = dropLeadIn(flagsAt(result), said, expected.map(id => model.tokens.name(id)));
+    flags = onset(flags, result.path, said, id => model.tokens.name(id), wasl);
+    // the reference stops at the ayah's end: a reader who carried on rightly voices it
+    if (joined) flags = flags.filter(flag => flag.unit < result.path.length - 2);
     if (only === undefined) report(session, surah, ayah, flags);      // a word alone is not the ayah
     const name = ids => ids?.map(id => model.tokens.name(id)).join('') ?? '';
-    return {words:only === undefined ? result.pathWord.at(-1) + 1 : all, ...only !== undefined && {only:only + 1},
-      flags:flags.map(flag => ({word:only ?? flag.word, kind:KINDS[flag.check] || flag.check,
+    return {words:only === undefined ? result.pathWord.at(-1) + 1 : all, ...only !== undefined && {only:only + 1, ...last > only && {to:last + 1}},
+      flags:flags.map(flag => ({word:(only ?? 0) + flag.word, kind:KINDS[flag.check] || flag.check,
+        opening:flag.unit - result.pathWord.indexOf(flag.word) < 2,       // on the word's first letter or its vowel
         detail:explain(flag, result, matches ? words : null, id => model.tokens.name(id))})),
-      why:flags.map(flag => [(only ?? flag.word) + 1, flag.check, name(flag.expected), name(flag.heard)].join(' ')).join('; ')};
+      why:flags.map(flag => [(only ?? 0) + flag.word + 1, flag.check, name(flag.expected), name(flag.heard)].join(' ')).join('; ')};
   }};
 }
 
@@ -136,8 +148,19 @@ function trim(samples, threshold){
 
 // Cuts the microphone into takes at the reader's pauses. A take too short for the ayah waits for more
 // (a breath in a long ayah); one far longer holds something else (the basmalah, two ayahs) and is dropped.
+// where the next ayah most likely began: the quietest tenth of a second around the expected end
+function dip(samples, near){
+  const step = 512, width = 1600;
+  let best = near, score = Infinity;
+  for (let at = Math.max(RATE / 2, near - RATE * 1.2); at <= Math.min(samples.length - width, near + RATE * .6); at += step){
+    const from = Math.round(at), value = loudness(samples.subarray(from, from + width)) + 3 * Math.abs(from + width / 2 - near) / RATE;
+    if (value < score){ score = value; best = from + width / 2; }
+  }
+  return Math.round(best);
+}
+
 export function takes({read, target, onVerdict, onState = () => {}, onLimit}){
-  let kept = [], length = 0, voiced = false, quiet = 0, floor = null, asked = false, spoken = 0, short = 0, busy = Promise.resolve(), ayah = null;
+  let kept = [], length = 0, voiced = false, quiet = 0, floor = null, asked = false, spoken = 0, short = 0, checking = 0, busy = Promise.resolve(), ayah = null;
   const threshold = () => Math.max((floor ?? -60) + 12, -55);
   const clear = () => { kept = []; length = 0; voiced = false; asked = false; spoken = 0; short = 0; };
   function push(chunk){
@@ -156,9 +179,12 @@ export function takes({read, target, onVerdict, onState = () => {}, onLimit}){
     // only the last moment of silence before speech is worth keeping; a minute is the most one take holds
     while (kept.length > 1 && length > RATE * (voiced ? 60 : .1)) length -= kept.shift().length;
     // the pause that ends a take: target() makes it long while the reader is still mid-ayah
-    if (!voiced || asked || quiet < (now.pause ?? .7)) return;
+    // a reader already into the next ayah gave no pause to wait for
+    const joined = !!now.joined && !checking && spoken >= 1;
+    if (!joined && (!voiced || asked || quiet < (now.pause ?? .7))) return;
     if (spoken < .25) return clear();             // a click or a cough, not a reading
     asked = true;
+    checking++;
     const samples = new Float32Array(length);
     let at = 0;
     for (const part of kept){ samples.set(part, at); at += part.length; }
@@ -174,10 +200,11 @@ export function takes({read, target, onVerdict, onState = () => {}, onLimit}){
         // too short for the ayah: the reader may have said just the asked word. More than two wrong
         // sounds in it means it was something else.
         if (take.covered < .9 && asked.word !== undefined){
-          const word = await read(part, now.surah, now.ayah, asked.word);
-          if (word.covered >= .8 && word.covered <= 1.5){
-            const verdict = word.judge();
-            if (verdict.flags.length <= 2) take = {covered:word.covered, alone:true, judge:() => verdict};
+          const word = await read(part, now.surah, now.ayah, asked.word, asked.to);
+          // joined on, ٱلَّذِينَ loses a third of its sounds
+          if (word.covered >= (asked.wasl ? .6 : .8) && word.covered <= 1.5){
+            const verdict = word.judge(false, asked.wasl);
+            if (verdict.flags.length <= Math.max(2, (asked.to ?? asked.word) - asked.word + 1)) take = {covered:word.covered, alone:true, judge:() => verdict};
           }
         }
         log('take', now.surah + ':' + now.ayah, (part.length / RATE).toFixed(1) + 's', 'covered', take.covered.toFixed(2), 'heard', take.heard);
@@ -189,9 +216,15 @@ export function takes({read, target, onVerdict, onState = () => {}, onLimit}){
       // the word on its own has had its own check of how much was said; the ayah's limits are not for it
       if (!take || !take.alone && (take.covered < .9 || take.covered > 1.2)) take = await hear(samples);
       if (target()?.flat !== now.flat) return;
+      let end = samples.length;                    // where this ayah's audio stops
+      for (let tries = 0; joined && !take.alone && take.covered > 1.1 && tries < 3; tries++){
+        end = dip(samples, Math.round(end / take.covered));
+        take = await hear(samples.subarray(0, end));
+      }
+      if (target()?.flat !== now.flat) return;
       if (!take.alone && take.covered < .9){ short = samples.length; onState('partial'); return; }   // a breath, so far
       if (!take.alone && take.covered > 1.2){ kept = kept.slice(parts); length = kept.reduce((n, p) => n + p.length, 0); voiced = false; spoken = 0; short = 0; onState('unjudged'); return; }
-      const verdict = take.judge();
+      const verdict = take.judge(joined);
       // most of the ayah wrong means the sound did not line up with it (a restart, other words), not that
       // every letter was misread: marking them all would tell the reader nothing true
       if (verdict.flags.length > Math.max(4, verdict.words * .6)){
@@ -200,9 +233,19 @@ export function takes({read, target, onVerdict, onState = () => {}, onLimit}){
         return onState('unjudged');
       }
       log('judged', now.surah + ':' + now.ayah, JSON.stringify(verdict));
+      // a take cut out of running recitation leaves the start of the next ayah, with what came since
+      const rest = joined ? [samples.slice(end), ...kept.slice(parts)] : [];
       clear();                                     // anything read since belongs to the next take
       onVerdict(now.flat, verdict);
-    }).catch(error => { log('failed', error.message); onState('unjudged'); });
+      const next = target();
+      if (rest.length && next && next.flat !== now.flat){
+        kept = rest;
+        length = rest.reduce((n, p) => n + p.length, 0);
+        voiced = true;
+        spoken = (samples.length - end) / RATE;
+        ayah = next.flat;
+      }
+    }).catch(error => { log('failed', error.message); onState('unjudged'); }).finally(() => { checking--; });
   }
   return {push, done:() => busy};
 }

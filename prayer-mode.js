@@ -1,7 +1,7 @@
-import {normalizeWord, locateRecitation, missedWords} from './prayer-follow.js?v=02089e2ff0a1c5ca';
-import {listenToQuran} from './quran-listener.js?v=02089e2ff0a1c5ca';
-import {listenForTilawa, tasmeeMode} from './tilawa-tasmee.js?v=02089e2ff0a1c5ca';
-import {listenForJudgement, judgeAvailable} from './quranlab-judge.js?v=02089e2ff0a1c5ca';
+import {normalizeWord, locateRecitation, missedWords} from './prayer-follow.js?v=4da775ce86c1744a';
+import {listenToQuran} from './quran-listener.js?v=4da775ce86c1744a';
+import {listenForTilawa, tasmeeMode} from './tilawa-tasmee.js?v=4da775ce86c1744a';
+import {listenForJudgement, judgeAvailable} from './quranlab-judge.js?v=4da775ce86c1744a';
 
 const reader = window.prayerReader;
 if (reader){
@@ -270,9 +270,9 @@ if (reader){
     s.revealed = Math.max(s.revealed, flat + (done ? 1 : 0));
     cover(s);
     reader.now(s.now = reader.words().filter(w => w.flat === flat)[word - 1]);   // the word being recited; hidden words stay hidden
-    // where the reader really began, then: two ayahs on without a pause are not judged
+    // where the reader really began, then: an ayah still unjudged this far on is let go; short ones outrun the check by one
     if (s.judging && !s.positioned){ s.positioned = true; s.judgeAt = flat; }
-    if (s.judging && s.revealed - s.judgeAt >= 2){ s.judgeAt = s.revealed; progress(); judging('listening'); }
+    if (s.judging && s.revealed - s.judgeAt >= 3){ s.judgeAt = s.revealed; progress(); judging('listening'); }
     status('يتابع القراءة');
     let at = s.target.findLastIndex(w => w.flat === flat);
     if (!done) at = s.target.findIndex(w => w.flat === flat) + word - 1;
@@ -385,6 +385,14 @@ if (reader){
   // one word alone, from Quran.com's word recordings (a real reciter); swap the source here
   const wordAudio = (surah, ayah, word) =>
     'https://audio.qurancdn.com/wbw/' + [surah, ayah, word].map(n => String(n).padStart(3, '0')).join('_') + '.mp3';
+  // several words are one stretch of Al-Husary's ayah, cut at Quran.com's word timings
+  const timings = new Map();
+  const ayahAudio = key => {
+    if (!timings.has(key)) timings.set(key, fetch('https://api.quran.com/api/v4/verses/by_key/' + key + '?audio=6&words=false')
+      .then(response => response.json()).then(({verse}) => verse.audio)
+      .catch(() => { timings.delete(key); return null; }));
+    return timings.get(key);
+  };
   const hear = document.createElement('div');      // the small window for one marked word
   hear.id = 'hearWord';
   hear.hidden = true;
@@ -460,20 +468,21 @@ if (reader){
     const kind = hear.querySelector('b'), shown = reader.describe(s.held ? [s.held.queue[0].kind] : reader.kinds(found));
     kind.textContent = shown.text;
     kind.dataset.sort = shown.sort;
+    const held = s.held, item = held?.queue[0], phrase = item && item.to > item.from ? item : null;
     opened = {s, found, number};
-    const held = s.held;
     hear.setAttribute('aria-label', tr('اسمع الكلمة'));
     const told = reader.explain(found);              // the letter marked in the word, what was heard, what is right
-    hear.querySelector('p').innerHTML = told.word;
-    hear.querySelector('span').innerHTML = (told.pairs || []).map(({right, heard, count}) =>
+    const shownWords = phrase ? phrase.words.map(word => phrase.marked.includes(word) ? reader.explain(word) : {word:escape(word.text)}) : [told];
+    hear.querySelector('p').innerHTML = shownWords.map(part => part.word).join(' ');
+    hear.querySelector('span').innerHTML = shownWords.flatMap(part => part.pairs || []).map(({right, heard, count}) =>
       '<span class="pair"><span class="right"><i>' + tr('الصحيح') + '</i><b lang="ar" dir="rtl"' + (count ? ' class="count"' : '') + '>' + escape(right) + '</b></span>' +
       '<span class="heard"><i>' + tr(heard ? 'سمعنا' : 'لم يُسمع الحرف') + '</i><b lang="ar" dir="rtl"' + (count ? ' class="count"' : '') + '>' + escape(heard || '—') + '</b></span></span>').join('');
     // held on a mistake: read the ayah again, or move on and keep it for later
-    hear.querySelector('small').textContent = held ? tr('أعد الكلمة أو الآية') + ' · ' + tr('محاولة') + ' ' +
+    hear.querySelector('small').textContent = held ? tr(phrase ? 'أعد هذه الكلمات معًا' : 'أعد الكلمة أو الآية') + ' · ' + tr('محاولة') + ' ' +
       (window.uiNum || String)(held.queue[0].tries + 1) + '/' + (window.uiNum || String)(TRIES) : '';
     for (const [act, text] of Object.entries(ACTS)){
       const button = hear.querySelector('[data-act=' + act + ']');
-      button.textContent = tr(held && act === 'listen' ? 'اسمع الكلمة ثم أعدها' : held && act === 'next' ? 'تخطَّ الآن' : text);
+      button.textContent = tr(held && act === 'listen' ? (phrase ? 'اسمع الكلمات ثم أعدها' : 'اسمع الكلمة ثم أعدها') : held && act === 'next' ? 'تخطَّ الآن' : text);
       button.hidden = act === 'again' && !!held || act === 'next' && !held;
     }
     hearing(held && s.judging ? 'listening' : null);
@@ -481,6 +490,47 @@ if (reader){
     if (play) playWord();
   }
   let echo;
+  // the reciter says words from..to as one stretch of Al-Husary's ayah, cut at Quran.com's word timings;
+  // Quran.com's single-word clips if that will not load
+  function recite(surah, ayah, from, to, over){
+    let audio, at = from, stopped = false;
+    const end = failed => { if (!stopped) over(failed); };
+    function clips(){
+      if (stopped) return;
+      const one = audio = new Audio(wordAudio(surah, ayah, at));
+      const next = failed => { if (audio === one && !stopped){ if (at++ < to) clips(); else end(failed); } };
+      one.onended = () => next(false);
+      one.onerror = () => next(true);
+      one.play().catch(() => next(true));
+    }
+    ayahAudio(surah + ':' + ayah).then(found => {
+      if (stopped) return;
+      const parts = (found?.segments || []).filter(part => part[1] >= from && part[1] <= to);
+      if (parts.length <= to - from) return clips();                   // a word without a timing
+      const start = Math.min(...parts.map(part => part[2])) / 1000, stop = Math.max(...parts.map(part => part[3])) / 1000;
+      const one = audio = new Audio(new URL(found.url, 'https://verses.quran.com/').href);
+      let watch;
+      const close = failed => {
+        clearInterval(watch);
+        if (audio !== one || stopped) return;
+        if (failed) return clips();
+        one.pause();
+        end(false);
+      };
+      one.onloadedmetadata = () => {
+        one.currentTime = start;
+        one.play().catch(() => close(true));
+        watch = setInterval(() => {
+          if (stopped || audio !== one) clearInterval(watch);
+          else if (one.currentTime >= stop) close(false);
+        }, 30);
+      };
+      one.onended = () => close(false);
+      one.onerror = () => close(true);
+      one.load();
+    });
+    return {pause(){ stopped = true; audio?.pause(); }};
+  }
   // nothing is judged while the reciter speaks
   function playWord(){
     const {s, found, number} = opened;
@@ -490,9 +540,9 @@ if (reader){
     s.deaf = true;
     if (s.held && s.judging) hearing('reciter');
     s.deafen?.(true);                              // neither model hears the reciter
-    const audio = heard = new Audio(wordAudio(surah, ayah, number));
-    const done = failed => {
-      if (heard !== audio) return;
+    const item = s.held?.queue[0]?.number === number ? s.held.queue[0] : null;
+    const said = heard = recite(surah, ayah, item?.from ?? number, item?.to ?? number, failed => {
+      if (heard !== said) return;
       heard = null;
       if (session !== s) return;
       if (failed) reader.notice('تعذّر تشغيل الكلمة');
@@ -502,10 +552,7 @@ if (reader){
         s.deafen?.(false);
         if (s.held && s.judging) hearing('listening');
       }, 300);       // its echo dies first
-    };
-    audio.onended = () => done(false);
-    audio.onerror = () => done(true);
-    audio.play().catch(() => done(true));
+    });
   }
   function dropWord(){
     clearTimeout(echo);
@@ -522,7 +569,10 @@ if (reader){
     if (act === 'listen') return playWord();
     const {s, found} = opened;
     if (act === 'next' && s.held) s.held.failed = true;       // moved on without saying it right
-    if (act === 'right'){ reader.unslip(found); reader.label(null); }   // Quran Lab or Tilawa was wrong: forget this one
+    if (act === 'right'){                                              // Quran Lab or Tilawa was wrong: forget these
+      for (const word of s.held?.queue[0].marked || [found]) reader.unslip(word);
+      reader.label(null);
+    }
     dropWord();
     if (!s.held || act === 'again') return;
     s.held.queue.shift();                          // «تابع» leaves it on the list as wrong
@@ -618,8 +668,14 @@ if (reader){
             if (session !== s || s.muted || s.deaf || flat > s.end) return null;
             const [surah, ayah] = reader.ref(flat);
             // checking follows the words: soon after the ayah's last one, later while the reader is still in it
-            const pause = s.held ? 1.5 : s.revealed > flat ? .7 : 2.5;
-            return {flat, surah, ayah, pause, word:s.held?.queue[0] && s.held.queue[0].number - 1};
+            // the follower names a word late, so one short of the end counts as there
+            const ayahWords = reader.words().filter(w => w.flat === flat);
+            const near = s.revealed > flat || s.now?.ref === ayahWords[0]?.ref &&
+              ayahWords.findIndex(w => w.index === s.now.index) >= ayahWords.length - 2;
+            const pause = s.held ? 1 : near ? .7 : 1.3;
+            return {flat, surah, ayah, pause, joined:!s.held && s.now?.flat > flat, word:s.held?.queue[0] && s.held.queue[0].from - 1,
+              to:s.held?.queue[0] && s.held.queue[0].to - 1,
+              wasl:s.held?.queue[0]?.words[0].text.startsWith('ٱ')};
           },
           onReady:() => readied('judge'),
           onState:state => {
@@ -680,12 +736,42 @@ if (reader){
   function judged(s, flat, verdict){
     if (session !== s || s.deaf) return;
     const words = reader.words().filter(w => w.flat === flat);
-    const fits = words.length === verdict.words;          // otherwise a mark could land on another word
-    const wrong = new Map(fits ? verdict.flags.map(flag => [flag.word + 1, flag.kind]) : []);
+    const lone = words.length === 1;                      // الم is one word here and three letters' names to the judge
+    const fits = lone || words.length === verdict.words;  // otherwise a mark could land on another word
+    const number = flag => lone ? 1 : flag.word + 1;
+    const wrong = new Map(fits ? verdict.flags.map(flag => [number(flag), flag.kind]) : []);
     const details = new Map();                            // every sound judged wrong in each word
     if (fits) for (const flag of verdict.flags) if (flag.detail)
-      details.set(flag.word + 1, [...details.get(flag.word + 1) || [], flag.detail]);
-    const mark = number => reader.slip(words[number - 1], wrong.get(number), details.get(number));
+      details.set(number(flag), [...details.get(number(flag)) || [], flag.detail]);
+    // a rule between two words is read with both
+    // so is a mistake at the start of a word that follows a long vowel: «فِى قُلُوبِهِم» is one sound
+    const joins = flag => flag.with ?? (flag.opening && /[اىيوۥۦ]\u0653?$/.test(words[number(flag) - 2]?.text) ? number(flag) - 2 : undefined);
+    const partner = new Map(fits && !lone ? verdict.flags.filter(flag => joins(flag) !== undefined).map(flag => [number(flag), joins(flag) + 1]) : []);
+    // a mistake in such a rule is on the two words, not on the one the judge named
+    const wordsOf = numbers => [...new Set(numbers.flatMap(n => partner.has(n) ? [n, partner.get(n)] : [n]))]
+      .sort((a, b) => a - b).map(n => words[n - 1]);
+    const mark = number => {
+      reader.slip(words[number - 1], wrong.get(number), details.get(number));
+      if (partner.has(number)) reader.slip(words[partner.get(number) - 1], wrong.get(number));
+    };
+    const first = numbers => Math.min(...numbers.flatMap(n => [n, partner.get(n) ?? n]));
+    // close mistakes are one phrase of four words at most; a word it is read into (a letter left bare in
+    // this script: غنة, إدغام, إخفاء) comes with it
+    const linked = n => /[بتثجحخدذرزسشصضطظعغفقكلمنه]$|[\u0656\u0657\u065E\u06E2\u06ED][اى]?$/.test(words[n - 1].text.replace(/[\u06D6-\u06DC]+$/, ''));
+    const phrases = numbers => {
+      const out = [];
+      for (const n of [...numbers].sort((a, b) => a - b)){
+        const from = Math.min(n, partner.get(n) ?? n), to = Math.max(n, partner.get(n) ?? n), last = out.at(-1);
+        if (last && Math.max(last.to, to) - last.from < 4){ last.to = Math.max(last.to, to); last.numbers.push(n); }
+        else out.push({from, to, numbers:[n]});
+      }
+      for (const item of out){
+        if (item.from > 1 && linked(item.from - 1)) item.from--;
+        if (item.to < words.length && linked(item.to)) item.to++;
+      }
+      return out.map(({from, to, numbers}) => ({from, to, number:first(numbers), word:words[first(numbers) - 1], words:words.slice(from - 1, to),
+        marked:wordsOf(numbers), tries:0, kind:wrong.get(numbers[0])}));
+    };
     const held = s.held;
     if (!held){
       if (wrong.size) (s.bad ??= new Set()).add(flat);
@@ -695,30 +781,36 @@ if (reader){
       s.turnTimeout = null;
       s.revealed = flat + 1;                              // it was recited: shown, the ones after it are not
       cover(s);
-      const queue = [...wrong.keys()].sort((a, b) => a - b).map(number => ({number, word:words[number - 1], tries:0, kind:wrong.get(number)}));
-      queue.forEach(item => mark(item.number));
-      s.held = {flat, queue, seen:new Set(wrong.keys())};
+      wrong.forEach((kind, n) => mark(n));
+      s.held = {flat, queue:phrases(wrong.keys()), seen:new Set(wrong.keys())};
       return ask(s);
     }
     if (held.flat !== flat || !fits || held.passing) return;
     const current = held.queue[0];
-    if (verdict.only && verdict.only !== current.number) return;
+    // a phrase said alone judges only itself
+    if (verdict.only && (verdict.only !== current.from || (verdict.to ?? verdict.only) !== current.to)) return;
+    const wrongIn = item => [...wrong.keys()].filter(n => n >= item.from && n <= item.to);
     held.queue = held.queue.filter(item => {
-      if (verdict.only && item !== current) return true;     // a word said alone judges only itself
-      if (!wrong.has(item.number)){ reader.fixed(item.word); return false; }
-      mark(item.number);
-      item.kind = wrong.get(item.number);
+      if (verdict.only && item !== current) return true;
+      const still = wrongIn(item);
+      const marked = wordsOf(still);
+      for (const word of item.marked) if (!marked.includes(word)) reader.fixed(word);
+      if (!still.length) return false;
+      still.forEach(mark);
+      still.forEach(n => held.seen.add(n));
+      item.marked = marked;
+      item.number = first(still);
+      item.word = words[first(still) - 1];
+      item.kind = wrong.get(still[0]);
       const stays = item !== current || ++item.tries < TRIES;
       if (!stays) held.failed = true;
       return stays;                                       // out of tries: it stays on the list as wrong
     });
-    for (const number of wrong.keys()) if (!held.seen.has(number)){
-      held.seen.add(number);
-      mark(number);
-      held.queue.push({number, word:words[number - 1], tries:0, kind:wrong.get(number)});
-    }
+    const fresh = [...wrong.keys()].filter(n => !held.seen.has(n));
+    fresh.forEach(n => { held.seen.add(n); mark(n); });
+    held.queue.push(...phrases(fresh));
     const go = () => { if (held.queue.length) ask(s); else release(s); };
-    if (wrong.has(current.number)) return go();
+    if (held.queue.includes(current) || wrongIn(current).length) return go();
     // said right: a green check on the word before moving on
     held.passing = true;
     dropWord();
@@ -951,7 +1043,7 @@ if (reader){
     hearWord(key){
       const [ref, index] = key.split(' '), [surah, ayah] = ref.split(':').map(Number);
       const number = reader.words().filter(word => word.ref === ref).findIndex(word => word.index === +index) + 1;
-      if (number) new Audio(wordAudio(surah, ayah, number)).play().catch(() => reader.notice('تعذّر تشغيل الكلمة'));
+      if (number) recite(surah, ayah, number, number, failed => failed && reader.notice('تعذّر تشغيل الكلمة'));
     }, stopTasmee:() => stop(), tasmeeOn:() => !!session?.tasmee,
     onNavigate(){
       if (turning) return;
