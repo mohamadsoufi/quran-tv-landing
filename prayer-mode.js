@@ -1,5 +1,7 @@
-import {normalizeWord, locateRecitation, missedWords} from './prayer-follow.js?v=324c20a5d9a9ec8d';
-import {listenToQuran} from './quran-listener.js?v=324c20a5d9a9ec8d';
+import {normalizeWord, locateRecitation, missedWords} from './prayer-follow.js?v=c8506a1f753dbfd9';
+import {listenToQuran} from './quran-listener.js?v=c8506a1f753dbfd9';
+import {listenForTilawa, tasmeeMode} from './tilawa-tasmee.js?v=c8506a1f753dbfd9';
+import {listenForJudgement, judgeAvailable} from './quranlab-judge.js?v=c8506a1f753dbfd9';
 
 const reader = window.prayerReader;
 if (reader){
@@ -13,8 +15,6 @@ if (reader){
     <p id="prayerAbout">يتابع قراءتك ويمرّر النص إلى الصفحة التالية عند تأكيد آخر كلماتها. قد يتأخر أو يخطئ؛ ليس لتصحيح التجويد.</p>
     <label for="prayerConsent" class="prayer-consent"><input id="prayerConsent" type="checkbox" required>
       <span>أوافق على استخدام الميكروفون. قد يرسل المتصفح الصوت إلى مزود خدمة التعرّف؛ لا يُرسل الصوت إلى خادم تطبيق القرآن.</span></label>
-    <label for="tasmeeModel" class="prayer-consent" hidden><input id="tasmeeModel" type="checkbox">
-      <span>تدقيق أدق: يُنزَّل نموذج القرآن (نحو 110 ميغابايت) من Hugging Face وjsDelivr ويعمل على جهازك، فلا تُلوَّن الكلمة بالأحمر إلا إذا فاتته وفاتت متصفحك معًا.</span></label>
     <p id="prayerError" role="alert"></p>
     <div class="prayer-buttons"><button id="prayerStart" type="button">ابدأ الاستماع</button>
       <button value="cancel">إلغاء</button></div>
@@ -90,11 +90,16 @@ if (reader){
     const s = session;
     s.muted = !s.muted;
     if (s.muted){
+      judging(s.tasmee ? 'muted' : null);
+      if (s.now) reader.now(s.now, true);   // greyed: nothing is listening
       clearTimeout(s.restartTimeout);
       const recognition = s.recognition;
-      recognition.onresult = recognition.onerror = recognition.onend = recognition.onaudiostart = () => {};
-      recognition.abort();
+      if (recognition){
+        recognition.onresult = recognition.onerror = recognition.onend = recognition.onaudiostart = () => {};
+        recognition.abort();
+      }
       s.stopModel?.();
+      s.stopTilawa?.();
       s.before = `${s.before} ${s.lastText || ''}`.slice(-4000);
       s.lastText = undefined;
       status('الميكروفون مكتوم');
@@ -105,7 +110,7 @@ if (reader){
   const error = text => { $('#prayerError').textContent = tr(text); };
   const targets = page => reader.words(page).map(word => ({...word, normalized:normalizeWord(word.text)}));
 
-  const consent = $('#prayerConsent'), model = $('#tasmeeModel');
+  const consent = $('#prayerConsent');
   consent.onchange = () => { if (!consent.checked) reader.saveConsent(false); };
   consent.disabled = $('#prayerStart').disabled = !browserAvailable;
 
@@ -120,8 +125,6 @@ if (reader){
       : 'يتابع قراءتك ويمرّر النص إلى الصفحة التالية عند تأكيد آخر كلماتها. قد يتأخر أو يخطئ؛ ليس لتصحيح التجويد.');
     error(browserAvailable ? '' : 'التعرّف على الصوت غير متاح. افتح القارئ عبر HTTPS في متصفح يدعم التعرّف على الكلام.');
     consent.checked = reader.savedConsent();
-    model.parentElement.hidden = !hiding;
-    model.checked = reader.savedModel() === true;       // a big download: opt in
     dialog.showModal();
   }
   function stop(message = ''){
@@ -132,6 +135,9 @@ if (reader){
     if (old){
       clearTimeout(old.restartTimeout);
       clearTimeout(old.turnTimeout);
+      clearTimeout(old.lastTimeout);
+      clearTimeout(old.passTimeout);
+      reader.label(null);
       old.recognition?.abort();
       old.stopModel?.();
     }
@@ -145,6 +151,10 @@ if (reader){
     control.setAttribute('aria-pressed', 'false');
     status('');
     reader.highlight(null);
+    old?.stopTilawa?.();
+    dropWord();
+    judging();
+    progress();
     if (message) reader.notice(message);
   }
   function accept(s, data, final = true){
@@ -246,15 +256,36 @@ if (reader){
       s.spent = said.length;
     }
     if (position === null && end === null){ status('الميكروفون يعمل — بانتظار عبارة واضحة'); return; }
-    reader.veil(s.revealed, s.end);
+    cover(s);
     preview(s, said);
     status('يتابع القراءة');
-    const word = s.target[s.cursor], sure = final && (end !== null || confirmed !== null);
+    follow(s, final && (end !== null || confirmed !== null));
+  }
+  // تسميع driven by Tilawa: it names the word being recited, so the ayahs up to it appear
+  function followTilawa(s, {surah, ayah, word}){
+    if (session !== s || s.muted || s.held || s.deaf) return;
+    const flat = reader.flat(surah, ayah);
+    if (flat < s.from || flat > s.end) return;
+    const done = word >= reader.words().filter(w => w.flat === flat).length;
+    s.revealed = Math.max(s.revealed, flat + (done ? 1 : 0));
+    cover(s);
+    reader.now(s.now = reader.words().filter(w => w.flat === flat)[word - 1]);   // the word being recited; hidden words stay hidden
+    // where the reader really began, then: two ayahs on without a pause are not judged
+    if (s.judging && !s.positioned){ s.positioned = true; s.judgeAt = flat; }
+    if (s.judging && s.revealed - s.judgeAt >= 2){ s.judgeAt = s.revealed; progress(); judging('listening'); }
+    status('يتابع القراءة');
+    let at = s.target.findLastIndex(w => w.flat === flat);
+    if (!done) at = s.target.findIndex(w => w.flat === flat) + word - 1;
+    if (!s.target[at]) return;
+    s.cursor = at;
+    follow(s, done);
+  }
+  function follow(s, sure){
+    const word = s.target[s.cursor];
     if (s.revealed > s.end && !s.finished){
-      s.finished = true;
-      choices(true);                               // done: offer another go without hunting for it
-      reader.notice('أتممت المقطع');
-      setTimeout(summarize, 500, s);
+      // Quran Lab has the last word on the last ayah; if it never gets a whole take of it, finish anyway
+      if (!s.judging) complete(s);
+      else s.lastTimeout ??= setTimeout(() => { if (session === s && !s.held) complete(s); }, 8000);
     }
     const retarget = page => {
       const at = s.target[s.cursor];
@@ -262,8 +293,10 @@ if (reader){
       const next = s.target.findIndex(w => w.ref === at.ref && w.index === at.index);
       s.cursor = next < 0 ? null : next;
     };
+    // the page stays until the judge is done with the ayah that ends on it
+    const unjudged = s.judging ? reader.words().findLast(w => w.flat === s.judgeAt)?.page : undefined;
     if (reader.showControl()){           // the continuous view
-      if (s.ref !== word.ref){
+      if (s.ref !== word.ref && !(word.page > unjudged)){
         s.ref = word.ref;
         reader.follow(word.page, word.ref);
         retarget(word.page);
@@ -271,6 +304,7 @@ if (reader){
       return;
     }
     const last = Math.max(...reader.pages());
+    if (unjudged <= last) return;
     const turn = page => {
       if (session !== s) return;
       s.turnTimeout = null;
@@ -284,23 +318,33 @@ if (reader){
       if (word.page > last && sure && !s.turnTimeout) turn(word.page);
       return;
     }
-    if (sure && word.page === last &&
-        (s.cursor === s.target.length - 1 || s.target[s.cursor + 1].page > last)){
+    const next = s.target[s.cursor + 1];
+    // a picked passage stays put once nothing of it is left to turn to
+    if (sure && word.page === last && (!next || next.page > last) && !(s.tasmee && next?.flat > s.end)){
       if (last === reader.pageCount){ stop(); return; }
       // hold the page long enough to see its last ayah appear
       if (!s.turnTimeout) s.turnTimeout = setTimeout(turn, 1500, last + 1);
     }
   }
   // after the last ayah: wait for the verdict on its last words, then show what went wrong
-  function summarize(s, waited = 500){
+  // Tilawa decides its last words as it stops, so that comes first
+  async function summarize(s, waited = 500){
     if (session !== s) return;
+    if (s.stopTilawa){
+      await s.stopTilawa();
+      if (session !== s) return;
+      return report(s);
+    }
     const unsure = s.soFar.length || s.dualFrom !== null && [...s.phoneMissed].some(([id, word]) =>
       word.flat >= s.dualFrom && !s.modelMissed.has(id) && !s.modelHeard.has(id) && !s.overdue.has(id));
     if (waited < 2000 || (unsure || !s.lastFinal) && waited < MODEL_WAIT + 2000)
       return void setTimeout(summarize, 500, s, waited + 500);
+    report(s);
+  }
+  function report(s){
     s.reviewed = true;
-    const keys = reader.attempt();
-    if (keys.length) reader.review(keys);
+    const keys = reader.attempt(), slips = reader.slips();
+    if (keys.length || slips.length) reader.review(keys, slips);
     else reader.notice('ما شاء الله، بلا أخطاء');
   }
   // after each confirmed phrase, mark what was skipped or said wrong since the last one
@@ -338,6 +382,159 @@ if (reader){
     });
     paintMissed(s);
   }
+  // one word alone, from Quran.com's word recordings (a real reciter); swap the source here
+  const wordAudio = (surah, ayah, word) =>
+    'https://audio.qurancdn.com/wbw/' + [surah, ayah, word].map(n => String(n).padStart(3, '0')).join('_') + '.mp3';
+  const hear = document.createElement('div');      // the small window for one marked word
+  hear.id = 'hearWord';
+  hear.hidden = true;
+  hear.setAttribute('role', 'dialog');
+  const ACTS = {listen:'اسمع الكلمة', again:'حاول مرة أخرى', next:'تابع', right:'قرأتها صحيحة'};
+  hear.innerHTML = '<b></b><small></small><em role="status"></em><p lang="ar" dir="rtl"></p><span></span>' + Object.keys(ACTS).map(act =>
+    '<button type="button" data-act="' + act + '"></button>').join('');
+  document.body.append(hear);
+  let heard = null;                             // the word now playing
+  let opened = null;                            // the session, word and number the window is for
+  // whether the held reader is being heard right now
+  const STATES = {reciter:'استمع للقارئ…', listening:'أستمع إليك…', checking:'أتحقق…', unjudged:'لم أتمكن من الحكم، أعد الكلمة أو الآية'};
+  const hearing = state => {
+    const line = hear.querySelector('em');
+    line.textContent = state ? tr(STATES[state]) : '';
+    line.dataset.state = state || '';
+  };
+  // تسميع: one bar at the bottom says whether to read on, wait or repeat; the mode and place stay on top
+  const bar = document.createElement('div');
+  bar.id = 'judgeBar';
+  const unmute = document.createElement('button');
+  unmute.type = 'button';
+  unmute.hidden = true;
+  // the whole bar unmutes; the button is what a keyboard or screen reader finds
+  bar.onclick = () => { if (session?.muted && !session.held) toggleMute(); };
+  bar.hidden = true;
+  bar.setAttribute('role', 'status');
+  bar.innerHTML = '<i aria-hidden="true"></i><b></b><span></span>';
+  unmute.textContent = tr('تشغيل الميكروفون');
+  bar.append(unmute);
+  const top = document.createElement('div');
+  top.id = 'tasmeeTop';
+  top.hidden = true;
+  top.innerHTML = '<b></b><span></span><i aria-hidden="true"></i>';
+  document.body.append(bar, top);
+  const BAR = {listening:['أستمع إليك…', 'اقرأ الآية ثم قف قليلًا'], checking:['أتحقق…', 'انتظر، لن تُقلب الصفحة'],
+    muted:['الميكروفون متوقف', 'اضغط هنا للمتابعة'],
+    loading:['يُجهَّز التسميع…', 'أول مرة يُنزَّل نحو 70 ميغابايت'],
+    passed:['صحيحة، تابع', 'اقرأ الآية التالية'], unjudged:['لم أتمكن من الحكم', 'أعد الآية كاملة']};
+  let barTimeout = null;
+  const judging = (state, progress) => {
+    clearTimeout(barTimeout);
+    bar.hidden = !BAR[state];
+    if (bar.hidden) return;
+    bar.dataset.state = state;
+    const [title, hint] = BAR[state];
+    bar.querySelector('b').textContent = tr(title);
+    bar.querySelector('span').textContent = state === 'loading' ? progress ? tr(hint) + ' · ' + progress : ''
+      : state === 'muted' || session?.judging ? tr(hint) : '';          // no judge, no pause to make
+    unmute.hidden = state !== 'muted';
+    if (state === 'passed' || state === 'unjudged') barTimeout = setTimeout(judging, state === 'passed' ? 2500 : 4000, 'listening');
+  };
+  function progress(){
+    const s = session;
+    top.hidden = !s?.tasmee;
+    if (top.hidden) return;
+    const at = s.held?.flat ?? (s.judging ? s.judgeAt : s.revealed);
+    const place = reader.place(Math.min(at, s.end)), number = window.uiNum || String;
+    const first = Math.max(s.start, place.first), last = Math.min(s.end, place.last), count = last - first + 1;
+    const now = Math.max(first, Math.min(at, last));
+    top.querySelector('b').textContent = reader.modeName(s.mode);
+    top.querySelector('span').textContent = place.name + ' · ' + tr('الآية') + ' ' + number(now - place.first + 1) + ' ' + tr('من') + ' ' + number(place.last - place.first + 1);
+    const done = flat => flat < (s.finished ? last + 1 : now);
+    // one segment an ayah; a long passage is one filling line
+    top.querySelector('i').innerHTML = count > 30
+      ? '<u style="flex:' + (now - first) + '" data-done="ok"></u><u style="flex:' + (last + 1 - now) + '"></u>'
+      : Array.from({length:count}, (_, i) => '<u data-done="' + (s.bad?.has(first + i) ? 'bad' : done(first + i) ? 'ok' : '') + '"></u>').join('');
+  }
+  const escape = text => String(text).replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');
+  function openWord(s, found, number, play){
+    dropWord();
+    const kind = hear.querySelector('b'), shown = reader.describe(s.held ? [s.held.queue[0].kind] : reader.kinds(found));
+    kind.textContent = shown.text;
+    kind.dataset.sort = shown.sort;
+    opened = {s, found, number};
+    const held = s.held;
+    hear.setAttribute('aria-label', tr('اسمع الكلمة'));
+    const told = reader.explain(found);              // the letter marked in the word, what was heard, what is right
+    hear.querySelector('p').innerHTML = told.word;
+    hear.querySelector('span').innerHTML = (told.pairs || []).map(({right, heard}) =>
+      '<span class="pair"><span class="right"><i>' + tr('الصحيح') + '</i><b lang="ar" dir="rtl">' + escape(right) + '</b></span>' +
+      '<span class="heard"><i>' + tr(heard ? 'سمعنا' : 'لم يُسمع الحرف') + '</i><b lang="ar" dir="rtl">' + escape(heard || '—') + '</b></span></span>').join('');
+    // held on a mistake: read the ayah again, or move on and keep it for later
+    hear.querySelector('small').textContent = held ? tr('أعد الكلمة أو الآية') + ' · ' + tr('محاولة') + ' ' +
+      (window.uiNum || String)(held.queue[0].tries + 1) + '/' + (window.uiNum || String)(TRIES) : '';
+    for (const [act, text] of Object.entries(ACTS)){
+      const button = hear.querySelector('[data-act=' + act + ']');
+      button.textContent = tr(held && act === 'listen' ? 'اسمع الكلمة ثم أعدها' : held && act === 'next' ? 'تخطَّ الآن' : text);
+      button.hidden = act === 'again' && !!held || act === 'next' && !held;
+    }
+    hearing(held && s.judging ? 'listening' : null);
+    hear.hidden = false;
+    if (play) playWord();
+  }
+  // nothing is judged while the reciter speaks
+  function playWord(){
+    const {s, found, number} = opened;
+    if (session !== s || heard) return;
+    const [surah, ayah] = found.ref.split(':').map(Number);
+    s.deaf = true;
+    if (s.held && s.judging) hearing('reciter');
+    s.deafen?.(true);                              // neither model hears the reciter
+    const audio = heard = new Audio(wordAudio(surah, ayah, number));
+    const done = failed => {
+      if (heard !== audio) return;
+      heard = null;
+      if (session !== s) return;
+      if (failed) reader.notice('تعذّر تشغيل الكلمة');
+      setTimeout(() => {
+        if (heard) return;
+        s.deaf = false;
+        s.deafen?.(false);
+        if (s.held && s.judging) hearing('listening');
+      }, 300);       // its echo dies first
+    };
+    audio.onended = () => done(false);
+    audio.onerror = () => done(true);
+    audio.play().catch(() => done(true));
+  }
+  function dropWord(){
+    hear.hidden = true;
+    if (opened){ opened.s.deaf = false; opened.s.deafen?.(false); }
+    opened = null;
+    heard?.pause();
+    heard = null;
+  }
+  hear.onclick = e => {
+    e.stopPropagation();
+    const act = e.target.dataset.act;
+    if (!act || !opened) return;
+    if (act === 'listen') return playWord();
+    const {s, found} = opened;
+    if (act === 'right'){ reader.unslip(found); reader.label(null); }   // Quran Lab or Tilawa was wrong: forget this one
+    dropWord();
+    if (!s.held || act === 'again') return;
+    s.held.queue.shift();                          // «تابع» leaves it on the list as wrong
+    if (s.held.queue.length) ask(s); else release(s);
+  };
+  // a marked word opens its window instead of the ayah's menu
+  function openMarked(el){
+    if (!el || !session?.tasmee) return false;
+    if (session.held) return true;                    // its window is already open
+    const words = reader.words().filter(word => word.ref === el.dataset.wr);
+    const at = words.findIndex(word => word.index === +el.dataset.w);
+    if (at >= 0) openWord(session, words[at], at + 1);
+    return at >= 0;
+  }
+  // تسميع hides what is not yet recited; تلاوة practice reads from the open page
+  const cover = s => { reader.veil(s.shown ? Infinity : s.revealed, s.end); progress(); };
+  let fallback = false;                 // Tilawa could not run: this session is voice typing's
   function beginSession(){
     stop();
     reader.stopPlayback();
@@ -346,16 +543,20 @@ if (reader){
     if (chosen) reader.openAyah(chosen.from);
     const s = {from:chosen ? chosen.from : 0, start:chosen ? chosen.from : reader.firstFlat(), cursor:null, page:Math.min(...reader.pages()),
       tasmee:hiding, revealed:chosen ? chosen.from : reader.firstFlat(), end:chosen ? chosen.to : Infinity,
-      judged:null, before:'', spent:0,
+      judged:null, before:'', spent:0, held:null, noTilawa:fallback,
       // red needs both listeners to miss a word, from dualFrom on
       phoneMissed:new Map(), modelMissed:new Set(), modelHeard:new Set(), overdue:new Set(), soFar:[], modelWords:[], modelAt:null, modelJudged:null, dualFrom:null};
     s.target = within(s);
+    s.judgeAt = s.revealed;
+    fallback = false;
     session = s;
     if (dialog.open) dialog.close();
     reader.keepAwake();
     control.hidden = false;
     label(s.tasmee ? 'خيارات التسميع' : 'خيارات وضع الصلاة');
-    if (s.tasmee) reader.veil(s.revealed, s.end);
+    s.mode = s.tasmee ? tasmeeMode() : 'hifz';
+    s.shown = s.mode === 'tilawa';
+    if (s.tasmee) cover(s);
     control.setAttribute('aria-pressed', 'true');
     status('بانتظار إذن الميكروفون…');
     return s;
@@ -383,6 +584,192 @@ if (reader){
         reader.notice(tr('تعذّر تشغيل نموذج القرآن؛ يستمر التسميع بمتصفحك'));
       },
     });
+  }
+  // Tilawa follows the reader in every تسميع, alone on the microphone: Android silences voice typing while
+  // a page holds it. In the تلاوة modes Quran Lab judges each ayah from the same stream, where it can.
+  function startTilawa(s){
+    s.stopTilawa?.();
+    s.stopTilawa = null;
+    if (!s.tasmee || s.noTilawa || !window.QTV_TILAWA) return false;
+    const at = flat => { const [surah, ayah] = reader.ref(flat); return {surah, ayah}; };
+    s.judging = s.mode !== 'hifz' && judgeAvailable();
+    // the bar says «loading» until everything this mode listens with is ready
+    const ready = {follow:false, judge:!s.judging};
+    const readied = part => {
+      if (session !== s) return;
+      ready[part] = true;
+      if (ready.follow && ready.judge && !s.held) judging('listening');
+    };
+    judging('loading');
+    let stopJudge = null;
+    const stopListening = listenForTilawa({passage:{from:at(s.held?.flat ?? s.revealed), to:at(s.end)},
+      pronunciation:s.mode !== 'hifz' && !s.judging,
+      notice:text => { if (session === s) reader.notice(text); },
+      onStream:s.judging ? stream => {
+        stopJudge = listenForJudgement({stream,
+          target:() => {
+            const flat = s.held?.flat ?? s.judgeAt;
+            if (session !== s || s.muted || s.deaf || flat > s.end) return null;
+            const [surah, ayah] = reader.ref(flat);
+            return {flat, surah, ayah, word:s.held?.queue[0] && s.held.queue[0].number - 1};
+          },
+          onReady:() => readied('judge'),
+          onState:state => {
+            if (session !== s || s.held?.passing) return;
+            if (s.held) hearing(state === 'partial' ? 'unjudged' : state);
+            else judging(state === 'partial' ? 'listening' : state);
+          },
+          onVerdict:(flat, verdict) => judged(s, flat, verdict),
+          notice:text => { if (session === s) reader.notice(text); },
+          onFail:() => { s.judging = false; readied('judge'); }});
+      } : undefined,
+      onListening:() => {
+        if (session !== s) return;
+        began(s);
+        readied('follow');
+        // lit as soon as the microphone listens, before anything is said
+        reader.now(s.now ??= reader.words().find(w => w.flat === s.revealed));
+      },
+      onProgress:percent => { if (session === s) judging('loading', (window.uiNum || String)(percent) + '٪'); },
+      onWord:word => followTilawa(s, word),
+      // a wrong, missing or added word is حفظ; a wrong sound on the right word is تلاوة
+      onMistake:({surah, ayah, word}, kind) => {
+        const flat = reader.flat(surah, ayah);
+        const found = reader.words().filter(w => w.flat === flat)[word - 1];
+        if (session !== s || s.held || s.deaf || !found) return;
+        if (/^(wrong_word|omitted_word|added_word|skipped_passage)$/.test(kind)){
+          if (s.mode !== 'tilawa') reader.miss([found]);    // practice reads from the page: تلاوة only
+          return;
+        }
+        if (s.mode === 'hifz' || s.judging) return;          // Quran Lab's call, where it listens
+        reader.slip(found, kind);
+        reader.label(found, [kind]);
+        reader.notice('أعد الكلمة المعلَّمة');
+      },
+      onFail:() => {                                 // today's way takes over
+        if (session !== s) return;
+        if (s.mode === 'tilawa') return stop('تعذّر تشغيل ملاحظات التلاوة');   // nothing else hears تلاوة
+        reader.now(s.now = null);
+        stopJudge?.();
+        s.noTilawa = true;
+        s.judging = false;
+        if (browserAvailable && reader.savedConsent()) return startBrowser(s);
+        // voice typing may send the voice off the device: ask before it starts
+        const chosen = {from:s.start, to:s.end};
+        stop();
+        passage = chosen;
+        show(true);
+        fallback = true;
+      }});
+    s.deafen = stopListening.deafen;
+    s.stopTilawa = () => { stopJudge?.(); return stopListening(); };
+    return true;
+  }
+  // Quran Lab's verdict on one ayah. A mistake holds the reader on it: the word is played, and the ayah
+  // read again, until it passes or has had three more judged tries. One word at a time.
+  const TRIES = 3;
+  function judged(s, flat, verdict){
+    if (session !== s || s.deaf) return;
+    const words = reader.words().filter(w => w.flat === flat);
+    const fits = words.length === verdict.words;          // otherwise a mark could land on another word
+    const wrong = new Map(fits ? verdict.flags.map(flag => [flag.word + 1, flag.kind]) : []);
+    const details = new Map();                            // every sound judged wrong in each word
+    if (fits) for (const flag of verdict.flags) if (flag.detail)
+      details.set(flag.word + 1, [...details.get(flag.word + 1) || [], flag.detail]);
+    const mark = number => reader.slip(words[number - 1], wrong.get(number), details.get(number));
+    const held = s.held;
+    if (!held){
+      if (wrong.size) (s.bad ??= new Set()).add(flat);
+      judging(wrong.size ? null : 'passed');
+      if (!wrong.size) return advance(s, flat);
+      clearTimeout(s.turnTimeout);
+      s.turnTimeout = null;
+      s.revealed = flat + 1;                              // it was recited: shown, the ones after it are not
+      cover(s);
+      const queue = [...wrong.keys()].sort((a, b) => a - b).map(number => ({number, word:words[number - 1], tries:0, kind:wrong.get(number)}));
+      queue.forEach(item => mark(item.number));
+      s.held = {flat, queue, seen:new Set(wrong.keys())};
+      return ask(s);
+    }
+    if (held.flat !== flat || !fits || held.passing) return;
+    const current = held.queue[0];
+    if (verdict.only && verdict.only !== current.number) return;
+    held.queue = held.queue.filter(item => {
+      if (verdict.only && item !== current) return true;     // a word said alone judges only itself
+      if (!wrong.has(item.number)){ reader.fixed(item.word); return false; }
+      mark(item.number);
+      item.kind = wrong.get(item.number);
+      return item !== current || ++item.tries < TRIES;    // out of tries: it stays on the list as wrong
+    });
+    for (const number of wrong.keys()) if (!held.seen.has(number)){
+      held.seen.add(number);
+      mark(number);
+      held.queue.push({number, word:words[number - 1], tries:0, kind:wrong.get(number)});
+    }
+    const go = () => { if (held.queue.length) ask(s); else release(s); };
+    if (wrong.has(current.number)) return go();
+    // said right: a green check on the word before moving on
+    held.passing = true;
+    dropWord();
+    showWord(current.word);
+    reader.label(current.word, [], true);
+    hearing(null);
+    s.passTimeout = setTimeout(() => {
+      if (session !== s || s.held !== held) return;
+      held.passing = false;
+      reader.label(null);
+      go();
+    }, 1200);
+  }
+  function showWord(word){
+    if (reader.showControl()) return reader.follow(word.page, word.ref);
+    if (reader.pages().includes(word.page)) return;
+    turning = true;
+    try { reader.goPage(word.page); } finally { turning = false; }
+  }
+  function ask(s){
+    const item = s.held.queue[0];
+    showWord(item.word);
+    reader.now(s.now = item.word);
+    reader.label(item.word, [item.kind]);
+    openWord(s, item.word, item.number, true);
+  }
+  function release(s){
+    const {flat} = s.held;
+    s.held = null;
+    reader.label(null);
+    dropWord();
+    advance(s, flat);
+    const next = flat < s.end && reader.words().find(w => w.flat === flat + 1);
+    if (next){
+      showWord(next);
+      reader.now(s.now = next);
+    }
+  }
+  // the ayah is done with: on to the next
+  function advance(s, flat){
+    s.judgeAt = flat + 1;
+    progress();
+    if (flat >= s.end) return complete(s);
+    if (s.judging && s.cursor !== null) follow(s, true);      // the turn held back for this verdict
+  }
+  function complete(s){
+    if (s.finished) return;
+    s.finished = true;
+    progress();
+    judging();
+    choices(true);                               // done: offer another go without hunting for it
+    reader.notice('أتممت المقطع');
+    setTimeout(summarize, 500, s);
+  }
+  function began(s){
+    if (!s.started){
+      reader.saveConsent(true);
+      s.started = true;
+      s.startedAt = Date.now();
+      window.qtvStats?.('practice', {k:s.tasmee ? 'memory' : 'prayer', r:'start', model:!!s.tasmee && reader.savedModel() === true});
+    }
+    status(s.tasmee ? 'الميكروفون يعمل — اقرأ من حفظك' : 'الميكروفون يعمل — اقرأ من الصفحة الظاهرة');
   }
   // voice typing alone decides again
   function dropModel(s){
@@ -426,6 +813,7 @@ if (reader){
     paintMissed(s);
   }
   function startBrowser(s){
+    if (startTilawa(s)) return;
     startModel(s);
     const failBrowser = code => {
       if (session !== s) return;
@@ -448,13 +836,7 @@ if (reader){
       recognition.continuous = true;
       recognition.onaudiostart = () => {
         if (session !== s) return;
-        if (!s.started){
-          reader.saveConsent(true);
-          s.started = true;
-          s.startedAt = Date.now();
-          window.qtvStats?.('practice', {k:s.tasmee ? 'memory' : 'prayer', r:'start', model:!!s.tasmee && reader.savedModel() === true});
-        }
-        status(s.tasmee ? 'الميكروفون يعمل — اقرأ من حفظك' : 'الميكروفون يعمل — اقرأ من الصفحة الظاهرة');
+        began(s);
       };
       recognition.onresult = ({results, resultIndex}) => {
         let text = '';
@@ -483,7 +865,6 @@ if (reader){
   }
   function start(){
     if (!browserAvailable || !dialog.querySelector('form').reportValidity()) return;
-    if (hiding) reader.saveModel(model.checked);
     startBrowser(beginSession());
   }
   $('#prayerStart').onclick = start;
@@ -503,24 +884,35 @@ if (reader){
     if (!session.muted) toggleMute();
     if (message) reader.notice(message);
   }
-  // a chosen passage: with consent already given it opens the microphone at once
+  // a chosen passage opens the microphone at once: Tilawa hears it on the device. Only voice typing,
+  // which may send the voice off it, asks first
   function startTasmee(from, to = Infinity){
     stop();
     passage = {from, to};
-    if (!browserAvailable || !reader.savedConsent() || reader.savedModel() === null){ show(true); return; }
+    fallback = false;
+    if (!window.QTV_TILAWA && (!browserAvailable || !reader.savedConsent())){ show(true); return; }
     hiding = true;
     reader.closeMenu();
     startBrowser(beginSession());
   }
-  quit.onclick = () => {
+  quit.onclick = async () => {
     if (!session?.tasmee) return window.prayerMode.setEnabled(false);      // stop leaves prayer mode; mute only pauses it
-    const keys = session.reviewed ? [] : reader.attempt();
+    const s = session;
+    if (s.stopTilawa){
+      await s.stopTilawa();
+      if (session !== s) return;
+    }
+    const keys = s.reviewed ? [] : reader.attempt(), slips = s.reviewed ? [] : reader.slips();
     stop();
-    if (keys.length) reader.review(keys);
+    if (keys.length || slips.length) reader.review(keys, slips);
   };
   again.onclick = () => {
     if (!session){ choices(false); return startListening(); }
-    if (session.tasmee) return startTasmee(session.start, session.end);
+    if (session.tasmee){
+      if (!session.left) return startTasmee(session.start, session.end);
+      const here = reader.firstFlat();          // the reader moved on: start over where they are
+      return startTasmee(here, here >= session.start && here <= session.end ? session.end : Infinity);
+    }
     startBrowser(beginSession());                  // follow afresh from what is on screen
   };
   mute.onclick = toggleMute;
@@ -542,7 +934,13 @@ if (reader){
       control.hidden = !enabled;
       if (!enabled){ stop(); choices(false); }
     },
-    startTasmee, stopTasmee:() => stop(), tasmeeOn:() => !!session?.tasmee,
+    startTasmee, openMarked,
+    // the reciter's word from the mistakes list
+    hearWord(key){
+      const [ref, index] = key.split(' '), [surah, ayah] = ref.split(':').map(Number);
+      const number = reader.words().filter(word => word.ref === ref).findIndex(word => word.index === +index) + 1;
+      if (number) new Audio(wordAudio(surah, ayah, number)).play().catch(() => reader.notice('تعذّر تشغيل الكلمة'));
+    }, stopTasmee:() => stop(), tasmeeOn:() => !!session?.tasmee,
     onNavigate(){
       if (turning) return;
       // تسميع outlives a page change, so its red words are still there on the way back
@@ -550,6 +948,7 @@ if (reader){
       clearTimeout(session.turnTimeout);
       session.turnTimeout = null;
       session.stale = true;
+      session.left = true;
     }
   };
 }

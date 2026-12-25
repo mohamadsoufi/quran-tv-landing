@@ -1,6 +1,21 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
+<script type="importmap">{"imports":{"onnxruntime-web/all":"https://cdn.jsdelivr.net/npm/onnxruntime-web@1.30.0/dist/ort.all.bundle.min.mjs"},"integrity":{"https://cdn.jsdelivr.net/npm/@tilawa/core@3.0.0/dist/defaults.js":"sha384-lhW6SlpTHJcaKxoU88aq3ypf+tiHrcWnm353F/Ns1IJKvx7JN6KdCLPflM6arn4D","https://cdn.jsdelivr.net/npm/@tilawa/core@3.0.0/dist/engine/align.js":"sha384-cDITlHoWvl8HQBSRe4pwfr6aAYGqOQsDwYSBfKzx2pFF+bNfsaZaEfwlZ/QpGM+Y","https://cdn.jsdelivr.net/npm/@tilawa/core@3.0.0/dist/engine/ayah-ledger.js":"sha384-oEu8UZVdxsSiha6F/MiC1lFsooHjyaqVarWAddnQJm5dbGo66VcH4Gg3PsGCIicH","https://cdn.jsdelivr.net/npm/@tilawa/core@3.0.0/dist/engine/checker-lexical.js":"sha384-g8LYkn6HALNd2AXI8kohxuzVkUox/ixLf1D+EOZ9oLH+nXeLfFJafDf8uMfO/ZeA","https://cdn.jsdelivr.net/npm/@tilawa/core@3.0.0/dist/engine/checker-swap-tail.js":"sha384-lq1MJj0MMO0SfpdXbyEA5yNSl0x3jQ3uuN38iuwMx3oGrYRdzu63SRTQ75xkqWFo","https://cdn.jsdelivr.net/npm/@tilawa/core@3.0.0/dist/engine/checker.js":"sha384-cetoNDPFYTNQLYeSxcVCwr0RYeckpVHHpqXvuYbClm/LxvzZEImd54d96mTECnng","https://cdn.jsdelivr.net/npm/@tilawa/core@3.0.0/dist/engine/ctc.js":"sha384-NLGqBJv/vhVfONk168orTbgBosnFnNgC9BcMZhTbuj+v3ltTs0f+8Tj8elhMSVIv","https://cdn.jsdelivr.net/npm/@tilawa/core@3.0.0/dist/engine/events.js":"sha384-XK99OW1Hxw74whs5sF5F8roYKIJOMN7Xl3DDmQiKjoklzvFDNxyZM0RYg78ryO8F","https://cdn.jsdelivr.net/npm/@tilawa/core@3.0.0/dist/engine/evidence.js":"sha384-P7Bamj3vDQoWX3RanpOiCTVGxfPxjC0eJCAhhM36H9No9bPndCYwXU4lHRMTJbEb","https://cdn.jsdelivr.net/npm/@tilawa/core@3.0.0/dist/engine/formula-slots.js":"sha384-OtVj8XBpFoq/Igy8TI+37UCmwyDI7seEUfH3c6UmoVr6RQbd2rjCa2It7ttFOP0u","https://cdn.jsdelivr.net/npm/@tilawa/core@3.0.0/dist/engine/fuzzy.js":"sha384-dChqi1M2IE2nFVLKHmWQrDEJ7QfM5s/8O57MpTt+5RF9AAl0ddfo6a/GNI+p4CGP","https://cdn.jsdelivr.net/npm/@tilawa/core@3.0.0/dist/engine/gap-decode.js":"sha384-kXmH0z0X+pLWeIsZsCBeziXLSrXWeBngbrwybdZ/9rwdpU7CtyuYEgEP/JTSRLrn","https://cdn.jsdelivr.net/npm/@tilawa/core@3.0.0/dist/engine/hypotheses.js":"sha384-mRxRVDxi8R5Of28IGsc9A/xlEE7UDtoY8sCZBNI52+oB3rnsk1F0UHJ4qJwCGxnK","https://cdn.jsdelivr.net/npm/@tilawa/core@3.0.0/dist/engine/index.js":"sha384-vgE8Sg7gIfGavFyAD0muchUDWu5j+aQN3gLlkXFGnISHug+aXMSaBR+6OMnWoVvV","https://cdn.jsdelivr.net/npm/@tilawa/core@3.0.0/dist/engine/legal-forms.js":"sha384-dxjzygboxfmTeP4uatHLdF2qZ9oCC9kyCfkvMOmAlXUDeTq1XLH5DLZjs7sivmYI","https://cdn.jsdelivr.net/npm/@tilawa/core@3.0.0/dist/engine/listener-channel.js":"sha384-7wf9fLy4sMgnlc3C3Um+0FVQeTWGMlwpYrkHFFipYfPVHBWGEHX5Vi+BwNk55DnT","https://cdn.jsdelivr.net/npm/@tilawa/core@3.0.0/dist/engine/local.js":"sha384-JPk+jJvYjLIAJG3yfcAAV1jGnKBMBwcfxNBiTpcpgMlY6t3aytyErh61jOqLmHNP","https://cdn.jsdelivr.net/npm/@tilawa/core@3.0.0/dist/engine/madd-drops.js":"sha384-xVUyvLir30v6K0L+O0DpBkYWkkEUy6C22mauh6/hS+fg9j0eTwydZQl7awNsHTK0","https://cdn.jsdelivr.net/npm/@tilawa/core@3.0.0/dist/engine/mushaf-marks.js":"sha384-ioOrY6qcY/ncwz8AVJHM/Zlt02w1BeD023jyuwzT/1w3mtGQP9sd8wW4AoHIN+1X","https://cdn.jsdelivr.net/npm/@tilawa/core@3.0.0/dist/engine/noisy-channel.js":"sha384-thyqKjBAxfEKczrktrw+63ejQX1dPlDr85K3E+Xjn7nZmmqe2mup1rmzRCBSQ4yt","https://cdn.jsdelivr.net/npm/@tilawa/core@3.0.0/dist/engine/parallel-phrases.js":"sha384-/n70Nhw8vKRV8oodAsUkaEn5k+qQoUJeZkkHijlZ6+Tx/zMeNjKOtqkqa3scrxyc","https://cdn.jsdelivr.net/npm/@tilawa/core@3.0.0/dist/engine/phrases-v1.json":"sha384-dLLfNHQC4hfmG0UATMJ5yp52kAsBahcEBjgs4uGXqOs9lpahd2UdZIwxwkp1iRAm","https://cdn.jsdelivr.net/npm/@tilawa/core@3.0.0/dist/engine/pronunciation.js":"sha384-9MtYtxqOXsbCuUcXGh9+ILW/CibQazALpETdblg1kowV/3v4yXGMbyF3JIVdathY","https://cdn.jsdelivr.net/npm/@tilawa/core@3.0.0/dist/engine/reference.js":"sha384-yknpKMNmPkcEIF/aTYJsYZSa+NaJV3JDOFlPl+4+uzAMvKrUuRzN9vGBo8cw178T","https://cdn.jsdelivr.net/npm/@tilawa/core@3.0.0/dist/engine/seam-excision.js":"sha384-YLNIlgsaip8dW3mopQ6pXRkWeUhWvr90KYJBLpuPoJp6XW8CWQCAGGyUWARu43J0","https://cdn.jsdelivr.net/npm/@tilawa/core@3.0.0/dist/engine/seam-insertion.js":"sha384-q4fYzBzKyRwp3dFc0NXBszP3u8z1MQbVD6nTw41lHrOSKdt/1H4i/tTrCUK2Lq5i","https://cdn.jsdelivr.net/npm/@tilawa/core@3.0.0/dist/engine/slot-spans.js":"sha384-XevphHH/toDpVFpeRMVU6ZBkfhIXuFXD9yeaCa4/JD9R7qrOlmjPr4WKnO6Hb9Yp","https://cdn.jsdelivr.net/npm/@tilawa/core@3.0.0/dist/engine/tracker.js":"sha384-mTX/rhsfNOD+gnui03uMwJz5QreaO5TMNPGuEV+FMRVSrKJxIDMqfiDNVycgvN6Q","https://cdn.jsdelivr.net/npm/@tilawa/core@3.0.0/dist/engine/v6-gate.js":"sha384-OVDMUF6OjqWr/OXLD3VCggKEMow09AxgRubiFg6X+eeK1UCR8Ie/eVOmJHC2nhFF","https://cdn.jsdelivr.net/npm/@tilawa/core@3.0.0/dist/engine/v6-word-align.js":"sha384-wc+NiPWBQ46SLyUESY+pwO9EWtYu01eeQgeFCHr9IaNt6QnR24XR2x2H1p9A0Mjb","https://cdn.jsdelivr.net/npm/@tilawa/core@3.0.0/dist/errors.js":"sha384-rhwtS3OCcef25JMpGNDlSevAA7XS198z+Ccwitir17rSRCMCUhMqPY5ZIb64dCzE","https://cdn.jsdelivr.net/npm/@tilawa/core@3.0.0/dist/models-v6.json":"sha384-TpgSYjZUerb1ShMjZM87NGkQKWwYzG+d4SWIQm4+KUevI25GXAM5Ns3CJ28gr49g","https://cdn.jsdelivr.net/npm/@tilawa/core@3.0.0/dist/registry.js":"sha384-du/Ve45XyiTgn9Q80i4A63/o6z245D+g9P2gzR15CiV1uFwUD+FVEEIhpsq7lzLl","https://cdn.jsdelivr.net/npm/@tilawa/core@3.0.0/dist/runtime/audio.js":"sha384-MVmBceocMRtlm9aFWdWup8xiBTxdsqbyCTl9WWu2Jv1wsWmDdwMfXIpw08pkBI1Z","https://cdn.jsdelivr.net/npm/@tilawa/core@3.0.0/dist/runtime/capabilities.js":"sha384-WDHj+Sb2kcBZp3ytJHpOWj5HUuf/cts+xxtjS4LaKj4tWlUQ7JmUe3/8BzOProXc","https://cdn.jsdelivr.net/npm/@tilawa/core@3.0.0/dist/runtime/fbank.js":"sha384-wMXbYugGcfRgxfmzP2ZkHjzZi1t6txmwlBW1tLmccPAf+Gy0+wne0iODYmq5QR0o","https://cdn.jsdelivr.net/npm/@tilawa/core@3.0.0/dist/runtime/index.js":"sha384-4M+p707j9rT1IrK6rS4oqkLMneQ9ws0cqt0cPcwnA1Wo3E0R1p4jOy2gMeTO78EP","https://cdn.jsdelivr.net/npm/@tilawa/core@3.0.0/dist/runtime/latency.js":"sha384-Rvc+kyBM0iEeJaQ7ncZKfS1oULE70wviXe19J0mcncdLC0ijfAvWawEA2IRm1tCh","https://cdn.jsdelivr.net/npm/@tilawa/core@3.0.0/dist/runtime/model.js":"sha384-z0dQZuTpVhlJhRpzBVjQTCgdq+BUSh89DMD4c8ea5gn4XTF+416jeLVKPWSl2O8q","https://cdn.jsdelivr.net/npm/@tilawa/core@3.0.0/dist/runtime/models.js":"sha384-O6yHxxxH8P5iKyq6n9U/TPpEpSi10B4kQfQ6EsnQwoPlxBB1mnIHlIdldoX0C3xh","https://cdn.jsdelivr.net/npm/@tilawa/core@3.0.0/dist/runtime/ort.js":"sha384-m1cj9CdJwg+yE8Is1ldKGhz7NALWAT3yCCJ6ZZulA8wnVLn+rmYBdaRr5xo4hW9r","https://cdn.jsdelivr.net/npm/@tilawa/core@3.0.0/dist/runtime/registry.js":"sha384-uphUXJ5zOqxJZODASsngNHPwSbl8M7OQNpID725N4YhASbGoTzfmYqMKT29OPLdo","https://cdn.jsdelivr.net/npm/@tilawa/core@3.0.0/dist/runtime/session.js":"sha384-hsUsfS4DOCff1x9i9IK7zZFU7H7WMm5zNHg6wZvl823P0iGnfMU8hERkHosQn8T6","https://cdn.jsdelivr.net/npm/@tilawa/core@3.0.0/dist/runtime/v6-cmvn.js":"sha384-9ezbT14+hkUu1SWe7oRkamGCef/NRrPpKeVOU1Gm563zNUKKP3FuuowEKZ42oTj8","https://cdn.jsdelivr.net/npm/@tilawa/core@3.0.0/dist/runtime/v6-listener.js":"sha384-BcKlwArim7F1EmXKJ1FahY7NbhBvBCVwc3j1LKsdFJo9YgZisop60gCSJAPsSmSd","https://cdn.jsdelivr.net/npm/@tilawa/core@3.0.0/dist/runtime/v6-session.js":"sha384-MU2say3qakpVGw17HtwDtOralG/mSP1kEDXgVPZERELhneSsH4IJFP6l+T48I8Z7","https://cdn.jsdelivr.net/npm/@tilawa/core@3.0.0/dist/runtime/v6-verifier.js":"sha384-CFpChBKvWWqxNh1KieXGJg7Cm21VpYc2G0pP54UlcH/Wb9iEF9zPlNuTJGjMcYid","https://cdn.jsdelivr.net/npm/@tilawa/core@3.0.0/dist/runtime/wav.js":"sha384-4kkRbjEo8nBjBkWVNbG8sIKsBwBcVYBsZHfXOKbOmGx7kaQypZVpc3IMfczZDC9e","https://cdn.jsdelivr.net/npm/@tilawa/core@3.0.0/dist/runtime/web.js":"sha384-YfcHPe5advEcHeRLGBhhrIvLskmMOtrABnJEmZDU04Z1h6IvtKc/wcJyvhu2vfVg","https://cdn.jsdelivr.net/npm/@tilawa/core@3.0.0/dist/session.js":"sha384-U9xzd3ov3KrZ28vT3IhkjAg+LX35acUziashm0jO2GF0U4sYyhL1RmtWIxkNuuwb","https://cdn.jsdelivr.net/npm/@tilawa/core@3.0.0/dist/telemetry.js":"sha384-xu4MCNCjopbNu6u29N1U0UP7d8AglKI05nLpZxC/Qujq6zHwDTNdH1K5SqwNaCdW","https://cdn.jsdelivr.net/npm/@tilawa/core@3.0.0/dist/tilawa.js":"sha384-tIdcxBJAJlazla4eoTZ59R/2OZ7ZW0Ge+uFvTtARQuE2khO1+TthJZ2jgDGjoB+8","https://cdn.jsdelivr.net/npm/@tilawa/core@3.0.0/dist/util.js":"sha384-8qjZfBiBRyUY9vZvoa3YSE4TyIVLY4RrPfUkOBPJpVCZh8GsGDUIjLbCkM9XWuro","https://cdn.jsdelivr.net/npm/@tilawa/core@3.0.0/dist/version.js":"sha384-R8Ho//PtCVB2QOXq7j/jPuj2Ygax10ay/aqinIFgz4xU2zb1gjN2kbRLw+KOWMu3","https://cdn.jsdelivr.net/npm/@tilawa/core@3.0.0/dist/web.js":"sha384-SNL/+/Y8GJCkZz5gppPga2EEjMJq9Nq6AtZYMJkAF4VaKq+Vn6zlbB5pGLdAUH3N","https://cdn.jsdelivr.net/npm/onnxruntime-web@1.30.0/dist/ort.all.bundle.min.mjs":"sha384-Dh5/5Wx9wQSqgz9J7qEqB67HD4avMvBb0MK/vGvO6fD7zLRmP47SRDr/D7VETBQM","https://tilawa.dev/v6/runtime/ort/1.30.0/ort-wasm-simd-threaded.jsep.mjs":"sha384-oE7XJ3WFQfuTdk0T1EGXViKSjtupvq5xVNx8ODzs7dq8qjGnN5P2tZBPr8XKceJ4"}}</script>
+<script>if (location.hostname === 'aldaffatain.com'){
+  var csp = document.createElement('meta');
+  csp.httpEquiv = 'Content-Security-Policy';
+  csp.content = "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net/npm/@tilawa/core@3.0.0/ https://cdn.jsdelivr.net/npm/onnxruntime-web@1.30.0/ https://cdn.jsdelivr.net/npm/@huggingface/ https://tilawa.dev/v6/runtime/ https://web.quranlab.ai https://eu-assets.i.posthog.com https://static.cloudflareinsights.com; object-src 'none'; base-uri 'self'";
+  document.head.appendChild(csp);
+  if (window.top === window){
+    window.QTV_TILAWA = 'https://cdn.jsdelivr.net/npm/@tilawa/core@3.0.0/dist/web.js';
+    window.QTV_NEEDS_KEY = true;
+    var key = document.createElement('script');
+    key.src = '/quranlab-key.js';
+    document.head.appendChild(key);
+  }
+}</script>
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script>/* language and paper tint are remembered: set both before the first paint,
@@ -176,8 +191,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
     vertical-align:.2em;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
   header button.mid:hover{background:rgba(200,164,92,.2);border-color:var(--accent)}
   header button.mid:focus-visible{outline:2px solid var(--header-title);outline-offset:3px}
-  #ov[data-mode="mistakes"] .note{margin:0 0 12px;padding:10px 12px;border-radius:10px;border:1px solid var(--accent);
-    background:rgba(200,164,92,.12);color:#e6edf3;font:14px/1.7 -apple-system,system-ui,sans-serif}
+  #ov[data-mode="mistakes"] .note{margin:0;padding:0 4px;color:var(--muted);font:13px/1.6 -apple-system,system-ui,sans-serif}
   #ov[data-mode="mistakes"] summary{display:flex;justify-content:space-between;gap:12px;min-height:44px;align-items:center;
     margin:10px 0 0;padding:0 12px;border-radius:8px;background:rgba(255,255,255,.08);color:#c3d0dc;cursor:pointer;
     font:600 15px -apple-system,system-ui,sans-serif}
@@ -186,26 +200,54 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   #ov[data-mode="mistakes"] summary::after{content:'';width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;
     transform:translateY(-2px) rotate(45deg);transition:transform .2s}
   #ov[data-mode="mistakes"] details[open] summary::after{transform:translateY(2px) rotate(225deg)}
-  #ov[data-mode="mistakes"] details .ar{margin:8px 0 0;padding:8px 12px;border:1px solid #3a4b5a;border-radius:10px;background:rgba(255,255,255,.04);
-    font:24px/2.3 'Mushaf',serif;color:#e6edf3}
+  #ov[data-mode="mistakes"] details .ar{margin:8px 0 0;padding:4px 12px;border:1px solid #3a4b5a;border-radius:14px;
+    background:rgba(255,255,255,.04);color:#e6edf3}
+  #ov[data-mode="mistakes"] .ar>p{margin:0;padding:4px 0;font:24px/2.1 'Mushaf',serif}
+  #ov[data-mode="mistakes"] .hit{color:#ff7a6e}
+  #ov[data-mode="mistakes"] .hit.sound{color:#f0a030}
   #ov[data-mode="mistakes"] .end{color:var(--accent);font-size:18px}
-  .bad{display:inline-flex;align-items:center;gap:4px;vertical-align:middle;line-height:1.6;padding:0 4px;
-    border:1px solid rgba(255,110,100,.55);border-radius:8px}
-  .bad button{border:0;background:none;cursor:pointer;font:inherit}
-  .bad .it{color:#ff7a6e;padding:0 2px;min-height:32px}
-  .bad .times{padding:0 6px;border-radius:999px;background:#c62828;color:#fff;font:600 12px/1.6 -apple-system,system-ui,sans-serif}
-  .bad .del{width:28px;height:28px;border-radius:6px;color:#c3d0dc;font:14px -apple-system,system-ui,sans-serif}
-  .bad .del:hover,.bad .del:focus-visible{background:rgba(200,80,80,.35);color:#fff}
+  .bad{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #2c3a47;--tone:#ff7a6e}
+  .bad.sound{--tone:#f0a030}
+  .bad button{flex:none;border:0;background:none;cursor:pointer;font:inherit;color:inherit}
+  .bad .it{min-height:44px;padding:0;color:var(--tone);font:26px/1.8 'Mushaf',serif}
+  .bad .times{flex:none;padding:0 6px;border-radius:999px;border:1px solid var(--tone);color:var(--tone);font:600 12px/1.6 system-ui,sans-serif}
+  .bad .kind{flex:1;min-width:0;font:14px/1.7 system-ui,sans-serif;color:var(--muted)}
+  .bad .kind em{font-style:normal;color:var(--tone)}
+  .bad .kind em.fixed{color:#5cc07a}
+  .bad .kind b{font:19px 'Mushaf',serif;color:#e6edf3}
+  .bad .play{width:44px;height:44px;border-radius:50%;background:#17232d;border:1px solid #3a4b5a}
+  .bad .del{margin-inline-start:auto;width:32px;height:44px;color:var(--muted);font:15px system-ui,sans-serif}
+  .bad .play + .del{margin-inline-start:0}
+  .bad .del:hover,.bad .del:focus-visible{color:#ff7a6e}
+  .mistakeKinds{display:flex;gap:4px;margin-bottom:12px;padding:4px;border:1px solid #3a4b5a;border-radius:14px}
+  .mistakeKinds button{flex:1;min-height:44px;background:transparent;color:var(--muted);border:0;border-radius:10px;font:inherit;cursor:pointer}
+  .mistakeKinds [aria-pressed=true]{background:var(--accent);color:#14100a;font-weight:700}
   #mistakesRest{margin-top:12px}
   #mistakesCsv,#mistakesRest{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--accent);background:rgba(200,164,92,.18);
     color:#e6edf3;font:inherit;cursor:pointer}
-  .tasmee-pick{display:flex;flex-direction:column;gap:14px}
-  .tasmee-pick label{display:flex;align-items:center;justify-content:space-between;gap:12px}
-  .tasmee-pick :is(select,button){min-height:48px;padding:8px 12px;border-radius:10px;font:inherit;
+  .tasmee-pick{display:flex;flex-direction:column;gap:12px}
+  .tasmee-pick label{display:flex;align-items:center;gap:12px}
+  .tasmee-pick :is(select,input[type=text],button){min-height:48px;padding:8px 12px;border-radius:12px;font:inherit;
     border:1px solid #3a4b5a;background:#17232d;color:#e6edf3}
-  .tasmee-pick select{flex:0 1 70%}
+  .tasmee-pick .stack{flex-direction:column;align-items:stretch;gap:4px;font-size:14px;color:var(--muted)}
+  .tasmee-pick .stack>*{width:100%;box-sizing:border-box;font-size:17px}
+  .tasmee-pick input[type=text]{text-align:center}
+  .tasmee-pick .range{display:flex;gap:10px}
+  .tasmee-pick .range label{flex:1;min-width:0}
   .tasmee-pick .tick input{flex:none;width:24px;height:24px}
-  .tasmee-pick button{border-color:var(--accent);background:rgba(200,164,92,.18);cursor:pointer}
+  .tasmee-pick fieldset{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
+  .tasmee-pick legend{padding:0;margin-bottom:8px}
+  .tasmee-pick .mode{padding:10px 12px;border:1px solid #3a4b5a;border-radius:14px;cursor:pointer}
+  .tasmee-pick .mode:has(:checked){border:2px solid var(--accent);padding:9px 11px;background:rgba(200,164,92,.14)}
+  .tasmee-pick .mode input{flex:none;width:22px;height:22px;accent-color:var(--accent)}
+  .tasmee-pick small{display:block;color:var(--muted);font-size:13px}
+  .tasmee-pick .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  .tasmee-pick .chips i{font-style:normal;font-size:12px;padding:1px 9px;border:1px solid #3a4b5a;border-radius:999px}
+  .tasmee-pick [hidden]{display:none}
+  .tasmee-pick button[type=submit]{border-color:var(--accent);background:var(--accent);color:#14100a;font-weight:700;cursor:pointer}
+  .tasmee-pick .about{font-size:13px;color:var(--muted);text-align:center}
+  .tasmee-pick summary{min-height:32px;cursor:pointer;text-decoration:underline}
+  .tasmee-pick .about p{margin:6px 0 0;text-align:start}
   .suras{display:flex;flex-direction:column}
   .suras .juzrow{display:flex;justify-content:space-between;margin:0;padding:10px 14px;
     background:rgba(255,255,255,.08);color:#9fb0c0;font-size:14px;font-weight:600}
@@ -676,6 +718,25 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   /* a word skipped or said wrong: red, and underlined so colour is not the only sign */
   #spread .missed, #spread .missed *{color:#d03b30 !important}
   #spread .missed{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.45em}
+  /* a wrong sound on the right word (تلاوة): an orange nudge with a wavy line, apart from a حفظ mistake */
+  #spread .slip:not(.missed), #spread .slip:not(.missed) *{color:#e08600 !important}
+  #spread .slip:not(.missed){text-decoration:underline wavy;text-decoration-thickness:1px;text-underline-offset:.45em}
+  /* where the listener is: a blue box, apart from a mistake's orange; grey and dashed when paused */
+  #spread .now{background:rgba(70,150,230,.3);outline:2px solid #5aa6ee;outline-offset:2px;border-radius:6px}
+  #spread .now.paused{background:transparent;outline:2px dashed #8b96a3}
+  /* what was wrong, or a check when it passes, just above the word */
+  #spread [data-label]{position:relative}
+  #spread [data-label]::before{content:attr(data-label);visibility:visible;position:absolute;bottom:calc(100% - .2em);left:50%;
+    transform:translateX(-50%);z-index:3;white-space:nowrap;direction:rtl;cursor:pointer;padding:1px 6px;border-radius:6px;
+    font:700 11px/1.45 system-ui,sans-serif;text-decoration:none;color:#fff;background:#b3352c}
+  #spread [data-label][data-side=left]::before{left:0;transform:none}
+  #spread [data-label][data-side=right]::before{left:auto;right:0;transform:none}
+  #spread [data-label][data-sort=haraka]::before{background:#e08600;color:#14100a}
+  #spread [data-label][data-sort=tajweed]::before{background:#6d46b8}
+  #spread [data-label][data-sort=pass]::before{background:#1f8a4c;font-size:15px;padding:0 9px}
+  /* a hidden word keeps its slot: the box shows where the reader is, never the word */
+  #spread [data-wr].veiled.now::after{border:2px solid #5aa6ee;background:rgba(70,150,230,.3)}
+  #spread [data-wr].veiled.now.paused::after{border:2px dashed #8b96a3;background:transparent}
   #spread .doubted, #spread .doubted *{color:#c77700 !important}
   #spread .doubted{text-decoration:underline dotted;text-decoration-thickness:2px;text-underline-offset:.45em}
   #repeatCount button{width:46px;background:var(--sub);font-size:19px}
@@ -1872,7 +1933,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v239">
+<meta name="qtv-build" content="qtv-v240">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2696,6 +2757,63 @@ const UI_ROWS_WEB = [
 ['«ضبط الدقائق» يطابق المواقيت مع مسجدك.', '“Adjust minutes” matches the times to your mosque.', '«Dakika ayarı» vakitleri caminizle eşleştirir.'],
 ['«عرض شاشة الصلاة» تبقي الصلاة القادمة على الشاشة.', '“Show prayer screen” keeps the next prayer on screen.', '«Namaz ekranını göster» sıradaki namazı ekranda tutar.'],
 ['يؤذّن ما دام التطبيق مفتوحًا، وفي تطبيقي أندرويد وLG حتى في الخلفية.', 'The adhan plays while the app is open, and in the Android and LG apps in the background too.', 'Ezan uygulama açıkken, Android ve LG uygulamalarında arka planda da okunur.'],
+['أعد الكلمة المعلَّمة', 'Read the marked word again', 'İşaretli kelimeyi tekrar okuyun'],
+['حاول مرة أخرى', 'Try again', 'Tekrar dene'],
+['قرأتها صحيحة', 'I read it correctly', 'Doğru okudum'],
+['أعد الآية', 'Read the ayah again', 'Âyeti tekrar okuyun'],
+['أعد الكلمة أو الآية', 'Repeat the word or the ayah', 'Kelimeyi veya âyeti tekrarlayın'],
+['استمع للقارئ…', 'Listen to the reciter…', 'Kâriyi dinleyin…'],
+['أستمع إليك…', 'Listening…', 'Dinliyorum…'],
+['أتحقق…', 'Checking…', 'Kontrol ediliyor…'],
+['اقرأ الآية ثم قف قليلًا', 'Read the ayah, then pause briefly', 'Âyeti okuyun, sonra kısa bir an durun'],
+['انتظر، لن تُقلب الصفحة', 'Wait, the page won’t turn yet', 'Bekleyin, sayfa henüz çevrilmeyecek'],
+['صحيحة، تابع', 'Correct, go on', 'Doğru, devam edin'],
+['اقرأ الآية التالية', 'Read the next ayah', 'Sonraki âyeti okuyun'],
+['لم أتمكن من الحكم', 'Couldn’t judge it', 'Değerlendiremedim'],
+['أعد الآية كاملة', 'Repeat the whole ayah', 'Âyetin tamamını tekrarlayın'],
+['اسمع الكلمة ثم أعدها', 'Hear the word, then repeat it', 'Kelimeyi dinleyip tekrarlayın'],
+['تخطَّ الآن', 'Skip for now', 'Şimdilik geç'],
+['من', 'of', '/'],
+['لم أتمكن من الحكم، أعد الكلمة أو الآية', 'Couldn’t judge it, repeat the word or the ayah', 'Değerlendiremedim, kelimeyi veya âyeti tekrarlayın'],
+['تجويد', 'Tajweed', 'Tecvid'],
+['سمعنا', 'We heard', 'Duyulan'],
+['الصحيح', 'Correct', 'Doğrusu'],
+['لم يُسمع الحرف', 'The letter was not heard', 'Harf duyulmadı'],
+['صحيح', 'Correct', 'Doğru'],
+['محاولة', 'try', 'deneme'],
+['تابع', 'Move on', 'Devam et'],
+['صُحّحت', 'corrected', 'düzeltildi'],
+['ما زالت خطأ', 'still wrong', 'hâlâ yanlış'],
+['يُنزَّل نموذج Tilawa (نحو 70 ميغابايت)…', 'Downloading the Tilawa model (about 70 MB)…', 'Tilawa modeli indiriliyor (yaklaşık 70 MB)…'],
+['وفي التلاوة يفحص Quran Lab كل آية بعد أن تقف، على جهازك. تُرسل إليهم أعداد يومية مجهولة تشمل الآيات المقروءة وساعتها، وقد يسألك هل تشارك تسجيلاتك.', 'In recitation, Quran Lab checks each ayah after you pause, on your device. Anonymous daily counts are sent to them, including which ayahs you recited and at what hour, and you may be asked whether to share recordings.', 'Tilavette Quran Lab her âyeti durduktan sonra cihazınızda kontrol eder. Hangi âyetleri saat kaçta okuduğunuzu içeren anonim günlük sayılar onlara gönderilir; kayıtlarınızı paylaşmak isteyip istemediğiniz sorulabilir.'],
+['يُحمَّل نموذج التجويد…', 'Loading the tajweed model…', 'Tecvid modeli yükleniyor…'],
+['ملاحظات التجويد جاهزة — قف بعد كل آية', 'Tajweed notes are ready: pause after each ayah', 'Tecvid notları hazır: her âyetten sonra durun'],
+['تعذّر تشغيل ملاحظات التجويد', 'Tajweed notes could not run', 'Tecvid notları çalıştırılamadı'],
+['بلغت حدّ ملاحظات التجويد لهذه الزيارة', 'You reached the tajweed notes limit for this visit', 'Bu ziyaret için tecvid notu sınırına ulaştınız'],
+['اسمع الكلمة', 'Hear the word', 'Kelimeyi dinle'],
+['تعذّر تشغيل الكلمة', 'Could not play the word', 'Kelime çalınamadı'],
+['نوع التسميع', 'Kind of practice', 'Çalışma türü'],
+['تسميع الحفظ', 'Memorisation check', 'Ezber dinletme'],
+['ممارسة التلاوة', 'Recitation practice', 'Tilavet alıştırması'],
+['تسميع مع التجويد', 'Memorisation with tajweed', 'Tecvidli ezber dinletme'],
+['الآيات مخفية، وتُسجَّل أخطاء الحفظ', 'Ayahs hidden; memorisation mistakes are kept', 'Âyetler gizli; ezber hataları kaydedilir'],
+['الآيات ظاهرة، وتُسجَّل أخطاء التلاوة فقط', 'Ayahs shown; only recitation mistakes are kept', 'Âyetler görünür; yalnızca tilavet hataları kaydedilir'],
+['الآيات مخفية حتى تقرأها، وتُسجَّل أخطاء الحفظ والتلاوة', 'Ayahs hidden until recited; both kinds of mistake are kept', 'Âyetler okunana kadar gizli; iki tür hata da kaydedilir'],
+['أخطاء الحفظ', 'Memorisation mistakes', 'Ezber hataları'],
+['أخطاء التلاوة', 'Recitation mistakes', 'Tilavet hataları'],
+['يعمل Tilawa على جهازك ولا يُرسل صوتك. يُنزَّل النموذج أول مرة من tilawa.dev ومكتبته من cdn.jsdelivr.net، فيتلقّيان عنوان الشبكة. وعند سماع كلمة تُحمَّل من Quran.com. قد يخطئ ولا يغني عن معلّم.', 'Tilawa runs on your device and your voice is not sent. The model downloads once from tilawa.dev and its library from cdn.jsdelivr.net, which see your network address. Hearing a word loads it from Quran.com. It can be wrong and does not replace a teacher.', 'Tilawa cihazınızda çalışır, sesiniz gönderilmez. Model ilk seferde tilawa.dev adresinden, kitaplığı cdn.jsdelivr.net adresinden indirilir; bu siteler ağ adresinizi görür. Bir kelimeyi dinlediğinizde Quran.com’dan yüklenir. Yanılabilir; bir hocanın yerini tutmaz.'],
+['ملاحظات التلاوة جاهزة', 'Recitation notes are ready', 'Tilavet notları hazır'],
+['تعذّر تشغيل ملاحظات التلاوة', 'Recitation notes could not run', 'Tilavet notları çalıştırılamadı'],
+['حركة مغايرة', 'Different vowel', 'Farklı hareke'],
+['حرف المد', 'Long vowel', 'Uzun ses'],
+['طول الحركة', 'Vowel length', 'Hareke uzunluğu'],
+['الشدة', 'Shadda', 'Şedde'],
+['مقدار المد', 'Lengthening (madd)', 'Med ölçüsü'],
+['التفخيم', 'Heaviness (tafkhim)', 'Kalın okuma'],
+['الغنة', 'Ghunna', 'Gunne'],
+['القلقلة', 'Qalqalah', 'Kalkale'],
+['حرف مغاير', 'Different letter', 'Farklı harf'],
+['موضع للمراجعة', 'Something to check', 'Kontrol edilecek yer'],
 ['اختر بندًا بالضغط عليه', 'Tap a row to open it', 'Bir satıra dokunun'],
 ['اضغط على السورة للانتقال إليها', 'Tap a surah to open it', 'Sûreye dokunarak gidin'],
 ['اكتب رقم الصفحة ثم اضغط «انتقال»', 'Type the page number, then press “Go”', 'Sayfa numarasını yazıp «Git»e basın'],
@@ -2815,6 +2933,20 @@ const UI_ROWS_WEB = [
 ['حذف هذا الخطأ', 'Remove this mistake', 'Bu hatayı sil'],
 ['تنزيل القائمة (CSV)', 'Download the list (CSV)', 'Listeyi indir (CSV)'],
 ['رقم السورة', 'Surah number', 'Sûre numarası'],
+['اقرأ من حفظك', 'Recite from memory', 'Ezberden okuyun'],
+['حسّن نطقك وأنت تنظر', 'Improve your pronunciation while reading', 'Bakarak telaffuzunuzu geliştirin'],
+['من حفظك وبأحكامه', 'From memory, with tajweed', 'Ezberden, tecvidiyle'],
+['الآيات مخفية', 'Ayahs hidden', 'Âyetler gizli'],
+['الآيات ظاهرة', 'Ayahs shown', 'Âyetler görünür'],
+['يصحّح: الكلمات', 'Corrects: words', 'Düzeltir: kelimeler'],
+['يصحّح: الحروف والتجويد', 'Corrects: letters and tajweed', 'Düzeltir: harfler ve tecvid'],
+['يصحّح: الكلمات والحروف والتجويد', 'Corrects: words, letters and tajweed', 'Düzeltir: kelimeler, harfler ve tecvid'],
+['الخصوصية والتنزيل', 'Privacy and download', 'Gizlilik ve indirme'],
+['الحالة', 'Status', 'Durum'],
+['يُجهَّز التسميع…', 'Getting ready…', 'Hazırlanıyor…'],
+['أول مرة يُنزَّل نحو 70 ميغابايت', 'The first time downloads about 70 MB', 'İlk seferde yaklaşık 70 MB indirilir'],
+['الميكروفون متوقف', 'Microphone is off', 'Mikrofon kapalı'],
+['اضغط هنا للمتابعة', 'Tap here to continue', 'Devam etmek için dokunun'],
 ['الآية', 'Ayah', 'Âyet'],
 ['الكلمة', 'Word', 'Kelime'],
 ['عدد المرات', 'Times', 'Tekrar sayısı'],
@@ -2828,8 +2960,6 @@ const UI_ROWS_WEB = [
 ['الصفحة التالية جاهزة — تابع القراءة', 'Next page ready — keep reciting', 'Sonraki sayfa hazır — okumaya devam edin'],
 ['أوافق على استخدام الميكروفون. قد يرسل المتصفح الصوت إلى مزود خدمة التعرّف؛ لا يُرسل الصوت إلى خادم تطبيق القرآن.', 'I agree to microphone use. The browser may send audio to its speech recognition provider; no audio is sent to the Quran app’s server.', 'Mikrofon kullanımını onaylıyorum. Tarayıcı sesi konuşma tanıma sağlayıcısına gönderebilir; Kur’ân uygulamasının sunucusuna ses gönderilmez.'],
 ['ابدأ الاستماع', 'Start listening', 'Dinlemeyi başlat'],
-['تدقيق أدق: يُنزَّل نموذج القرآن (نحو 110 ميغابايت) من Hugging Face وjsDelivr ويعمل على جهازك، فلا تُلوَّن الكلمة بالأحمر إلا إذا فاتته وفاتت متصفحك معًا.', 'Stricter checking: a Quran model (about 110 MB) is downloaded from Hugging Face and jsDelivr and runs on your device, so a word turns red only when both it and your browser missed it.', 'Daha dikkatli kontrol: bir Kur’ân modeli (yaklaşık 110 MB) Hugging Face ve jsDelivr’dan indirilir ve cihazınızda çalışır; bir kelime ancak hem model hem tarayıcınız kaçırırsa kırmızı olur.'],
-['تدقيق أدق بنموذج القرآن (تنزيل نحو 110 ميغابايت)', 'Stricter checking with a Quran model (about 110 MB download)', 'Kur’ân modeliyle daha dikkatli kontrol (yaklaşık 110 MB indirme)'],
 ['التدقيق الأدق في التسميع (اختياري) يُنزّل نموذجًا من Hugging Face وjsDelivr؛ ويتلقّيان عنوان الشبكة ومعلومات المتصفح ضمن الطلب. النموذج يعمل على جهازك ولا يرسل الصوت.', 'Stricter checking in the memory test (optional) downloads a model from Hugging Face and jsDelivr, which receive your network address and browser information with the request. The model runs on your device and sends no audio.', 'Ezber testindeki daha dikkatli kontrol (isteğe bağlı) Hugging Face ve jsDelivr’dan bir model indirir; bunlar istekle birlikte ağ adresinizi ve tarayıcı bilginizi alır. Model cihazınızda çalışır ve ses göndermez.'],
 ['يتم تنزيل نموذج القرآن', 'Downloading the Quran model', 'Kur’ân modeli indiriliyor'],
 ['التدقيق الأدق يعمل الآن', 'Stricter checking is now on', 'Daha dikkatli kontrol şimdi açık'],
@@ -4642,101 +4772,185 @@ function toggleTranslation(){
   store.set('mode', state.mode);
   render();
 }
-// the mistakes of تسميع as [key, surah, ayah, word index, times], in mushaf order
-function mistakeList(){
-  const log = store.get('mistakes', {});
-  return Object.keys(log).map(key => [key, ...key.split(/[: ]/).map(Number), log[key]])
+const SLIPS = {short_vowel:'حركة مغايرة', long_vowel:'حرف المد', vowel_length:'طول الحركة', missing_shadda:'الشدة',
+  madd_natural:'مقدار المد', tafkheem:'التفخيم', ghunna:'الغنة', qalqalah:'القلقلة'};
+const slipLabel = kind => t(SLIPS[kind] || (kind.startsWith('consonant_') ? 'حرف مغاير' : 'موضع للمراجعة'));
+// the mistakes of تسميع as [key, surah, ayah, word index, times, kinds of تلاوة mistake], in mushaf order
+function mistakeList(kind = 'hifz'){
+  const log = store.get(kind === 'hifz' ? 'mistakes' : 'tilawaMistakes', {});
+  return Object.keys(log).map(key => [key, ...key.split(/[: ]/).map(Number), log[key].n ?? log[key], log[key].kinds, log[key].fixed, log[key].detail])
     .sort((a, b) => a[1] - b[1] || a[2] - b[2] || a[3] - b[3]);
+}
+// The word with the judged letters marked, and a line each for what was heard and what is right.
+// The letters come from the model in reading order, matched along the word: silent ones are passed over.
+function explainWord(text, detail = []){
+  const clusters = text.match(/\P{M}\p{M}*/gu) || [];
+  const fits = (cluster, letter, i) => cluster[0] === letter ||
+    letter === '\u0621' && (/^[\u0623\u0625\u0624\u0626\u0622]|[\u0654\u0655]/.test(cluster) || !i && cluster[0] === '\u0671') ||
+    (letter === '\u062A' || letter === '\u0647') && cluster[0] === '\u0629';
+  const marked = new Set(), lines = [], pairs = [];
+  for (const {at, heard, right, counts, heardCount} of detail){
+    let next = 0, last = -1;
+    for (const letter of at){
+      const i = clusters.findIndex((cluster, i) => i >= next && fits(cluster, letter, i));
+      if (i >= 0){ last = i; next = i + 1; }
+    }
+    if (last >= 0) marked.add(last);
+    const sound = text => '<b lang="ar" dir="rtl">' + escHTML(text) + '</b>';
+    const count = list => list.map(n => (window.uiNum || String)(n)).join('، ');
+    if (right !== undefined) lines.push((heard ? t('سمعنا') + ': ' + sound(heard) : t('لم يُسمع الحرف')) +
+      ' · ' + t('الصحيح') + ': ' + sound(right));
+    else if (counts) lines.push(t('سمعنا') + ': ' + count([heardCount]) + ' · ' + t('الصحيح') + ': ' + count(counts));
+    if (right !== undefined) pairs.push({right, heard});
+    else if (counts) pairs.push({right:count(counts), heard:count([heardCount])});
+  }
+  return {word:clusters.map((cluster, i) => marked.has(i) ? '<mark>' + escHTML(cluster) + '</mark>' : escHTML(cluster)).join(''),
+    lines:lines.join('<br>'), pairs};
 }
 // by surah, the ayat with a mistake, the words said wrong in red
 // `only`: just these keys, for the summary of one attempt
-function showMistakes(open, only){
+function showMistakes(open, only, kind = 'hifz'){
   const surahs = new Map();
-  const all = mistakeList(), shown = only ? all.filter(m => only.has(m[0])) : all;
+  const all = mistakeList(kind), shown = only ? all.filter(m => only[kind].has(m[0])) : all;
   const rest = all.length - shown.length;
-  shown.forEach(([key, s, a, w, n]) => {
+  shown.forEach(([key, s, a, w, n, kinds, fixed, detail]) => {
     if (!surahs.has(s)) surahs.set(s, new Map());
-    surahs.get(s).set(a + ' ' + w, {key, n});
+    surahs.get(s).set(a + ' ' + w, {key, n, kinds, fixed, detail});
   });
   open = open || new Set(only ? surahs.keys() : [surahs.keys().next().value]);
   const ayah = (bad, s, a) => {
     const flat = SURAH_FIRST[s-1] + a - 1;
-    return TEXT[flat].split(' ').map((word, w) => {
+    // the ayah reads as one line with the wrong words coloured; what was wrong is listed under it
+    const rows = [];
+    const line = TEXT[flat].split(' ').map((word, w) => {
       const hit = bad.get(a + ' ' + w);
       if (!hit) return escHTML(word);
-      return '<span class="bad"><button type="button" class="it" data-flat="' + flat + '">' + escHTML(word) + '</button>' +
+      const told = explainWord(word, hit.detail), sound = hit.kinds ? ' sound' : '';
+      rows.push('<div class="bad' + sound + '" dir="rtl"><button type="button" class="it" data-flat="' + flat + '">' + told.word + '</button>' +
         (hit.n > 1 ? '<span class="times">' + uiNum(hit.n) + '×</span>' : '') +
+        (hit.kinds ? '<small class="kind">' + escHTML([...new Set(hit.kinds.map(slipLabel))].join('، ')) + ' · <em' +
+          (hit.fixed ? ' class="fixed"' : '') + '>' + t(hit.fixed ? 'صُحّحت' : 'ما زالت خطأ') + '</em>' +
+          (told.lines ? '<br>' + told.lines : '') + '</small>' +
+          '<button type="button" class="play" data-word="' + hit.key + '" aria-label="' + escHTML(t('اسمع الكلمة')) + ' ' +
+          escHTML(word) + '">▶</button>' : '') +
         '<button type="button" class="del" data-del="' + hit.key + '" aria-label="' + escHTML(t('حذف هذا الخطأ')) + ' ' +
-        escHTML(word) + '">✕</button></span>';
+        escHTML(word) + '">✕</button></div>');
+      return '<span class="hit' + sound + '">' + escHTML(word) + '</span>';
     }).join(' ') + ' <span class="end">﴿' + arNum(a) + '﴾</span>';
+    return '<div class="ar" lang="ar" dir="rtl"><p>' + line + '</p>' + rows.join('') + '</div>';
   };
   const list = Array.from(surahs, ([s, bad]) =>
     '<details data-surah="' + s + '"' + (open.has(s) ? ' open' : '') + '><summary><span>' + escHTML(surahLabel(s)) +
     '</span><span class="n">' + uiNum(bad.size) + '</span></summary>' +
     [...new Set([...bad.keys()].map(id => +id.split(' ')[0]))]
-      .map(a => '<p class="ar" lang="ar" dir="rtl">' + ayah(bad, s, a) + '</p>').join('') + '</details>').join('');
-  openOverlay('mistakes', only ? 'أخطاء هذه المحاولة' : 'أخطائي في التسميع',
+      .map(a => ayah(bad, s, a)).join('') + '</details>').join('');
+  const tilawa = kind === 'tilawa';
+  const tabs = window.QTV_TILAWA || mistakeList('tilawa').length ? '<div class="mistakeKinds" role="group">' +
+    [['hifz', 'أخطاء الحفظ'], ['tilawa', 'أخطاء التلاوة']].map(([id, name]) => '<button type="button" data-kind="' + id +
+      '" aria-pressed="' + (id === kind) + '">' + t(name) + ' (' + uiNum(only ? only[id].size : mistakeList(id).length) +
+      ')</button>').join('') + '</div>' : '';
+  openOverlay('mistakes', only ? 'أخطاء هذه المحاولة' : 'أخطائي في التسميع', tabs +
     '<p class="note">' + t('قد لا تكون هذه القائمة دقيقة ١٠٠٪، فالتعرّف على الصوت قد يخطئ. احذف ما قرأته صحيحًا.') + '</p>' +
-    (list ? (only || window.QTV_APP ? '' : '<button type="button" id="mistakesCsv">' + t('تنزيل القائمة (CSV)') + '</button>') + list
+    (list ? (window.QTV_APP ? '' : '<button type="button" id="mistakesCsv">' + t('تنزيل القائمة (CSV)') + '</button>') + list
       : '<p class="about">' + t('لا توجد أخطاء مسجّلة.') + '</p>') +
     (only && rest ? '<button type="button" id="mistakesRest">' + t('مراجعة باقي أخطائي') + ' (' + uiNum(rest) + ')</button>' : ''),
     hint('✕ للإغلاق'));
   const more = $('#mistakesRest');
-  if (more) more.onclick = () => showMistakes();
+  if (more) more.onclick = () => showMistakes(undefined, undefined, kind);
+  $('#ovBody').querySelectorAll('[data-kind]').forEach(button => button.onclick = () => {
+    showMistakes(undefined, only, button.dataset.kind);
+    $('#ovBody').querySelector('[data-kind="' + button.dataset.kind + '"]').focus({preventScroll:true});
+  });
+  $('#ovBody').querySelectorAll('[data-word]').forEach(button => button.onclick = e => {
+    e.stopPropagation();
+    window.prayerMode?.hearWord(button.dataset.word);
+  });
   collectItems('.bad .it');
   ov.items.forEach(el => el.onclick = () => jumpAyah(+el.dataset.flat));
   const csv = $('#mistakesCsv');
-  if (csv) csv.onclick = downloadMistakes;
+  if (csv) csv.onclick = () => downloadMistakes(kind, shown);      // what this tab lists
   $('#ovBody').querySelectorAll('.del').forEach((button, at) => button.onclick = () => {
-    const left = store.get('mistakes', {});
+    const name = tilawa ? 'tilawaMistakes' : 'mistakes', left = store.get(name, {});
     delete left[button.dataset.del];
-    store.set('mistakes', left);
+    store.set(name, left);
     const scroll = $('#ovBody').scrollTop;
-    showMistakes(new Set([...$('#ovBody').querySelectorAll('details[open]')].map(d => +d.dataset.surah)), only);
+    showMistakes(new Set([...$('#ovBody').querySelectorAll('details[open]')].map(d => +d.dataset.surah)), only, kind);
     $('#ovBody').scrollTop = scroll;                        // stay where the reader was
     const rest = $('#ovBody').querySelectorAll('.del');
     rest[Math.min(at, rest.length - 1)]?.focus({preventScroll:true});
   });
 }
-function downloadMistakes(){
-  const rows = [['رقم السورة', 'السورة', 'الآية', 'الكلمة', 'عدد المرات'].map(t),
-    ...mistakeList().map(([, s, a, w, n]) => [s, surahName(s), a, TEXT[SURAH_FIRST[s-1] + a - 1].split(' ')[w], n])];
+function downloadMistakes(kind, shown){
+  const tilawa = kind === 'tilawa';
+  const head = ['رقم السورة', 'السورة', 'الآية', 'الكلمة', 'عدد المرات', ...tilawa ? ['نوع الخطأ', 'الحالة'] : []];
+  const rows = [head.map(name => t(name)),
+    ...shown.map(([, s, a, w, n, kinds, fixed]) => [s, surahName(s), a, TEXT[SURAH_FIRST[s-1] + a - 1].split(' ')[w], n,
+      ...tilawa ? [[...new Set(kinds.map(slipLabel))].join('، '), t(fixed ? 'صُحّحت' : 'ما زالت خطأ')] : []])];
   const csv = rows.map(row => row.map(cell => '"' + String(cell).replace(/"/g, '""') + '"').join(',')).join('\r\n');
   const link = document.createElement('a');
   link.href = URL.createObjectURL(new Blob(['\ufeff' + csv], {type:'text/csv;charset=utf-8'}));   // the mark is for Excel
-  link.download = 'quran-mistakes.csv';
+  link.download = tilawa ? 'quran-mistakes-tilawa.csv' : 'quran-mistakes.csv';
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
+const TILAWA_ABOUT = 'يعمل Tilawa على جهازك ولا يُرسل صوتك. يُنزَّل النموذج أول مرة من tilawa.dev ومكتبته من cdn.jsdelivr.net، فيتلقّيان عنوان الشبكة. وعند سماع كلمة تُحمَّل من Quran.com. قد يخطئ ولا يغني عن معلّم.';
+const QURANLAB_ABOUT = 'وفي التلاوة يفحص Quran Lab كل آية بعد أن تقف، على جهازك. تُرسل إليهم أعداد يومية مجهولة تشمل الآيات المقروءة وساعتها، وقد يسألك هل تشارك تسجيلاتك.';
+const TASMEE_MODES = [                       // name, what it is for, what is hidden, what is corrected
+  ['hifz', 'تسميع الحفظ', 'اقرأ من حفظك', 'الآيات مخفية', 'يصحّح: الكلمات'],
+  ['tilawa', 'ممارسة التلاوة', 'حسّن نطقك وأنت تنظر', 'الآيات ظاهرة', 'يصحّح: الحروف والتجويد'],
+  ['both', 'تسميع مع التجويد', 'من حفظك وبأحكامه', 'الآيات مخفية', 'يصحّح: الكلمات والحروف والتجويد']];
 // which passage to recite from memory; it opens on the surah being read
-function showTasmeePick(){
-  const here = PAGE_START[shownPages()[0] - 1];
+function showTasmeePick(flat){
+  const here = flat ?? PAGE_START[shownPages()[0] - 1];
   const [surah, ayah] = AYAH_REF[here];
   const options = (count, label) => Array.from({length: count}, (_, i) =>
     '<option value="' + (i+1) + '">' + escHTML(label(i+1)) + '</option>').join('');
   openOverlay('tasmee', 'التسميع', '<form class="tasmee-pick">' +
-    '<label>' + t('السورة') + '<select id="tasmeeSurah">' + options(114, s => uiNum(s) + ' · ' + surahName(s)) + '</select></label>' +
-    '<label>' + t('من آية') + '<select id="tasmeeFrom"></select></label>' +
-    '<label>' + t('إلى آية') + '<select id="tasmeeTo"></select></label>' +
-    '<label class="tick">' + t('تدقيق أدق بنموذج القرآن (تنزيل نحو 110 ميغابايت)') +
-      '<input type="checkbox" id="tasmeeAccurate"' + (window.prayerReader.savedModel() ? ' checked' : '') + '></label>' +
-    '<button type="submit">' + t('ابدأ التسميع') + '</button></form>', hint('✕ للإغلاق'));
-  $('#tasmeeAccurate').onchange = e => window.prayerReader.saveModel(e.target.checked);
+    (window.QTV_TILAWA ? '<fieldset><legend>' + t('نوع التسميع') + '</legend>' + TASMEE_MODES.filter(([id]) => id === 'hifz' || !window.QTV_NEEDS_KEY || window.QTV_QURANLAB_KEY).map(([id, name, about, ...chips]) =>
+      '<label class="mode"><input type="radio" name="tasmeeMode" value="' + id + '"' +
+      (id === (window.QTV_NEEDS_KEY && !window.QTV_QURANLAB_KEY ? 'hifz' : store.get('tasmeeMode', 'hifz')) ? ' checked' : '') + '><span>' + t(name) + '<small>' + t(about) + '</small>' +
+      '<span class="chips">' + chips.map(chip => '<i>' + t(chip) + '</i>').join('') + '</span></span></label>').join('') +
+      '</fieldset>' : '') +
+    '<label class="stack">' + t('السورة') + '<select id="tasmeeSurah">' + options(114, s => uiNum(s) + ' · ' + surahName(s)) + '</select></label>' +
+    '<div class="range"><label class="stack">' + t('من آية') + '<input id="tasmeeFrom" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="go"></label>' +
+    '<label class="stack">' + t('إلى آية') + '<input id="tasmeeTo" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="go"></label></div>' +
+    '<button type="submit">' + t('ابدأ التسميع') + '</button>' +
+    (window.QTV_TILAWA ? '<details class="about"><summary>' + t('الخصوصية والتنزيل') + '</summary><p class="note" id="tilawaAbout"></p></details>' : '') +
+    '</form>', hint('✕ للإغلاق'));
+  $('#ovBody').querySelectorAll('[name=tasmeeMode]').forEach(radio => radio.onchange = () => {
+    store.set('tasmeeMode', radio.value);
+    about();
+  });
+  // one line on what runs for the picked mode
+  function about(){
+    if (!window.QTV_TILAWA) return;
+    const judged = window.QTV_QURANLAB_KEY && store.get('tasmeeMode', 'hifz') !== 'hifz';
+    $('#tilawaAbout').textContent = t(TILAWA_ABOUT) + (judged ? ' ' + t(QURANLAB_ABOUT) : '');
+  }
+  about();
   const pick = $('#tasmeeSurah'), from = $('#tasmeeFrom'), to = $('#tasmeeTo');
-  const fill = first => {
-    from.innerHTML = to.innerHTML = options(SURAH_COUNT[pick.value - 1], uiNum);
-    from.value = first;
-    to.value = SURAH_COUNT[pick.value - 1];
+  // an ayah number is typed, not scrolled to: Al-Baqarah has 286
+  const ayahIn = input => Number(input.value.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+  const set = (input, n) => { input.value = uiNum(n); input.dataset.n = n; };
+  // what was typed, kept inside the surah; the other end follows rather than leave an empty range
+  const settle = input => {
+    set(input, Math.min(Math.max(Math.trunc(ayahIn(input)) || +input.dataset.n, 1), SURAH_COUNT[pick.value - 1]));
+    if (ayahIn(to) < ayahIn(from)) set(input === from ? to : from, +input.dataset.n);
   };
+  const fill = first => { set(from, first); set(to, SURAH_COUNT[pick.value - 1]); };
   pick.value = surah;
   fill(ayah);
   pick.onchange = () => fill(1);
-  from.onchange = () => { if (+to.value < +from.value) to.value = from.value; };
-  to.onchange = () => { if (+to.value < +from.value) from.value = to.value; };
+  for (const input of [from, to]){
+    input.onfocus = () => input.select();
+    input.onchange = () => settle(input);
+  }
   $('#ovBody .tasmee-pick').onsubmit = e => {
     e.preventDefault();
+    settle(from);
+    settle(to);
     const start = SURAH_FIRST[pick.value - 1];
-    window.prayerMode.startTasmee(start + +from.value - 1, start + +to.value - 1);
+    window.prayerMode.startTasmee(start + ayahIn(from) - 1, start + ayahIn(to) - 1);
   };
 }
 function runPin(act){
@@ -6256,6 +6470,7 @@ const bandNums = bandTip.querySelector('.nums');
 const AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
 
 // the strip lives outside the paper only: nothing on the page itself triggers it
+const NOT_EDGE = 'header,footer,button,#player,#playerShade,#ov,#bandTip,#nudge';
 function edgeZones(){
   if (document.documentElement.classList.contains('nobands')) return null;
   // the strip that previews and jumps is the stack itself - the thickness of the book
@@ -6358,7 +6573,8 @@ function bandShow(side, x, y){
   return p;
 }
 window.addEventListener('pointermove', e => {
-  if (ov.open){ bandHide(); return; }
+  // a button over the stack (the floating mic) keeps its own hover and click
+  if (ov.open || (e.target.closest && e.target.closest(NOT_EDGE))){ bandHide(); return; }
   const side = edgeSide(e.clientX);
   if (!side){ bandHide(); return; }
   bandShow(side, e.clientX, e.clientY);
@@ -6366,7 +6582,7 @@ window.addEventListener('pointermove', e => {
 // a click on the page-edge stack opens the page the preview named
 window.addEventListener('click', e => {
   if (ov.open || !e.target.isConnected) return;
-  if (e.target.closest && e.target.closest('header,footer,#player,#playerShade,#ov,#bandTip,#nudge')) return;
+  if (e.target.closest && e.target.closest(NOT_EDGE)) return;
   const side = edgeSide(e.clientX);
   if (!side) return;
   const p = Math.min(NPAGES, Math.max(1, edgePick(side, e.clientX)));
@@ -6375,7 +6591,7 @@ window.addEventListener('click', e => {
 });
 window.addEventListener('click', e => {
   if (!isPhone() || ov.open || !e.target.isConnected || Date.now() - swipeDoneTs < 500) return;
-  if (e.target.closest && e.target.closest('header,footer,#player,#playerShade,#ov,#bandTip,#nudge')) return;
+  if (e.target.closest && e.target.closest(NOT_EDGE)) return;
   if (!barVisible() && !edgeSide(e.clientX)){
     wakeUI();
     return;
@@ -6475,18 +6691,23 @@ document.addEventListener('mousedown', e => {
 
 /* wheel paging. On iOS a touch scroll also fires wheel: the swipe below owns
    touch, so any wheel arriving while a finger just moved is the same gesture */
-let wheelLock = 0, lastTouchTs = 0;
+let wheelTurned = 0, wheelSum = 0, wheelSize = 0, wheelTs = 0, lastTouchTs = 0;
 window.addEventListener('wheel', e => {
   if (ov.open) return;
   if (!$('#playerShade').hidden) return;
   if (phoneScroll()) return;
   if (continuousReading()) return;
   if (Date.now() - lastTouchTs < 1000) return;
-  const now = Date.now();
-  if (now - wheelLock < 450) return;
-  if (Math.abs(e.deltaY) < 4) return;
-  wheelLock = now;
-  if (e.deltaY > 0) nextSpread(); else prevSpread();
+  // the smallest scroll turns one page; its momentum only dies away, so a new push is a pause or a rise
+  const now = Date.now(), size = Math.abs(e.deltaY) * (e.deltaMode ? 16 : 1);
+  if (now - wheelTs > 200 || (wheelTurned && now - wheelTurned > 450 && size > wheelSize + 4)) wheelTurned = wheelSum = 0;
+  wheelTs = now;
+  wheelSize = size;
+  if (wheelTurned) return;
+  wheelSum += Math.sign(e.deltaY) * size;
+  if (Math.abs(wheelSum) < 2) return;
+  wheelTurned = now;
+  if (wheelSum > 0) nextSpread(); else prevSpread();
 }, {passive:true});
 
 /* a swipe turns the page: a phone has no wheel, and the installed app has no
@@ -7459,6 +7680,10 @@ let prayerAyahRef = null;
 // تسميع: the first ayah (flat index) not recited yet; it and all after it are hidden
 let veilFrom = null, veilTo = Infinity;
 const peeked = new Set();   // hidden words the reader tapped to see, as «ref word»
+let slipped = new Set();
+let nowKey = null, nowPaused = false;         // the word being recited, in تلاوة practice
+let labelKey = null, labelText = '', labelSort = '';
+const slippedAt = new Map(), corrected = new Set();                  // one reading of a word can be flagged more than once
 const missed = new Set();   // words said wrong or skipped, as «ref word»
 let doubted = new Set();    // missed by voice typing, still being checked by the Quran model
 function paintVeil(){
@@ -7473,6 +7698,14 @@ function paintVeil(){
   reading.querySelectorAll('[data-wr]').forEach(el => {
     const key = el.dataset.wr + ' ' + el.dataset.w;
     el.classList.toggle('missed', missed.has(key));
+    el.classList.toggle('slip', slipped.has(key) && !corrected.has(key));
+    el.classList.toggle('now', key === nowKey);
+    if (key === labelKey){
+      el.dataset.label = labelText; el.dataset.sort = labelSort;
+      const box = el.getBoundingClientRect(), middle = box.x + box.width / 2;   // a word at the edge keeps its label on screen
+      el.dataset.side = middle < 70 ? 'left' : middle > innerWidth - 70 ? 'right' : '';
+    } else if (el.dataset.label !== undefined){ delete el.dataset.label; delete el.dataset.sort; delete el.dataset.side; }
+    el.classList.toggle('paused', key === nowKey && nowPaused);
     el.classList.toggle('doubted', doubted.has(key) && !missed.has(key));
   });
 }
@@ -7639,7 +7872,9 @@ ayahActions.addEventListener('click', async e => {
   const ref = selectedAyah.dataset.r;
   if (action.dataset.ayahAction === 'tasmee'){
     const [s, a] = ref.split(':').map(Number);
-    return window.prayerMode?.startTasmee(SURAH_FIRST[s-1] + a - 1);
+    if (!window.QTV_TILAWA) return window.prayerMode?.startTasmee(SURAH_FIRST[s-1] + a - 1);
+    closeAyahActions();
+    return showTasmeePick(SURAH_FIRST[s-1] + a - 1);          // the mode is picked first
   }
   if (action.dataset.ayahAction === 'listen') return openRecitation(ref);
   if (action.dataset.ayahAction === 'tafsir') return showTafsir(ref);
@@ -7756,6 +7991,7 @@ window.addEventListener('click', e => {
   if (e.target.closest?.('#spread .veiled')) return;   // a hidden word's tap only reveals it
   // in the study view a tap on a word is a question about that word; the ayah's
   // own number still opens the ayah actions, and the hint under it says so
+  if (window.prayerMode?.openMarked(e.target.closest?.('#spread .slip'))){ e.stopPropagation(); closeAyahActions(); return; }
   const tapped = e.target.closest?.('#spread [data-w]');
   if (studyFlag && tapped && Date.now() - swipeDoneTs >= 500){
     e.stopPropagation();
@@ -8507,6 +8743,12 @@ window.prayerReader = {
   pages: shownPages,
   keepAwake(){ window.keepReaderAwake?.(); },
   notice: ayahNotice,
+  // for the تسميع header: the surah an ayah is in, its first and last ayah, and the mode's name
+  place(flat){
+    const [surah] = AYAH_REF[Math.min(flat, TOTAL - 1)], first = SURAH_FIRST[surah - 1];
+    return {name:surahName(surah), first, last:(SURAH_FIRST[surah] ?? TOTAL) - 1};
+  },
+  modeName(mode){ return t((TASMEE_MODES.find(([id]) => id === mode) || TASMEE_MODES[0])[1]); },
   visiblePages(){
     const viewport = studyBody.getBoundingClientRect();
     return [...studyFlow.querySelectorAll('.study-page')].filter(page => {
@@ -8539,13 +8781,64 @@ window.prayerReader = {
   stopPlayback(){ $('#stopAudio').click(); },
   // تسميع of a chosen passage starts on its own page
   openAyah(flat){
-    const page = pageOfAyah(flat);
-    if (!shownPages().includes(page)) goPage(page, AYAH_REF[flat].join(':'));
+    const page = pageOfAyah(flat), ref = AYAH_REF[flat].join(':');
+    // an ayah already in view stays where it is, even one that belongs to the next page
+    const inView = [...$('#spread').querySelectorAll('[data-r="' + ref + '"]')].some(el => {
+      const box = el.getBoundingClientRect();
+      return box.height > 0 && box.bottom > 0 && box.top < innerHeight && box.right > 0 && box.left < innerWidth;
+    });
+    if (!shownPages().includes(page) && !inView) goPage(page, ref);
   },
   closePlayer(){ if (!$('#player').hidden) $('#miniClose').click(); },
-  veil(flat, to = Infinity){ veilFrom = flat; veilTo = to; if (flat === null){ peeked.clear(); missed.clear(); doubted.clear(); } paintVeil(); },
+  veil(flat, to = Infinity){ veilFrom = flat; veilTo = to; if (flat === null){ peeked.clear(); missed.clear(); doubted.clear(); slipped.clear(); corrected.clear(); nowKey = labelKey = null; } paintVeil(); },
   attempt(){ return [...missed]; },
-  review(keys){ showMistakes(undefined, new Set(keys)); },
+  slips(){ return [...slipped]; },
+  now(word, paused = false){ nowKey = word ? word.ref + ' ' + word.index : null; nowPaused = paused; paintVeil(); },
+  fixed(word){                                  // said right on a later try: it stays on the list, marked so
+    const key = word.ref + ' ' + word.index, log = store.get('tilawaMistakes', {});
+    if (log[key]) log[key].fixed = true;
+    store.set('tilawaMistakes', log);
+    corrected.add(key);
+    paintVeil();
+  },
+  // what was wrong above the word, told apart by wording and colour; 'pass' is the green check; none clears
+  label(word, kinds = [], passed = false){
+    labelKey = word ? word.ref + ' ' + word.index : null;
+    ({text:labelText, sort:labelSort} = passed ? {text:'✓', sort:'pass'} : this.describe(kinds));
+    paintVeil();
+  },
+  // a wrong letter, a wrong haraka or a tajweed mistake, in the report's words
+  describe(kinds){
+    const sort = kind => kind.startsWith('consonant_') ? 0 : /^(short_vowel|long_vowel|vowel_length)$/.test(kind) ? 1 : 2;
+    return {sort:['letter', 'haraka', 'tajweed'][Math.min(...kinds.map(sort), 2)],
+      text:[...new Set(kinds.map(kind => (sort(kind) === 2 ? t('تجويد') + ': ' : '') + slipLabel(kind)))].join('، ')};
+  },
+  kinds(word){ return store.get('tilawaMistakes', {})[word.ref + ' ' + word.index]?.kinds || []; },
+  explain(word){ return explainWord(word.text, store.get('tilawaMistakes', {})[word.ref + ' ' + word.index]?.detail); },
+  unslip(word){
+    const key = word.ref + ' ' + word.index, log = store.get('tilawaMistakes', {});
+    if (log[key] && --log[key].n < 1) delete log[key];
+    store.set('tilawaMistakes', log);
+    slipped.delete(key);
+    paintVeil();
+  },
+  review(keys, slips = []){
+    showMistakes(undefined, {hifz:new Set(keys), tilawa:new Set(slips)}, keys.length ? 'hifz' : 'tilawa');
+  },
+  slip(word, kind, detail){                     // kept apart from the حفظ mistakes
+    const key = word.ref + ' ' + word.index, log = store.get('tilawaMistakes', {});
+    const entry = log[key] || (log[key] = {n:0, kinds:[]});
+    if (Date.now() - (slippedAt.get(key) || 0) > 5000) entry.n++;
+    slippedAt.set(key, Date.now());
+    if (!entry.kinds.includes(kind)) entry.kinds.push(kind);
+    if (detail) entry.detail = detail; else delete entry.detail;
+    slipped.add(key);
+    corrected.delete(key);
+    delete entry.fixed;
+    store.set('tilawaMistakes', log);
+    paintVeil();
+    return entry.n;
+  },
   // not yet a mistake: shown at once, and replaced by each new list
   doubt(words){ doubted = new Set(words.map(w => w.ref + ' ' + w.index)); paintVeil(); },
   // a word newly red is one more mistake there; red again in the same attempt is not
@@ -8563,6 +8856,8 @@ window.prayerReader = {
   saveConsent(value){ store.set('prayerBrowserConsent', value); },
   savedModel(){ return store.get('tasmeeModel', null); },   // null: not asked yet
   saveModel(value){ store.set('tasmeeModel', value); },
+  flat(surah, ayah){ return AYAH_REF.findIndex(([s, a]) => s === surah && a === ayah); },
+  ref(flat){ return AYAH_REF[Math.min(flat, TOTAL - 1)]; },
   words(page){
     const pages = page ? [page] : shownPages();
     const first = Math.max(1, Math.min(...pages) - 1);
@@ -8580,8 +8875,8 @@ window.prayerReader = {
   }
 };
 </script>
-<link rel="stylesheet" href="prayer-mode.css?v=324c20a5d9a9ec8d">
-<script type="module" src="prayer-mode.js?v=324c20a5d9a9ec8d"></script>
+<link rel="stylesheet" href="prayer-mode.css?v=c8506a1f753dbfd9">
+<script type="module" src="prayer-mode.js?v=c8506a1f753dbfd9"></script>
 
 <!-- the web copy only: on a phone or tablet, a quiet offer to install the reader -->
 <style>
