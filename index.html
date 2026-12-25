@@ -11,7 +11,8 @@
     window.QTV_TILAWA = 'https://cdn.jsdelivr.net/npm/@tilawa/core@3.0.0/dist/web.js';
     window.QTV_NEEDS_KEY = true;
     var key = document.createElement('script');
-    key.src = '/quranlab-key.js';
+    // the query skips a copy an older service worker kept: it saved this file while the key was empty
+    key.src = '/quranlab-key.js?v=2';
     document.head.appendChild(key);
   }
 }</script>
@@ -1979,7 +1980,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v242">
+<meta name="qtv-build" content="qtv-v243">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -9002,8 +9003,8 @@ window.prayerReader = {
   }
 };
 </script>
-<link rel="stylesheet" href="prayer-mode.css?v=d0536f0d118f34dd">
-<script type="module" src="prayer-mode.js?v=d0536f0d118f34dd"></script>
+<link rel="stylesheet" href="prayer-mode.css?v=efa4fe2934db65cd">
+<script type="module" src="prayer-mode.js?v=efa4fe2934db65cd"></script>
 
 <!-- the web copy only: on a phone or tablet, a quiet offer to install the reader -->
 <style>

@@ -1,7 +1,7 @@
-import {normalizeWord, locateRecitation, missedWords} from './prayer-follow.js?v=d0536f0d118f34dd';
-import {listenToQuran} from './quran-listener.js?v=d0536f0d118f34dd';
-import {listenForTilawa, tasmeeMode} from './tilawa-tasmee.js?v=d0536f0d118f34dd';
-import {listenForJudgement, judgeAvailable} from './quranlab-judge.js?v=d0536f0d118f34dd';
+import {normalizeWord, locateRecitation, missedWords} from './prayer-follow.js?v=efa4fe2934db65cd';
+import {listenToQuran} from './quran-listener.js?v=efa4fe2934db65cd';
+import {listenForTilawa, tasmeeMode} from './tilawa-tasmee.js?v=efa4fe2934db65cd';
+import {listenForJudgement, judgeAvailable} from './quranlab-judge.js?v=efa4fe2934db65cd';
 
 const reader = window.prayerReader;
 if (reader){
@@ -479,11 +479,13 @@ if (reader){
     hear.hidden = false;
     if (play) playWord();
   }
+  let echo;
   // nothing is judged while the reciter speaks
   function playWord(){
     const {s, found, number} = opened;
     if (session !== s || heard) return;
     const [surah, ayah] = found.ref.split(':').map(Number);
+    clearTimeout(echo);                             // an earlier word's echo timer would cut this one short
     s.deaf = true;
     if (s.held && s.judging) hearing('reciter');
     s.deafen?.(true);                              // neither model hears the reciter
@@ -493,7 +495,7 @@ if (reader){
       heard = null;
       if (session !== s) return;
       if (failed) reader.notice('تعذّر تشغيل الكلمة');
-      setTimeout(() => {
+      echo = setTimeout(() => {
         if (heard) return;
         s.deaf = false;
         s.deafen?.(false);
@@ -505,6 +507,7 @@ if (reader){
     audio.play().catch(() => done(true));
   }
   function dropWord(){
+    clearTimeout(echo);
     hear.hidden = true;
     if (opened){ opened.s.deaf = false; opened.s.deafen?.(false); }
     opened = null;
