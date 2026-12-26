@@ -1125,6 +1125,8 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   .menu.quickmenu .tiles .tile[aria-checked="true"]{background:var(--folio-soft);border-color:var(--accent);color:var(--folio-accent)}
   .menu.quickmenu .tiles .tile.sel{border-color:var(--folio-accent)}
   .menu.quickmenu .tjrow{display:flex;gap:8px}
+  /* Keep the switch on its own row before its guide appears. */
+  @media(max-width:600px){ .menu.quickmenu .tjrow{flex-basis:100%;flex-wrap:wrap} }
   #ov .menu.quickmenu .tjrow .tile{flex-direction:row;align-items:center;min-height:36px}
   .menu.quickmenu .tiles .tile .tjdots{display:inline-flex;gap:3px}
   .menu.quickmenu .tiles .tile .tjdots i{width:8px;height:8px;border-radius:50%}
@@ -1610,7 +1612,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   }
   button:not(:disabled),a[href],summary,[role="button"],[onclick]{cursor:pointer}
 </style>
-<link rel="stylesheet" href="adhan.css?v=0a0e7128839769c8">
+<link rel="stylesheet" href="adhan.css?v=2cb95fb5505ad128">
 <style>
 /* Prayer times and adhan. LG runs Chrome 68: grid gap only, no flex gap, clamp,
    min(), inset or :is(), and margin-inline-* only under its -webkit- name. */
@@ -2972,7 +2974,7 @@ html[lang="ar"] #readerHome{font:400 30px/1.2 'Mushaf',serif}
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v270">
+<meta name="qtv-build" content="qtv-v271">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -3487,6 +3489,7 @@ const UI_ROWS = [
 ['تعذّر تحميل الروايات المرتبطة بهذه الآية.', 'Could not load the narrations for this ayah.', 'Bu âyete ait rivayetler yüklenemedi.'],
 ['مختارات غير شاملة: أحاديث من صحيحي البخاري ومسلم تقتبس الآية نصًّا، ومرويات من صحيح أسباب النزول (إبراهيم محمد العلي).', 'Non-exhaustive selection: narrations from Sahih al-Bukhari and Sahih Muslim quoting the ayah verbatim, plus Sahih Asbab al-Nuzul (Ibrahim Muhammad al-Ali).', 'Kapsamlı olmayan seçki: âyeti doğrudan alıntılayan Buhârî ve Müslim rivayetleri ile Sahîh Esbâb-ı Nüzûl (İbrâhim Muhammed el-Alî).'],
 ['جارٍ التحميل…', 'Loading…', 'Yükleniyor…'],
+['تعذّر تحميل البحث. أغلق البحث وافتحه للمحاولة مجددًا.', 'Search could not load. Close and reopen search to try again.', 'Arama yüklenemedi. Tekrar denemek için aramayı kapatıp yeniden açın.'],
 ['المفضلة', 'Favourites', 'Favoriler'],
 ['الأقسام', 'Sections', 'Bölümler'],
 ['تعديل المفضلة', 'Edit favourites', 'Favorileri düzenle'],
@@ -3724,6 +3727,7 @@ const UI_ROWS = [
 ['إيقاف مؤقت', 'Pause', 'Duraklat'],
 ['متابعة', 'Resume', 'Devam et'],
 ['جارٍ التحميل…', 'Loading…', 'Yükleniyor…'],
+['تعذّر تحميل البحث. أغلق البحث وافتحه للمحاولة مجددًا.', 'Search could not load. Close and reopen search to try again.', 'Arama yüklenemedi. Tekrar denemek için aramayı kapatıp yeniden açın.'],
 ['جارٍ التشغيل…', 'Starting…', 'Başlatılıyor…'],
 ['من الجهاز', 'From the device', 'Cihazdan'],
 ['عبر الإنترنت', 'Online', 'Çevrimiçi'],
@@ -5587,8 +5591,8 @@ function openOverlay(mode, title, html, foot){
     .filter(part => !/^✕ (للإغلاق|to close|kapat)/.test(part.trim())).join(' · ');
   trNode($('#ov'));            // the interface language applies to every overlay
   $('#ov').classList.add('on');
-  if (folioOpen && !wasOpen){
-    folioOverlayFocus = folioHome.contains(document.activeElement) ? document.activeElement : null;
+  if (!wasOpen && (folioOpen || !isPhone())){
+    folioOverlayFocus = document.activeElement === document.body ? null : document.activeElement;
     folioHome.inert = true;
     $('#player').inert = true;
     const dialog = $('#ov .panel');
@@ -5596,10 +5600,12 @@ function openOverlay(mode, title, html, foot){
     dialog.setAttribute('aria-modal', 'true');
     dialog.setAttribute('aria-labelledby', 'ovTitle');
     dialog.dir = document.documentElement.dir;
-    $('#ovClose').focus({preventScroll:true});
-  } else if (folioOpen){
+    // The close button consumes the first arrow key. Keep reader navigation on the selected row.
+    dialog.tabIndex = -1;
+    (folioOpen ? $('#ovClose') : dialog).focus({preventScroll:true});
+  } else if (folioHome.inert){
     $('#ov .panel').dir = document.documentElement.dir;
-    if (!$('#ov').contains(document.activeElement)) $('#ovClose').focus({preventScroll:true});
+    if (!$('#ov').contains(document.activeElement)) (folioOpen ? $('#ovClose') : $('#ov .panel')).focus({preventScroll:true});
   }
   paintTabs();
   if (!wasOpen){
@@ -5623,8 +5629,9 @@ function closeOverlay(fromBack){
     folioHome.inert = false;
     $('#player').inert = false;
     const dialog = $('#ov .panel');
-    for (const attr of ['role', 'aria-modal', 'aria-labelledby', 'dir']) dialog.removeAttribute(attr);
-    if (folioOpen) (folioOverlayFocus || $('.folio-brand')).focus({preventScroll:true});
+    for (const attr of ['role', 'aria-modal', 'aria-labelledby', 'dir', 'tabindex']) dialog.removeAttribute(attr);
+    const opener = folioOverlayFocus || (folioOpen && $('.folio-brand'));
+    if (opener && opener.isConnected) opener.focus({preventScroll:true});
     folioOverlayFocus = null;
   }
   paintTabs();
@@ -7715,7 +7722,7 @@ document.addEventListener('keydown', e => {
     }
     return;
   }
-  if (folioOpen && e.key === 'Tab' && !document.querySelector('dialog[open]')){
+  if (ov.open && folioHome.inert && e.key === 'Tab' && !document.querySelector('dialog[open]')){
     const controls = [...$('#ov').querySelectorAll('button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea, summary, [tabindex="0"]')]
       .filter(el => el.tabIndex >= 0 && el.getClientRects().length);
     const index = controls.indexOf(document.activeElement);
@@ -9524,7 +9531,7 @@ window.addEventListener('pointerdown', e => {
   cancelAyahHold();
   if (!e.isPrimary || e.button !== 0) return;
   heldAyah = false;
-  // a finger on a phone: a tap is for the bar, holding opens the ayah
+  // A phone tap toggles the bar except on coloured words with a rule to explain.
   fingerTap = e.pointerType === 'touch' && isPhone();
   const word = e.target.closest?.('#spread [data-r]');
   if (ov.open || !word || e.target.closest('.veiled')) return;
@@ -9583,7 +9590,7 @@ window.addEventListener('click', e => {
   if (word && Date.now() - swipeDoneTs >= 500){
     e.stopPropagation();
     if (selectedRefs.size) selectPassage(word.dataset.r);
-    else if (fingerTap && e.detail !== 0){
+    else if (fingerTap && e.detail !== 0 && !(state.tajweed && tapped && tajweedRules(tapped).length)){
       if (ayahActions.hidden) toggleChrome();
       else closeAyahActions();
     } else openAyahActions(word, e.clientX, e.clientY, false, tapped || word);
@@ -10211,9 +10218,9 @@ addEventListener('popstate', () => {
 
 </script>
 <script src="recitation.js?v=843eb89fb11988b7"></script>
-<script src="adhan-lib.js?v=0a0e7128839769c8"></script>
-<script src="adhan-mosques.js?v=0a0e7128839769c8"></script>
-<script src="adhan.js?v=0a0e7128839769c8"></script>
+<script src="adhan-lib.js?v=2cb95fb5505ad128"></script>
+<script src="adhan-mosques.js?v=2cb95fb5505ad128"></script>
+<script src="adhan.js?v=2cb95fb5505ad128"></script>
 <script>
 
 /* boot */
@@ -10663,8 +10670,8 @@ window.prayerReader = {
   }
 };
 </script>
-<link rel="stylesheet" href="prayer-mode.css?v=80a7cdf92337d883">
-<script type="module" src="prayer-mode.js?v=80a7cdf92337d883"></script>
+<link rel="stylesheet" href="prayer-mode.css?v=81693edc7d4fa608">
+<script type="module" src="prayer-mode.js?v=81693edc7d4fa608"></script>
 
 <!-- the web copy only: on a phone or tablet, a quiet offer to install the reader -->
 <style>

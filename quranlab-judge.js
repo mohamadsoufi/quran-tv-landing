@@ -1,6 +1,6 @@
 // Quran Lab's TajweedFormer judges تلاوة: one take of one ayah, read after the reader pauses.
 // Nothing of Quran Lab loads unless a judged mode is started (and only where a key is set: the local trial).
-import {judgeTake, expectedMarks, flagsAt} from './tajweed-engine.js?v=80a7cdf92337d883';
+import {judgeTake, expectedMarks, flagsAt} from './tajweed-engine.js?v=81693edc7d4fa608';
 
 const HEADS = ['log_probs', 'inter1_log_probs', 'timing_log_probs', 'attr_qalqalah', 'gem'];
 // the engine's checks, in the words of the تلاوة mistakes list
@@ -290,17 +290,18 @@ export function listenForJudgement({stream, target, onVerdict, onState, onReady,
     context = new AudioContext({sampleRate:RATE});
     const url = URL.createObjectURL(new Blob([`registerProcessor('qtv-tap', class extends AudioWorkletProcessor {
       process([[channel]]){ if (channel) this.port.postMessage(channel.slice()); return true; } });`], {type:'text/javascript'}));
-    await context.audioWorklet.addModule(url);
-    URL.revokeObjectURL(url);
+    try {
+      await context.audioWorklet.addModule(url);
+    } finally {
+      URL.revokeObjectURL(url);
+    }
     if (stopped) return;
     const cut = takes({read:(...take) => read(quranlab, ...take), target, onState:state => { if (!stopped) onState?.(state); },
       onVerdict:(flat, verdict) => { if (!stopped) onVerdict(flat, verdict); },
       onLimit:() => {                              // word checking carries on without it
         if (stopped) return;
         onState?.('listening');
-        stopped = true;
-        context?.close().catch(() => {});
-        context = null;
+        stop();
         notice(tr('بلغت حدّ ملاحظات التجويد لهذا اليوم'));
         onFail();
       }});
@@ -321,8 +322,14 @@ export function listenForJudgement({stream, target, onVerdict, onState, onReady,
   })().catch(error => {
     log('failed', error.code ?? '', error.message);
     if (stopped) return;
+    stop();
     notice(tr('تعذّر تشغيل ملاحظات التجويد'));
     onFail();
   });
-  return () => { stopped = true; context?.close().catch(() => {}); context = null; };
+  function stop(){
+    stopped = true;
+    context?.close().catch(() => {});
+    context = null;
+  }
+  return stop;
 }

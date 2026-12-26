@@ -3,7 +3,7 @@
    it is drawn, so precaching all 48 faces (~36 MB) is not forced on anyone.
    Translation packs get their own cache, so a new build never wipes a pack the
    reader downloaded. Bump CACHE whenever index.html or data.js changes. */
-const CACHE = 'qtv-v270';
+const CACHE = 'qtv-v271';
 const PACKS = 'qtv-packs-v1';
 const PAGE_FACE = /\/fonts\/qcf\//;   // one per page of the mushaf, never changed under its name
 const ROOT = new URL('./', self.location).pathname;
@@ -11,11 +11,11 @@ const PAGE = new URL('./index.html', self.location).href;
 const CATALOGUE = new URL('./translations/index.json', self.location).pathname;
 const HADITH_CATALOGUE = new URL('./hadith/index.json', self.location).pathname;
 const SHELL = ['./index.html', './data.js', './mutashabihat.js', './recitation.js?v=843eb89fb11988b7', './NOTICE.txt',
-               './prayer-mode.js?v=80a7cdf92337d883', './prayer-follow.js?v=80a7cdf92337d883',
-               './prayer-mode.css?v=80a7cdf92337d883', './quran-listener.js?v=80a7cdf92337d883',
-               './tilawa-tasmee.js?v=80a7cdf92337d883', './quranlab-judge.js?v=80a7cdf92337d883', './tajweed-engine.js?v=80a7cdf92337d883',
-               './adhan-lib.js?v=0a0e7128839769c8', './adhan.js?v=0a0e7128839769c8', './adhan.css?v=0a0e7128839769c8', './adhan-makkah.mp3',
-               './adhan-plex-light.woff2', './adhan-plex-medium.woff2', './adhan-mosques.js?v=0a0e7128839769c8', './adhan-cities.js?v=0a0e7128839769c8',
+               './prayer-mode.js?v=81693edc7d4fa608', './prayer-follow.js?v=81693edc7d4fa608',
+               './prayer-mode.css?v=81693edc7d4fa608', './quran-listener.js?v=81693edc7d4fa608',
+               './tilawa-tasmee.js?v=81693edc7d4fa608', './quranlab-judge.js?v=81693edc7d4fa608', './tajweed-engine.js?v=81693edc7d4fa608',
+               './adhan-lib.js?v=2cb95fb5505ad128', './adhan.js?v=2cb95fb5505ad128', './adhan.css?v=2cb95fb5505ad128', './adhan-makkah.mp3',
+               './adhan-plex-light.woff2', './adhan-plex-medium.woff2', './adhan-mosques.js?v=2cb95fb5505ad128', './adhan-cities.js?v=2cb95fb5505ad128',
                './manifest.json', './wake.webm', './wake.mp4', './translations/index.json', './hadith/index.json',
                './icons/lg-book-192.png', './icons/lg-book-512.png', './icons/lg-book-180.png',
                 './icons/lg-book-maskable-192.png', './icons/lg-book-maskable-512.png',
@@ -61,11 +61,12 @@ async function page(req) {
   const c = await caches.open(CACHE);
   try {
     const fresh = await fetch(req, { cache: 'no-store' });
-    if (fresh.ok) {
+    if (fresh.status === 200) try {
       const body = await fresh.clone().blob();   // one entry for every page link, no Vary
       await c.put(PAGE, new Response(body, {
         headers: { 'Content-Type': 'text/html; charset=utf-8' } }));
     }
+    catch (err) { /* A failed offline write must still leave the online page usable. */ }
     return fresh;
   } catch (err) {
     return (await c.match(PAGE, { ignoreVary: true })) ||
@@ -79,13 +80,14 @@ async function sound(req, c) {
   let full = await c.match(req.url, { ignoreVary: true });
   if (!full) {
     full = await fetch(req.url);
-    if (!full.ok) return full;
-    await c.put(req.url, full.clone());
+    if (full.status !== 200) return full;
+    await c.put(req.url, full.clone()).catch(() => {});
   }
-  const range = /^bytes=(\d+)-(\d*)$/.exec(req.headers.get('range') || '');
-  if (!range) return full;
-  const body = await full.blob(), from = +range[1];
-  const to = Math.min(range[2] ? +range[2] : body.size - 1, body.size - 1);
+  const range = /^bytes=(\d*)-(\d*)$/i.exec(req.headers.get('range') || '');
+  if (!range || !(range[1] || range[2])) return full;
+  const body = await full.blob();
+  const from = range[1] ? +range[1] : Math.max(0, body.size - Number(range[2]));
+  const to = range[1] && range[2] ? Math.min(+range[2], body.size - 1) : body.size - 1;
   if (from > to) return new Response(null, { status: 416, headers: { 'Content-Range': 'bytes */' + body.size } });
   return new Response(body.slice(from, to + 1), { status: 206, headers: { 'Content-Type': 'audio/mpeg',
     'Accept-Ranges': 'bytes', 'Content-Length': String(to - from + 1),
@@ -101,6 +103,6 @@ async function kept(req) {
   const hit = await c.match(req, { ignoreVary: true });
   if (hit) return hit;
   const res = await fetch(req);
-  if (res.ok && res.type === 'basic') await c.put(req, res.clone());
+  if (res.status === 200 && res.type === 'basic') await c.put(req, res.clone()).catch(() => {});
   return res;
 }

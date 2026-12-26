@@ -6,7 +6,7 @@ const log = (...parts) => console.info('[tilawa]', ...parts);   // why a session
 export function tasmeeMode(){
   if (window.QTV_NEEDS_KEY && !window.QTV_QURANLAB_KEY) return 'hifz';
   if (!window.QTV_TILAWA) return 'hifz';
-  const mode = localStorage.getItem('qtv.tasmeeMode');
+  let mode;  try { mode = localStorage.getItem('qtv.tasmeeMode'); } catch { return 'hifz'; }
   return mode === '"tilawa"' ? 'tilawa' : mode === '"both"' ? 'both' : 'hifz';
 }
 
@@ -44,10 +44,15 @@ export function listenForTilawa({passage, pronunciation = true, notice, onListen
     });
     // our own stream, so it can be silenced while a word plays and shared with a second model
     const context = new AudioContext();
-    stream = await navigator.mediaDevices.getUserMedia({audio:AUDIO});
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({audio:AUDIO});
+    } catch (error) {
+      context.close().catch(() => {});
+      throw error;
+    }
     prepared = {context, stream:Promise.resolve(stream),
       release(){ stream.getTracks().forEach(track => track.stop()); context.close().catch(() => {}); }};
-    if (stopped) return prepared.release();
+    if (stopped) return;  // stop owns cleanup once ready settles
     deafen(deaf);
     onStream?.(stream);
     mic = await tilawa.listen(session, {prepared, onLevel:db => { peak = Math.max(peak, db); }});
@@ -57,6 +62,7 @@ export function listenForTilawa({passage, pronunciation = true, notice, onListen
   })().catch(error => {
     console.warn('[tilawa]', 'failed', error.name, error.message);
     if (stopped) return;
+    stopped = true;
     notice(tr('تعذّر تشغيل ملاحظات التلاوة'));
     mic?.stop();
     prepared?.release();
@@ -68,6 +74,7 @@ export function listenForTilawa({passage, pronunciation = true, notice, onListen
     stream?.getAudioTracks().forEach(track => { track.enabled = !on; });
   }
   const stop = () => done ??= (async () => {
+    if (stopped) return;
     stopped = true;
     // a download still running is left to finish for next time
     if (!session) return;

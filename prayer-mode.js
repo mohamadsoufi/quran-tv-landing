@@ -1,7 +1,7 @@
-import {normalizeWord, locateRecitation, missedWords} from './prayer-follow.js?v=80a7cdf92337d883';
-import {listenToQuran} from './quran-listener.js?v=80a7cdf92337d883';
-import {listenForTilawa, tasmeeMode} from './tilawa-tasmee.js?v=80a7cdf92337d883';
-import {listenForJudgement, judgeAvailable} from './quranlab-judge.js?v=80a7cdf92337d883';
+import {normalizeWord, locateRecitation, missedWords} from './prayer-follow.js?v=81693edc7d4fa608';
+import {listenToQuran} from './quran-listener.js?v=81693edc7d4fa608';
+import {listenForTilawa, tasmeeMode} from './tilawa-tasmee.js?v=81693edc7d4fa608';
+import {listenForJudgement, judgeAvailable} from './quranlab-judge.js?v=81693edc7d4fa608';
 
 const reader = window.prayerReader;
 if (reader){
@@ -568,6 +568,7 @@ if (reader){
         end(false);
       };
       one.onloadedmetadata = () => {
+        if (stopped || audio !== one) return;
         one.currentTime = start;
         one.play().catch(() => close(true));
         watch = setInterval(() => {

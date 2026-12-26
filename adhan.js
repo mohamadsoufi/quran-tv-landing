@@ -682,7 +682,12 @@ melbourne|ملبورن|Melbourne|Melbourne|-37.8136|144.9631|Australia/Melbourne
     fetch('https://api.open-meteo.com/v1/forecast?latitude=' + p.lat.toFixed(2) + '&longitude=' + p.lon.toFixed(2) +
       '&current=temperature_2m,weather_code', {credentials: 'omit', referrerPolicy: 'no-referrer'})
       .then(r => r.ok ? r.json() : Promise.reject(r.status))
-      .then(body => { mine.line = {temp: Math.round(body.current.temperature_2m), code: body.current.weather_code}; paintScreen(); })
+      .then(({current}) => {
+        if (!current || !Number.isFinite(current.temperature_2m) ||
+            !Number.isInteger(current.weather_code) || current.weather_code < 0 || current.weather_code > 99) return;
+        mine.line = {temp: Math.round(current.temperature_2m), code: current.weather_code};
+        paintScreen();
+      })
       .catch(() => {});       // no network, no weather: the times need none
   }
   function paintScreen(){
