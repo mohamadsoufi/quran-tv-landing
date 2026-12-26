@@ -2242,7 +2242,9 @@ html:root{--bar:var(--folio-nav);--barTx:var(--folio-muted)}
     box-shadow:0 0 0 100vmax rgba(0,0,0,.4);
   }
   #ayahActions.drawer .ayah-title{flex:none;padding-inline:calc(var(--folio-touch) + var(--folio-space))}
-  #ayahActions.drawer .ayah-peek{display:block;order:0;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+  /* the whole drawer scrolls, so a long ayah is read in full rather than cut short inside a box */
+  #ayahActions.drawer:not([hidden]){overflow-y:auto;overscroll-behavior:contain}
+  #ayahActions.drawer .ayah-peek{display:block;order:0;flex:none}
   #ayahActions.drawer .ayah-row{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--folio-space);order:1;flex:none}
   #ayahActions.drawer button:not(.dismiss){min-height:var(--folio-touch);gap:2px;padding:6px 2px}
   #ayahActions.drawer [data-ayah-action="listen"]{grid-column:auto;flex-direction:column;min-height:var(--folio-touch)}
@@ -2968,7 +2970,7 @@ html[lang="ar"] #readerHome{font:400 30px/1.2 'Mushaf',serif}
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v268">
+<meta name="qtv-build" content="qtv-v269">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
