@@ -165,6 +165,19 @@ html{scroll-padding-top:82px}
 .annual .miniMonth>button{width:100%;padding:0}
 @media(min-width:455px){.annual .months{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:350px){.annual .months{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#backup>summary{display:flex;align-items:center;width:100%;min-height:48px;gap:10px;font-size:clamp(14px,4vw,17px);font-weight:600;line-height:1.55;color:var(--folio-ink);text-align:start}
+#backup>summary::-webkit-details-marker{display:none}
+#backup>summary svg{width:22px;height:22px;flex:none;color:var(--folio-accent);fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#backup>summary .caret{margin-inline-start:auto;width:18px}
+#backup[open]>summary .caret{transform:rotate(180deg)}
+#backup[open]>summary{border-bottom:1px solid var(--folio-line);margin-bottom:12px}
+.timePair{display:flex;align-items:center;gap:4px;background:var(--folio-base);border-radius:16px;color:var(--folio-accent);font-weight:bold;max-width:52%}
+.timeWheel{width:62px;height:132px;padding:44px 0;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;background:linear-gradient(transparent 44px,var(--folio-soft) 44px 88px,transparent 88px);border-radius:12px;cursor:pointer}
+.timeWheel::-webkit-scrollbar{display:none}
+.timeWheel>div{height:44px;line-height:44px;text-align:center;scroll-snap-align:center;font-size:20px;font-variant-numeric:tabular-nums;opacity:.5}
+.timeWheel>div.centerTime,.timeWheel>div:hover{opacity:1}
+.timeWheel:focus-visible{outline:2px solid var(--folio-accent)}
+#slots .row{margin:10px 0;flex-wrap:wrap}
 </style>
 <style>
 *{box-sizing:border-box}body{margin:0;background:var(--folio-base);color:var(--folio-ink);font:var(--folio-body)/1.55 system-ui;color-scheme:var(--folio-scheme)}
@@ -289,8 +302,21 @@ html{scroll-padding-top:82px}
 .annual .miniMonth>button{width:100%;padding:0}
 @media(min-width:455px){.annual .months{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:350px){.annual .months{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#backup>summary{display:flex;align-items:center;width:100%;min-height:48px;gap:10px;font-size:clamp(14px,4vw,17px);font-weight:600;line-height:1.55;color:var(--folio-ink);text-align:start}
+#backup>summary::-webkit-details-marker{display:none}
+#backup>summary svg{width:22px;height:22px;flex:none;color:var(--folio-accent);fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#backup>summary .caret{margin-inline-start:auto;width:18px}
+#backup[open]>summary .caret{transform:rotate(180deg)}
+#backup[open]>summary{border-bottom:1px solid var(--folio-line);margin-bottom:12px}
+.timePair{display:flex;align-items:center;gap:4px;background:var(--folio-base);border-radius:16px;color:var(--folio-accent);font-weight:bold;max-width:52%}
+.timeWheel{width:62px;height:132px;padding:44px 0;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;background:linear-gradient(transparent 44px,var(--folio-soft) 44px 88px,transparent 88px);border-radius:12px;cursor:pointer}
+.timeWheel::-webkit-scrollbar{display:none}
+.timeWheel>div{height:44px;line-height:44px;text-align:center;scroll-snap-align:center;font-size:20px;font-variant-numeric:tabular-nums;opacity:.5}
+.timeWheel>div.centerTime,.timeWheel>div:hover{opacity:1}
+.timeWheel:focus-visible{outline:2px solid var(--folio-accent)}
+#slots .row{margin:10px 0;flex-wrap:wrap}
 </style>
-<main><header><a class="returnReader" href="./?reader=1&amp;returnMenu=daily">‹ العودة إلى القائمة</a><button onclick="document.documentElement.classList.toggle('night')">◐ المظهر</button></header><h1>متابعة الوِرد اليومي</h1><div id="tabs"></div><div class="grid"></div><footer id="status">يُحفظ التقدّم على هذا الجهاز. تعمل التذكيرات عند فتح المتابعة فقط.</footer><details id="backup" class="card"><summary>النسخ الاحتياطي والاستعادة</summary>
+<main><header><a class="returnReader" href="./?reader=1&amp;returnMenu=daily">‹ العودة إلى القائمة</a><button onclick="document.documentElement.classList.toggle('night')">◐ المظهر</button></header><h1>متابعة الوِرد اليومي</h1><div id="tabs"></div><div class="grid"></div><footer id="status">يُحفظ التقدّم على هذا الجهاز. تعمل التذكيرات عند فتح المتابعة فقط.</footer><details id="backup" class="card"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18H4a4 4 0 0 1 0-8 7 7 0 0 1 14-1 5 5 0 0 1 1 9h-1M12 21V10m-4 4 4-4 4 4"/></svg><span>النسخ الاحتياطي والاستعادة</span><svg class="caret" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
 <p id="transferNote">قبل تغيير المتصفح أو مسح بياناته، نزّل نسخة احتياطية. لا تنتقل بياناتك تلقائيًا بين المتصفحات.</p>
 <small>تشمل النسخة إعدادات القارئ والعلامات والأهداف وسجلّ المتابعة. احتفظ بالملف في مكان خاص.</small>
 <p id="transferSteps">في المتصفح الجديد، افتح الدفتين ثم اختر المزيد ← النسخ الاحتياطي والاستعادة ← استيراد نسخة احتياطية، وحدّد الملف الذي نزّلته.</p>
@@ -435,6 +461,9 @@ function addStarter(k){
  const fields=id==null?{id:nextCustom--,name,unit:'مرات',ref}:{id}
  goals.push({...fields,target,history:Array(today).fill(null).concat(0),times:[],skip:true})
  draw()
+ edit(goals.length-1)
+ $('enabled').focus()
+ $('enabled').scrollIntoView({block:'center'})
 }
 function suggestionsPanel(){
  const rows=starters.map(([name,id,target,ref],k)=>{
@@ -878,14 +907,50 @@ function edit(j){
  $('skip').checked=g?.skip??true
  $('removeGoal').hidden=!g
  $('removeGoal').onclick=()=>{goals.splice(j,1);modal.close();draw()}
- schedule();modal.showModal()
+ modal.showModal();schedule()
 }
 function adjust(d){if(d<0&&times.length>1)times.pop();if(d>0&&times.length<8)times.push(String(8+times.length).padStart(2,'0')+':00');schedule()}
 function schedule(){
  $('scheduleBox').hidden=!$('enabled').checked
  $('times').textContent=times.length
  $('notice').textContent=$('enabled').checked?'يعمل التذكير أثناء فتح الصفحة فقط.':''
- $('slots').innerHTML=times.map((v,i)=>'<label class="row">التذكير '+(i+1)+'<input type="time" value="' +v+'" '+($('enabled').checked?'required':'disabled')+' onchange="times['+i+']=this.value"></label>').join('')
+ $('slots').innerHTML=times.map((v,i)=>`<div class="row"><span>التذكير ${i+1}</span><div class="timePair" dir="ltr"></div></div>`).join('')
+ if(!$('enabled').checked)return
+ $('slots').querySelectorAll('.timePair').forEach((pair,i)=>{
+   const parts=times[i].split(':')
+   for(const [k,size] of [24,60].entries()){
+     if(k)pair.append(':')
+     const wheel=document.createElement('div')
+     wheel.className='timeWheel'
+     wheel.tabIndex=0
+     wheel.setAttribute('role','spinbutton')
+     wheel.setAttribute('aria-label',(k?'الدقائق':'الساعة')+' للتذكير '+(i+1))
+     wheel.setAttribute('aria-valuemin',0)
+     wheel.setAttribute('aria-valuemax',size-1)
+     wheel.innerHTML=Array.from({length:size},(_,n)=>'<div>'+String(n).padStart(2,'0')+'</div>').join('')
+     pair.append(wheel)
+     const height=44
+     function setTime(n,move){
+       if(!wheel.isConnected)return
+       n=Math.max(0,Math.min(size-1,n))
+       parts[k]=String(n).padStart(2,'0')
+       times[i]=parts.join(':')
+       const last=wheel.querySelector('.centerTime')
+       if(last)last.classList.remove('centerTime')
+       wheel.children[n].classList.add('centerTime')
+       wheel.setAttribute('aria-valuenow',n)
+       if(move)wheel.scrollTop=n*height
+     }
+     setTime(+parts[k],true)
+     wheel.onscroll=()=>setTime(Math.round(wheel.scrollTop/height),false)
+     wheel.onclick=e=>{if(e.target!==wheel)setTime(+e.target.textContent,true)}
+     wheel.onkeydown=e=>{
+       const n=+parts[k],keys={ArrowUp:n-1,ArrowDown:n+1,Home:0,End:size-1}
+       if(Object.hasOwn(keys,e.key)){e.preventDefault();setTime(keys[e.key],true)}
+     }
+   }
+ })
+
 }
 async function allowReminder(){
  if(!window.Notification||!window.isSecureContext)return false

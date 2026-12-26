@@ -1604,7 +1604,8 @@ addEventListener('load', () => { document.documentElement.style.background = '';
     html.listening:not(.ui-hidden) #player.compact{margin-bottom:var(--tabbar)}
     #ov[data-mode="marks"] #ovSeg,#ov[data-mode="ayahs"] #ovSeg,
     #ov[data-mode="visited"] #ovSeg,#ov[data-mode="playlist"] #ovSeg{display:flex;gap:4px;padding:6px 8px;flex:none}
-    #ovSeg button{flex:1;min-height:40px;border:0;border-radius:9px;background:rgba(255,255,255,.055);
+    #ovSeg button svg{width:19px;height:19px;flex:none}
+    #ovSeg button{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;flex:1;min-height:40px;border:0;border-radius:9px;background:rgba(255,255,255,.055);
       color:inherit;font:inherit;font-size:14px;cursor:pointer}
     #ovSeg button[aria-pressed="true"]{background:color-mix(in srgb,var(--folio-accent) 28%,transparent);color:var(--accent)}
     /* the ayah's actions come up from the bottom as a sheet, in thumb reach */
@@ -2555,6 +2556,12 @@ html[lang="ar"] #readerHome{font:400 30px/1.2 'Mushaf',serif}
 #ov .tasmee-pick .mode:has(:checked){border-color:var(--folio-accent);background:var(--folio-soft)}
 #ov :is(#mistakesCsv,#mistakesRest),#ovSeg button[aria-pressed=true]{background:var(--folio-soft)}
 .prayer-consent input{accent-color:var(--folio-accent)}
+
+  #ov #ovSeg button{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0}
+  #ov #ovSeg button svg{width:19px;height:19px;flex:none}
+  @media(max-width:540px){
+    #ov #ovSeg button{flex-direction:column;gap:2px;min-height:56px;padding:4px 1px;font-size:13px}
+  }
 </style>
 <!-- the web copy only: flag + anonymous counters with an opt-out -->
 <script>window.QTV_WEB = true; window.QTV_STATS_URL = 'https://eu.i.posthog.com/i/v0/e/';</script>
@@ -2989,7 +2996,7 @@ html[lang="ar"] #readerHome{font:400 30px/1.2 'Mushaf',serif}
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v283">
+<meta name="qtv-build" content="qtv-v287">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -3262,10 +3269,10 @@ if (!window.QTV_APP && 'serviceWorker' in navigator) addEventListener('load', fu
     </div>
     <button id="ovClose" class="ovclose" title="إغلاق" aria-label="إغلاق">✕</button></div>
   <div id="ovSeg" role="group" aria-label="أقسام المحفوظات">
-    <button type="button" data-saved="marks">الصفحات</button>
-    <button type="button" data-saved="ayahs">الآيات</button>
-    <button type="button" data-saved="visited">السجل</button>
-    <button type="button" data-saved="playlist">قائمتي</button>
+    <button type="button" data-saved="marks"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14v18l-7-5-7 5z"/></svg>الصفحات</button>
+    <button type="button" data-saved="ayahs"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5H8m13 7H8m13 7H8M3 5h.1M3 12h.1M3 19h.1"/></svg>الآيات</button>
+    <button type="button" data-saved="visited"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4v5h5M3 9a9 9 0 1 1 0 6M12 7v5l3 2"/></svg>السجل</button>
+    <button type="button" data-saved="playlist"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h17M3 11h10M3 17h7m5-4 6 4-6 4z"/></svg>قائمتي</button>
   </div>
   <div class="pbody" id="ovBody"></div>
   <div class="hint" id="ovFoot"></div>
