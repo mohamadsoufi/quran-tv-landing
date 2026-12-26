@@ -311,7 +311,7 @@ const athkar = [
     dhikr('سُبْحَانَ اللَّهِ وَالْحَمْدُ لِلَّهِ وَلَا إِلَهَ إِلَّا اللَّهُ وَاللَّهُ أَكْبَرُ', 'muslim:2695'),
     dhikr('أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ', 'bukhari:6307')
   ]},
-  {title:'أذكار المسجد والخلاء', icon:'home', entries:[
+  {title:'أذكار المسجد', icon:'home', entries:[
     dhikr('اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ', 'muslim:713a', null, 'دخول المسجد'),
     dhikr('اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِكَ', 'muslim:713a', null, 'الخروج من المسجد'),
     dhikr('اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْخُبُثِ وَالْخَبَائِثِ', 'bukhari:142', null, 'دخول الخلاء')
@@ -337,7 +337,7 @@ const index=(m,d)=>Math.round((Date.UTC(y,m,d)-Date.UTC(y,0,1))/day)
 const today=index(now.getMonth(),now.getDate()), lengthYear=index(12,1)
 const label=i=>date(i).toLocaleDateString('ar-EG',{month:'long',day:'numeric',timeZone:'UTC'})
 let month=now.getMonth(), selected=today, view=1, editing, times
-const choices=athkar.flatMap(group=>group.entries.map(entry=>({...entry,title:group.title})))
+const choices=athkar.flatMap(group=>group.entries.map(entry=>({...entry,title:entry.ref==='bukhari:142'?entry.occasion:group.title})))
 let nextCustom=-1
 function safeText(value){
  const span=document.createElement('span')
@@ -676,7 +676,9 @@ function edit(j){
  editing=j
  const g=goals[j]
  const available=k=>!goals.some((v,i)=>v.id===k&&i!==j)
- const first=choices.findIndex((c,k)=>k!==quran&&available(k))
+ // Preserve stored indices for earlier goals and exported backups.
+ const selectable=k=>choices[k].ref!=='bukhari:142'||g?.id===k
+ const first=choices.findIndex((c,k)=>k!==quran&&selectable(k)&&available(k))
  $('kind').options[0].disabled=!available(quran)
  $('kind').options[1].disabled=first<0
  $('customName').value=g?.name||''
@@ -689,7 +691,7 @@ function edit(j){
  $('period').onchange=populate
  populate()
  $('kind').value=g?.members?'group':g?.id<0?'custom':(g?g.id===quran:available(quran))?'pages':first<0?'custom':'dhikr'
- $('pick').innerHTML=choices.slice(0,quran).map((c,k)=>'<option value="'+k+'" '+(available(k)?'':'disabled')+'>'+c.title+' · '+c.words.slice(0,42)+'</option>').join('')
+ $('pick').innerHTML=choices.slice(0,quran).map((c,k)=>!selectable(k)?'':'<option value="'+k+'" '+(available(k)?'':'disabled')+'>'+c.title+' · '+c.words.slice(0,42)+'</option>').join('')
  $('pick').value=g&&g.id>=0&&g.id!==quran?g.id:first
  function refreshGoal(){
    const group=$('kind').value==='group'
