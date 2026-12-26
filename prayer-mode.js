@@ -1,7 +1,7 @@
-import {normalizeWord, locateRecitation, missedWords} from './prayer-follow.js?v=278f416f40b9e26a';
-import {listenToQuran} from './quran-listener.js?v=278f416f40b9e26a';
-import {listenForTilawa, tasmeeMode} from './tilawa-tasmee.js?v=278f416f40b9e26a';
-import {listenForJudgement, judgeAvailable} from './quranlab-judge.js?v=278f416f40b9e26a';
+import {normalizeWord, locateRecitation, missedWords} from './prayer-follow.js?v=5d5a55cae400c3d7';
+import {listenToQuran} from './quran-listener.js?v=5d5a55cae400c3d7';
+import {listenForTilawa, tasmeeMode} from './tilawa-tasmee.js?v=5d5a55cae400c3d7';
+import {listenForJudgement, judgeAvailable} from './quranlab-judge.js?v=5d5a55cae400c3d7';
 
 const reader = window.prayerReader;
 if (reader){
@@ -40,7 +40,7 @@ if (reader){
   quit.hidden = true;
   quit.title = 'إيقاف التسميع';
   quit.setAttribute('aria-label', 'إيقاف التسميع');
-  quit.innerHTML = '<b>إيقاف التسميع</b><span aria-hidden="true"></span>';
+  quit.innerHTML = '<b>إيقاف التسميع</b><span data-icon="stop" aria-hidden="true"></span>';
   // the same ayahs from the top, hidden again
   const again = document.createElement('button');
   again.id = 'tasmeeAgain';
@@ -48,14 +48,14 @@ if (reader){
   again.hidden = true;
   again.title = 'إعادة التسميع';
   again.setAttribute('aria-label', 'إعادة التسميع');
-  again.innerHTML = '<b>إعادة التسميع</b><span aria-hidden="true">↻</span>';
+  again.innerHTML = '<b>إعادة التسميع</b><span data-icon="retry" aria-hidden="true"></span>';
   const mute = document.createElement('button');
   mute.id = 'tasmeeMute';
   mute.type = 'button';
   mute.hidden = true;
   mute.title = 'كتم الميكروفون';
   mute.setAttribute('aria-label', 'كتم الميكروفون');
-  mute.innerHTML = '<b>كتم الميكروفون</b><span aria-hidden="true">⏸</span>';
+  mute.innerHTML = '<b>كتم الميكروفون</b><span data-icon="mic-off" aria-hidden="true"></span>';
   // shows or hides the ayat: a second tab, just above the mic, while تسميع runs
   const eye = document.createElement('button');
   eye.id = 'tasmeeEye';
@@ -81,11 +81,11 @@ if (reader){
     for (const [button, text, icon] of [
       [quit, tasmee ? 'إيقاف التسميع' : 'إيقاف وضع الصلاة'],
       [again, tasmee ? 'إعادة التسميع' : idle ? 'ابدأ الاستماع' : 'ابدأ من هنا'],
-      [mute, muted ? 'تشغيل الميكروفون' : 'كتم الميكروفون', muted ? '▶' : '⏸'],
+      [mute, muted ? 'تشغيل الميكروفون' : 'كتم الميكروفون', muted ? 'mic' : 'mic-off'],
     ]){
       button.querySelector('b').textContent = button.title = tr(text);
       button.setAttribute('aria-label', tr(text));
-      if (icon) button.querySelector('span').textContent = icon;
+      if (icon) button.querySelector('span').dataset.icon = icon;
       button.hidden = !open || button === mute && idle;   // nothing to mute before it listens
     }
     control.setAttribute('aria-expanded', String(open));

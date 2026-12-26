@@ -12,11 +12,11 @@
   border:1px solid var(--frame);background:var(--page2);color:var(--ink);border-radius:8px;font:inherit;cursor:pointer}
 #prayerSetup :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 #prayerError{font-weight:bold}
-#prayerToggle{--mic-surface:#1a222d;position:fixed;z-index:15;
+#prayerToggle{--mic-surface:var(--folio-card);position:fixed;z-index:15;
   bottom:calc(68px + var(--player-height,0px) + env(safe-area-inset-bottom,0px));
   inset-inline-end:max(16px,env(safe-area-inset-left,0px));width:52px;height:52px;padding:0;
-  display:grid;place-items:center;border:1px solid #758293;border-radius:50%;
-  background:var(--mic-surface);color:#e1e9f2;
+  display:grid;place-items:center;border:1px solid var(--folio-edge);border-radius:50%;
+  background:var(--mic-surface);color:var(--folio-ink);
   box-shadow:0 5px 16px #0006,inset 0 1px 0 #ffffff14;cursor:pointer}
 #prayerToggle[hidden]{display:none}
 /* تسميع: a tab on the screen's edge; its stop button comes out above it */
@@ -24,10 +24,10 @@
   border-start-start-radius:28px;border-end-start-radius:28px;border-inline-end:0}
 #prayerToggle.docked .prayer-mic{transform:scale(.8)}
 #tasmeeEye{position:fixed;z-index:15;bottom:calc(130px + var(--player-height,0px) + env(safe-area-inset-bottom,0px));
-  inset-inline-end:0;width:30px;height:56px;padding:0;display:grid;place-items:center;border:1px solid #758293;border-inline-end:0;
-  border-start-start-radius:28px;border-end-start-radius:28px;background:#312719;color:#f6d58f;box-shadow:0 5px 16px #0006;cursor:pointer}
+  inset-inline-end:0;width:30px;height:56px;padding:0;display:grid;place-items:center;border:1px solid var(--folio-edge);border-inline-end:0;
+  border-start-start-radius:28px;border-end-start-radius:28px;background:var(--folio-soft);color:var(--folio-accent);box-shadow:0 5px 16px #0006;cursor:pointer}
 #tasmeeEye[hidden]{display:none}
-#tasmeeEye:focus-visible{outline:2px solid #f8e9c9;outline-offset:3px}
+#tasmeeEye:focus-visible{outline:2px solid var(--folio-accent);outline-offset:3px}
 /* the mic's choices stack above the eye while it is there */
 #tasmeeEye:not([hidden]) ~ #tasmeeStop{bottom:calc(194px + var(--player-height,0px) + env(safe-area-inset-bottom,0px))}
 #tasmeeEye:not([hidden]) ~ #tasmeeAgain{bottom:calc(248px + var(--player-height,0px) + env(safe-area-inset-bottom,0px))}
@@ -36,19 +36,17 @@
   bottom:calc(132px + var(--player-height,0px) + env(safe-area-inset-bottom,0px));
   inset-inline-end:max(8px,env(safe-area-inset-left,0px));height:46px;padding:0 14px;
   display:flex;align-items:center;gap:10px;border:1px solid #c0605a;border-radius:23px;
-  background:#2a1716;color:#f4efe4;font:600 14px system-ui;cursor:pointer;box-shadow:0 4px 14px #0007}
+  background:#2a1716;color:var(--folio-ink);font:600 14px system-ui;cursor:pointer;box-shadow:0 4px 14px #0007}
 #tasmeeAgain{bottom:calc(186px + var(--player-height,0px) + env(safe-area-inset-bottom,0px));
-  border-color:#a08348;background:#241f14}
+  border-color:var(--folio-accent);background:var(--folio-soft)}
 #tasmeeMute{bottom:calc(240px + var(--player-height,0px) + env(safe-area-inset-bottom,0px));
-  border-color:#4a5568;background:#1a222d}
+  border-color:var(--folio-edge);background:var(--folio-card)}
 #tasmeeStop[hidden],#tasmeeAgain[hidden],#tasmeeMute[hidden]{display:none}
-#tasmeeAgain span,#tasmeeMute span{width:16px;text-align:center;font-size:19px;line-height:1;color:#f6d58f}
-#tasmeeStop:focus-visible,#tasmeeAgain:focus-visible,#tasmeeMute:focus-visible{outline:2px solid #f8e9c9;outline-offset:3px}
-#tasmeeStop span{width:16px;height:16px;border-radius:3px;background:#f09a92}
-#prayerToggle:focus-visible{outline:2px solid #f8e9c9;outline-offset:3px}
-#prayerToggle[aria-pressed=true]{--mic-surface:#312719;color:#f6d58f;border-color:#e3ba69}
+#tasmeeStop:focus-visible,#tasmeeAgain:focus-visible,#tasmeeMute:focus-visible{outline:2px solid var(--folio-accent);outline-offset:3px}
+#prayerToggle:focus-visible{outline:2px solid var(--folio-accent);outline-offset:3px}
+#prayerToggle[aria-pressed=true]{--mic-surface:var(--folio-soft);color:var(--folio-accent);border-color:var(--folio-accent)}
 #prayerToggle[aria-pressed=true]::after{content:'';position:absolute;top:3px;right:3px;
-  width:7px;height:7px;border-radius:50%;background:#f6d58f;box-shadow:0 0 0 2px var(--mic-surface)}
+  width:7px;height:7px;border-radius:50%;background:var(--folio-accent);box-shadow:0 0 0 2px var(--mic-surface)}
 .prayer-mic{position:relative;display:block;width:24px;height:24px}
 .prayer-mic-capsule{position:absolute;top:1px;left:7px;width:10px;height:14px;
   border:2px solid currentColor;border-radius:8px}
@@ -74,15 +72,15 @@
 #hearWord>small{opacity:.8;font:14px system-ui,sans-serif;align-self:center}
 /* what the microphone is doing, as a band of its own: colour, icon and words all say it */
 #hearWord>em{width:100%;display:flex;align-items:center;justify-content:center;gap:12px;min-height:56px;padding:6px 12px;box-sizing:border-box;
-  border:2px solid #758293;border-radius:14px;text-align:center;font:700 18px system-ui,sans-serif;font-style:normal}
-#hearWord>em::before{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#758293;color:#14100a}
-#hearWord>em[data-state=reciter]::before{content:'🔊' / ''}
+  border:2px solid var(--folio-edge);border-radius:14px;text-align:center;font:700 18px system-ui,sans-serif;font-style:normal}
+#hearWord>em::before{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--folio-edge);color:var(--folio-on-primary)}
+#hearWord>em[data-state=reciter]::before{content:'';--ico:var(--ico-speaker)}
 #hearWord>em[data-state=listening]{border-color:#5cc07a;background:#5cc07a2e}
-#hearWord>em[data-state=listening]::before{content:'🎙' / '';background:#5cc07a;animation:mic-pulse 1.2s ease-out infinite}
+#hearWord>em[data-state=listening]::before{content:'';--ico:var(--ico-mic);background:#5cc07a;animation:mic-pulse 1.2s ease-out infinite}
 #hearWord>em[data-state=checking]{border-color:#6ea8e8;background:#6ea8e82e}
 #hearWord>em[data-state=checking]::before{content:'';background:transparent;border:4px solid #6ea8e855;border-top-color:#6ea8e8;box-sizing:border-box;animation:judge-spin 1s linear infinite}
 #hearWord>em[data-state=unjudged]{border-color:#ffb020;background:#ffb0202e}
-#hearWord>em[data-state=unjudged]::before{content:'↻' / '';background:#ffb020}
+#hearWord>em[data-state=unjudged]::before{content:'';--ico:var(--ico-retry);background:#ffb020}
 @keyframes mic-pulse{from{box-shadow:0 0 0 0 #5cc07ac0}to{box-shadow:0 0 0 12px #5cc07a00}}
 @media (prefers-reduced-motion:reduce){#hearWord>em::before{animation:none!important}}
 #hearWord>p{width:100%;margin:0;text-align:center;font-size:30px}
@@ -95,51 +93,97 @@
 #hearWord .pair b{font-size:32px;font-weight:400}
 #hearWord .pair b.count{font-family:system-ui,sans-serif}   /* the Quran face draws digits as ayah marks */
 #hearWord>em:empty,#hearWord>small:empty,#hearWord>b:empty,#hearWord>span:empty,#hearWord button[hidden]{display:none}
-#hearWord button{flex:1;min-height:44px;padding:6px 14px;border-radius:12px;border:1px solid #758293;background:transparent;
+#hearWord button{flex:1;min-height:44px;padding:6px 14px;border-radius:12px;border:1px solid var(--folio-edge);background:transparent;
   color:inherit;font:600 15px system-ui,sans-serif;cursor:pointer}
-#hearWord button[data-act=listen]{flex-basis:100%;background:#d9b870;border-color:#d9b870;color:#14100a;min-height:50px}
+#hearWord button[data-act=listen]{flex-basis:100%;background:var(--folio-accent);border-color:var(--folio-accent);color:var(--folio-on-primary);min-height:50px}
 #hearWord :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 #judgeBar{position:fixed;z-index:14;left:50%;transform:translateX(-50%);bottom:calc(8px + env(safe-area-inset-bottom,0px));
   display:grid;grid-template-columns:36px auto;column-gap:12px;align-items:center;width:min(380px,calc(100vw - 168px));min-height:56px;
-  box-sizing:border-box;padding:6px 14px;border:1.5px solid #d9b870;border-radius:16px;background:var(--page);color:var(--ink);
+  box-sizing:border-box;padding:6px 14px;border:1.5px solid var(--folio-accent);border-radius:16px;background:var(--page);color:var(--ink);
   box-shadow:0 4px 14px #0007;font-family:system-ui,sans-serif;pointer-events:none}
 #judgeBar[hidden]{display:none}
 #judgeBar i{grid-row:span 2;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;
-  background:#d9b870;color:#14100a;font:700 18px system-ui,sans-serif;font-style:normal}
-#judgeBar i::before{content:'🎙'}
+  background:var(--folio-accent);color:var(--folio-on-primary);font:700 18px system-ui,sans-serif;font-style:normal}
+#judgeBar i::before{content:'';--ico:var(--ico-mic)}
 #judgeBar b{font-size:15px}
 #judgeBar span{font-size:13px;opacity:.75}
 #judgeBar span:empty{display:none}
 #judgeBar span:empty + *,#judgeBar b:has(+ span:empty){grid-row:span 2}
-#judgeBar[data-state=loading] i{background:transparent;border:3px solid #d9b87055;border-top-color:#d9b870;box-sizing:border-box;animation:judge-spin 1s linear infinite}
-#judgeBar[data-state=loading] i::before{content:''}
+#judgeBar[data-state=loading] i{background:transparent;border:3px solid #d9b87055;border-top-color:var(--folio-accent);box-sizing:border-box;animation:judge-spin 1s linear infinite}
+#judgeBar[data-state=loading] i::before{display:none}
 @keyframes judge-spin{to{transform:rotate(1turn)}}
 @media (prefers-reduced-motion:reduce){#judgeBar[data-state=loading] i{animation:none}}
 #judgeBar[data-state=muted]{border-color:#ff7a6e;background:#3a1d1f;color:#fff;cursor:pointer;pointer-events:auto}
 #judgeBar[data-state=muted] i{background:#ff7a6e}
-#judgeBar[data-state=muted] i::before{content:'🔇'}
+#judgeBar[data-state=muted] i::before{--ico:var(--ico-mic-off)}
 #judgeBar button{grid-column:3;grid-row:1 / span 2;min-height:44px;padding:0 14px;border:0;border-radius:10px;
   background:#ff7a6e;color:#1a0d0d;font:700 14px system-ui,sans-serif;cursor:pointer}
 #judgeBar button[hidden]{display:none}
 #judgeBar[data-state=checking]{border-color:#6ea8e8}
 #judgeBar[data-state=checking] i{background:#6ea8e8}
-#judgeBar[data-state=checking] i::before{content:'…'}
+#judgeBar[data-state=checking] i::before{--ico:var(--ico-more)}
 #judgeBar[data-state=passed]{border-color:#5cc07a}
 #judgeBar[data-state=passed] i{background:#5cc07a}
-#judgeBar[data-state=passed] i::before{content:'✓'}
+#judgeBar[data-state=passed] i::before{--ico:var(--ico-check)}
 #judgeBar[data-state=unjudged]{border-color:#ffb020}
 #judgeBar[data-state=unjudged] i{background:#ffb020}
-#judgeBar[data-state=unjudged] i::before{content:'↻'}
+#judgeBar[data-state=unjudged] i::before{--ico:var(--ico-retry)}
 body:has(#judgeBar:not([hidden])) #ayahFeedback:not(:empty){bottom:calc(86px + env(safe-area-inset-bottom,0px))}
 #tasmeeTop{position:fixed;z-index:16;top:0;left:0;right:0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
   gap:4px 12px;padding:calc(8px + env(safe-area-inset-top,0px)) 16px 6px;background:var(--page);color:var(--ink);
   border-bottom:1px solid var(--frame);font:14px system-ui,sans-serif;pointer-events:none}
 #tasmeeTop[hidden]{display:none}
-#tasmeeTop button{min-height:44px;padding:0 16px;border:1.5px solid #758293;border-radius:12px;background:transparent;color:inherit;
+#tasmeeTop button{min-height:44px;padding:0 16px;border:1.5px solid var(--folio-edge);border-radius:12px;background:transparent;color:inherit;
   font:600 15px system-ui,sans-serif;cursor:pointer;pointer-events:auto}
 #tasmeeEye svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#tasmeeTop b{color:#d9b870}
+#tasmeeTop b{color:var(--folio-accent)}
 #tasmeeTop i{display:flex;gap:4px;width:100%}
-#tasmeeTop u{flex:1;height:4px;border-radius:2px;background:#4a5568}
+#tasmeeTop u{flex:1;height:4px;border-radius:2px;background:var(--folio-edge)}
 #tasmeeTop u[data-done=ok]{background:#5cc07a}
 #tasmeeTop u[data-done=bad]{background:#e08600}
+
+/* Folio: the recitation controls (web only; this file ships to no TV build) */
+:root{--ico-mic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%279%27%20y%3D%273%27%20width%3D%276%27%20height%3D%2711%27%20rx%3D%273%27%2F%3E%3Cpath%20d%3D%27M5%2011a7%207%200%200%200%2014%200M12%2018v3M8.5%2021h7%27%2F%3E%3C%2Fsvg%3E");--ico-mic-off:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%279%27%20y%3D%273%27%20width%3D%276%27%20height%3D%2711%27%20rx%3D%273%27%2F%3E%3Cpath%20d%3D%27M5%2011a7%207%200%200%200%2014%200M12%2018v3M8.5%2021h7%27%2F%3E%3Cpath%20d%3D%27M4%204l16%2016%27%2F%3E%3C%2Fsvg%3E");--ico-speaker:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%209v6h4l5%204V5L8%209H4zM16.5%209a4%204%200%200%201%200%206M19%206.5a7.5%207.5%200%200%201%200%2011%27%2F%3E%3C%2Fsvg%3E");--ico-retry:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%2012a8%208%200%201%200%202.4-5.7M4%204v5h5%27%2F%3E%3C%2Fsvg%3E");--ico-check:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M5%2013l4%204L19%207%27%2F%3E%3C%2Fsvg%3E");--ico-more:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M5%2012h.01M12%2012h.01M19%2012h.01%27%2F%3E%3C%2Fsvg%3E");--ico-stop:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%276%27%20y%3D%276%27%20width%3D%2712%27%20height%3D%2712%27%20rx%3D%272%27%2F%3E%3C%2Fsvg%3E");}
+#tasmeeStop span,#tasmeeAgain span,#tasmeeMute span{width:20px;height:20px;background:var(--folio-accent);
+  -webkit-mask:var(--ico) center/contain no-repeat;mask:var(--ico) center/contain no-repeat}
+[data-icon=stop]{--ico:var(--ico-stop)}
+[data-icon=retry]{--ico:var(--ico-retry)}
+[data-icon=mic]{--ico:var(--ico-mic)}
+[data-icon=mic-off]{--ico:var(--ico-mic-off)}
+#tasmeeStop span[data-icon]{background:var(--folio-danger)}
+#judgeBar i::before{width:22px;height:22px}
+#hearWord>em[data-state]:not([data-state=checking])::before{width:36px;height:36px;
+  -webkit-mask:var(--ico) center/22px no-repeat;mask:var(--ico) center/22px no-repeat;background:var(--folio-ink)}
+#judgeBar i::before{background:currentColor;
+  -webkit-mask:var(--ico) center/contain no-repeat;mask:var(--ico) center/contain no-repeat}
+#prayerToggle,#tasmeeEye,#tasmeeStop,#tasmeeAgain,#tasmeeMute{
+  background:var(--folio-card);color:var(--folio-ink);border-color:var(--folio-edge);box-shadow:0 4px 14px var(--folio-shadow)}
+#prayerToggle{--mic-surface:var(--folio-card)}
+#prayerToggle[aria-pressed=true]{--mic-surface:var(--folio-soft);color:var(--folio-accent);border-color:var(--folio-accent)}
+#prayerToggle[aria-pressed=true]::after{background:var(--folio-accent)}
+#tasmeeEye{color:var(--folio-accent)}
+#tasmeeStop{border-color:var(--folio-danger)}
+#tasmeeStop,#tasmeeAgain,#tasmeeMute{border-radius:999px;font-size:15px}
+#prayerToggle:focus-visible,#tasmeeEye:focus-visible,#tasmeeStop:focus-visible,#tasmeeAgain:focus-visible,#tasmeeMute:focus-visible{
+  outline-color:var(--folio-accent)}
+#prayerSetup{background:var(--folio-card);color:var(--folio-ink);border-color:var(--folio-line);color-scheme:var(--folio-scheme);
+  box-shadow:0 16px 40px var(--folio-shadow)}
+#prayerSetup::backdrop{background:var(--folio-shade)}
+#prayerSetup button{background:var(--folio-soft);color:var(--folio-ink);border-color:var(--folio-edge);border-radius:999px}
+#prayerSetup button:first-child{background:var(--folio-primary);border-color:var(--folio-primary);color:var(--folio-on-primary);font-weight:700}
+#prayerConsent{accent-color:var(--folio-primary)}
+#judgeBar,#tasmeeTop,#hearWord{background:var(--folio-card);color:var(--folio-ink);box-shadow:0 4px 16px var(--folio-shadow)}
+#judgeBar{bottom:calc(var(--tabbar,0px) + 8px)}
+#judgeBar,#hearWord{border-color:var(--folio-edge);border-radius:var(--folio-radius)}
+#hearWord{border-radius:calc(var(--folio-radius) + var(--folio-space)) calc(var(--folio-radius) + var(--folio-space)) 0 0}
+#tasmeeTop{border-color:var(--folio-line)}
+#tasmeeTop b{color:var(--folio-accent)}
+#tasmeeTop button{border-color:var(--folio-edge);border-radius:999px}
+#tasmeeTop u{background:var(--folio-line)}
+#judgeBar i{background:var(--folio-soft);color:var(--folio-accent)}
+#judgeBar[data-state=muted]{border-color:var(--folio-danger);background:var(--folio-card);color:var(--folio-ink)}
+#judgeBar[data-state=muted] i{background:var(--folio-danger);color:var(--folio-card)}
+#judgeBar button{background:var(--folio-danger);color:var(--folio-card);border-radius:999px}
+#judgeBar[data-state=passed] i,#judgeBar[data-state=unjudged] i,#judgeBar[data-state=checking] i{color:#082523}
+#hearWord button{border-color:var(--folio-edge);border-radius:999px}
+#hearWord button[data-act=listen]{background:var(--folio-primary);border-color:var(--folio-primary);color:var(--folio-on-primary)}

@@ -391,22 +391,30 @@ melbourne|ملبورن|Melbourne|Melbourne|-37.8136|144.9631|Australia/Melbourne
     return '<span>' + esc(t('باقي على خروج وقت')) + ' ' + esc(t(NAMES[w.id])) + '</span><b dir="ltr">' +
       uiNum(two(Math.floor(left / 3600)) + ':' + two(Math.floor(left / 60) % 60) + ':' + two(left % 60)) + '</b>';
   }
+  // web: the day's sky behind where and when and the next prayer
+  const art = (cls, box, fit, d) => '<svg class="' + cls + '" viewBox="' + box + '" preserveAspectRatio="' + fit +
+    '" aria-hidden="true"><path d="' + d + '"/></svg>';
+  const SKY_ART = art('adhan-moon', '0 0 40 44', 'xMidYMid meet', 'M14 2a20 20 0 1 0 24 27 18 18 0 0 1-24-27z') +
+    art('adhan-town', '0 0 1000 90', 'xMidYMax slice', 'M0 90V76h1000v14zM52 90V30l8-20 8 20v60zM337 90V30l8-20 8 20v60zM647 90V30l8-20 8 20v60zM932 90V30l8-20 8 20v60zM108 90V72c0-18 26-27 52-36 26 9 52 18 52 36v18zM434 90V74c0-16 33-24 66-32 33 8 66 16 66 32v16zM788 90V72c0-18 26-27 52-36 26 9 52 18 52 36v18z');
+  const sky = (where, s, p, now, times, more) => '<div class="adhan-sky">' + SKY_ART + where +
+    '<div class="adhan-hero" id="adhanHero">' + nextLine(times.next, now) + '</div>' +
+    '<div class="adhan-hero adhan-end" id="adhanEnd">' + endLine(windowAt(s, p, now), now) + '</div>' + (more || '') + '</div>';
+  const group = rows => onWeb ? '<div class="adhan-group">' + rows + '</div>' : rows;
+  const placeName = (s, p) => esc(p.name) + (mosqueOf(s) ? ' · ' + esc(t(mosqueOf(s).name)) : '');
   // the phone's first screen: where and when, the next prayer, the day's times with their switches
   function today(at, s, p){
     const now = Date.now(), times = around(s, p, now);
-    const html = '<button type="button" class="it adhan-where" data-k="city"><b data-notr>' + esc(p.name) +
-      (mosqueOf(s) ? ' · ' + esc(t(mosqueOf(s).name)) : '') + '</b>' +
-      '<span data-notr>' + esc(hijri(now, p.tz)) + '</span></button>' +
-      '<div class="adhan-hero adhan-end" id="adhanEnd">' + endLine(windowAt(s, p, now), now) + '</div>' +
-      '<div class="adhan-hero" id="adhanHero">' + nextLine(times.next, now) + '</div>' +
-      times.strip.map(x => {
+    const where = '<button type="button" class="it adhan-where" data-k="city"><b data-notr>' + placeName(s, p) + '</b>' +
+      '<span data-notr>' + esc(hijri(now, p.tz)) + '</span></button>';
+    const html = sky(where, s, p, now, times) +
+      group(times.strip.map(x => {
         const label = esc(t(NAMES[x.id])), time = '<em data-notr>' + hhmm(x.at, p.tz) + '</em>';
         const row = x.id === 'sunrise' ? '<div class="adhan-row adhan-sun"><span class="lbl">' + label + '</span>' + time +
           '<span class="sw" aria-hidden="true"></span></div>' : toggle('on:' + x.id, label, s.on[x.id], time);
         return x === times.next ? row.replace('adhan-row', 'adhan-row adhan-coming') : row;
-      }).join('') +
+      }).join('')) +
       (native ? '' : '<p class="adhan-note">' + esc(t('يؤذّن ما دام التطبيق مفتوحًا.')) + '</p>') +
-      item('settings', esc(t('الإعدادات')), '');
+      group(item('settings', esc(t('الإعدادات')), ''));
     sheet('adhan', 'الأذان ومواقيت الصلاة', '<div class="adhan-today">' + html + '</div>', at, pick);
     ov.onPick = () => back ? back() : closeOverlay();
   }
@@ -428,26 +436,29 @@ melbourne|ملبورن|Melbourne|Melbourne|-37.8136|144.9631|Australia/Melbourne
     const s = load(), p = place(s), now = Date.now();
     if (p && phone()) return today(at, s, p);
     const method = METHODS.filter(m => m[0] === s.method)[0] || METHODS[0];
-    let html = '', setup = '<h3>' + esc(t('الإعدادات')) + '</h3>' +
-      item('city', esc(t('المدينة')), esc(p ? p.name : t('اختر مدينتك')), 'adhan-row' + (p ? '' : ' adhan-first')) +
+    let html = '', top = '', setup = item('city', esc(t('المدينة')), esc(p ? p.name : t('اختر مدينتك')), 'adhan-row' + (p ? '' : ' adhan-first')) +
       (p ? item('sound', esc(t('صوت الأذان')), esc(t(soundOf(s)[1]))) : '') +
       mosqueRow(s) +
       (mosqueOf(s) ? '' : item('method', esc(t('طريقة الحساب')), esc(t(method[1])))) +
       item('adjust', esc(t('ضبط الدقائق')), esc(t('طابِق مسجدك')));
+    let extra = '';
     if (p){
       const today = dayFrom(s, p, now, 0);
-      html = '<div class="adhan-col"><h3>' + esc(t('أذان اليوم')) + '</h3>' +
-        item('screen', esc(t('عرض شاشة الصلاة')), '', 'adhan-gold') + today.filter(x => x.id !== 'sunrise').map(x => toggle('on:' + x.id, esc(t(NAMES[x.id])), s.on[x.id],
-        '<em data-notr>' + hhmm(x.at, p.tz) + '</em>')).join('') +
+      const screen = item('screen', esc(t('عرض شاشة الصلاة')), '', 'adhan-gold');
+      if (onWeb) top = sky('<div class="adhan-where"><b data-notr>' + placeName(s, p) + '</b><span data-notr>' + esc(hijri(now, p.tz)) + '</span></div>',
+        s, p, now, around(s, p, now), screen);
+      html = '<div class="adhan-col"><h3>' + esc(t('أذان اليوم')) + '</h3>' + (onWeb ? '' : screen) +
+        group(today.filter(x => x.id !== 'sunrise').map(x => toggle('on:' + x.id, esc(t(NAMES[x.id])), s.on[x.id],
+        '<em data-notr>' + hhmm(x.at, p.tz) + '</em>')).join('')) +
         (native ? '' : '<p class="adhan-note">' + esc(t(lg && s.background ? 'يفتح التطبيق وقت الصلاة ويؤذّن، ولو كنت تشاهد شيئًا آخر.' : 'يؤذّن ما دام التطبيق مفتوحًا.')) + '</p>') + '</div>';
-      setup += item('masjid', esc(t('اسم المسجد')), esc(s.masjid || '—')) +
+      extra = item('masjid', esc(t('اسم المسجد')), esc(s.masjid || '—')) +
         toggle('weather', esc(t('الطقس على شاشة الصلاة')) +
           '<small>' + esc(t('عند تشغيل الطقس تُرسل إحداثيات مدينتك إلى Open-Meteo.')) + '</small>', s.weather) +
         (native || lg ? toggle('background', esc(t('يؤذّن حتى والتطبيق في الخلفية')), s.background) : '') +
-        ((native || lg) && s.background ? item('test', esc(t('تجربة أذان الخلفية بعد دقيقة'))) : '') +
-        '<p class="adhan-note" id="adhanStatus" role="status"></p>';
+        ((native || lg) && s.background ? item('test', esc(t('تجربة أذان الخلفية بعد دقيقة'))) : '');
     }
-    html = '<div class="adhan-cols' + (p ? '' : ' adhan-one') + '">' + html + '<div class="adhan-col">' + setup + '</div></div>';
+    html = top + '<div class="adhan-cols' + (p ? '' : ' adhan-one') + '">' + html + '<div class="adhan-col"><h3>' + esc(t('الإعدادات')) + '</h3>' +
+      group(setup + extra) + (p ? '<p class="adhan-note" id="adhanStatus" role="status"></p>' : '') + '</div></div>';
     sheet('adhan', 'الأذان ومواقيت الصلاة', html, at || (p ? 'screen' : 'city'), pick);
     ov.onPick = () => back ? back() : closeOverlay();
   }
@@ -472,7 +483,7 @@ melbourne|ملبورن|Melbourne|Melbourne|-37.8136|144.9631|Australia/Melbourne
     open(k);
   }
   function sub(mode, title, html, at, act){
-    sheet(mode, title, (onWeb ? item('back', esc(t('رجوع'))) : '') + html, at, k => k === 'back' ? open() : act(k));
+    sheet(mode, title, (onWeb ? item('back', '‹ ' + esc(t('رجوع')), '', 'adhan-back') : '') + html, at, k => k === 'back' ? open() : act(k));
     ov.onPick = () => open();
   }
   /* ---------- the city search of the web app ---------- */

@@ -1,7 +1,7 @@
 'use strict';
 
 // MP3Quran pairs each complete recording with millisecond offsets for its ayat.
-const {openRecitation, selectPassage, restorePlace} = (() => {
+const {openRecitation, selectPassage, restorePlace, keepsPlayer} = (() => {
   const panel = $('#player'), reciter = $('#reciter'), status = $('#trackStatus');
   const first = $('#rangeStart'), last = $('#rangeEnd'), repeats = $('#repeatCount'), sleepTimer = $('#sleepTimer'), speeds = $('#speedRate');
   const play = $('#playRange'), stop = $('#stopAudio'), download = $('#downloadAudio');
@@ -575,6 +575,7 @@ const {openRecitation, selectPassage, restorePlace} = (() => {
     const resume = resumeState && resumeState.ref === ref ? resumeState : null;
     resumeState = null;
     if (track) reset();
+    openedRef = ref;
     const [s,a] = ref.split(':').map(Number);
     surah = s;
     selected = a;
@@ -605,6 +606,11 @@ const {openRecitation, selectPassage, restorePlace} = (() => {
     if (autoplay) start();
   }
   // a refreshed page puts the dock back where the voice stopped, paused at that second
+  // the Listen tab swaps in another surah only over a player that is idle or paused
+  function keepsPlayer(ref){
+    return mode === 'playing' || mode === 'loading' || panel.classList.contains('selecting') ||
+      +ref.split(':')[0] === surah;
+  }
   function restorePlace(){
     const saved = store.get(PLACE_KEY);
     if (!saved || !SURAH_COUNT[saved.s - 1] || !(saved.position > 0)) return;
@@ -632,5 +638,5 @@ const {openRecitation, selectPassage, restorePlace} = (() => {
     }
     trNode(panel);
   });
-  return {openRecitation, selectPassage, restorePlace};
+  return {openRecitation, selectPassage, restorePlace, keepsPlayer};
 })();
