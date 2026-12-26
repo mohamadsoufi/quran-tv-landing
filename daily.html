@@ -257,8 +257,10 @@ html.night{--heat0:#293e48;--heat1:#225e60;--heat2:#328d83;--heat3:#5ac9af;--hea
 #notice{color:var(--folio-accent);font-size:14px}
 </style>
 <main><header><div><h1>متابعة الوِرد اليومي</h1><small>قراءة القرآن والأذكار · <a href="./?reader=1">العودة إلى المصحف</a></small></div><button onclick="document.documentElement.classList.toggle('night')">◐ المظهر</button></header><div id="tabs"></div><div class="grid"></div><footer id="status">يُحفظ التقدّم على هذا الجهاز. تعمل التذكيرات عند فتح المتابعة فقط.</footer><details id="backup" class="card"><summary>النسخ الاحتياطي والاستعادة</summary>
-<p>قبل حذف التطبيق أو مسح بيانات المتصفح، نزّل نسخة من بياناتك. قد تفقد أهدافك وسجلّك وإعداداتك عند الحذف.</p>
-<small>تشمل النسخة إعدادات القارئ والعلامات والأهداف وسجلّ المتابعة على هذا الجهاز. احتفظ بالملف في مكان خاص. بعد إعادة التثبيت اختر استيراد النسخة ثم فعّل التذكيرات من كل هدف.</small>
+<p id="transferNote">قبل تغيير المتصفح أو مسح بياناته، نزّل نسخة احتياطية. لا تنتقل بياناتك تلقائيًا بين المتصفحات.</p>
+<small>تشمل النسخة إعدادات القارئ والعلامات والأهداف وسجلّ المتابعة. احتفظ بالملف في مكان خاص.</small>
+<p id="transferSteps">في المتصفح الجديد، افتح الدفتين ثم اختر المزيد ← النسخ الاحتياطي والاستعادة ← استيراد نسخة احتياطية، وحدّد الملف الذي نزّلته.</p>
+<small>بعد الاستيراد، أعد تفعيل التذكيرات التي تريدها.</small>
 <button class="primary" id="download" type="button">تنزيل نسخة احتياطية</button>
 <label>استيراد نسخة احتياطية<input type="file" id="restore" accept=".json,application/json" style="width:100%"></label>
 <p role="status" id="backupMessage"></p></details></main>
@@ -414,6 +416,10 @@ $('restore').onchange=async e=>{
    location.reload()
  }catch{ $('backupMessage').textContent='تعذّر الاستيراد. تحقّق من ملف النسخة ومساحة الجهاز.' }
  finally{input.value=''}
+}
+if(window.matchMedia('(display-mode: standalone), (display-mode: minimal-ui)').matches||navigator.standalone){
+ $('transferNote').textContent='قبل حذف التطبيق، نزّل نسخة احتياطية. قد تفقد أهدافك وسجلّك وإعداداتك عند الحذف.'
+ $('transferSteps').textContent='بعد إعادة التثبيت، افتح المزيد ← النسخ الاحتياطي والاستعادة ← استيراد نسخة احتياطية، ثم اختر الملف الذي نزّلته.'
 }
 if(location.hash==='#backup'){
  $('backup').open=true
