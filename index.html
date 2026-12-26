@@ -992,6 +992,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   .menu .card .tile:last-child:nth-child(odd) .sw{align-self:center}
   /* the portrait hint under the display tiles */
   .menu .chint{display:flex;align-items:center;gap:8px;padding:0 16px 14px;font-size:12px;color:var(--folio-muted)}
+  .menu .chint[hidden]{display:none}
   .menu .chint .mi{width:16px;height:16px;flex:none;margin:0;color:var(--accent)}
   /* the tint picker: a swatch per paper, the chosen one wears the accent ring */
   .menu .swatches{display:flex;gap:10px;align-items:center}
@@ -1291,6 +1292,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
     background:color-mix(in srgb,var(--folio-accent) 18%,transparent);color:var(--folio-ink);font-family:inherit;font-size:16px;font-weight:600;cursor:pointer}
   #gotoGo:active{background:color-mix(in srgb,var(--folio-accent) 32%,transparent)}
   html.night input{color-scheme:dark}
+  .hint:empty{display:none}
   .hint{padding:8px 20px 14px;font-size:12px;color:#6d7f8f;font-family:-apple-system,system-ui,sans-serif}
   /* the page bookmark rides beside the burger on a phone: the header pill is
      out of reach there, and the burger already owns the reading corner */
@@ -1312,12 +1314,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
       display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
     /* the ayah count reads beside the name, in the plain face and a size a phone can show */
     header .mid .cnt{display:inline;font-size:.8em;margin-inline-start:7px}
-    header :is(#headMark,#juzNo){font-size:12px;line-height:1;height:32px;padding:0 10px}
-    /* the header has no room for the word beside the bookmark on a phone */
-    header #headMark span{display:none}
-    /* the icon takes the middle of the pill, with no space kept for the hidden label */
-    header #headMark{width:40px;padding:0;justify-content:center;gap:0}
-    header #headMark .ico{margin-inline-end:0}
+    header #juzNo{font-size:12px;line-height:1;height:32px;padding:0 10px}
     footer{padding:0 10px}
     footer .grp{display:none}
     footer .grp.pagefoot{display:flex;gap:6px}
@@ -1568,7 +1565,6 @@ addEventListener('load', () => { document.documentElement.style.background = '';
     @media (max-width:360px){
       header #juzNo{white-space:normal;max-width:100px;height:auto;min-height:32px;padding:2px 8px;
         line-height:1.25;text-align:center}
-      header #headMark{width:32px}
     }
     /* a tab's screen is a full screen, not a floating card */
     #ov:is([data-mode="index"],[data-mode="menu"],[data-mode="marks"],[data-mode="ayahs"],[data-mode="visited"],[data-mode="playlist"]) .panel{
@@ -1577,7 +1573,12 @@ addEventListener('load', () => { document.documentElement.style.background = '';
     /* the keyboard's place is an underline: a box stays on screen after any key press */
     html footer .tabbar > button:focus-visible{outline:none;text-decoration:underline;text-underline-offset:4px}
     html:not(.phone-paper):not(.study) .pgbody{padding-bottom:64px}
-    header #headMark{display:inline-flex}
+    header #headMark{display:none}
+    .tabbar #tabSaved.marked .ico{fill:currentColor}
+    #markHere{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin-bottom:8px;
+      border-radius:12px;border:1px solid var(--accent);background:color-mix(in srgb,var(--folio-accent) 20%,transparent);color:inherit;font:inherit;cursor:pointer}
+    #markHere .mi{width:20px;height:20px;flex:none}
+    #markHere[aria-pressed="true"] .mi{fill:currentColor}
     /* a tab's screen ends where the bar begins, so the bar stays usable over it */
     #ov{bottom:var(--tabbar)}
     html.sheet-open footer{opacity:1;transform:none;pointer-events:auto;z-index:21;bottom:0}
@@ -2967,7 +2968,7 @@ html[lang="ar"] #readerHome{font:400 30px/1.2 'Mushaf',serif}
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v267">
+<meta name="qtv-build" content="qtv-v268">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -3587,6 +3588,9 @@ const UI_ROWS = [
 ['اختر لغة · ✕ للإغلاق', 'Pick a language · ✕ to close', 'Bir dil seçin · ✕ kapatır'],
 ['✕ للإغلاق', '✕ to close', '✕ kapatmak için'],
 ['انتقال', 'Go', 'Git'],
+['لا توجد علامات بعد', 'No bookmarks yet', 'Henüz işaret yok'],
+['ضع علامة على هذه الصفحة', 'Bookmark this page', 'Bu sayfayı işaretle'],
+['أزل علامة هذه الصفحة', 'Remove this page’s bookmark', 'Bu sayfanın işaretini kaldır'],
 ['لا توجد علامات بعد — اضغط «علامة» على أي صفحة', 'No bookmarks yet — press “Bookmark” on any page', 'Henüz işaret yok — bir sayfada «İşaret»e basın'],
 ['حذف العلامة', 'Remove the bookmark', 'İşareti kaldır'],
 ['حذف من آخر الزيارات', 'Remove from recently read', 'Son okunanlardan kaldır'],
@@ -4028,7 +4032,7 @@ const UI_ROWS_WEB = [
 ['الفهرس يعرض السور، و«انتقال إلى صفحة» يفتح أي صفحة برقمها.', 'The index lists the surahs, and “Go to page” opens any page by number.', 'Dizin sûreleri listeler; «Sayfaya git» herhangi bir sayfayı açar.'],
 ['العلامات والسجل', 'Bookmarks and history', 'Yer imleri ve geçmiş'],
 ['عد إلى موضعك بضغطة', 'Get back to your place in one tap', 'Kaldığınız yere tek dokunuşla dönün'],
-['ضع علامة على الصفحة برمز العلامة أعلى الصفحة أو من القائمة.', 'Bookmark a page with the bookmark icon on the page or from the menu.', 'Sayfadaki yer imi simgesiyle veya menüden sayfayı işaretleyin.'],
+['ضع علامة على الصفحة من «المحفوظات» على الهاتف، أو برمز العلامة أعلى الصفحة.', 'Bookmark a page from “Saved” on a phone, or with the bookmark icon at the top of the page.', 'Sayfayı telefonda «Kaydedilenler»den, ya da sayfanın üstündeki yer imi simgesiyle işaretleyin.'],
 ['تجد العلامات والآيات المظللة وآخر الزيارات و«قائمتي» في تبويب «المحفوظات» أو في القائمة.', 'Bookmarks, highlights, recent visits and your playlist are in the “Saved” tab or the menu.', 'Yer imleri, işaretler, son ziyaretler ve listeniz «Kaydedilenler» sekmesinde veya menüdedir.'],
 ['قارن بين الآيات التي تلتبس على الحافظ', 'Compare the verses memorisers confuse', 'Hafızların karıştırdığı âyetleri karşılaştırın'],
 ['اضغط على الآية واختر «متشابهات»، أو افتح «المتشابهات» من الرئيسية، لعرض الآيتين معًا واختبار نفسك.', 'Tap an ayah and choose “Similar”, or open “Similar verses” on the home screen, to see a pair side by side and test yourself.', 'İki âyeti yan yana görüp kendinizi sınamak için âyete dokunup «Benzerler»i seçin ya da ana ekrandan açın.'],
@@ -4956,6 +4960,7 @@ function updateChrome(){
   headMark.setAttribute('aria-pressed', String(marked));
   headMark.setAttribute('aria-label', (marked ? t('إزالة العلامة المرجعية من الصفحة ')
     : t('علامة مرجعية على الصفحة ')) + uiNum(anchorPage()));
+  $('#tabSaved').classList.toggle('marked', marked);    // filled while this page is bookmarked
   const footMark = $('#bPageMark');
   if (footMark){
     footMark.setAttribute('aria-pressed', String(marked));
@@ -5573,6 +5578,9 @@ function openOverlay(mode, title, html, foot){
   $('#ovBody').innerHTML = html;
   $('#ovBody').scrollTop = 0;   // every open starts at the first row, never mid-list
   $('#ovFoot').innerHTML = foot || '';
+  // every sheet closes from its top corner, so the foot does not say it again
+  $('#ovFoot').innerHTML = String(foot || '').split(' · ')
+    .filter(part => !/^✕ (للإغلاق|to close|kapat)/.test(part.trim())).join(' · ');
   trNode($('#ov'));            // the interface language applies to every overlay
   $('#ov').classList.add('on');
   if (folioOpen && !wasOpen){
@@ -5856,7 +5864,8 @@ function settingsMenu(row, toggle, tile, swatches){
         '</div>' +
         tile('trShow', 'tr', 'القراءة مع الترجمة', state.trShow) +
       '</div>' +
-      (portraitPhone() ? '<div class="chint">' + mi('rotate') + t('أدر الهاتف لعرض صفحتين') + '</div>' : '') +
+      (portraitPhone() ? '<div class="chint rotatehint"' +
+        (!prayerView && !scrollView && state.mode === 'spread' ? '' : ' hidden') + '>' + mi('rotate') + t('أدر الهاتف لعرض صفحتين') + '</div>' : '') +
       row('trLang', 'tr', 'لغة الترجمة', '<em>' + (trRow() ? trRow().label : 'بدون') + '</em>') +
       (!isPhone() && isSingle() ? row('plus', 'view', 'تكبير الخط', '<em>A+</em>') +
         row('minus', 'view', 'تصغير الخط', '<em>A−</em>') : '') +
@@ -6145,6 +6154,9 @@ function pickMenu(act){
     const on = act === 'spread' ? state.mode === 'spread' : state.night;
     row.setAttribute('aria-checked', String(on));
     row.querySelector('.sw').classList.toggle('on', on);
+    // the turn-the-phone hint belongs to two pages, so it follows the switch
+    const turn = $('#ovBody .rotatehint');
+    if (turn && act === 'spread') turn.hidden = !on;
     return;
   }
   if (act === 'ayahs') return showSavedAyahs();
@@ -6619,7 +6631,7 @@ const HELP_FEATURES = [
   ["prayer", "وضع الصلاة", "الصفحة تتقلب مع قراءتك", ["شغّله من القائمة، ووافق على استخدام الميكروفون، ثم «ابدأ الاستماع».", "يتابع قراءتك وينتقل إلى الصفحة التالية. قد يتأخر أو يخطئ."], "prayer", "prayer"],
   ["clock", "الأذان ومواقيت الصلاة", "مواقيت مدينتك، وأذان في وقته", ["من الرئيسية اختر «الأذان ومواقيت الصلاة»، ثم مدينتك وطريقة الحساب.", "«ضبط الدقائق» يطابق المواقيت مع مسجدك.", "«عرض شاشة الصلاة» تبقي الصلاة القادمة على الشاشة.", "يؤذّن ما دام التطبيق مفتوحًا، وفي تطبيقي أندرويد وLG حتى في الخلفية."], "adhan", ""],
   ["search", "البحث والتنقل", "ابحث بكلمة أو جذر أو اسم سورة", ["البحث يجد الكلمة وتصاريفها وجذرها والمعاني القريبة، دون إنترنت.", "الفهرس يعرض السور، و«انتقال إلى صفحة» يفتح أي صفحة برقمها."], "search", ""],
-  ["mark", "العلامات والسجل", "عد إلى موضعك بضغطة", ["ضع علامة على الصفحة برمز العلامة أعلى الصفحة أو من القائمة.", "تجد العلامات والآيات المظللة وآخر الزيارات و«قائمتي» في تبويب «المحفوظات» أو في القائمة."], "marks", ""],
+  ["mark", "العلامات والسجل", "عد إلى موضعك بضغطة", ["ضع علامة على الصفحة من «المحفوظات» على الهاتف، أو برمز العلامة أعلى الصفحة.", "تجد العلامات والآيات المظللة وآخر الزيارات و«قائمتي» في تبويب «المحفوظات» أو في القائمة."], "marks", ""],
   ["mut", "الآيات المتشابهة", "قارن بين الآيات التي تلتبس على الحافظ", ["اضغط على الآية واختر «متشابهات»، أو افتح «المتشابهات» من الرئيسية، لعرض الآيتين معًا واختبار نفسك."], "mutashabih", ""],
   ["install", "التطبيق على جهازك", "يفتح كتطبيق مستقل ويقرأ دون إنترنت", ["من القائمة: «الإعدادات» ثم «حمّل التطبيق».", "على الآيفون والآيباد: زر المشاركة ثم «إضافة إلى الشاشة الرئيسية»."], "", "install"]
 ];
@@ -6836,10 +6848,19 @@ function showMarks(){
              '<span class="del" data-del="' + p + '" title="حذف العلامة">✕</span></div>';
     }).join('') + '</div>';
   }
+  // a phone's header has no bookmark: the page on screen is marked from here
+  if (isPhone()){
+    const here = state.bookmarks.has(anchorPage());
+    if (!list.length) html = '<div class="empty">' + t('لا توجد علامات بعد') + '</div>';
+    html = '<button type="button" id="markHere" aria-pressed="' + here + '">' + mi('mark') +
+      '<span>' + t(here ? 'أزل علامة هذه الصفحة' : 'ضع علامة على هذه الصفحة') + '</span></button>' + html;
+  }
   openOverlay('marks', t('العلامات المرجعية') + ' (' + uiNum(list.length) + ')', html,
               hint('اضغط على العلامة للانتقال · ✕ للحذف'));
   collectItems('.res .it');
   ov.items.forEach(el => el.onclick = () => { closeOverlay(); goPage(+el.dataset.p); });
+  const mark = $('#markHere');
+  if (mark) mark.onclick = () => { toggleBookmark(); showMarks(); };
   document.querySelectorAll('#ovBody .del').forEach(d => {
     d.onclick = e => { e.stopPropagation(); removeBookmark(+d.dataset.del); showMarks(); };
   });
