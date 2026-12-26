@@ -148,6 +148,15 @@ html.night{--heat0:#293e48;--heat1:#225e60;--heat2:#328d83;--heat3:#5ac9af;--hea
 #members span,.bundleItem{line-height:1.9;overflow-wrap:anywhere}
 .bundleItem{border-top:1px solid var(--folio-line);margin-top:10px;padding-top:10px}
 #notice{color:var(--folio-accent);font-size:14px}
+#bySurah label{display:flex;align-items:center;gap:8px;margin:0;min-height:44px}#bySurah input{min-height:20px}#readingLinks a{color:var(--folio-accent)}#part{overflow:auto;max-height:56vh}.welcome{text-align:center;padding:24px 12px}.welcome p{margin:12px auto;color:var(--folio-muted);font-size:15px}
+.preset{padding:10px 0;border-bottom:1px solid var(--folio-line)}.preset button{background:var(--folio-soft);font-size:22px}
+.preset details,.card details{background:transparent;padding:0;color:var(--folio-accent);font-size:14px}
+.preset summary,.card summary{list-style:none;width:44px;cursor:pointer;font-size:19px}
+.presets>summary,.sessions>summary{cursor:pointer;color:var(--folio-accent);font-weight:bold;line-height:44px}
+main>header{position:sticky;top:0;z-index:20;background:var(--folio-base);padding:calc(6px + env(safe-area-inset-top,0px)) 0 6px;border-bottom:1px solid var(--folio-line)}
+.returnReader{display:inline-flex;align-items:center;min-height:44px;background:var(--folio-soft);color:var(--folio-accent);padding:0 15px;border-radius:26px;font-weight:bold;text-decoration:none}
+main>h1{max-width:480px;margin:12px auto;text-align:center;font-size:21px}
+html{scroll-padding-top:82px}
 </style>
 <style>
 *{box-sizing:border-box}body{margin:0;background:var(--folio-base);color:var(--folio-ink);font:var(--folio-body)/1.55 system-ui;color-scheme:var(--folio-scheme)}
@@ -255,8 +264,17 @@ html.night{--heat0:#293e48;--heat1:#225e60;--heat2:#328d83;--heat3:#5ac9af;--hea
 #members span,.bundleItem{line-height:1.9;overflow-wrap:anywhere}
 .bundleItem{border-top:1px solid var(--folio-line);margin-top:10px;padding-top:10px}
 #notice{color:var(--folio-accent);font-size:14px}
+#bySurah label{display:flex;align-items:center;gap:8px;margin:0;min-height:44px}#bySurah input{min-height:20px}#readingLinks a{color:var(--folio-accent)}#part{overflow:auto;max-height:56vh}.welcome{text-align:center;padding:24px 12px}.welcome p{margin:12px auto;color:var(--folio-muted);font-size:15px}
+.preset{padding:10px 0;border-bottom:1px solid var(--folio-line)}.preset button{background:var(--folio-soft);font-size:22px}
+.preset details,.card details{background:transparent;padding:0;color:var(--folio-accent);font-size:14px}
+.preset summary,.card summary{list-style:none;width:44px;cursor:pointer;font-size:19px}
+.presets>summary,.sessions>summary{cursor:pointer;color:var(--folio-accent);font-weight:bold;line-height:44px}
+main>header{position:sticky;top:0;z-index:20;background:var(--folio-base);padding:calc(6px + env(safe-area-inset-top,0px)) 0 6px;border-bottom:1px solid var(--folio-line)}
+.returnReader{display:inline-flex;align-items:center;min-height:44px;background:var(--folio-soft);color:var(--folio-accent);padding:0 15px;border-radius:26px;font-weight:bold;text-decoration:none}
+main>h1{max-width:480px;margin:12px auto;text-align:center;font-size:21px}
+html{scroll-padding-top:82px}
 </style>
-<main><header><div><h1>متابعة الوِرد اليومي</h1><small>قراءة القرآن والأذكار · <a href="./?reader=1">العودة إلى المصحف</a></small></div><button onclick="document.documentElement.classList.toggle('night')">◐ المظهر</button></header><div id="tabs"></div><div class="grid"></div><footer id="status">يُحفظ التقدّم على هذا الجهاز. تعمل التذكيرات عند فتح المتابعة فقط.</footer><details id="backup" class="card"><summary>النسخ الاحتياطي والاستعادة</summary>
+<main><header><a class="returnReader" href="./?reader=1">‹ العودة إلى المصحف</a><button onclick="document.documentElement.classList.toggle('night')">◐ المظهر</button></header><h1>متابعة الوِرد اليومي</h1><div id="tabs"></div><div class="grid"></div><footer id="status">يُحفظ التقدّم على هذا الجهاز. تعمل التذكيرات عند فتح المتابعة فقط.</footer><details id="backup" class="card"><summary>النسخ الاحتياطي والاستعادة</summary>
 <p id="transferNote">قبل تغيير المتصفح أو مسح بياناته، نزّل نسخة احتياطية. لا تنتقل بياناتك تلقائيًا بين المتصفحات.</p>
 <small>تشمل النسخة إعدادات القارئ والعلامات والأهداف وسجلّ المتابعة. احتفظ بالملف في مكان خاص.</small>
 <p id="transferSteps">في المتصفح الجديد، افتح الدفتين ثم اختر المزيد ← النسخ الاحتياطي والاستعادة ← استيراد نسخة احتياطية، وحدّد الملف الذي نزّلته.</p>
@@ -268,7 +286,7 @@ html.night{--heat0:#293e48;--heat1:#225e60;--heat2:#328d83;--heat3:#5ac9af;--hea
 <fieldset id="personal" hidden style="border:0;padding:0;margin:0">
 <label>اسم الهدف<input id="customName" maxlength="64" placeholder="مثال: مراجعة المحفوظ" pattern=".*\S.*" style="width:100%"></label>
 <label>وحدة القياس<input id="customUnit" maxlength="20" placeholder="دقائق، آيات، مرات…" pattern=".*\S.*" style="width:100%"></label></fieldset><div id="bundle" hidden><label>وقت المجموعة<select id="period"><option>الصباح</option><option>المساء</option></select></label><p>اختر ذكرًا أو أكثر</p><div id="members"></div></div><label id="choose">الذكر<select id="pick"></select></label><p id="quote" class="sub"></p><label><span id="unit"></span> <input id="amount" type="number" min="1" max="9999" required></label><label><input id="enabled" type="checkbox" onchange="schedule()"> تذكيرات لهذا الهدف</label><small id="notice" role="status"></small><div id="scheduleBox"><div class="row">عدد التذكيرات يوميًا<button type="button" onclick="adjust(-1)">−</button><b id="times"></b><button type="button" onclick="adjust(1)">＋</button></div><div id="slots"></div><label><input type="checkbox" id="skip"> إخفاء المواعيد عند بلوغ الهدف</label></div><p class="sub">يحتاج التنبيه إلى إذن الجهاز وبقاء صفحة المتابعة مفتوحة.</p><div class="row"><button class="primary grow">حفظ الهدف</button><button type="button" class="danger" id="removeGoal">حذف الهدف</button></div></form></dialog>
-<dialog id="session"><div class="row"><h2>جلسة قصيرة</h2><button onclick="$('session').close()">✕</button></div><div id="part"></div><button class="primary" onclick="finishPart()">أتممت القراءة أو الذكر</button></dialog><script>
+<dialog id="session"><div class="row"><h2>جلسة قصيرة</h2><button onclick="$('session').close()">✕</button></div><div id="part"></div><button class="primary" onclick="finishPart()">أتممت القراءة أو الذكر</button></dialog><script src="./data.js"></script><script>
 const praises = ['سُبْحَانَ اللَّهِ', 'الْحَمْدُ لِلَّهِ', 'اللَّهُ أَكْبَرُ'];
 const tawhid = 'لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ';
 const tasbih = 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ';
@@ -352,9 +370,51 @@ function loadSaved(){
  catch{ $('status').textContent='تعذّر الوصول إلى التخزين المحلي';return null }
 }
 const saved=loadSaved()
-const goals=saved?.goals??[quran,5,0].map(id=>({
- id,target:choices[id].total||1,times:[],skip:true,history:Array(today).fill(null).concat(0)
-}))
+const goals=saved?.goals??[]
+const starters=[
+ ['قراءة عشر صفحات من القرآن',quran,10],
+ ['أستغفر الله ثلاثًا بعد الصلاة',5,3,'muslim:591'],
+ ['اللهم أنت السلام ومنك السلام',6,1,'muslim:591'],
+ ['سبحان الله وبحمده صباحًا ومساءً',0,100,'muslim:2692'],
+ ['الاستغفار مئة مرة في اليوم',null,100,'muslim:2702a'],
+ ['دعاء النوم',null,1,'bukhari:6324'],
+ ['دعاء الاستيقاظ',null,1,'bukhari:6324'],
+ ['ركعتا الفجر قبل الفريضة',null,1,'muslim:725a'],
+ ['صلاة الضحى ركعتين',null,1,'muslim:720'],
+ ['صلاة الوتر قبل النوم',null,1,'bukhari:1178'],
+ ['قراءة المعوّذات قبل النوم مع النفث والمسح',null,1,'bukhari:6319'],
+ ['البدء باليمين عند لبس النعل',null,1,'bukhari:168'],
+ ['التسمية والأكل باليمين',null,1,'bukhari:5376'],
+ ['السواك مع الصلاة',null,1,'bukhari:887']
+]
+for(const row of starters){
+ if(row[0]==='دعاء النوم'||row[0]==='دعاء الاستيقاظ')row[1]=choices.findIndex(c=>c.ref===row[3]&&c.title===(row[0]==='دعاء النوم'?'قبل النوم':'الاستيقاظ من النوم'))
+}
+function hasStarter(k){
+ const [name,id]=starters[k]
+ return goals.some(g=>id==null?g.name===name:g.id===id)
+}
+function addStarter(k){
+ if(hasStarter(k))return
+ const [name,id,target,ref]=starters[k]
+ if(ref==='muslim:2692'){
+   edit(-1)
+   $('kind').value='group';$('kind').onchange()
+   $('members').querySelector('input').checked=true
+   return
+ }
+ const fields=id==null?{id:nextCustom--,name,unit:'مرات',ref}:{id}
+ goals.push({...fields,target,history:Array(today).fill(null).concat(0),times:[],skip:true})
+ draw()
+}
+function suggestionsPanel(){
+ const rows=starters.map(([name,id,target,ref],k)=>{
+   const added=hasStarter(k)
+   const source=ref?'<details><summary aria-label="الدليل">ⓘ</summary><a target="_blank" rel="noopener noreferrer" href="https://sunnah.com/'+ref+'">'+(ref.startsWith('muslim')?'صحيح مسلم':'صحيح البخاري')+' '+ref.split(':')[1]+' ↗</a></details>':''
+   return '<div class="row preset"><div class="grow">'+name+source+'</div><button aria-label="إضافة '+name+'" '+(added?'disabled':'')+' onclick="addStarter('+k+')">'+(added?'✓':'＋')+'</button></div>'
+ }).join('')
+ return '<details class="presets"><summary>أهداف مقترحة</summary><small>اختر ما يناسبك بالضغط على ＋</small>'+rows+'</details>'
+}
 for(const goal of goals){
  nextCustom=Math.min(nextCustom,goal.id-1)
  if(saved?.year!==y)goal.history=[]
@@ -371,7 +431,7 @@ function checkBackup(file){
    JSON.parse(value)
  }
  const {year,goals:items}=JSON.parse(file.data[storageKey])
- if(!Number.isInteger(year)||year>y||!Array.isArray(items)||!items.length)throw Error()
+ if(!Number.isInteger(year)||year>y||!Array.isArray(items))throw Error()
  const ids=new Set()
  for(const g of items){
    if(!Number.isSafeInteger(g.id)||g.id>quran||ids.has(g.id)||!Number.isInteger(g.target)||g.target<1||g.target>9999)throw Error()
@@ -379,6 +439,7 @@ function checkBackup(file){
    if(!Array.isArray(g.history)||g.history.length>366||!g.history.every(v=>v===null||Number.isFinite(v)&&v>=0&&v<=1))throw Error()
    if(!Array.isArray(g.times)||g.times.length>8||!g.times.every(v=>typeof v==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(v)))throw Error()
    if(g.id<0&&(typeof g.name!=='string'||typeof g.unit!=='string'))throw Error()
+   if(g.ref&&!starters.some(row=>row[3]===g.ref))throw Error()
    if(g.members!=null&&(!Array.isArray(g.members)||!g.members.length||g.members.length!==g.target||!g.members.every(k=>Number.isInteger(k)&&k>=0&&k<athkar[0].entries.length)))throw Error()
    if(g.members&&(!g.counts||!['الصباح','المساء'].includes(g.period)||typeof g.counts!=='object'))throw Error()
    if(g.counts)for(const counts of Object.values(g.counts)){
@@ -591,14 +652,68 @@ function sessionCard(){
  ${parts.length?'<button class="primary" onclick="startSession()">بدء الجلسة</button>':''}</div>`
 }
 let queue=[]
-function startSession(){queue=suggestion();showPart();$('session').showModal()}
+// Juz starts follow the reader's quarterStarts table.
+const juzRefs=[[1,1],[2,142],[2,253],[3,93],[4,24],[4,148],[5,82],[6,111],[7,88],[8,41],[9,93],[11,6],[12,53],[15,1],[17,1],[18,75],[21,1],[23,1],[25,21],[27,56],[29,46],[33,31],[36,28],[39,32],[41,47],[46,1],[51,31],[58,1],[67,1],[78,1]]
+function pageFor(flat){
+ let page=1
+ while(page<604&&PAGE_START[page]<=flat)page++
+ return page
+}
+function startSession(){
+ queue=suggestion()
+ showPart()
+ $('session').showModal()
+}
 function showPart(){
  const {g,take}=queue[0]
- $('part').innerHTML='<small>المتبقي في الجلسة · '+queue.length+'</small><h2 dir="rtl">'+choices[g.id].words+'</h2>'+
- (g.id===quran?'<p>اقرأ من الصفحة '+(amountAt(g,today)+1)+' إلى الصفحة '+(amountAt(g,today)+take)+' من المصحف</p><a target="_blank" href="./?reader=1&p='+(amountAt(g,today)+1)+'">فتح المصحف ↗</a>':'<p>عدد التكرارات · '+take+'</p>')
+ $('part').innerHTML='<small>المتبقي في الجلسة · '+queue.length+'</small><h2 dir="rtl">'+choices[g.id].words+'</h2>'
+ if(g.id!==quran){
+   $('part').innerHTML+='<p>عدد التكرارات · '+take+'</p>'
+   return
+ }
+ const start=Math.min(604,g.nextPage||amountAt(g,today)+1)
+ $('part').innerHTML+=`<label>اختيار القراءة<select id="readMode" onchange="readingRange()"><option value="pages">صفحات</option><option value="surahs">سورة أو عدة سور</option><option value="juz">جزء</option></select></label>
+ <div id="byPage"><label>من الصفحة<input id="fromPage" type="number" min="1" max="604" value="${start}" oninput="readingRange()"></label>
+ <label>إلى الصفحة<input id="toPage" type="number" min="1" max="604" value="${Math.min(604,start+take-1)}" oninput="readingRange()"></label></div>
+ <label id="byJuz">الجزء<select id="juzPick" onchange="readingRange()">${juzRefs.map(([n,v],i)=>'<option value="'+i+'">'+(i+1)+' · '+SURAH_NAMES[n-1]+' '+v+'</option>').join('')}</select></label>
+ <div id="bySurah" style="max-height:28vh;overflow:auto">${SURAH_NAMES.map((name,i)=>'<label><input type="checkbox" value="'+i+'" onchange="readingRange()"> '+(i+1)+' · '+name+'</label>').join('')}</div>
+ <div id="readingLinks"></div>`
+ readingRange()
+}
+function readingRange(){
+ const mode=$('readMode').value
+ $('byPage').style.display=mode==='pages'?'block':'none'
+ $('byJuz').style.display=mode==='juz'?'block':'none'
+ $('bySurah').style.display=mode==='surahs'?'block':'none'
+ const pages=new Set(),links=[]
+ function add(first,last,name){
+   const from=pageFor(first),to=pageFor(last)
+   for(let p=from;p<=to;p++)pages.add(p)
+   const range=from===to?'الصفحة '+from:'الصفحات '+from+' – '+to
+   links.push('<p><a target="_blank" rel="noopener" href="./?reader=1&ayah='+AYAH_REF[first].join(':')+'">'+name+' · '+range+' ↗</a></p>')
+ }
+ if(mode==='pages'){
+   const a=+$('fromPage').value,b=+$('toPage').value
+   if(Number.isInteger(a)&&Number.isInteger(b)&&a>=1&&a<=b&&b<=604)add(PAGE_START[a-1],(PAGE_START[b]??AYAH_REF.length)-1,'فتح المصحف')
+ }else if(mode==='juz'){
+   const j=+$('juzPick').value
+   const firstVerse=([n,v])=>SURAH_FIRST[n-1]+v-1
+   add(firstVerse(juzRefs[j]),j===29?AYAH_REF.length-1:firstVerse(juzRefs[j+1])-1,'الجزء '+(j+1))
+ }else{
+   for(const box of document.querySelectorAll('#bySurah input:checked')){
+     const k=+box.value
+     add(SURAH_FIRST[k],SURAH_FIRST[k]+SURAH_COUNT[k]-1,SURAH_NAMES[k])
+   }
+ }
+ const part=queue[0]
+ part.take=Math.min(pages.size,part.g.target-amountAt(part.g,today))
+ part.nextPage=pages.size?Math.max(...pages)%604+1:1
+ $('readingLinks').innerHTML=links.length?links.join('')+'<small>يُحتسب ضمن هدف اليوم: '+part.take+' من الصفحات المختارة. تُحسب الصفحة المشتركة مرة واحدة.</small>':mode==='pages'?'اختر نطاقًا صحيحًا من ١ إلى ٦٠٤':'اختر سورة واحدة على الأقل'
+ $('session').querySelector('.primary').disabled=!pages.size
 }
 function finishPart(){
- const {g,take}=queue.shift()
+ const {g,take,nextPage}=queue.shift()
+ if(g.id===quran)g.nextPage=nextPage
  if(g.id===quran)assigned[slot]+=take
  g.history[today]=Math.min(1,(amountAt(g,today)+take)/g.target)
  if(queue.length)showPart();else $('session').close()
@@ -652,12 +767,16 @@ function toggle(j,i){const g=goals[j];if(g.members)delete g.counts[i];g.history[
 function cards(mode,i){
  return '<div class="row"><h3>'+(i===today?'أهداف اليوم':label(i))+'</h3><button onclick="edit(-1)">＋ هدف</button></div>'+goals.map((g,j)=>{
  if(g.history[i]==null)return ''
- const item=g.id<0?{title:g.members?"مجموعة أذكار":"هدف مخصّص",words:safeText(g.name)}:choices[g.id],done=g.history[i]>=1,count=Math.round(g.history[i]*g.target)
+ const item=g.id<0?{title:g.members?"مجموعة أذكار":g.ref?"من السنة":"هدف مخصّص",words:safeText(g.name)}:choices[g.id],done=g.history[i]>=1,count=Math.round(g.history[i]*g.target)
  return '<div class="card"><div class="goal"><button class="tick '+(done?'done':'')+'" aria-label="تسجيل الإنجاز" aria-pressed="'+done+'" onclick="toggle('+j+','+i+')">'+(done?'✓':'')+'</button><div class="grow"><small>'+item.title+'</small><h3>'+(g.id<0?item.words:item.words.split(' ').slice(0,5).join(' ')+(item.words.split(' ').length>5?'…':''))+'</h3></div><button aria-label="تعديل الهدف والتذكيرات" onclick="edit('+j+')">'+icon+'</button></div>'+
+ (g.ref?'<details><summary aria-label="الدليل">ⓘ</summary><a href="https://sunnah.com/'+g.ref+'" target="_blank" rel="noopener noreferrer">'+g.ref+'</a></details>':'')+
  (mode===1?'<progress max="1" value="'+g.history[i]+'"></progress>':'')+'<div class="row"><small dir="ltr">'+(done&&g.skip?'تمّ':g.notify&&g.times.length?g.times.join(' · '):'بدون تذكير')+'</small><b dir="ltr">'+count+' / '+g.target+'</b><small>'+(g.id<0?safeText(g.unit):g.id===quran?'صفحات':'مرات')+'</small>'+(i===today&&!done&&!g.members?'<button onclick="goals['+j+'].history[today]=('+count+'+1)/'+g.target+';draw()"><bdi>+1</bdi></button>':'')+'</div>'+(g.members?groupRows(g,j,i):'')+'</div>'
  }).join('')
 }
 function draw(){
+ const expanded=document.querySelector('.picked .presets[open]')
+ const sessions=document.querySelector('.picked .sessions[open]')
+
  stopYear();syncPlan();persist()
  const days=Array.from({length:today+1},(_,i)=>level(i)),n=days.filter(x=>x==='full').length
  let streak=0,best=0
@@ -666,9 +785,11 @@ function draw(){
  const done=goals.filter(g=>g.history[today]>=1).length
  const stats='<div class="row"><span>التتابع الحالي <b>'+streak+'</b></span><span>الأطول <b>'+best+'</b></span></div>'
  const map=annual(n,streak,best)
- const daily='<div class="card"><div class="row"><h3>'+label(today)+'</h3><b>'+streak+' أيام متتالية</b></div><div class="ring" style="--fill:'+done/goals.length*100+'%"><div><strong class="hero" dir="ltr">'+done+' / '+goals.length+'</strong><small>أهداف مكتملة</small></div></div><div class="week">'+days.slice(-7).map((v,j,arr)=>{const d=date(today-arr.length+1+j);return '<span>'+d.toLocaleDateString('ar-EG',{weekday:'short',timeZone:'UTC'})+'<b class="'+v+'">'+(v==='full'?'✓':d.getUTCDate())+'</b></span>'}).join('')+'</div></div>'
+ const daily='<div class="card"><div class="row"><h3>'+label(today)+'</h3><b>'+streak+' أيام متتالية</b></div><div class="ring" style="--fill:'+done/Math.max(1,goals.length)*100+'%"><div><strong class="hero" dir="ltr">'+done+' / '+goals.length+'</strong><small>أهداف مكتملة</small></div></div><div class="week">'+days.slice(-7).map((v,j,arr)=>{const d=date(today-arr.length+1+j);return '<span>'+d.toLocaleDateString('ar-EG',{weekday:'short',timeZone:'UTC'})+'<b class="'+v+'">'+(v==='full'?'✓':d.getUTCDate())+'</b></span>'}).join('')+'</div></div>'
  $('tabs').innerHTML=styles.map((l,i)=>'<button class="'+(view===i?'active':'')+'" onclick="view='+i+';draw()">'+l+'</button>').join('')
- document.querySelector('.grid').innerHTML=styles.map((l,i)=>'<article class="'+(view===i?'picked':'')+'"><nav><b>'+['١','٢','٣'][i]+'</b><h2>'+l+'</h2><button onclick="edit(0)" aria-label="التذكيرات">'+icon+'</button></nav><section>'+[map,daily+sessionCard()+prayerPlan(),calendar()][i]+cards(i,i===2?selected:today)+(i?'<details><summary>حصيلة السنة · '+n+' يومًا</summary>'+year()+key+stats+'</details>':'')+'</section><div class="bar"><button onclick="edit(-1)">＋ هدف</button><button class="active" onclick="view=1;selected=today;month=now.getMonth();draw()">اليوم</button><button onclick="edit(0)">التذكيرات</button></div></article>').join('')
+ document.querySelector('.grid').innerHTML=styles.map((l,i)=>'<article class="'+(view===i?'picked':'')+'"><nav><b>'+['١','٢','٣'][i]+'</b><h2>'+l+'</h2><button onclick="edit(goals.length?0:-1)" aria-label="التذكيرات">'+icon+'</button></nav><section>'+(!goals.length&&i===1?'<div class="card welcome"><h2>ابدأ وِردك اليومي</h2><p>لم تضف أي هدف بعد. اختر من الأهداف الجاهزة أو أنشئ هدفك الخاص.</p><button class="primary" onclick="edit(-1)">＋ أضف هدفك الأول</button></div>':[map,daily,calendar()][i]+cards(i,i===2?selected:today))+(i===1?suggestionsPanel():'')+(i===1&&goals.length?'<details class="sessions"><summary>اقتراحات لجلسة قصيرة</summary>'+sessionCard()+prayerPlan()+'</details>':'')+(i?'<details><summary>حصيلة السنة · '+n+' يومًا</summary>'+year()+key+stats+'</details>':'')+'</section><div class="bar"><button onclick="edit(-1)">＋ هدف</button><button class="active" onclick="view=1;selected=today;month=now.getMonth();draw()">اليوم</button><button onclick="edit(goals.length?0:-1)">التذكيرات</button></div></article>').join('')
+ if(expanded&&view===1)document.querySelector('.picked .presets').open=true
+ if(sessions&&view===1&&goals.length)document.querySelector('.picked .sessions').open=true
  bindMap()
 }
 function edit(j){
@@ -726,7 +847,7 @@ function edit(j){
  times=g?.times.length?[...g.times]:['08:00']
  $('enabled').checked=!!g?.notify&&!!g?.times.length
  $('skip').checked=g?.skip??true
- $('removeGoal').hidden=!g||goals.length===1
+ $('removeGoal').hidden=!g
  $('removeGoal').onclick=()=>{goals.splice(j,1);modal.close();draw()}
  schedule();modal.showModal()
 }
@@ -778,9 +899,10 @@ $('form').onsubmit=async e=>{
  const same=group&&old?.period===period&&String(old.members)===String(members)
  const id=group?(same?old.id:nextCustom--):custom?(old?.id<0&&!old.members?old.id:nextCustom--):$('kind').value==='pages'?quran:+$('pick').value
  const fields=group?{members,period,name:'أذكار '+period,unit:'أذكار',counts:same?old.counts:{}}:custom?{name:$('customName').value.trim(),unit:$('customUnit').value.trim()}:{}
+ if(old?.ref&&old.id===id&&old.name===fields.name)fields.ref=old.ref
  const history=old?.id===id?old.history:Array(today).fill(null).concat(0)
  if(old?.id===id&&!group)history[today]=Math.min(1,Math.round(history[today]*old.target)/target)
- goals[editing<0?goals.length:editing]={id,...fields,target,history,notify:$('enabled').checked,times:$('enabled').checked?times:[],skip:$('skip').checked}
+ goals[editing<0?goals.length:editing]={id,...fields,...(id===quran&&old?.nextPage?{nextPage:old.nextPage}:{}),target,history,notify:$('enabled').checked,times:$('enabled').checked?times:[],skip:$('skip').checked}
  modal.close();draw();remind()
 }
 draw();remind()
