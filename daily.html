@@ -157,6 +157,14 @@ main>header{position:sticky;top:0;z-index:20;background:var(--folio-base);paddin
 .returnReader{display:inline-flex;align-items:center;min-height:44px;background:var(--folio-soft);color:var(--folio-accent);padding:0 15px;border-radius:26px;font-weight:bold;text-decoration:none}
 main>h1{max-width:480px;margin:12px auto;text-align:center;font-size:21px}
 html{scroll-padding-top:82px}
+/* Year cells show intensity; the selected date and percentage appear above the grid. */
+.annual .months{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:0 12px 12px}
+.annual .miniMonth{min-width:0;width:100%;padding:0}
+.annual .miniMonth>div{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+.annual .miniMonth>div>i,.annual .matrix>i{display:block;width:100%;min-width:0;aspect-ratio:1;overflow:hidden;font-size:0;line-height:0}
+.annual .miniMonth>button{width:100%;padding:0}
+@media(min-width:455px){.annual .months{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:350px){.annual .months{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <style>
 *{box-sizing:border-box}body{margin:0;background:var(--folio-base);color:var(--folio-ink);font:var(--folio-body)/1.55 system-ui;color-scheme:var(--folio-scheme)}
@@ -273,8 +281,16 @@ main>header{position:sticky;top:0;z-index:20;background:var(--folio-base);paddin
 .returnReader{display:inline-flex;align-items:center;min-height:44px;background:var(--folio-soft);color:var(--folio-accent);padding:0 15px;border-radius:26px;font-weight:bold;text-decoration:none}
 main>h1{max-width:480px;margin:12px auto;text-align:center;font-size:21px}
 html{scroll-padding-top:82px}
+/* Year cells show intensity; the selected date and percentage appear above the grid. */
+.annual .months{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:0 12px 12px}
+.annual .miniMonth{min-width:0;width:100%;padding:0}
+.annual .miniMonth>div{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+.annual .miniMonth>div>i,.annual .matrix>i{display:block;width:100%;min-width:0;aspect-ratio:1;overflow:hidden;font-size:0;line-height:0}
+.annual .miniMonth>button{width:100%;padding:0}
+@media(min-width:455px){.annual .months{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:350px){.annual .months{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
-<main><header><a class="returnReader" href="./?reader=1">‹ العودة إلى المصحف</a><button onclick="document.documentElement.classList.toggle('night')">◐ المظهر</button></header><h1>متابعة الوِرد اليومي</h1><div id="tabs"></div><div class="grid"></div><footer id="status">يُحفظ التقدّم على هذا الجهاز. تعمل التذكيرات عند فتح المتابعة فقط.</footer><details id="backup" class="card"><summary>النسخ الاحتياطي والاستعادة</summary>
+<main><header><a class="returnReader" href="./?reader=1&amp;returnMenu=daily">‹ العودة إلى القائمة</a><button onclick="document.documentElement.classList.toggle('night')">◐ المظهر</button></header><h1>متابعة الوِرد اليومي</h1><div id="tabs"></div><div class="grid"></div><footer id="status">يُحفظ التقدّم على هذا الجهاز. تعمل التذكيرات عند فتح المتابعة فقط.</footer><details id="backup" class="card"><summary>النسخ الاحتياطي والاستعادة</summary>
 <p id="transferNote">قبل تغيير المتصفح أو مسح بياناته، نزّل نسخة احتياطية. لا تنتقل بياناتك تلقائيًا بين المتصفحات.</p>
 <small>تشمل النسخة إعدادات القارئ والعلامات والأهداف وسجلّ المتابعة. احتفظ بالملف في مكان خاص.</small>
 <p id="transferSteps">في المتصفح الجديد، افتح الدفتين ثم اختر المزيد ← النسخ الاحتياطي والاستعادة ← استيراد نسخة احتياطية، وحدّد الملف الذي نزّلته.</p>
@@ -348,6 +364,15 @@ const athkar = [
 
 
 const $=id=>document.getElementById(id)
+const backLink=document.querySelector('.returnReader')
+if(location.hash==='#backup')backLink.href='./?reader=1&returnMenu=backup'
+if(new URLSearchParams(location.search).get('from')==='menu'&&history.length>1&&document.referrer&&new URL(document.referrer).origin===location.origin){
+ backLink.onclick=e=>{
+   if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return
+   e.preventDefault()
+   history.back()
+ }
+}
 const modal=document.querySelector('dialog')
 const now=new Date(), y=now.getFullYear(), day=86400000
 const date=i=>new Date(Date.UTC(y,0,i+1))
@@ -370,12 +395,22 @@ function loadSaved(){
  catch{ $('status').textContent='تعذّر الوصول إلى التخزين المحلي';return null }
 }
 const saved=loadSaved()
-const goals=saved?.goals??[]
+// The first tracker build inserted these rows before the user chose anything.
+// Only retire untouched rows when the full legacy set is present.
+function chosenGoals(data){
+ const rows=data?.goals??[]
+ if(!data||data.optIn||![[quran,10],[5,3],[0,100]].every(([id,target])=>
+   rows.some(g=>g.id===id&&g.target===target)))return rows
+ return rows.filter(g=>![quran,5,0].includes(g.id)||g.times.length||g.notify||g.nextPage||
+   !g.skip||g.history.some(v=>v>0)||Object.values(data.years||{}).some(list=>
+     Array.isArray(list)&&list.some(old=>old.id===g.id&&old.history.some(v=>v>0))))
+}
+const goals=chosenGoals(saved)
 const starters=[
  ['قراءة عشر صفحات من القرآن',quran,10],
  ['أستغفر الله ثلاثًا بعد الصلاة',5,3,'muslim:591'],
+ ['سبحان الله وبحمده مئة مرة في اليوم',0,100,'bukhari:6405'],
  ['اللهم أنت السلام ومنك السلام',6,1,'muslim:591'],
- ['سبحان الله وبحمده صباحًا ومساءً',0,100,'muslim:2692'],
  ['الاستغفار مئة مرة في اليوم',null,100,'muslim:2702a'],
  ['دعاء النوم',null,1,'bukhari:6324'],
  ['دعاء الاستيقاظ',null,1,'bukhari:6324'],
@@ -397,12 +432,6 @@ function hasStarter(k){
 function addStarter(k){
  if(hasStarter(k))return
  const [name,id,target,ref]=starters[k]
- if(ref==='muslim:2692'){
-   edit(-1)
-   $('kind').value='group';$('kind').onchange()
-   $('members').querySelector('input').checked=true
-   return
- }
  const fields=id==null?{id:nextCustom--,name,unit:'مرات',ref}:{id}
  goals.push({...fields,target,history:Array(today).fill(null).concat(0),times:[],skip:true})
  draw()
@@ -492,7 +521,7 @@ function persist(){
    const previous=loadSaved()
    const years=previous?.years||{}
    if(previous&&previous.year!==y)years[previous.year]=previous.goals
-   const data=JSON.stringify({year:y,goals,years})
+   const data=JSON.stringify({year:y,goals,years,optIn:true})
    if(localStorage.getItem(storageKey)!==data)localStorage.setItem(storageKey,data)
  }
  catch{$('status').textContent='تعذّر حفظ التقدّم على الجهاز'}
