@@ -1,7 +1,7 @@
-import {normalizeWord, locateRecitation, missedWords} from './prayer-follow.js?v=7ef0b2ef7e0beaf4';
-import {listenToQuran} from './quran-listener.js?v=7ef0b2ef7e0beaf4';
-import {listenForTilawa, tasmeeMode} from './tilawa-tasmee.js?v=7ef0b2ef7e0beaf4';
-import {listenForJudgement, judgeAvailable} from './quranlab-judge.js?v=7ef0b2ef7e0beaf4';
+import {normalizeWord, locateRecitation, missedWords} from './prayer-follow.js?v=278f416f40b9e26a';
+import {listenToQuran} from './quran-listener.js?v=278f416f40b9e26a';
+import {listenForTilawa, tasmeeMode} from './tilawa-tasmee.js?v=278f416f40b9e26a';
+import {listenForJudgement, judgeAvailable} from './quranlab-judge.js?v=278f416f40b9e26a';
 
 const reader = window.prayerReader;
 if (reader){
@@ -56,7 +56,12 @@ if (reader){
   mute.title = 'كتم الميكروفون';
   mute.setAttribute('aria-label', 'كتم الميكروفون');
   mute.innerHTML = '<b>كتم الميكروفون</b><span aria-hidden="true">⏸</span>';
-  document.body.append(dialog, control, quit, again, mute, announcement);
+  // shows or hides the ayat: a second tab, just above the mic, while تسميع runs
+  const eye = document.createElement('button');
+  eye.id = 'tasmeeEye';
+  eye.type = 'button';
+  eye.hidden = true;
+  document.body.append(dialog, control, eye, quit, again, mute, announcement);
   // built after the page was translated; the interface language decides its direction
   window.trNode?.(dialog);
   window.trNode?.(quit);
@@ -130,6 +135,7 @@ if (reader){
   function stop(message = ''){
     const old = session;
     session = null;
+    eye.hidden = true;
     if (old?.started) window.qtvStats?.('practice', {k:old.tasmee ? 'memory' : 'prayer',
       r:old.finished ? 'done' : 'stopped', s:Math.round((Date.now() - old.startedAt) / 1000)});
     if (old){
@@ -387,10 +393,11 @@ if (reader){
   // one word alone, from Quran.com's word recordings (a real reciter); swap the source here
   const wordAudio = (surah, ayah, word) =>
     'https://audio.qurancdn.com/wbw/' + [surah, ayah, word].map(n => String(n).padStart(3, '0')).join('_') + '.mp3';
-  // several words are one stretch of Al-Husary's ayah, cut at Quran.com's word timings
+  // several words are one stretch of the chosen reciter's ayah, cut at Quran.com's word timings
   const timings = new Map();
-  const ayahAudio = key => {
-    if (!timings.has(key)) timings.set(key, fetch('https://api.quran.com/api/v4/verses/by_key/' + key + '?audio=6&words=false')
+  const ayahAudio = verse => {
+    const key = verse + '?audio=' + reader.corrector() + '&words=false';
+    if (!timings.has(key)) timings.set(key, fetch('https://api.quran.com/api/v4/verses/by_key/' + key)
       .then(response => response.json()).then(({verse}) => verse.audio)
       .catch(() => { timings.delete(key); return null; }));
     return timings.get(key);
@@ -431,6 +438,26 @@ if (reader){
   top.innerHTML = '<b></b><span></span><button type="button"></button><i aria-hidden="true"></i>';
   top.querySelector('button').textContent = tr('إنهاء');
   top.querySelector('button').onclick = () => quit.onclick();
+  // open eye: the ayat show; struck through: they are hidden until recited. Remembered for each mode.
+  const look = shown => {
+    eye.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/>' +
+      '<circle cx="12" cy="12" r="3"/>' + (shown ? '' : '<path d="M4 4l16 16"/>') + '</svg>';
+    eye.title = tr(shown ? 'إخفاء الآيات' : 'إظهار الآيات');
+    eye.setAttribute('aria-label', eye.title);
+  };
+  eye.onclick = () => {
+    const s = session;
+    if (!s?.tasmee) return;
+    s.shown = !s.shown;
+    try { localStorage.setItem('qtv.shown.' + s.mode, s.shown ? '1' : '0'); } catch {}
+    look(s.shown);
+    cover(s);
+  };
+  const shownFor = mode => {
+    let saved = null;
+    try { saved = localStorage.getItem('qtv.shown.' + mode); } catch {}
+    return saved ? saved === '1' : mode === 'tilawa';
+  };
   document.body.append(bar, top);
   const BAR = {listening:['أستمع إليك…', 'اقرأ الآية ثم قف قليلًا'], checking:['أتحقق…', ''],
     muted:['الميكروفون متوقف', 'اضغط هنا للمتابعة'],
@@ -502,7 +529,7 @@ if (reader){
     if (play) playWord();
   }
   let echo;
-  // the reciter says words from..to as one stretch of Al-Husary's ayah, cut at Quran.com's word timings;
+  // the reciter says words from..to as one stretch of the ayah, cut at Quran.com's word timings;
   // Quran.com's single-word clips if that will not load
   function recite(surah, ayah, from, to, over){
     let audio, at = from, stopped = false;
@@ -542,6 +569,24 @@ if (reader){
       one.load();
     });
     return {pause(){ stopped = true; audio?.pause(); }};
+  }
+  // what the mistakes list is playing: one thing at a time, and it stops with the list
+  let listed = null;
+  function hush(){
+    const old = listed;
+    listed = null;
+    old?.audio.pause();
+    old?.over?.();
+  }
+  function say(ref, from, to, over){
+    hush();
+    const [surah, ayah] = ref.split(':').map(Number), now = listed = {over};
+    now.audio = recite(surah, ayah, from, to, failed => {
+      if (listed !== now) return;
+      listed = null;
+      over?.();
+      if (failed) reader.notice('تعذّر تشغيل الكلمة');
+    });
   }
   // nothing is judged while the reciter speaks
   function playWord(){
@@ -622,7 +667,9 @@ if (reader){
     control.hidden = false;
     label(s.tasmee ? 'خيارات التسميع' : 'خيارات وضع الصلاة');
     s.mode = s.tasmee ? tasmeeMode() : 'hifz';
-    s.shown = s.mode === 'tilawa';
+    s.shown = shownFor(s.mode);
+    look(s.shown);
+    eye.hidden = !s.tasmee;
     if (s.tasmee) cover(s);
     control.setAttribute('aria-pressed', 'true');
     status('بانتظار إذن الميكروفون…');
@@ -684,7 +731,8 @@ if (reader){
             const ayahWords = reader.words().filter(w => w.flat === flat);
             const near = s.revealed > flat || s.now?.ref === ayahWords[0]?.ref &&
               ayahWords.findIndex(w => w.index === s.now.index) >= ayahWords.length - 2;
-            const pause = s.held ? 1 : near ? .7 : 1.3;
+            // words said together may have a stop between them, as the reciter makes one
+            const pause = s.held ? s.held.queue[0]?.to > s.held.queue[0]?.from ? 1.8 : 1 : near ? .7 : 1.3;
             const at = !s.held && s.now?.ref === ayahWords[0]?.ref ? ayahWords.findIndex(w => w.index === s.now.index) : 0;
             return {flat, surah, ayah, pause, at, count:ayahWords.length, joined:!s.held && s.now?.flat > flat, word:s.held?.queue[0] && s.held.queue[0].from - 1,
               to:s.held?.queue[0] && s.held.queue[0].to - 1,
@@ -693,6 +741,13 @@ if (reader){
           onReady:() => readied('judge'),
           onState:state => {
             if (session !== s || s.held?.passing) return;
+            clearTimeout(s.partialTimeout);
+            // a long stop between words said together: the rest may still be coming, so give it time
+            if (s.held?.queue[0]?.to > s.held?.queue[0]?.from && state === 'partial'){
+              hearing('listening');
+              s.partialTimeout = setTimeout(() => { if (session === s && s.held) hearing('unjudged'); }, 3000);
+              return;
+            }
             if (s.held) hearing(state === 'partial' ? 'unjudged' : state);
             else judging(state === 'partial' ? 'listening' : state);
           },
@@ -752,14 +807,18 @@ if (reader){
     const lone = words.length === 1;                      // الم is one word here and three letters' names to the judge
     const fits = lone || words.length === verdict.words;  // otherwise a mark could land on another word
     const number = flag => lone ? 1 : flag.word + 1;
-    const wrong = new Map(fits ? verdict.flags.map(flag => [number(flag), flag.kind]) : []);
+    // at a pause mark the reader may stop, so what joining would have done there is not a mistake
+    const stop = n => /[\u06D6-\u06D8\u06DA\u06DB]/.test(words[n - 1]?.text || '');
+    const flags = fits ? verdict.flags.filter(flag => lone || !(flag.closing && stop(number(flag))) &&
+      !(flag.opening && flag.kind === 'ghunna' && stop(number(flag) - 1))) : [];
+    const wrong = new Map(flags.map(flag => [number(flag), flag.kind]));
     const details = new Map();                            // every sound judged wrong in each word
-    if (fits) for (const flag of verdict.flags) if (flag.detail)
+    for (const flag of flags) if (flag.detail)
       details.set(number(flag), [...details.get(number(flag)) || [], flag.detail]);
     // a rule between two words is read with both
     // so is a mistake at the start of a word that follows a long vowel: «فِى قُلُوبِهِم» is one sound
-    const joins = flag => flag.with ?? (flag.opening && /[اىيوۥۦ]\u0653?$/.test(words[number(flag) - 2]?.text) ? number(flag) - 2 : undefined);
-    const partner = new Map(fits && !lone ? verdict.flags.filter(flag => joins(flag) !== undefined).map(flag => [number(flag), joins(flag) + 1]) : []);
+    const joins = flag => flag.with ?? (flag.opening && !stop(number(flag) - 1) && /[اىيوۥۦ]\u0653?$/.test(words[number(flag) - 2]?.text) ? number(flag) - 2 : undefined);
+    const partner = new Map(!lone ? flags.filter(flag => joins(flag) !== undefined).map(flag => [number(flag), joins(flag) + 1]) : []);
     // a mistake in such a rule is on the two words, not on the one the judge named
     const wordsOf = numbers => [...new Set(numbers.flatMap(n => partner.has(n) ? [n, partner.get(n)] : [n]))]
       .sort((a, b) => a - b).map(n => words[n - 1]);
@@ -770,7 +829,7 @@ if (reader){
     const first = numbers => Math.min(...numbers.flatMap(n => [n, partner.get(n) ?? n]));
     // close mistakes are one phrase of four words at most; a word it is read into (a letter left bare in
     // this script: غنة, إدغام, إخفاء) comes with it
-    const linked = n => /[بتثجحخدذرزسشصضطظعغفقكلمنه]$|[\u0656\u0657\u065E\u06E2\u06ED][اى]?$/.test(words[n - 1].text.replace(/[\u06D6-\u06DC]+$/, ''));
+    const linked = n => /[بتثجحخدذرزسشصضطظعغفقكلمنه]$|[\u0656\u0657\u065E\u06E2\u06ED][اى]?$/.test(words[n - 1].text);
     const phrases = numbers => {
       const out = [];
       for (const n of [...numbers].sort((a, b) => a - b)){
@@ -1013,6 +1072,7 @@ if (reader){
   // a chosen passage opens the microphone at once: Tilawa hears it on the device. Only voice typing,
   // which may send the voice off it, asks first
   function startTasmee(from, to = Infinity){
+    hush();
     stop();
     passage = {from, to};
     fallback = false;
@@ -1049,9 +1109,9 @@ if (reader){
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && session) pause();
   });
-  addEventListener('pagehide', () => stop());
+  addEventListener('pagehide', () => { hush(); stop(); });
   // any playback, from the dock or an ayah, would be heard as the reader's own voice
-  document.addEventListener('qtv-play', () => { if (session) stop(); });
+  document.addEventListener('qtv-play', () => { hush(); if (session) stop(); });
   window.prayerMode = {
     enabled: reader.showControl,
     startListening,
@@ -1063,10 +1123,15 @@ if (reader){
     startTasmee, openMarked,
     // the reciter's word from the mistakes list
     hearWord(key){
-      const [ref, index] = key.split(' '), [surah, ayah] = ref.split(':').map(Number);
-      const number = reader.words().filter(word => word.ref === ref).findIndex(word => word.index === +index) + 1;
-      if (number) recite(surah, ayah, number, number, failed => failed && reader.notice('تعذّر تشغيل الكلمة'));
-    }, stopTasmee:() => stop(), tasmeeOn:() => !!session?.tasmee,
+      const [ref, index] = key.split(' ');
+      const number = reader.ayahWords(ref).indexOf(+index) + 1;
+      if (number) say(ref, number, number);
+    },
+    // and the whole ayah above it; `over` is called once it ends or is stopped
+    hearAyah(ref, over){
+      say(ref, 1, reader.ayahWords(ref).length, over);
+    },
+    hush, stopTasmee:() => stop(), tasmeeOn:() => !!session?.tasmee,
     onNavigate(){
       if (turning) return;
       // تسميع outlives a page change, so its red words are still there on the way back

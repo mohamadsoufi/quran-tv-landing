@@ -46,6 +46,11 @@
 .adhan-ui h3{margin:10px 4px 0;font-size:1em;color:var(--accent)}
 .adhan-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-gap:8px}
 .adhan-ui .adhan-chosen{background:#3a3020}
+.adhan-ui input[type=search]{min-height:48px;padding:8px 14px;border-radius:12px;border:2px solid #2a3540;background:#121920;color:#f5efe1;width:100%;box-sizing:border-box}
+.adhan-ui input[type=search]:focus{border-color:var(--accent);outline:none}
+.adhan-grid[hidden]{display:none}
+.adhan-grid small{display:block;font-size:.75em;opacity:.7}
+.adhan-grid .adhan-note{grid-column:1/-1}
 .adhan-step{display:flex;align-items:center}
 .adhan-step .lbl{flex:1}
 .adhan-step .adhan-time{width:80px;color:#c7ba9f}
@@ -66,6 +71,8 @@
 .adhan-hero{text-align:center;padding:14px 10px;margin-bottom:6px;border:1px solid var(--accent);border-radius:16px;background:#1d1a12}
 .adhan-hero span{display:block;font-size:.85em;color:#a6b0ba}
 .adhan-hero b{display:block;font-size:2em;font-weight:700;line-height:1.5;color:#f0cd80}
+.adhan-hero.adhan-end{background:none}
+.adhan-end:empty{display:none}
 .adhan-today .adhan-row{min-height:52px;font-size:1.05em}
 .adhan-ui .adhan-today .adhan-coming{background:#2b2413;border-color:var(--accent);font-weight:700}
 .adhan-sun{padding:8px 16px;color:#8d9aa6}

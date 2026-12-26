@@ -26,6 +26,10 @@ try { var qtvLang = localStorage.getItem('qtv.lang');
 } catch (e){}
 /* dark is the reader's own default paper; another saved tint opens at once */
 try {
+  // mint and pale yellow left the web reader: a reader who had one gets the beige
+  ['qtv.theme', 'qtv.lightTheme'].forEach(function (k){
+    if (/^"(green|cream)"$/.test(localStorage.getItem(k))) localStorage.setItem(k, '"sepia"');
+  });
   var qtvTheme = JSON.parse(localStorage.getItem('qtv.theme'));
   if (qtvTheme === 'green' || qtvTheme === 'white' || qtvTheme === 'cream') document.documentElement.classList.add(qtvTheme);
   else if (qtvTheme === 'black'){ document.documentElement.classList.add('night'); document.documentElement.classList.add('black'); }
@@ -192,6 +196,13 @@ addEventListener('load', () => { document.documentElement.style.background = '';
     vertical-align:.2em;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
   header button.mid:hover{background:rgba(200,164,92,.2);border-color:var(--accent)}
   header button.mid:focus-visible{outline:2px solid var(--header-title);outline-offset:3px}
+  /* a slimmer bar on a computer or tablet; phones size theirs further down */
+  @media (min-width:821px) and (min-height:521px){
+    header{min-height:40px;padding-block:3px}
+    header .mid,header button.mid{font-size:19px}
+    header button.mid{padding:1px 10px}
+    header .pill{font-size:13px;padding:2px 10px}
+  }
   #ov[data-mode="mistakes"] .note{margin:0;padding:0 4px;color:var(--muted);font:13px/1.6 -apple-system,system-ui,sans-serif}
   #ov[data-mode="mistakes"] summary{display:flex;justify-content:space-between;gap:12px;min-height:44px;align-items:center;
     margin:10px 0 0;padding:0 12px;border-radius:8px;background:rgba(255,255,255,.08);color:#c3d0dc;cursor:pointer;
@@ -207,6 +218,9 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   #ov[data-mode="mistakes"] .hit{color:#ff7a6e}
   #ov[data-mode="mistakes"] .hit.sound{color:#f0a030}
   #ov[data-mode="mistakes"] .end{color:var(--accent);font-size:18px}
+  .hearAyah{display:block;margin:0 auto 8px;min-height:44px;padding:0 18px;border:1px solid #3a4b5a;border-radius:999px;
+    background:#17232d;color:inherit;font:14px system-ui,sans-serif;cursor:pointer}
+  .hearAyah[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
   .bad{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #2c3a47;--tone:#ff7a6e}
   .bad.sound{--tone:#f0a030}
   .bad button{flex:none;border:0;background:none;cursor:pointer;font:inherit;color:inherit}
@@ -407,6 +421,17 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   html.night .pgno{color:#94a8ba}
   /* the folio drops to the bottom of the paper, clear of the last printed row */
   .pgno{bottom:18px}
+  /* page numbers wear the ayah numbers' font and colour, without the rosette: the
+     mushaf font draws it by ligature, so the ligatures are switched off here. Its
+     bare digits are small, hence the larger sizes; Latin digits are twice as tall */
+  .pgno,html.night .pgno{font-family:'Mushaf',serif;color:var(--accent);line-height:1;
+    font-feature-settings:'liga' 0,'clig' 0,'calt' 0,'ccmp' 0,'rlig' 0}
+  .pgno{font-size:calc(var(--fs) * 1.35)}
+  html.holding .pgno{font-size:calc(var(--fs) * 1.9)}
+  html.phone-paper body .pgno{font-size:min(21px, 3.2vh)}
+  html:not([lang=ar]) .pgno, html.latin-nums .pgno{font-size:calc(var(--fs) * .85)}
+  html.holding:not([lang=ar]) .pgno, html.holding.latin-nums .pgno{font-size:calc(var(--fs) * 1.2)}
+  html.phone-paper:not([lang=ar]) body .pgno, html.phone-paper.latin-nums body .pgno{font-size:min(13px, 2vh)}
 
   .sh{display:block;margin:2px -8px 10px;padding:4px 0;text-align:center;
       border-top:1px solid var(--frame);border-bottom:1px solid var(--frame);
@@ -679,6 +704,12 @@ addEventListener('load', () => { document.documentElement.style.background = '';
     /* up to nine actions: a second row rather than a bar wider than the phone */
     #ayahActions{width:min(360px,calc(100vw - 16px));flex-wrap:wrap}
   }
+  /* what a word's tajweed colours mean: on hover, and above the actions of a tapped word */
+  #tjTip{position:fixed;z-index:20;max-width:calc(100vw - 16px);padding:7px 12px;border-radius:10px;
+    background:#141a21;color:#f4efe4;border:1px solid var(--accent);box-shadow:0 4px 16px #0005;
+    font:13px/1.5 -apple-system,system-ui,sans-serif;pointer-events:none}
+  #tjTip[hidden]{display:none}
+  #tjTip div{display:flex;align-items:center;gap:8px;white-space:nowrap}
   .ayah-band{position:absolute;z-index:0;background:var(--hl);border-radius:6px;pointer-events:none}
   .ayah-band.reciting{background:rgba(237,203,131,.26);box-shadow:inset 0 -2px #c8a45c}
   .ayah-band.selecting{background:rgba(60,151,219,.23);box-shadow:inset 0 -2px #388ec1}
@@ -1007,6 +1038,48 @@ addEventListener('load', () => { document.documentElement.style.background = '';
     margin-inline:8px 0;padding:0 10px;border:1px solid rgba(200,164,92,.45);border-radius:8px;
     background:transparent;color:#edcb83;font:500 12px/1 -apple-system,system-ui,sans-serif;
     white-space:nowrap;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .12s}
+  /* the Qibla compass */
+  /* the whole screen, over the bottom tabs too */
+  html #ov[data-mode="qibla"]{bottom:0;z-index:60}
+  #ov[data-mode="qibla"] .panel{width:100%;height:100%;max-height:100%;border:0;border-radius:0;
+    padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);
+    background:radial-gradient(120% 70% at 50% 32%,#1d2229,#0a0d11 70%)}
+  .qibla-ui{display:flex;flex-direction:column;align-items:center;min-height:100%;padding:12px 4px 4px;text-align:center}
+  .qibla-ui p{margin:0}
+  .qibla-ui .qplace{color:#f5efe1;font-size:24px;font-weight:700;margin-bottom:6px}
+  .qibla-ui .qinfo,.qibla-ui .qnote,.qibla-ui .qbearing{color:#9aabb9;font-size:14px}
+  .qibla-ui .qstrip{width:100%;max-width:440px;margin:auto 0 8px;color:#e6c272}
+  .qibla-ui svg{display:block;width:100%;height:auto;overflow:visible;fill:none}
+  .qibla-ui .qline{stroke:#c8a45c;stroke-width:1.5;opacity:.75}
+  .qibla-ui .qtick{stroke:#c8a45c;stroke-width:1;opacity:.6}
+  .qibla-ui .qtick.mid{stroke-width:2;opacity:1}
+  .qibla-ui text{fill:#8fa1b0;font:500 11px sans-serif;text-anchor:middle}
+  .qibla-ui text.qwind{fill:#f5efe1;font-weight:700;font-size:14px}
+  .qibla-ui .qgap{stroke:#edcb83;stroke-width:5;stroke-linecap:round}
+  .qibla-ui .qnow{stroke:#f5efe1;stroke-width:2;opacity:.35}
+  .qibla-ui .qtip{fill:#f5efe1}
+  .qibla-ui .qhub{fill:#0a0d11;stroke:#f5efe1;stroke-width:2.5}
+  .qibla-ui .qshade{fill:#000;opacity:.55}
+  .qibla-ui .qedge{stroke:#c8a45c;stroke-width:1;stroke-linejoin:round}
+  .qibla-ui .qarrow path{stroke:#edcb83;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;
+    animation:qpoint 1.1s ease-in-out infinite both}
+  @keyframes qpoint{0%,100%{opacity:.25}45%{opacity:1}}
+  @media (prefers-reduced-motion:reduce){.qibla-ui .qarrow path{animation:none}}
+  .qibla-ui .qturn{color:#f5efe1;font-size:32px;font-weight:700;line-height:1.3;min-height:1.3em}
+  .qibla-ui.still .qturn{font-size:18px;font-weight:500;max-width:20em}
+  .qibla-ui .qbearing{margin-top:12px;padding:6px 18px;border-radius:999px;background:#ffffff0d}
+  .qibla-ui .qbearing b{color:#edcb83;font-size:18px;margin-inline-start:6px;unicode-bidi:isolate}
+  .qibla-ui.aligned .qstrip{color:#7fd69a}
+  .qibla-ui.aligned .qturn{color:#7fd69a}
+  .qibla-ui.aligned .qline,.qibla-ui.aligned .qtip,.qibla-ui.aligned .qhub,.qibla-ui.aligned .qnow{stroke:#7fd69a;opacity:1}
+  .qibla-ui.aligned .qtip{fill:#7fd69a}
+  .qibla-ui .it{min-height:44px;padding:0 24px;border-radius:22px;background:none;color:#edcb83;font:inherit;
+    font-size:15px;cursor:pointer;justify-content:center;flex:none;border:1px solid #c8a45c55;margin-top:auto}
+  .qibla-ui .qstart{background:#c8a45c;color:#14100a;margin:14px 0 0}
+  .qibla-ui .qhere{margin-top:auto}
+  .qibla-ui .qcity{margin-top:10px}
+  .qibla-ui .qnote{margin-top:12px;font-size:13px}
+  .qibla-ui [hidden]{display:none}
   /* the web menu: a header share button, a grid of shortcuts, two tabs */
   #ov[data-mode="menu"] .panel{position:relative}
   #ov .menu.quickmenu{gap:10px}
@@ -1060,7 +1133,8 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   #ov .menu.quickmenu .tjrow .tile{flex-direction:row;align-items:center;min-height:36px}
   .menu.quickmenu .tiles .tile .tjdots{display:inline-flex;gap:3px}
   .menu.quickmenu .tiles .tile .tjdots i{width:8px;height:8px;border-radius:50%}
-  .menu.quickmenu .tiles .tile .sw,.menu.quickmenu .tiles .tile .tlbl > .mi{display:none}
+  .menu.quickmenu .tiles .tile .sw{display:none}
+  .menu.quickmenu .tiles .tile .tlbl > .mi{width:18px;height:18px;flex:none}
   #ov .menu.quickmenu .tiles .tile .pinbtn{position:static;height:22px;margin:0;display:none}
   #ov .menu.quickmenu .tiles .tile:is(:hover,:focus-within) .pinbtn{display:inline-flex}
   /* says what the + or − just did */
@@ -1563,7 +1637,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
     }
   }
 </style>
-<link rel="stylesheet" href="adhan.css?v=ee09be0b900e7f14">
+<link rel="stylesheet" href="adhan.css?v=a83f33189965b92b">
 <!-- the web copy only: flag + anonymous counters with an opt-out -->
 <script>window.QTV_WEB = true; window.QTV_STATS_URL = 'https://eu.i.posthog.com/i/v0/e/';</script>
 <script>
@@ -1693,7 +1767,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
       autocapture: false, capture_pageview: false, capture_pageleave: false, capture_performance: false,
       capture_exceptions: false, capture_heatmaps: false, capture_dead_clicks: false, disable_surveys: true, disable_session_recording: true,
       bootstrap: { distinctID: visitor(), sessionID: session },
-      session_recording: { maskAllInputs: true, maskTextSelector: '.searchContent, .searchContent *, .adhan-ui, .adhan-ui *, .adhan-entry small, #adhanScreen *' },
+      session_recording: { maskAllInputs: true, maskTextSelector: '.searchContent, .searchContent *, .adhan-ui, .adhan-ui *, .qibla-ui, .qibla-ui *, .adhan-entry small, #adhanScreen *' },
       loaded: function (made){ if (detailed()) made.startSessionRecording(); }
     }]];
     stub.__SV = 1;
@@ -1995,7 +2069,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v250">
+<meta name="qtv-build" content="qtv-v258">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2303,7 +2377,12 @@ const UI_ROWS = [
 ['اختر مدينتك', 'Choose your city', 'Şehrinizi seçin'],
 ['بعد', 'in', 'kalan'],
 ['المدينة', 'City', 'Şehir'],
+['ابحث عن مدينة', 'Search for a city', 'Şehir ara'],
+['لا توجد نتائج', 'No results', 'Sonuç yok'],
 ['طريقة الحساب', 'Calculation method', 'Hesaplama yöntemi'],
+['المسجد', 'Mosque', 'Cami'],
+['مسجد النور', 'Al-Nur Mosque', 'Nur Camii'],
+['باقي على خروج وقت', 'Time left for', 'Vaktin çıkmasına kalan'],
 ['ضبط الدقائق', 'Adjust minutes', 'Dakika ayarı'],
 ['طابِق مسجدك', 'Match your mosque', 'Caminizle eşleştirin'],
 ['يؤذّن حتى والتطبيق في الخلفية', 'Play even when the app is in the background', 'Uygulama arka plandayken de okunsun'],
@@ -2473,6 +2552,7 @@ const UI_ROWS = [
 ['معلومات وحقوق الاستخدام', 'About and credits', 'Hakkında ve lisanslar'],
 ['المصدر', 'Source', 'Kaynak'],
 ['اللغة', 'Language', 'Dil'],
+['أرقام لاتينية (123)', 'Latin numbers (123)', 'Latin rakamları (123)'],
 ['▲▼ تنقل', '▲▼ navigate', '▲▼ gezin'],
 ['◀▶▲▼ تنقل', '◀▶▲▼ navigate', '◀▶▲▼ gezin'],
 ['OK اختيار', 'OK select', 'OK seç'],
@@ -2850,12 +2930,13 @@ const UI_ROWS_WEB = [
 ['صُحّحت', 'corrected', 'düzeltildi'],
 ['ما زالت خطأ', 'still wrong', 'hâlâ yanlış'],
 ['يُنزَّل نموذج Tilawa (نحو 70 ميغابايت)…', 'Downloading the Tilawa model (about 70 MB)…', 'Tilawa modeli indiriliyor (yaklaşık 70 MB)…'],
-['وفي التلاوة يفحص Quran Lab كل آية بعد أن تقف، على جهازك. تُرسل إليهم أعداد يومية مجهولة تشمل الآيات المقروءة وساعتها، وقد يسألك هل تشارك تسجيلاتك.', 'In recitation, Quran Lab checks each ayah after you pause, on your device. Anonymous daily counts are sent to them, including which ayahs you recited and at what hour, and you may be asked whether to share recordings.', 'Tilavette Quran Lab her âyeti durduktan sonra cihazınızda kontrol eder. Hangi âyetleri saat kaçta okuduğunuzu içeren anonim günlük sayılar onlara gönderilir; kayıtlarınızı paylaşmak isteyip istemediğiniz sorulabilir.'],
+['وفي التلاوة تُفحص كل آية بعد أن تقف. تُرسل إلى خدمة الفحص أعداد يومية مجهولة تشمل الآيات المقروءة وساعتها، وقد تُسأل هل تشارك تسجيلاتك.', 'In recitation, each ayah is checked after you pause. Anonymous daily counts go to the checking service, including which ayahs you recited and at what hour, and you may be asked whether to share recordings.', 'Tilavette her âyet durduktan sonra denetlenir. Denetim hizmetine, okuduğunuz âyetleri ve saatini içeren anonim günlük sayılar gönderilir; kayıtlarınızı paylaşmak isteyip istemediğiniz sorulabilir.'],
 ['يُحمَّل نموذج التجويد…', 'Loading the tajweed model…', 'Tecvid modeli yükleniyor…'],
 ['ملاحظات التجويد جاهزة — قف بعد كل آية', 'Tajweed notes are ready: pause after each ayah', 'Tecvid notları hazır: her âyetten sonra durun'],
 ['تعذّر تشغيل ملاحظات التجويد', 'Tajweed notes could not run', 'Tecvid notları çalıştırılamadı'],
 ['بلغت حدّ ملاحظات التجويد لهذا اليوم', 'You reached today’s tajweed notes limit', 'Bugünkü tecvid notu sınırına ulaştınız'],
 ['اسمع الكلمة', 'Hear the word', 'Kelimeyi dinle'],
+['اسمع الآية', 'Hear the ayah', 'Âyeti dinle'],
 ['تعذّر تشغيل الكلمة', 'Could not play the word', 'Kelime çalınamadı'],
 ['تسميع الحفظ', 'Memorisation check', 'Ezber dinletme'],
 ['ممارسة التلاوة', 'Recitation practice', 'Tilavet alıştırması'],
@@ -2866,7 +2947,7 @@ const UI_ROWS_WEB = [
 ['الآيات مخفية حتى تقرأها، وتُسجَّل أخطاء الحفظ والتلاوة', 'Ayahs hidden until recited; both kinds of mistake are kept', 'Âyetler okunana kadar gizli; iki tür hata da kaydedilir'],
 ['أخطاء الحفظ', 'Memorisation mistakes', 'Ezber hataları'],
 ['أخطاء التلاوة', 'Recitation mistakes', 'Tilavet hataları'],
-['يعمل Tilawa على جهازك ولا يُرسل صوتك. يُنزَّل النموذج أول مرة من tilawa.dev ومكتبته من cdn.jsdelivr.net، فيتلقّيان عنوان الشبكة. وما تسمعه للتصحيح بصوت الحصري من Quran.com وquranicaudio.com. قد يخطئ ولا يغني عن معلّم.', 'Tilawa runs on your device and your voice is not sent. The model downloads once from tilawa.dev and its library from cdn.jsdelivr.net, which see your network address. The correction you hear is Al-Husary’s, from Quran.com and quranicaudio.com. It can be wrong and does not replace a teacher.', 'Tilawa cihazınızda çalışır, sesiniz gönderilmez. Model ilk seferde tilawa.dev adresinden, kitaplığı cdn.jsdelivr.net adresinden indirilir; bu siteler ağ adresinizi görür. Düzeltme için dinlediğiniz ses Husarî’nindir; Quran.com ve quranicaudio.com’dan yüklenir. Yanılabilir; bir hocanın yerini tutmaz.'],
+['يعمل على جهازك ولا يُرسل صوتك. يلزم تنزيل ملفات أول مرة.', 'Runs on your device and your voice is not sent. Files download the first time.', 'Cihazınızda çalışır, sesiniz gönderilmez. İlk seferde dosyalar indirilir.'],
 ['ملاحظات التلاوة جاهزة', 'Recitation notes are ready', 'Tilavet notları hazır'],
 ['تعذّر تشغيل ملاحظات التلاوة', 'Recitation notes could not run', 'Tilavet notları çalıştırılamadı'],
 ['حركة مغايرة', 'Different vowel', 'Farklı hareke'],
@@ -2991,6 +3072,19 @@ const UI_ROWS_WEB = [
 ['جرّبها', 'Try it', 'Deneyin'],
 /* prayer mode */
 ['وضع الصلاة', 'Prayer mode', 'Namaz modu'],
+['القبلة', 'Qibla', 'Kıble'],
+['اتجاه القبلة', 'Qibla direction', 'Kıble yönü'],
+['موقعك', 'Your location', 'Konumunuz'],
+['تشغيل البوصلة', 'Start the compass', 'Pusulayı başlat'],
+['أبقِ الهاتف مستويًا وبعيدًا عن المعادن. إن بدا الاتجاه خاطئًا فحرّكه على شكل ∞.', 'Hold the phone flat, away from metal. If it seems wrong, move it in a figure 8.', 'Telefonu düz tutun, metalden uzakta. Yön yanlış görünürse 8 çizerek hareket ettirin.'],
+['اختر مدينة', 'Choose a city', 'Şehir seçin'],
+['أنت عند الكعبة. استخدم موقعك أو استقبلها كما تراها.', 'You are at the Kaaba. Use your location, or face it as you see it.', 'Kâbe’desiniz. Konumunuzu kullanın veya gördüğünüz gibi ona dönün.'],
+['{x} كم إلى مكة', '{x} km to Makkah', 'Mekke’ye {x} km'],
+['حدّد موقعك لمعرفة اتجاه القبلة.', 'Set your location to find the Qibla.', 'Kıbleyi bulmak için konumunuzu belirleyin.'],
+['اتجه إلى {x}° من الشمال مع عقارب الساعة.', 'Face {x}° clockwise from north.', 'Kuzeyden saat yönünde {x}° dönün.'],
+['أنت متجه إلى القبلة', 'You are facing the Qibla', 'Kıbleye dönüksünüz'],
+['استدر يمينًا {x}°', 'Turn right {x}°', 'Sağa {x}° dönün'],
+['استدر يسارًا {x}°', 'Turn left {x}°', 'Sola {x}° dönün'],
 ['التسميع', 'Memorization test', 'Ezber testi'],
 ['أخطائي في التسميع', 'My memorization mistakes', 'Ezber hatalarım'],
 ['قد لا تكون هذه القائمة دقيقة ١٠٠٪، فالتعرّف على الصوت قد يخطئ. احذف ما قرأته صحيحًا.', 'This list may not be 100% accurate: speech recognition can be wrong. Remove anything you recited correctly.', 'Bu liste %100 doğru olmayabilir: ses tanıma yanılabilir. Doğru okuduklarınızı silin.'],
@@ -3001,8 +3095,6 @@ const UI_ROWS_WEB = [
 ['اقرأ من حفظك', 'Recite from memory', 'Ezberden okuyun'],
 ['حسّن نطقك وأنت تنظر', 'Improve your pronunciation while reading', 'Bakarak telaffuzunuzu geliştirin'],
 ['من حفظك وبأحكامه', 'From memory, with tajweed', 'Ezberden, tecvidiyle'],
-['الآيات مخفية', 'Ayahs hidden', 'Âyetler gizli'],
-['الآيات ظاهرة', 'Ayahs shown', 'Âyetler görünür'],
 ['يصحّح: الكلمات', 'Corrects: words', 'Düzeltir: kelimeler'],
 ['يصحّح: الحروف والتجويد', 'Corrects: letters and tajweed', 'Düzeltir: harfler ve tecvid'],
 ['يصحّح: الكلمات والحروف والتجويد', 'Corrects: words, letters and tajweed', 'Düzeltir: kelimeler, harfler ve tecvid'],
@@ -3031,7 +3123,16 @@ const UI_ROWS_WEB = [
 ['تغيير', 'Change', 'Değiştir'],
 ['إلى', 'to', '–'],
 ['إنهاء', 'End', 'Bitir'],
-['قد يخطئ ولا يغني عن معلّم.', 'It can be wrong and does not replace a teacher.', 'Yanılabilir, hocanın yerini tutmaz.'],
+['من يصحّح لك', 'Who corrects you', 'Sizi kim düzeltsin'],
+['الحصري (المصحف المعلّم)', 'Al-Husary (teaching recitation)', 'Husarî (öğretici okuyuş)'],
+['محمود خليل الحصري', 'Mahmoud Khalil Al-Husary', 'Mahmud Halil el-Husarî'],
+['محمد صديق المنشاوي', 'Mohamed Siddiq Al-Minshawi', 'Muhammed Sıddık el-Minşavî'],
+['عبد الباسط عبد الصمد', 'Abdul Basit Abdul Samad', 'Abdulbasit Abdussamed'],
+['مشاري العفاسي', 'Mishary Alafasy', 'Mişari el-Afasi'],
+['عبدالرحمن السديس', 'Abdur-Rahman As-Sudais', 'Abdurrahman es-Sudeys'],
+['إخفاء الآيات', 'Hide the ayahs', 'Âyetleri gizle'],
+['إظهار الآيات', 'Show the ayahs', 'Âyetleri göster'],
+['الذكاء الاصطناعي قد يخطئ، ولا يغني عن معلّم.', 'The AI can be wrong and does not replace a teacher.', 'Yapay zekâ yanılabilir; bir hocanın yerini tutmaz.'],
 ['أتحقق من الآية', 'Checking ayah', 'Ayet kontrol ediliyor:'],
 ['اقرأ الآية', 'Read ayah', 'Şu ayeti oku:'],
 ['ماذا تريد أن تتدرّب عليه؟', 'What do you want to practise?', 'Ne çalışmak istersin?'],
@@ -3096,9 +3197,12 @@ function t(text){
   const wanted = uiLang === 'en' ? row[1] : uiLang === 'tr' ? row[2] : row[0];
   return wanted || row[0];
 }
+let latinNums = false;                 // Arabic digits unless the reader asks
+try { latinNums = localStorage.getItem('qtv.latinNums') === 'true'; } catch (e){}
+document.documentElement.classList.toggle('latin-nums', latinNums);
 // the interface's digits follow its language; the mushaf keeps the print's own
 function uiNum(n){
-  return uiLang === 'ar' ? String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[+d]) : String(n);
+  return uiLang === 'ar' && !latinNums ? String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[+d]) : String(n);
 }
 function padNum(n){ return (n < 10 ? '0' : '') + uiNum(n); }
 function surahName(s){
@@ -3428,6 +3532,52 @@ function showTajweedKey(){
     '<p>' + t('خطوط التجويد الملوّنة من:') + ' <a class="ltr" href="https://quran.foundation" target="_blank" rel="noopener">Quran Foundation</a></p></div>',
     hint('رجوع خروج'));
 }
+// the colours live inside the font's glyphs, so a word's rules are read by drawing
+// the word and seeing which of the key's colours it uses (canvas paints the day palette)
+const TAJWEED_RULES = new Map();
+function tajweedRules(word){
+  const family = word.style.fontFamily, id = family + word.textContent;
+  if (!/^"?tj\d/.test(family)) return [];
+  if (TAJWEED_RULES.has(id)) return TAJWEED_RULES.get(id);
+  const canvas = document.createElement('canvas'), ctx = canvas.getContext('2d', {willReadFrequently:true});
+  const font = '96px ' + family;
+  ctx.font = font;
+  canvas.width = Math.ceil(ctx.measureText(word.textContent).width) + 96;
+  canvas.height = 240;
+  ctx.font = font;
+  ctx.fillText(word.textContent, 48, 160);
+  const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+  const rgb = TAJWEED_KEY.map(([, day]) => [1, 3, 5].map(i => parseInt(day.slice(i, i + 2), 16)));
+  const count = rgb.map(() => 0);
+  for (let i = 0; i < data.length; i += 4){
+    if (data[i + 3] < 255) continue;   // soft edges blend colours
+    const k = rgb.findIndex(([r, g, b]) => Math.abs(data[i] - r) + Math.abs(data[i + 1] - g) + Math.abs(data[i + 2] - b) < 24);
+    if (k >= 0) count[k]++;
+  }
+  const rules = TAJWEED_KEY.filter((key, k) => count[k] >= 20);
+  TAJWEED_RULES.set(id, rules);
+  return rules;
+}
+const tjTip = document.createElement('div');
+tjTip.id = 'tjTip';
+tjTip.hidden = true;
+tjTip.setAttribute('role', 'tooltip');
+document.body.append(tjTip);
+function hideTajweedTip(){ tjTip.hidden = true; }
+// above the word, or above its actions bar when that is open
+function showTajweedTip(word){
+  const rules = tajweedRules(word);
+  if (!rules.length) return hideTajweedTip();
+  tjTip.innerHTML = rules.map(([name, day, night]) => '<div><span class="tjdot" aria-hidden="true" style="background:' +
+    (state.night ? night : day) + '"></span><span>' + t(name) + '</span></div>').join('');
+  tjTip.hidden = false;
+  const actions = !ayahActions.hidden && selectedAyah === word;
+  const box = (actions ? ayahActions : word).getBoundingClientRect();
+  const gap = actions ? 16 : 8;   // the actions bar's close button stands proud of it
+  const width = tjTip.offsetWidth, height = tjTip.offsetHeight;
+  tjTip.style.left = Math.max(8, Math.min(innerWidth - width - 8, (box.left + box.right - width) / 2)) + 'px';
+  tjTip.style.top = (box.top >= height + gap + 8 ? box.top - height - gap : box.bottom + gap) + 'px';
+}
 function pageHTML(pg){ return isSingle() ? pageFlow(pg) : pageLines(pg); }
 // the publishing fonts are loaded per spread, two files at a time
 const QCF_LOADED = new Set();
@@ -3685,6 +3835,7 @@ function render(){
   document.documentElement.classList.toggle('bold', state.bold);
   const printed = !single || (phone && !studyFlag);
   const waiting = printed ? tajweedMissing(pages) : [];
+  hideTajweedTip();
   // the plain page shows meanwhile: a slow or missing connection never blanks a turn
   if (waiting.length) loadTajweed(waiting, () => { if (shownPages().some(pg => waiting.includes(pg) && TAJWEED[pg])) fade(render); });
   // the pages a turn can reach next are fetched ahead, so they arrive already coloured
@@ -4389,6 +4540,7 @@ function flash(ref, term){
 /* ---------- overlay framework ---------- */
 const ov = { open:false, mode:'menu', items:[], sel:0, onPick:null };
 function openOverlay(mode, title, html, foot){
+  window.prayerMode?.hush?.();
   closeAyahActions();
   closeWordCard();
   const wasOpen = ov.open;
@@ -4424,6 +4576,7 @@ function openOverlay(mode, title, html, foot){
 function closeOverlay(fromBack){
   if (!ov.open) return;
   ov.open = false;
+  window.prayerMode?.hush?.();
   const returnToWord = ov.mode === 'word-langs' ? wordPickerReturn : null;
   wordPickerReturn = null;
   $('#ovClose').blur();
@@ -4543,6 +4696,7 @@ const MI = {
   lang: '<path d="M3 5h9M7.5 5c0 4-1.8 6.6-4.5 8.5M6 9.5c1 2.6 3.2 4.7 6 5.8"/>' +
         '<path d="M14.5 20l3.6-9 3.5 9M15.8 17h4.4"/>',
   // a worshipper sitting in prayer on the mat, seen from the side
+  qibla: '<circle cx="12" cy="12" r="9"/><path d="M12 7l3 8-3-2-3 2z" fill="currentColor"/>',
   prayer: '<circle cx="13" cy="4.5" r="2.6"/><path d="M12 9c-2.5 1-3.5 4-3 8h9l-4-2.5M12 9l1 5 3.5 1M9 17l-3 2h11M3 22h18"/>',
   learn: '<path d="M2.5 9L12 4.5 21.5 9 12 13.5z"/><path d="M6.5 11.5V16c3 2.5 8 2.5 11 0v-4.5M21.5 9v5"/>',
   more: '<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',
@@ -4571,6 +4725,10 @@ const MI = {
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
   bold: '<path d="M6 20V4h6a4 4 0 0 1 0 8H6h7a4 4 0 0 1 0 8z"/>',
   pgnum: '<rect x="4" y="6" width="16" height="12" rx="2"/><path d="M10 11l2-1v4m-2 0h4"/>',
+  // the view chips: page edges, a turning corner, the tajweed colours
+  edges: '<rect x="9" y="4" width="12" height="16" rx="2"/><path d="M6 5.5v13M3 7.5v9"/>',
+  flip: '<path d="M19 14V5a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5z"/><path d="M12 21c1.5-1.500 1.500-4 1-6.500 2.500.5 4.500 0 6-.5"/>',
+  palette: '<path d="M12 3a9 9 0 1 0 0 18c1.500 0 2-1 1.500-2.200-.6-1.500.3-2.800 1.800-2.800H18a3 3 0 0 0 3-3c0-5.500-4-10-9-10z"/><path d="M7.5 12h.01M9.500 7.800h.01M14.500 7.800h.01"/>',
   about: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/>',
   update: '<path d="M20 11.5A8 8 0 1 0 12 20"/><path d="M20 5.5v6h-6"/>',
   rotate: '<rect x="8.5" y="2.5" width="7" height="19" rx="1.5"/>' +
@@ -4592,6 +4750,8 @@ const PAPERS = [
   ['green', 'أخضر', '#e7eee2'],
   ['white', 'فاتح', '#fbfaf6']
 ];
+// the web and the installed app offer white, beige and the two darks; the TVs keep all six
+PAPERS.splice(PAPERS.findIndex(p => p[0] === 'cream'), 2);
 // the menu opens on how to take the reader along: as an app, and as a link to send
 function shareCard(key){
   const card = (act, icon, title, how) => '<button type="button" class="it menu-share" ' + key + '="' + act + '">' +
@@ -4614,12 +4774,14 @@ function showPhoneCode(){
 // the web menu, desktop and phone alike: every destination in one list, the last one used first.
 // The first eight are shortcuts, the rest are rows in the saved tab, so none is ever lost
 const QUICK = [['index','index','السور'], ['search','search','بحث'], ['tasmee','mic','التسميع'],
-  ['prayer','prayer','وضع الصلاة'], ['goto','goto','صفحة'], ['mutashabih','mut','المتشابهات'],
+  ['prayer','prayer','وضع الصلاة'], ['qibla','qibla','القبلة'], ['goto','goto','صفحة'], ['mutashabih','mut','المتشابهات'],
   ['hadithList','hadith','الأحاديث'], ['mistakes','mistake','أخطائي'],
   ['marks','marks','العلامات المرجعية'], ['visited','clock','آخر الزيارات'], ['playlist','playlist','قائمتي'],
   ['ayahs','mark','الآيات المظللة']];
 function quickOrder(){
-  const have = QUICK.filter(([act]) => window.prayerMode || !['tasmee', 'prayer', 'mistakes'].includes(act));
+  // the compass needs a phone's sensors; the packaged Android app is left as it is
+  const have = QUICK.filter(([act]) => act === 'qibla' ? isPhone() && !window.QTV_APP
+    : window.prayerMode || !['tasmee', 'prayer', 'mistakes'].includes(act));
   const used = store.get('quickOrder', []);
   const rank = ([act]) => used.includes(act) ? used.indexOf(act) : used.length;
   return have.sort((a, b) => rank(a) - rank(b));
@@ -4656,9 +4818,9 @@ function quickMenu(row, toggle, tile, swatches){
         (!isPhone() || !phoneLandscape() ? tile('bold', 'bold', 'الخط العريض', state.bold) : '') +
         tile('pgnum', 'pgnum', 'رقم الصفحة', state.pgnum) +
         (studyFlag ? '' : tile('spread', 'view', 'عرض صفحتين', !prayerView && state.mode === 'spread')) +
-        (!isPhone() ? tile('bands', 'view', 'مؤشر الصفحات', state.bands) : '') +
-        (!prayerView && !continuousReading() && !phoneScroll() ? tile('pageFlip', 'view', 'تقليب الورق', state.pageFlip) : '') +
-        '<div class="tjrow">' + tile('tajweed', 'theme', 'ألوان التجويد', state.tajweed) +
+        (!isPhone() ? tile('bands', 'edges', 'مؤشر الصفحات', state.bands) : '') +
+        (!prayerView && !continuousReading() && !phoneScroll() ? tile('pageFlip', 'flip', 'تقليب الورق', state.pageFlip) : '') +
+        '<div class="tjrow">' + tile('tajweed', 'palette', 'ألوان التجويد', state.tajweed) +
         (state.tajweed ? '<div class="it tile" data-act="tajweedKey"><span class="tlbl">' + mi('info') +
           '<span class="lbl">دليل الألوان</span></span><span class="tjdots" aria-hidden="true">' +
           TAJWEED_KEY.map(([, day, night]) => '<i style="background:' + (state.night ? night : day) + '"></i>').join('') +
@@ -4671,12 +4833,217 @@ function quickMenu(row, toggle, tile, swatches){
       (!isPhone() && isSingle() ? row('plus', 'view', 'تكبير الخط', '<em>A+</em>') +
         row('minus', 'view', 'تصغير الخط', '<em>A−</em>') : '') +
       row('lang', 'lang', 'اللغة', '<em>' + (UI_LOCALES.find(([key]) => key === uiLang) || [])[1] + '</em>') +
+      (uiLang === 'ar' ? toggle('latinNums', 'goto', 'أرقام لاتينية (123)', latinNums) : '') +
       row('help', 'info', 'طريقة الاستخدام والأسئلة') +
       (installedReader && !window.QTV_APP ? row('update', 'update', 'تحديث التطبيق') : '') +
       (window.QTV_APP ? '' : toggle('stats', 'gear', 'إحصاءات استخدام مجهولة',
         !!(window.qtvStatsOn && window.qtvStatsOn()), sourceInfoButton('stats'))) +
       row('about', 'about', 'معلومات وحقوق الاستخدام')) +
     '</div>';
+}
+
+/* the Qibla compass: a horizon strip that turns with the phone. The bearing is worked out
+   on the device and the location never leaves it */
+const KAABA = {lat: 21.4225, lon: 39.8262};
+function qiblaFrom(lat, lon){
+  const r = Math.PI / 180, a = lat * r, b = KAABA.lat * r, d = (KAABA.lon - lon) * r;
+  const bearing = Math.atan2(Math.sin(d), Math.cos(a) * Math.tan(b) - Math.sin(a) * Math.cos(d)) / r;
+  const h = Math.sin((b - a) / 2) ** 2 + Math.cos(a) * Math.cos(b) * Math.sin(d / 2) ** 2;
+  return {bearing: (bearing + 360) % 360, km: 12742 * Math.asin(Math.sqrt(h))};
+}
+/* a phone's compass points to magnetic north, which is degrees away from true north.
+   NOAA's World Magnetic Model 2025 (public domain), good until 2030: the terms in the
+   order (1,0) (1,1) (2,0) ... (12,12) */
+const WMM = {
+  g: [-29351.8,-1410.8,-2556.6,2951.1,1649.3,1361,-2404.1,1243.8,453.6,895,799.5,55.7,-281.1,12.1,-233.2,368.9,187.2,-138.7,-142,20.9,64.4,63.8,76.9,-115.7,-40.9,14.9,-60.7,79.5,-77,-8.8,59.3,15.8,2.5,-11.1,14.2,23.2,10.8,-17.5,2,-21.7,16.9,15,-16.8,0.9,4.6,7.8,3,-0.2,-2.5,-13.1,2.4,8.6,-8.7,-12.9,-1.3,-6.4,0.2,2,-1,-0.6,-0.9,1.5,0.9,-2.7,-3.9,2.9,-1.5,-2.5,2.4,-0.6,-0.1,-0.6,-0.1,1.1,-1,-0.2,2.6,-2,-0.2,0.3,1.2,-1.3,0.6,0.6,0.5,-0.1,-0.4,-0.2,-1.3,-0.7],
+  h: [0,4545.4,0,-3133.6,-815.1,0,-56.6,237.5,-549.5,0,278.6,-133.9,212,-375.6,0,45.4,220.2,-122.9,43,106.1,0,-18.4,16.8,48.8,-59.8,10.9,72.7,0,-48.9,-14.4,-1,23.4,-7.4,-25.1,-2.3,0,7.1,-12.6,11.4,-9.7,12.7,0.7,-5.2,3.9,0,-24.8,12.2,8.3,-3.3,-5.2,7.2,-0.6,0.8,10,0,3.3,0,2.4,5.3,-9.1,0.4,-4.2,-3.8,0.9,-9.1,0,0,2.9,-0.6,0.2,0.5,-0.3,-1.2,-1.7,-2.9,-1.8,-2.3,0,-1.3,0.7,1,-1.4,0,0.6,-0.1,0.8,0.1,-1,0.1,0.2],
+  dg: [12,9.7,-11.6,-5.2,-8,-1.3,-4.2,0.4,-15.6,-1.6,-2.4,-6,5.6,-7,0.6,1.4,0,0.6,2.2,0.9,-0.2,-0.4,0.9,1.2,-0.9,0.3,0.9,0,-0.1,-0.1,0.5,-0.1,-0.8,-0.8,0.8,-0.1,0.2,0,0.5,-0.1,0.3,0.2,0,0.2,0,-0.1,0.1,0.3,-0.3,0,0.3,-0.1,0.1,-0.1,0.1,0,0.1,0.1,0,-0.3,0,-0.1,-0.1,0,0,0,0,0,0,0,-0.1,0,0,-0.1,-0.1,-0.1,-0.1,0,0,0,0,0,0,0.1,0,0,0,-0.1,0,-0.1],
+  dh: [0,-21.5,0,-27.7,-12.1,0,4,-0.3,-4.1,0,-1.1,4.1,1.6,-4.4,0,-0.5,2.2,0.4,1.7,1.9,0,0.3,-1.6,-0.4,0.9,0.7,0.9,0,0.6,0.5,-0.8,0,-1,0.6,-0.2,0,-0.2,0.5,-0.4,0.4,-0.5,-0.6,0.3,0.2,0,-0.3,0.3,-0.3,0.3,0.2,-0.1,-0.2,0.4,0.1,0,0,0,-0.2,0.1,-0.1,0.1,0,-0.1,0.2,0,0,0,0.1,0,0.1,0,0,0.1,0,0,0,0,0,0,0,-0.1,0.1,0,0,0,0,0,0,0,-0.1]};
+// degrees from true north to magnetic north at a place on the ground, east positive
+function declination(lat, lon, when){
+  const r = Math.PI / 180, years = 1970 + (when || Date.now()) / 31556952000 - 2025;
+  // the model is spherical: move from the flattened earth to the sphere
+  const phi = Math.max(-89.999, Math.min(89.999, lat)) * r, e2 = .00669437999014;
+  const rc = 6378.137 / Math.sqrt(1 - e2 * Math.sin(phi) ** 2);
+  const p = rc * Math.cos(phi), z = rc * (1 - e2) * Math.sin(phi), rad = Math.hypot(p, z);
+  const sin = z / rad, cos = p / rad, P = [[1]], dP = [[0]];
+  let north = 0, east = 0, down = 0;
+  for (let n = 1; n <= 12; n++){
+    P[n] = []; dP[n] = [];
+    const ratio = (6371.2 / rad) ** (n + 2);
+    for (let m = 0; m <= n; m++){
+      // Schmidt semi-normalised Legendre functions of the latitude, with their slope
+      if (m === n){
+        const k = n === 1 ? 1 : Math.sqrt(1 - 1 / (2 * n));
+        P[n][m] = k * cos * P[n - 1][m - 1];
+        dP[n][m] = k * (cos * dP[n - 1][m - 1] - sin * P[n - 1][m - 1]);
+      } else {
+        const a = (2 * n - 1) / Math.sqrt(n * n - m * m);
+        const b = n - 1 > m ? Math.sqrt(((n - 1) ** 2 - m * m) / (n * n - m * m)) : 0;
+        P[n][m] = a * sin * P[n - 1][m] - (b ? b * P[n - 2][m] : 0);
+        dP[n][m] = a * (sin * dP[n - 1][m] + cos * P[n - 1][m]) - (b ? b * dP[n - 2][m] : 0);
+      }
+      const i = n * (n + 1) / 2 + m - 1;
+      const g = WMM.g[i] + years * WMM.dg[i], h = WMM.h[i] + years * WMM.dh[i];
+      const c = Math.cos(m * lon * r), sn = Math.sin(m * lon * r);
+      north -= ratio * (g * c + h * sn) * dP[n][m];
+      east += ratio * m * (g * sn - h * c) * P[n][m] / cos;
+      down -= ratio * (n + 1) * (g * c + h * sn) * P[n][m];
+    }
+  }
+  // back to level with the ground
+  const tilt = Math.atan2(sin, cos) - phi;
+  return Math.atan2(east, north * Math.cos(tilt) - down * Math.sin(tilt)) / r;
+}
+// the shortest turn from one heading to another, right positive
+const turnTo = (from, to) => ((to - from) % 360 + 540) % 360 - 180;
+let qiblaStop = null;
+function showQibla(){
+  if (qiblaStop) qiblaStop();
+  // a place found here wins; otherwise the one the adhan already uses
+  const where = () => store.get('qibla', null) || (window.qtvAdhan && qtvAdhan.place());
+  openOverlay('qibla', 'القبلة', '<div class="qibla-ui">' +
+    '<p class="qplace" data-notr></p><p class="qinfo" data-notr></p>' +
+    '<div class="qstrip" dir="ltr" aria-hidden="true" data-notr><svg viewBox="0 30 360 220"></svg></div>' +
+    '<p class="qturn" role="status" data-notr></p>' +
+    '<p class="qbearing"><span class="qlabel"></span> <b class="qdeg" dir="ltr" data-notr></b></p>' +
+    '<button type="button" class="it qstart" hidden></button>' +
+    '<button type="button" class="it qhere"></button>' +
+    '<button type="button" class="it qcity" hidden></button>' +
+    '<p class="qnote"></p></div>');
+  const box = $('#ovBody .qibla-ui'), q = s => box.querySelector(s);
+  const start = q('.qstart'), here = q('.qhere'), city = q('.qcity'), turn = q('.qturn'), svg = q('svg');
+  let heading = null, denied = false, at = where();
+  q('.qlabel').textContent = t('اتجاه القبلة');
+  start.textContent = t('تشغيل البوصلة');
+  here.textContent = t('استخدم موقعي');
+  q('.qnote').textContent = t('أبقِ الهاتف مستويًا وبعيدًا عن المعادن. إن بدا الاتجاه خاطئًا فحرّكه على شكل ∞.');
+  here.hidden = !navigator.geolocation;
+  const say = text => { if (turn.textContent !== text) turn.textContent = text; };
+  const num = n => uiNum(Math.round(n));
+  // the horizon is the top of a wide circle: a degree of heading is a third of a degree on it
+  const R = 420, TOP = 104, CY = TOP + R;
+  const spin = deg => ' transform="rotate(' + (deg / 3).toFixed(2) + ' 180 ' + CY + ')"';
+  const arc = (from, to, r) => {
+    const at = deg => (180 + r * Math.sin(deg / 3 * Math.PI / 180)).toFixed(1) + ' ' +
+      (CY - r * Math.cos(deg / 3 * Math.PI / 180)).toFixed(1);
+    return 'M' + at(from) + 'A' + r + ' ' + r + ' 0 0 1 ' + at(to);
+  };
+  const winds = uiLang === 'en' ? ['N', 'E', 'S', 'W'] : uiLang === 'tr' ? ['K', 'D', 'G', 'B']
+    : ['شمال', 'شرق', 'جنوب', 'غرب'];
+  // the Kaaba, standing on the point 0 0
+  const house = '<ellipse class="qshade" cy="1" rx="30" ry="4"/>' +
+    '<path fill="#17140f" d="M-22-40H12V0H-22z"/><path fill="#0a0906" d="M12-40l11-7V-6L12 0z"/>' +
+    '<path fill="#2c261c" d="M-22-40l11-7H23l-11 7z"/>' +
+    '<path fill="#e6c272" d="M-22-31H12v6H-22zM12-31l11-7v6l-11 7z"/>' +
+    '<path fill="#c8a45c" d="M-3 0v-16a2 2 0 012-2h5a2 2 0 012 2V0z"/>' +
+    '<path class="qedge" d="M-22 0V-40l11-7H23V-6L12 0zM-22-40H12V0M12-40l11-7"/>';
+  let was = false;
+  function draw(){
+    const to = at && qiblaFrom(at.lat, at.lon);
+    q('.qplace').textContent = to ? (at.name || t('موقعك')) : '';
+    q('.qinfo').textContent = to ? t('{x} كم إلى مكة').replace('{x}', num(to.km)) : '';
+    q('.qdeg').textContent = to ? num(to.bearing) + '°' : '';
+    q('.qbearing').hidden = !to;
+    // the horizon shows 75 degrees each way; without a compass it faces north
+    const facing = heading === null ? 0 : heading;
+    const off = to ? turnTo(facing, to.bearing) : null;
+    // a city named Makkah is placed on the Kaaba itself: no direction can come from that
+    const there = !!to && to.km < .3;
+    const aligned = !there && heading !== null && off !== null && Math.abs(off) <= 3;
+    let art = '<defs><radialGradient id="qglow"><stop offset="0" stop-color="currentColor" stop-opacity=".42"/>' +
+      '<stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient>' +
+      '<linearGradient id="qground" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c8a45c" stop-opacity=".16"/>' +
+      '<stop offset="1" stop-color="#c8a45c" stop-opacity="0"/></linearGradient></defs>';
+    const x = off === null ? 180 : 180 + R * Math.sin(Math.max(-66, Math.min(66, off)) / 3 * Math.PI / 180);
+    const base = CY - Math.sqrt(R * R - (x - 180) * (x - 180));
+    if (to) art += '<circle class="qsky" cx="' + x + '" cy="' + (base - 24) + '" r="96" fill="url(#qglow)"/>';
+    art += '<path fill="url(#qground)" d="' + arc(-90, 90, R) + 'V250H' + (180 - R * .5) + 'z"/>' +
+      '<path class="qline" d="' + arc(-90, 90, R) + '"/>';
+    for (let deg = 0; deg < 360; deg += 5){
+      const d = turnTo(facing, deg);
+      if (Math.abs(d) > 78) continue;
+      const big = !(deg % 90), mid = !(deg % 15);
+      art += '<g' + spin(d) + ' opacity="' + Math.max(.12, 1 - Math.abs(d) / 85).toFixed(2) + '">' +
+        '<path class="qtick' + (mid ? ' mid' : '') + '" d="M180 ' + (TOP + 5) + 'v' + (big ? 15 : mid ? 11 : 6) + '"/>' +
+        (big ? '<text class="qwind" x="180" y="' + (TOP + 40) + '">' + winds[deg / 90] + '</text>'
+          : !(deg % 30) ? '<text x="180" y="' + (TOP + 36) + '">' + uiNum(deg) + '</text>' : '') + '</g>';
+    }
+    // the way still to turn, lit along the horizon
+    if (heading !== null && off !== null && !aligned){
+      const end = Math.max(-66, Math.min(66, off));
+      art += '<path class="qgap" d="' + arc(Math.min(0, end), Math.max(0, end), R) + '"/>';
+    }
+    // where the phone points
+    art += '<path class="qnow" d="M180 ' + TOP + 'V218"/><path class="qtip" d="M180 ' + (TOP - 3) + 'l-9 16h18z"/>' +
+      '<circle class="qhub" cx="180" cy="224" r="7"/>';
+    if (to){
+      art += '<g class="qkaaba" data-x="' + Math.round(x) + '" transform="translate(' + x.toFixed(1) + ' ' +
+        (base - 6).toFixed(1) + ')">' + house + '</g>';
+      if (heading !== null && !aligned){
+        const side = off > 0 ? 1 : -1;
+        art += '<g class="qarrow" data-side="' + side + '" transform="translate(' + (180 + side * 26) + ' 196) scale(' + side + ' 1)">' +
+          [0, 14, 28].map((dx, i) => '<path style="animation-delay:' + i * .18 + 's" d="M' + dx + ' -11l11 11-11 11"/>').join('') + '</g>';
+      }
+    }
+    svg.innerHTML = art;
+    box.classList.toggle('aligned', aligned);
+    box.classList.toggle('still', heading === null);
+    if (aligned && !was && navigator.vibrate) navigator.vibrate(60);
+    was = aligned;
+    start.hidden = !(to && denied && heading === null);
+    city.hidden = !!to || !window.qtvAdhan;
+    box.querySelector('.qstrip').hidden = q('.qbearing').hidden = !to || there;
+    if (!to) say(t('حدّد موقعك لمعرفة اتجاه القبلة.'));
+    else if (there) say(t('أنت عند الكعبة. استخدم موقعك أو استقبلها كما تراها.'));
+    else if (heading === null)
+      say(t('اتجه إلى {x}° من الشمال مع عقارب الساعة.').replace('{x}', num(to.bearing)));
+    else if (aligned) say(t('أنت متجه إلى القبلة'));
+    else say(t(off > 0 ? 'استدر يمينًا {x}°' : 'استدر يسارًا {x}°').replace('{x}', num(Math.abs(off))));
+  }
+  function sense(e){
+    if (!box.isConnected || !ov.open || ov.mode !== 'qibla') return stop();
+    // iOS names the compass heading itself; elsewhere only an absolute alpha points north
+    let north = e.webkitCompassHeading;
+    if (typeof north !== 'number'){
+      if (!e.absolute || typeof e.alpha !== 'number') return;
+      north = 360 - e.alpha;
+    }
+    // true north, as the bearing is measured
+    north = (north + ((screen.orientation && screen.orientation.angle) || 0) +
+      (at ? declination(at.lat, at.lon) : 0) + 360) % 360;
+    heading = heading === null ? north : (heading + turnTo(heading, north) * .4 + 360) % 360;
+    draw();
+  }
+  const events = ['deviceorientationabsolute', 'deviceorientation'];
+  function stop(){ events.forEach(name => removeEventListener(name, sense)); }
+  const listen = () => events.forEach(name => addEventListener(name, sense));
+  // listen at once; iOS stays silent until it is asked from a tap: the menu's tap, or the
+  // button if that was too late
+  function ask(){
+    listen();
+    const api = window.DeviceOrientationEvent;
+    if (!api || !api.requestPermission) return;
+    api.requestPermission().then(answer => { denied = answer !== 'granted'; draw(); },
+      () => { denied = true; draw(); });
+  }
+  qiblaStop = stop;
+  start.onclick = ask;
+  const locate = failed => navigator.geolocation.getCurrentPosition(pos => {
+    at = {lat: +pos.coords.latitude.toFixed(3), lon: +pos.coords.longitude.toFixed(3)};
+    store.set('qibla', at);
+    if (box.isConnected) draw();
+  }, failed, {timeout: 20000, maximumAge: 600000});
+  here.onclick = () => locate(() => say(t('تعذّر تحديد الموقع.')));
+  // once allowed, the place follows the traveller without being asked again
+  if (navigator.geolocation && navigator.permissions)
+    navigator.permissions.query({name: 'geolocation'}).then(p => { if (p.state === 'granted') locate(() => {}); }, () => {});
+  city.textContent = t('اختر مدينة');
+  city.onclick = () => qtvAdhan.open(undefined, () => showQibla());
+  ov.onPick = null;
+  collectItems('.it');
+  ask();
+  draw();
 }
 function showMenu(active){
   let rowTag = 'div';
@@ -4729,6 +5096,7 @@ function showMenu(active){
 }
 function pickMenu(act){
   if (act === 'adhan') return qtvAdhan.open(undefined, () => showMenu('adhan'));
+  if (act === 'qibla') return showQibla();
   if (act === 'index') return showIndex();
   if (act === 'goto') return showGoto();
   if (act === 'search') return showSearch();
@@ -4802,6 +5170,14 @@ function pickMenu(act){
     row.setAttribute('aria-checked', String(state[act]));
     row.querySelector('.sw').classList.toggle('on', state[act]);
     return;
+  }
+  if (act === 'latinNums'){
+    latinNums = !latinNums;
+    store.set('latinNums', latinNums);
+    document.documentElement.classList.toggle('latin-nums', latinNums);
+    bandGroups = []; bandNums.textContent = '';   // the edge counter keeps its digits
+    setLang(uiLang);                             // redraws every number on screen
+    return showMenu(act);
   }
   if (act === 'pageFlip'){
     state.pageFlip = !state.pageFlip;
@@ -4913,8 +5289,10 @@ function showMistakes(open, only, kind = 'hifz'){
         '<button type="button" class="del" data-del="' + hit.key + '" aria-label="' + escHTML(t('حذف هذا الخطأ')) + ' ' +
         escHTML(word) + '">✕</button></div>');
       return '<span class="hit' + sound + '">' + escHTML(word) + '</span>';
-    }).join(' ') + ' <span class="end">﴿' + arNum(a) + '﴾</span>';
-    return '<div class="ar" lang="ar" dir="rtl"><p>' + line + '</p>' + rows.join('') + '</div>';
+    }).join(' ') + ' <span class="end">﴿' + shafNum(a) + '﴾</span>';
+    const replay = window.prayerMode?.hearAyah ? '<button type="button" class="hearAyah" data-ayah="' + s + ':' + a +
+      '" aria-pressed="false">▶ ' + escHTML(t('اسمع الآية')) + '</button>' : '';
+    return '<div class="ar" lang="ar" dir="rtl"><p>' + line + '</p>' + replay + rows.join('') + '</div>';
   };
   const list = Array.from(surahs, ([s, bad]) =>
     '<details data-surah="' + s + '"' + (open.has(s) ? ' open' : '') + '><summary><span>' + escHTML(surahLabel(s)) +
@@ -4971,6 +5349,16 @@ function showMistakes(open, only, kind = 'hifz'){
     e.stopPropagation();
     window.prayerMode?.hearWord(button.dataset.word);
   });
+  $('#ovBody').querySelectorAll('.hearAyah').forEach(button => button.onclick = e => {
+    e.stopPropagation();
+    if (button.getAttribute('aria-pressed') === 'true') return window.prayerMode.hush();
+    const show = on => {
+      button.setAttribute('aria-pressed', on);
+      button.textContent = (on ? '■ ' : '▶ ') + t(on ? 'إيقاف' : 'اسمع الآية');
+    };
+    window.prayerMode.hearAyah(button.dataset.ayah, () => show(false));
+    show(true);
+  });
   collectItems('.bad .it');
   ov.items.forEach(el => el.onclick = () => jumpAyah(+el.dataset.flat));
   const csv = $('#mistakesCsv');
@@ -4999,12 +5387,14 @@ function downloadMistakes(kind, shown){
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
-const TILAWA_ABOUT = 'يعمل Tilawa على جهازك ولا يُرسل صوتك. يُنزَّل النموذج أول مرة من tilawa.dev ومكتبته من cdn.jsdelivr.net، فيتلقّيان عنوان الشبكة. وما تسمعه للتصحيح بصوت الحصري من Quran.com وquranicaudio.com. قد يخطئ ولا يغني عن معلّم.';
-const QURANLAB_ABOUT = 'وفي التلاوة يفحص Quran Lab كل آية بعد أن تقف، على جهازك. تُرسل إليهم أعداد يومية مجهولة تشمل الآيات المقروءة وساعتها، وقد يسألك هل تشارك تسجيلاتك.';
-const TASMEE_MODES = [                       // name, what it is for, what is hidden, what is corrected
-  ['hifz', 'تسميع الحفظ', 'اقرأ من حفظك', 'الآيات مخفية', 'يصحّح: الكلمات'],
-  ['tilawa', 'ممارسة التلاوة', 'حسّن نطقك وأنت تنظر', 'الآيات ظاهرة', 'يصحّح: الحروف والتجويد', 'تجريبي'],
-  ['both', 'تسميع مع التجويد', 'من حفظك وبأحكامه', 'الآيات مخفية', 'يصحّح: الكلمات والحروف والتجويد', 'تجريبي']];
+const TILAWA_ABOUT = 'يعمل على جهازك ولا يُرسل صوتك. يلزم تنزيل ملفات أول مرة.';
+const QURANLAB_ABOUT = 'وفي التلاوة تُفحص كل آية بعد أن تقف. تُرسل إلى خدمة الفحص أعداد يومية مجهولة تشمل الآيات المقروءة وساعتها، وقد تُسأل هل تشارك تسجيلاتك.';
+// who says the correction: Quran.com's recitations that carry word timings, al-Husary first
+const CORRECTORS = [[6, 'محمود خليل الحصري'], [12, 'الحصري (المصحف المعلّم)'], [9, 'محمد صديق المنشاوي'], [2, 'عبد الباسط عبد الصمد'], [7, 'مشاري العفاسي'], [3, 'عبدالرحمن السديس']];
+const TASMEE_MODES = [                       // name, what it is for, what is corrected, beta
+  ['hifz', 'تسميع الحفظ', 'اقرأ من حفظك', 'يصحّح: الكلمات'],
+  ['tilawa', 'ممارسة التلاوة', 'حسّن نطقك وأنت تنظر', 'يصحّح: الحروف والتجويد', 'تجريبي'],
+  ['both', 'تسميع مع التجويد', 'من حفظك وبأحكامه', 'يصحّح: الكلمات والحروف والتجويد', 'تجريبي']];
 // which passage to recite from memory; it opens on the surah being read
 function showTasmeePick(flat){
   const here = flat ?? PAGE_START[shownPages()[0] - 1];
@@ -5017,19 +5407,25 @@ function showTasmeePick(flat){
       (id === (window.QTV_NEEDS_KEY && !window.QTV_QURANLAB_KEY ? 'hifz' : store.get('tasmeeMode', 'hifz')) ? ' checked' : '') + '><span>' + t(name) + '<small>' + t(about) + '</small>' +
       '<span class="chips">' + chips.map(chip => '<i>' + t(chip) + '</i>').join('') + '</span></span></label>').join('') +
       '</fieldset>' : '') +
+    (window.QTV_TILAWA ? '<label class="stack">' + t('من يصحّح لك') + '<select id="tasmeeReciter">' + CORRECTORS.map(([id, name]) =>
+      '<option value="' + id + '"' + (id === store.get('corrector', 6) ? ' selected' : '') + '>' + t(name) + '</option>').join('') + '</select></label>' : '') +
     // the passage is one line until it needs changing
     '<details class="range-pick"><summary><span></span><b>' + t('تغيير') + '</b></summary>' +
     '<label class="stack">' + t('السورة') + '<select id="tasmeeSurah">' + options(114, s => uiNum(s) + ' · ' + surahName(s)) + '</select></label>' +
     '<div class="range"><label class="stack">' + t('من آية') + '<input id="tasmeeFrom" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="go"></label>' +
     '<label class="stack">' + t('إلى آية') + '<input id="tasmeeTo" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="go"></label></div></details>' +
     '<button type="submit">' + t('ابدأ') + '</button>' +
-    '<p class="about">' + t('قد يخطئ ولا يغني عن معلّم.') + '</p>' +
-    (window.QTV_TILAWA ? '<details class="about"><summary>' + t('الخصوصية والتنزيل') + '</summary><p class="note" id="tilawaAbout"></p></details>' : '') +
+    '<p class="about">' + t('الذكاء الاصطناعي قد يخطئ، ولا يغني عن معلّم.') + '</p>' +
+    (window.QTV_TILAWA ? '<details class="about"><summary>' + t('الخصوصية والتنزيل') + '</summary><p class="note" id="tilawaAbout"></p>' +
+      // who receives what is named there
+      '<p class="note"><a href="' + (window.QTV_APP ? 'https://aldaffatain.com/privacy.html' : '../privacy.html') + '" target="_blank" rel="noopener">' + t('سياسة الخصوصية') + '</a></p></details>' : '') +
     '</form>', hint('✕ للإغلاق'));
   $('#ovBody').querySelectorAll('[name=tasmeeMode]').forEach(radio => radio.onchange = () => {
     store.set('tasmeeMode', radio.value);
     about();
   });
+  const reciter = $('#tasmeeReciter');
+  if (reciter) reciter.onchange = () => store.set('corrector', +reciter.value);
   // one line on what runs for the picked mode
   function about(){
     if (!window.QTV_TILAWA) return;
@@ -5049,10 +5445,19 @@ function showTasmeePick(flat){
     if (ayahIn(to) < ayahIn(from)) set(input === from ? to : from, +input.dataset.n);
     line();
   };
-  const fill = first => { set(from, first); set(to, SURAH_COUNT[pick.value - 1]); line(); };
+  const fill = (first, last = SURAH_COUNT[pick.value - 1]) => { set(from, first); set(to, last); line(); };
+  // what of this surah is on screen, one page or two: [first, last] ayah, or nothing
+  const onScreen = s => {
+    const pages = shownPages(), start = SURAH_FIRST[s - 1];
+    const lo = Math.max(start, PAGE_START[Math.min(...pages) - 1]);
+    const next = PAGE_START[Math.max(...pages)];
+    const hi = Math.min(start + SURAH_COUNT[s - 1], next ?? Infinity) - 1;
+    return lo <= hi ? [lo - start + 1, hi - start + 1] : [];
+  };
   pick.value = surah;
-  fill(ayah);
-  pick.onchange = () => fill(1);
+  // asked from an ayah: from there on; otherwise the ayat in view
+  if (flat === undefined) fill(...onScreen(surah)); else fill(ayah);
+  pick.onchange = () => fill(...(onScreen(+pick.value).length ? onScreen(+pick.value) : [1]));
   for (const input of [from, to]){
     input.onfocus = () => input.select();
     input.onchange = () => settle(input);
@@ -6609,7 +7014,7 @@ function makeNum(v){
     strip.className = 'col';
     for (let d = 0; d < 10; d++){
       const b = document.createElement('b');
-      b.textContent = AR_DIGITS[d];
+      b.textContent = latinNums ? d : AR_DIGITS[d];
       strip.appendChild(b);
     }
     col.appendChild(strip);
@@ -7852,6 +8257,7 @@ function closeAyahActions(restoreFocus = false){
   const anchor = selectedAyah;
   selectedAyah = null;
   ayahActions.hidden = true;
+  hideTajweedTip();
   if (anchor) wakeUI();
   if (restoreFocus && anchor?.isConnected){
     const focusable = reading.querySelector('[data-r="' + anchor.dataset.r + '"][tabindex]');
@@ -7881,6 +8287,7 @@ function openAyahActions(word, x, y, keyboard = false, selectedWord = word){
   const width = ayahActions.offsetWidth, height = ayahActions.offsetHeight;
   ayahActions.style.left = Math.max(8, Math.min(innerWidth - width - 8, (box.left + box.right - width) / 2)) + 'px';
   ayahActions.style.top = (box.top >= height + 28 ? box.top - height - 8 : Math.min(innerHeight - height - 8, box.bottom + 8)) + 'px';
+  showTajweedTip(selectedWord);
   wakeUI();
   if (keyboard) ayahActions.firstElementChild.focus({preventScroll:true});
 }
@@ -8095,6 +8502,15 @@ window.addEventListener('pointerup', cancelAyahHold, {passive:true});
 window.addEventListener('pointercancel', cancelAyahHold, {passive:true});
 window.addEventListener('blur', cancelAyahHold);
 reading.addEventListener('scroll', () => { cancelAyahHold(); closeAyahActions(); }, {passive:true});
+reading.addEventListener('pointerover', e => {
+  const word = e.pointerType === 'mouse' && !ov.open && e.target.closest?.('#spread [data-w]:not(.veiled)');
+  if (word) showTajweedTip(word);
+});
+reading.addEventListener('pointerout', e => {
+  if (e.pointerType !== 'mouse' || !e.target.closest?.('#spread [data-w]')) return;
+  if (!ayahActions.hidden && selectedAyah) showTajweedTip(selectedAyah);
+  else hideTajweedTip();
+});
 reading.addEventListener('contextmenu', e => { if (e.target.closest('[data-r]')) e.preventDefault(); });
 window.addEventListener('click', e => {
   if (heldAyah && e.detail !== 0){
@@ -8618,8 +9034,9 @@ addEventListener('popstate', () => {
 
 </script>
 <script src="recitation.js?v=15c8c2ca2fc282e1"></script>
-<script src="adhan-lib.js?v=ee09be0b900e7f14"></script>
-<script src="adhan.js?v=ee09be0b900e7f14"></script>
+<script src="adhan-lib.js?v=a83f33189965b92b"></script>
+<script src="adhan-mosques.js?v=a83f33189965b92b"></script>
+<script src="adhan.js?v=a83f33189965b92b"></script>
 <script>
 
 /* boot */
@@ -8915,7 +9332,7 @@ window.prayerReader = {
     return {name:surahName(surah), first, last:(SURAH_FIRST[surah] ?? TOTAL) - 1};
   },
   modeName(mode){
-    const [, name, , , , beta] = TASMEE_MODES.find(([id]) => id === mode) || TASMEE_MODES[0];
+    const [, name, , , beta] = TASMEE_MODES.find(([id]) => id === mode) || TASMEE_MODES[0];
     return beta ? t(name) + ' · ' + t(beta) : t(name);
   },
   visiblePages(){
@@ -9034,10 +9451,16 @@ window.prayerReader = {
   firstFlat(){ return PAGE_START[shownPages()[0] - 1]; },
   savedConsent(){ return store.get('prayerBrowserConsent', false) === true; },
   saveConsent(value){ store.set('prayerBrowserConsent', value); },
+  corrector(){ return store.get('corrector', 6); },
   savedModel(){ return store.get('tasmeeModel', null); },   // null: not asked yet
   saveModel(value){ store.set('tasmeeModel', value); },
   flat(surah, ayah){ return AYAH_REF.findIndex(([s, a]) => s === surah && a === ayah); },
   ref(flat){ return AYAH_REF[Math.min(flat, TOTAL - 1)]; },
+  // one ayah's words as indexes into its text, wherever the reader is; the sajda sign is not a word
+  ayahWords(ref){
+    const [s, a] = ref.split(':').map(Number);
+    return TEXT[SURAH_FIRST[s-1] + a - 1].split(' ').flatMap((text, index) => text === '۩' ? [] : [index]);
+  },
   words(page){
     const pages = page ? [page] : shownPages();
     const first = Math.max(1, Math.min(...pages) - 1);
@@ -9055,8 +9478,8 @@ window.prayerReader = {
   }
 };
 </script>
-<link rel="stylesheet" href="prayer-mode.css?v=7ef0b2ef7e0beaf4">
-<script type="module" src="prayer-mode.js?v=7ef0b2ef7e0beaf4"></script>
+<link rel="stylesheet" href="prayer-mode.css?v=278f416f40b9e26a">
+<script type="module" src="prayer-mode.js?v=278f416f40b9e26a"></script>
 
 <!-- the web copy only: on a phone or tablet, a quiet offer to install the reader -->
 <style>

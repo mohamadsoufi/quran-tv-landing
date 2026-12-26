@@ -1,6 +1,6 @@
 // Quran Lab's TajweedFormer judges تلاوة: one take of one ayah, read after the reader pauses.
 // Nothing of Quran Lab loads unless a judged mode is started (and only where a key is set: the local trial).
-import {judgeTake, expectedMarks, flagsAt} from './tajweed-engine.js?v=7ef0b2ef7e0beaf4';
+import {judgeTake, expectedMarks, flagsAt} from './tajweed-engine.js?v=278f416f40b9e26a';
 
 const HEADS = ['log_probs', 'inter1_log_probs', 'timing_log_probs', 'attr_qalqalah', 'gem'];
 // the engine's checks, in the words of the تلاوة mistakes list
@@ -122,11 +122,14 @@ async function read({model, context}, samples, surah, ayah, only, last = only){
     flags = onset(flags, result.path, said, id => model.tokens.name(id), wasl);
     // the reference stops at the ayah's end: a reader who carried on rightly voices it
     if (joined) flags = flags.filter(flag => flag.unit < result.path.length - 2);
+    // a part said alone ends on a stop, where the last vowel is rightly dropped
+    if (only !== undefined) flags = flags.filter(flag => !(flag.unit >= result.path.length - 1 && /^vowel/.test(flag.check)));
     if (only === undefined) report(session, surah, ayah, flags);      // a word alone is not the ayah
     const name = ids => ids?.map(id => model.tokens.name(id)).join('') ?? '';
     return {words:only === undefined ? result.pathWord.at(-1) + 1 : all, ...only !== undefined && {only:only + 1, ...last > only && {to:last + 1}},
       flags:flags.map(flag => ({word:(only ?? 0) + flag.word, kind:KINDS[flag.check] || flag.check,
         opening:flag.unit - result.pathWord.indexOf(flag.word) < 2,       // on the word's first letter or its vowel
+        closing:result.pathWord.lastIndexOf(flag.word) - flag.unit < 2,   // or its last
         detail:explain(flag, result, matches ? words : null, id => model.tokens.name(id))})),
       why:flags.map(flag => [(only ?? 0) + flag.word + 1, flag.check, name(flag.expected), name(flag.heard)].join(' ')).join('; ')};
   }};

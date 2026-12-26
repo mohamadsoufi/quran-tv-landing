@@ -23,6 +23,15 @@
 #prayerToggle.docked{inset-inline-end:0;width:30px;height:56px;border-radius:0;
   border-start-start-radius:28px;border-end-start-radius:28px;border-inline-end:0}
 #prayerToggle.docked .prayer-mic{transform:scale(.8)}
+#tasmeeEye{position:fixed;z-index:15;bottom:calc(130px + var(--player-height,0px) + env(safe-area-inset-bottom,0px));
+  inset-inline-end:0;width:30px;height:56px;padding:0;display:grid;place-items:center;border:1px solid #758293;border-inline-end:0;
+  border-start-start-radius:28px;border-end-start-radius:28px;background:#312719;color:#f6d58f;box-shadow:0 5px 16px #0006;cursor:pointer}
+#tasmeeEye[hidden]{display:none}
+#tasmeeEye:focus-visible{outline:2px solid #f8e9c9;outline-offset:3px}
+/* the mic's choices stack above the eye while it is there */
+#tasmeeEye:not([hidden]) ~ #tasmeeStop{bottom:calc(194px + var(--player-height,0px) + env(safe-area-inset-bottom,0px))}
+#tasmeeEye:not([hidden]) ~ #tasmeeAgain{bottom:calc(248px + var(--player-height,0px) + env(safe-area-inset-bottom,0px))}
+#tasmeeEye:not([hidden]) ~ #tasmeeMute{bottom:calc(302px + var(--player-height,0px) + env(safe-area-inset-bottom,0px))}
 #tasmeeStop,#tasmeeAgain,#tasmeeMute{position:fixed;z-index:15;
   bottom:calc(132px + var(--player-height,0px) + env(safe-area-inset-bottom,0px));
   inset-inline-end:max(8px,env(safe-area-inset-left,0px));height:46px;padding:0 14px;
@@ -128,6 +137,7 @@ body:has(#judgeBar:not([hidden])) #ayahFeedback:not(:empty){bottom:calc(86px + e
 #tasmeeTop[hidden]{display:none}
 #tasmeeTop button{min-height:44px;padding:0 16px;border:1.5px solid #758293;border-radius:12px;background:transparent;color:inherit;
   font:600 15px system-ui,sans-serif;cursor:pointer;pointer-events:auto}
+#tasmeeEye svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #tasmeeTop b{color:#d9b870}
 #tasmeeTop i{display:flex;gap:4px;width:100%}
 #tasmeeTop u{flex:1;height:4px;border-radius:2px;background:#4a5568}
