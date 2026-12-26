@@ -1,7 +1,7 @@
-import {normalizeWord, locateRecitation, missedWords} from './prayer-follow.js?v=5d5a55cae400c3d7';
-import {listenToQuran} from './quran-listener.js?v=5d5a55cae400c3d7';
-import {listenForTilawa, tasmeeMode} from './tilawa-tasmee.js?v=5d5a55cae400c3d7';
-import {listenForJudgement, judgeAvailable} from './quranlab-judge.js?v=5d5a55cae400c3d7';
+import {normalizeWord, locateRecitation, missedWords} from './prayer-follow.js?v=80a7cdf92337d883';
+import {listenToQuran} from './quran-listener.js?v=80a7cdf92337d883';
+import {listenForTilawa, tasmeeMode} from './tilawa-tasmee.js?v=80a7cdf92337d883';
+import {listenForJudgement, judgeAvailable} from './quranlab-judge.js?v=80a7cdf92337d883';
 
 const reader = window.prayerReader;
 if (reader){
@@ -459,6 +459,17 @@ if (reader){
     return saved ? saved === '1' : mode === 'tilawa';
   };
   document.body.append(bar, top);
+  // on a phone the تسميع panels have room of their own: the page is fitted between
+  // them, never under them. The mistake window takes more, so the page shrinks further.
+  const panels = new ResizeObserver(() => {
+    const root = document.documentElement;
+    root.classList.toggle('reciting', !top.hidden);
+    root.style.setProperty('--recite-top', top.offsetHeight + 'px');
+    if (hear.hidden) root.style.removeProperty('--recite-bottom');
+    else root.style.setProperty('--recite-bottom', hear.offsetHeight + 'px');
+    reader.refit?.();
+  });
+  for (const panel of [top, hear]) panels.observe(panel);
   const BAR = {listening:['أستمع إليك…', 'اقرأ الآية ثم قف قليلًا'], checking:['أتحقق…', ''],
     muted:['الميكروفون متوقف', 'اضغط هنا للمتابعة'],
     loading:['يُجهَّز التسميع…', 'أول مرة يُنزَّل نحو 70 ميغابايت'],

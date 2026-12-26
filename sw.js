@@ -3,7 +3,7 @@
    it is drawn, so precaching all 48 faces (~36 MB) is not forced on anyone.
    Translation packs get their own cache, so a new build never wipes a pack the
    reader downloaded. Bump CACHE whenever index.html or data.js changes. */
-const CACHE = 'qtv-v262';
+const CACHE = 'qtv-v267';
 const PACKS = 'qtv-packs-v1';
 const PAGE_FACE = /\/fonts\/qcf\//;   // one per page of the mushaf, never changed under its name
 const ROOT = new URL('./', self.location).pathname;
@@ -11,9 +11,9 @@ const PAGE = new URL('./index.html', self.location).href;
 const CATALOGUE = new URL('./translations/index.json', self.location).pathname;
 const HADITH_CATALOGUE = new URL('./hadith/index.json', self.location).pathname;
 const SHELL = ['./index.html', './data.js', './mutashabihat.js', './recitation.js?v=843eb89fb11988b7', './NOTICE.txt',
-               './prayer-mode.js?v=5d5a55cae400c3d7', './prayer-follow.js?v=5d5a55cae400c3d7',
-               './prayer-mode.css?v=5d5a55cae400c3d7', './quran-listener.js?v=5d5a55cae400c3d7',
-               './tilawa-tasmee.js?v=5d5a55cae400c3d7', './quranlab-judge.js?v=5d5a55cae400c3d7', './tajweed-engine.js?v=5d5a55cae400c3d7',
+               './prayer-mode.js?v=80a7cdf92337d883', './prayer-follow.js?v=80a7cdf92337d883',
+               './prayer-mode.css?v=80a7cdf92337d883', './quran-listener.js?v=80a7cdf92337d883',
+               './tilawa-tasmee.js?v=80a7cdf92337d883', './quranlab-judge.js?v=80a7cdf92337d883', './tajweed-engine.js?v=80a7cdf92337d883',
                './adhan-lib.js?v=0a0e7128839769c8', './adhan.js?v=0a0e7128839769c8', './adhan.css?v=0a0e7128839769c8', './adhan-makkah.mp3',
                './adhan-plex-light.woff2', './adhan-plex-medium.woff2', './adhan-mosques.js?v=0a0e7128839769c8', './adhan-cities.js?v=0a0e7128839769c8',
                './manifest.json', './wake.webm', './wake.mp4', './translations/index.json', './hadith/index.json',

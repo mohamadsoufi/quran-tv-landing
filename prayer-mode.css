@@ -187,3 +187,39 @@ body:has(#judgeBar:not([hidden])) #ayahFeedback:not(:empty){bottom:calc(86px + e
 #judgeBar[data-state=passed] i,#judgeBar[data-state=unjudged] i,#judgeBar[data-state=checking] i{color:#082523}
 #hearWord button{border-color:var(--folio-edge);border-radius:999px}
 #hearWord button[data-act=listen]{background:var(--folio-primary);border-color:var(--folio-primary);color:var(--folio-on-primary)}
+
+/* A phone recites with the whole page in view: the place above, one dock below, and
+   the page fitted between them. Nothing floats over the ayat. */
+html.reciting:is(.phone-portrait,.phone-paper){--dock:calc(64px + env(safe-area-inset-bottom,0px))}
+html.reciting:is(.phone-portrait,.phone-paper) #spread{margin-top:var(--recite-top,0px);padding-top:22px;
+  /* the padding holds the box and label of a word on the first line */
+  margin-bottom:var(--recite-bottom,var(--dock))}
+html.reciting:is(.phone-portrait,.phone-paper) footer{display:none}
+html.reciting:is(.phone-portrait,.phone-paper) #tasmeeTop{display:grid;grid-template-columns:1fr auto;column-gap:12px;row-gap:0;
+  padding:calc(4px + env(safe-area-inset-top,0px)) 16px 4px}
+html.reciting:is(.phone-portrait,.phone-paper) #tasmeeTop[hidden]{display:none}
+html.reciting:is(.phone-portrait,.phone-paper) #tasmeeTop b{grid-area:1/1;align-self:end}
+html.reciting:is(.phone-portrait,.phone-paper) #tasmeeTop span{grid-area:2/1;align-self:start;font-size:12px}
+html.reciting:is(.phone-portrait,.phone-paper) #tasmeeTop button{grid-area:1/2/3/3;align-self:center}
+html.reciting:is(.phone-portrait,.phone-paper) #tasmeeTop i{grid-area:3/1/4/3;margin-top:4px}
+html.reciting:is(.phone-portrait,.phone-paper) :is(#prayerToggle.docked,#tasmeeEye){width:48px;height:48px;
+  bottom:calc(8px + env(safe-area-inset-bottom,0px));inset-inline-end:max(10px,env(safe-area-inset-left,0px));
+  border:1px solid var(--folio-edge);border-radius:50%}
+html.reciting:is(.phone-portrait,.phone-paper) #tasmeeEye{inset-inline-end:auto;inset-inline-start:max(10px,env(safe-area-inset-right,0px))}
+html.reciting:is(.phone-portrait,.phone-paper) #judgeBar{bottom:calc(8px + env(safe-area-inset-bottom,0px));
+  width:calc(100vw - 136px);min-height:48px;padding-block:4px}
+html.reciting:is(.phone-portrait,.phone-paper) #tasmeeStop{bottom:calc(68px + env(safe-area-inset-bottom,0px))}
+html.reciting:is(.phone-portrait,.phone-paper) #tasmeeAgain{bottom:calc(122px + env(safe-area-inset-bottom,0px))}
+html.reciting:is(.phone-portrait,.phone-paper) #tasmeeMute{bottom:calc(176px + env(safe-area-inset-bottom,0px))}
+html.reciting:is(.phone-portrait,.phone-paper) #ayahFeedback:not(:empty){bottom:var(--dock)}
+/* the mistake window is as short as it can be, so the page above it stays readable */
+html:is(.phone-portrait,.phone-paper) #hearWord{gap:6px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px))}
+html:is(.phone-portrait,.phone-paper) #hearWord>em{min-height:40px;padding:2px 10px;font-size:16px}
+html:is(.phone-portrait,.phone-paper) #hearWord>em::before{width:28px!important;height:28px!important}
+html:is(.phone-portrait,.phone-paper) #hearWord>p{width:auto;flex:none;align-self:center;padding:0 8px;font-size:28px}
+html:is(.phone-portrait,.phone-paper) #hearWord>span{width:auto;flex:1;min-width:200px;gap:4px}
+html:is(.phone-portrait,.phone-paper) #hearWord .pair>span{padding:0 6px}
+html:is(.phone-portrait,.phone-paper) #hearWord .pair b{font-size:24px}
+html:is(.phone-portrait,.phone-paper) #hearWord button{padding:4px 8px;font-size:14px}
+html:is(.phone-portrait,.phone-paper) #hearWord button[data-act=listen]{flex:2.4 1 0;min-height:44px}
+html.reciting.phone-paper #spread .pgbody{overflow:visible}
