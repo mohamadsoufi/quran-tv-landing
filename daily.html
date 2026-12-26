@@ -143,6 +143,11 @@ html.night{--heat0:#293e48;--heat1:#225e60;--heat2:#328d83;--heat3:#5ac9af;--hea
 .habitInfo summary:hover,.habitInfo[open] summary{background:var(--folio-soft)}
 .habitInfo svg{width:19px;height:19px}
 .habitInfo p{margin:6px 0}
+#members label{display:flex;align-items:start;gap:8px;background:var(--folio-base);border-radius:12px;padding:10px;font-size:15px}
+#members input{flex:none;width:20px;min-height:20px;margin-top:4px}
+#members span,.bundleItem{line-height:1.9;overflow-wrap:anywhere}
+.bundleItem{border-top:1px solid var(--folio-line);margin-top:10px;padding-top:10px}
+#notice{color:var(--folio-accent);font-size:14px}
 </style>
 <style>
 *{box-sizing:border-box}body{margin:0;background:var(--folio-base);color:var(--folio-ink);font:var(--folio-body)/1.55 system-ui;color-scheme:var(--folio-scheme)}
@@ -245,12 +250,22 @@ html.night{--heat0:#293e48;--heat1:#225e60;--heat2:#328d83;--heat3:#5ac9af;--hea
 .habitInfo summary:hover,.habitInfo[open] summary{background:var(--folio-soft)}
 .habitInfo svg{width:19px;height:19px}
 .habitInfo p{margin:6px 0}
+#members label{display:flex;align-items:start;gap:8px;background:var(--folio-base);border-radius:12px;padding:10px;font-size:15px}
+#members input{flex:none;width:20px;min-height:20px;margin-top:4px}
+#members span,.bundleItem{line-height:1.9;overflow-wrap:anywhere}
+.bundleItem{border-top:1px solid var(--folio-line);margin-top:10px;padding-top:10px}
+#notice{color:var(--folio-accent);font-size:14px}
 </style>
-<main><header><div><h1>متابعة الوِرد اليومي</h1><small>قراءة القرآن والأذكار · <a href="./?reader=1">العودة إلى المصحف</a></small></div><button onclick="document.documentElement.classList.toggle('night')">◐ المظهر</button></header><div id="tabs"></div><div class="grid"></div><footer id="status">يُحفظ التقدّم على هذا الجهاز. مواعيد التذكير للعرض فقط.</footer></footer></main>
-<dialog><form id="form"><div class="row"><h2>تخصيص الهدف</h2><button type="button" onclick="modal.close()">✕</button></div><label>نوع الهدف<select id="kind"><option value="pages">قراءة القرآن</option><option value="dhikr">الأذكار</option><option value="custom">هدف مخصّص</option></select></label>
+<main><header><div><h1>متابعة الوِرد اليومي</h1><small>قراءة القرآن والأذكار · <a href="./?reader=1">العودة إلى المصحف</a></small></div><button onclick="document.documentElement.classList.toggle('night')">◐ المظهر</button></header><div id="tabs"></div><div class="grid"></div><footer id="status">يُحفظ التقدّم على هذا الجهاز. تعمل التذكيرات عند فتح المتابعة فقط.</footer><details id="backup" class="card"><summary>النسخ الاحتياطي والاستعادة</summary>
+<p>قبل حذف التطبيق أو مسح بيانات المتصفح، نزّل نسخة من بياناتك. قد تفقد أهدافك وسجلّك وإعداداتك عند الحذف.</p>
+<small>تشمل النسخة إعدادات القارئ والعلامات والأهداف وسجلّ المتابعة على هذا الجهاز. احتفظ بالملف في مكان خاص. بعد إعادة التثبيت اختر استيراد النسخة ثم فعّل التذكيرات من كل هدف.</small>
+<button class="primary" id="download" type="button">تنزيل نسخة احتياطية</button>
+<label>استيراد نسخة احتياطية<input type="file" id="restore" accept=".json,application/json" style="width:100%"></label>
+<p role="status" id="backupMessage"></p></details></main>
+<dialog><form id="form"><div class="row"><h2>تخصيص الهدف</h2><button type="button" onclick="modal.close()">✕</button></div><label>نوع الهدف<select id="kind"><option value="pages">قراءة القرآن</option><option value="dhikr">الأذكار</option><option value="group">مجموعة أذكار</option><option value="custom">هدف مخصّص</option></select></label>
 <fieldset id="personal" hidden style="border:0;padding:0;margin:0">
 <label>اسم الهدف<input id="customName" maxlength="64" placeholder="مثال: مراجعة المحفوظ" pattern=".*\S.*" style="width:100%"></label>
-<label>وحدة القياس<input id="customUnit" maxlength="20" placeholder="دقائق، آيات، مرات…" pattern=".*\S.*" style="width:100%"></label></fieldset><label id="choose">الذكر<select id="pick"></select></label><p id="quote" class="sub"></p><label><span id="unit"></span> <input id="amount" type="number" min="1" max="9999" required></label><label><input id="enabled" type="checkbox" onchange="schedule()"> مواعيد لهذا الهدف</label><div id="scheduleBox"><div class="row">عدد التذكيرات يوميًا<button type="button" onclick="adjust(-1)">−</button><b id="times"></b><button type="button" onclick="adjust(1)">＋</button></div><div id="slots"></div><label><input type="checkbox" id="skip"> إخفاء المواعيد عند بلوغ الهدف</label></div><p class="sub">تُحفظ الأوقات على الجهاز فقط دون إشعارات</p><div class="row"><button class="primary grow">حفظ الهدف</button><button type="button" class="danger" id="removeGoal">حذف الهدف</button></div></form></dialog>
+<label>وحدة القياس<input id="customUnit" maxlength="20" placeholder="دقائق، آيات، مرات…" pattern=".*\S.*" style="width:100%"></label></fieldset><div id="bundle" hidden><label>وقت المجموعة<select id="period"><option>الصباح</option><option>المساء</option></select></label><p>اختر ذكرًا أو أكثر</p><div id="members"></div></div><label id="choose">الذكر<select id="pick"></select></label><p id="quote" class="sub"></p><label><span id="unit"></span> <input id="amount" type="number" min="1" max="9999" required></label><label><input id="enabled" type="checkbox" onchange="schedule()"> تذكيرات لهذا الهدف</label><small id="notice" role="status"></small><div id="scheduleBox"><div class="row">عدد التذكيرات يوميًا<button type="button" onclick="adjust(-1)">−</button><b id="times"></b><button type="button" onclick="adjust(1)">＋</button></div><div id="slots"></div><label><input type="checkbox" id="skip"> إخفاء المواعيد عند بلوغ الهدف</label></div><p class="sub">يحتاج التنبيه إلى إذن الجهاز وبقاء صفحة المتابعة مفتوحة.</p><div class="row"><button class="primary grow">حفظ الهدف</button><button type="button" class="danger" id="removeGoal">حذف الهدف</button></div></form></dialog>
 <dialog id="session"><div class="row"><h2>جلسة قصيرة</h2><button onclick="$('session').close()">✕</button></div><div id="part"></div><button class="primary" onclick="finishPart()">أتممت القراءة أو الذكر</button></dialog><script>
 const praises = ['سُبْحَانَ اللَّهِ', 'الْحَمْدُ لِلَّهِ', 'اللَّهُ أَكْبَرُ'];
 const tawhid = 'لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ';
@@ -330,7 +345,11 @@ function safeText(value){
 const quran=choices.length
 choices.push({title:'القرآن الكريم',words:'قراءة القرآن',total:10})
 const storageKey='qtv.dailyGoals'
-const saved=JSON.parse(localStorage.getItem(storageKey)||'null')
+function loadSaved(){
+ try{return JSON.parse(localStorage.getItem(storageKey)||'null')}
+ catch{ $('status').textContent='تعذّر الوصول إلى التخزين المحلي';return null }
+}
+const saved=loadSaved()
 const goals=saved?.goals??[quran,5,0].map(id=>({
  id,target:choices[id].total||1,times:[],skip:true,history:Array(today).fill(null).concat(0)
 }))
@@ -339,8 +358,76 @@ for(const goal of goals){
  if(saved?.year!==y)goal.history=[]
  while(goal.history.length<=today)goal.history.push(0)
 }
+const preferenceKeys='dailyGoals lang latinNums opening tasmeeMode theme lightTheme mode page pageFlip pgnum zoom zooms bands bm bold corrector favs mistakes playlist qibla recFavs reciter scrollView tafsirEdition tafsirFontOffset tajweed tasmeeMode tasmeeModel tilawaMistakes trLang trPacks trShow tvSingleZoom visited wordLang wordLangV ayahHighlights'.split(' ').map(k=>'qtv.'+k)
+function preferences(){
+ return Object.fromEntries(preferenceKeys.filter(k=>localStorage.getItem(k)!=null).map(k=>[k,localStorage.getItem(k)]))
+}
+function checkBackup(file){
+ if(file?.format!=='qtv-goals-1'||typeof file.data?.[storageKey]!=='string')throw Error()
+ for(const [key,value] of Object.entries(file.data)){
+   if(!preferenceKeys.includes(key)||typeof value!=='string')throw Error()
+   JSON.parse(value)
+ }
+ const {year,goals:items}=JSON.parse(file.data[storageKey])
+ if(!Number.isInteger(year)||year>y||!Array.isArray(items)||!items.length)throw Error()
+ const ids=new Set()
+ for(const g of items){
+   if(!Number.isSafeInteger(g.id)||g.id>quran||ids.has(g.id)||!Number.isInteger(g.target)||g.target<1||g.target>9999)throw Error()
+   ids.add(g.id)
+   if(!Array.isArray(g.history)||g.history.length>366||!g.history.every(v=>v===null||Number.isFinite(v)&&v>=0&&v<=1))throw Error()
+   if(!Array.isArray(g.times)||g.times.length>8||!g.times.every(v=>typeof v==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(v)))throw Error()
+   if(g.id<0&&(typeof g.name!=='string'||typeof g.unit!=='string'))throw Error()
+   if(g.members!=null&&(!Array.isArray(g.members)||!g.members.length||g.members.length!==g.target||!g.members.every(k=>Number.isInteger(k)&&k>=0&&k<athkar[0].entries.length)))throw Error()
+   if(g.members&&(!g.counts||!['الصباح','المساء'].includes(g.period)||typeof g.counts!=='object'))throw Error()
+   if(g.counts)for(const counts of Object.values(g.counts)){
+     if(!Object.values(counts).every(v=>Number.isInteger(v)&&v>=0))throw Error()
+   }
+ }
+}
+$('download').onclick=()=>{
+ const file={format:'qtv-goals-1',data:preferences()}
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(file)],{type:'application/json'}))
+ a.download='quran-backup-'+now.toISOString().slice(0,10)+'.json'
+ a.click()
+ setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+$('restore').onchange=async e=>{
+ const input=e.target,file=input.files[0]
+ if(!file)return
+ try{
+   if(file.size>10000000)throw Error()
+   const backup=JSON.parse(await file.text())
+   checkBackup(backup)
+   if(!confirm('ستحلّ النسخة محل الأهداف والإعدادات المحفوظة في الملف. هل تريد المتابعة؟'))return
+   const restored=JSON.parse(backup.data[storageKey])
+   for(const g of restored.goals)g.notify=false
+   backup.data[storageKey]=JSON.stringify(restored)
+   const previous=preferences()
+   try{
+     for(const [key,value] of Object.entries(backup.data))localStorage.setItem(key,value)
+   }catch(error){
+     for(const key of Object.keys(backup.data))localStorage.removeItem(key)
+     for(const [key,value] of Object.entries(previous))localStorage.setItem(key,value)
+     throw error
+   }
+   location.reload()
+ }catch{ $('backupMessage').textContent='تعذّر الاستيراد. تحقّق من ملف النسخة ومساحة الجهاز.' }
+ finally{input.value=''}
+}
+if(location.hash==='#backup'){
+ $('backup').open=true
+ requestAnimationFrame(()=>$('backup').scrollIntoView())
+}
+window.addEventListener('storage',e=>{if(e.key===storageKey&&!modal.open)location.reload()})
 function persist(){
- try{localStorage.setItem(storageKey,JSON.stringify({year:y,goals}))}
+ try{
+   const previous=loadSaved()
+   const years=previous?.years||{}
+   if(previous&&previous.year!==y)years[previous.year]=previous.goals
+   const data=JSON.stringify({year:y,goals,years})
+   if(localStorage.getItem(storageKey)!==data)localStorage.setItem(storageKey,data)
+ }
  catch{$('status').textContent='تعذّر حفظ التقدّم على الجهاز'}
 }
 setInterval(()=>{
@@ -539,13 +626,29 @@ function calendar(){
  return '<div class="card"><div class="row"><button aria-label="السابق" '+(!month?'disabled':'')+' onclick="move(-1)">❮</button><h2>'+date(first).toLocaleDateString('ar-EG',{month:'long',year:'numeric',timeZone:'UTC'})+'</h2><button aria-label="التالي" '+(month===11?'disabled':'')+' onclick="move(1)">❯</button></div><div class="days">'+cells+'</div>'+key+'</div>'
 }
 function move(n){month+=n;selected=Math.min(today,index(month+1,1)-1);draw()}
-function toggle(j,i){const g=goals[j];g.history[i]=g.history[i]>=1?0:1;draw()}
+function groupRows(g,j,i){
+ return g.members.map(k=>{
+   const c=choices[k],target=c.total||1
+   const count=g.counts?.[i]?.[k]??(g.history[i]>=1?target:0)
+   return `<div class="bundleItem">${c.words}<div class="row"><b dir="ltr">${count} / ${target}</b>
+    <button onclick="groupStep(${j},${i},${k},-1)" ${!count?'disabled':''}>−</button>
+    <button onclick="groupStep(${j},${i},${k},1)" ${count>=target?'disabled':''}>＋</button></div></div>`
+ }).join('')
+}
+function groupStep(j,i,k,d){
+ const g=goals[j]
+ const counts=g.counts[i]??=Object.fromEntries(g.members.map(m=>[m,g.history[i]>=1?choices[m].total||1:0]))
+ counts[k]=Math.max(0,Math.min(choices[k].total||1,counts[k]+d))
+ g.history[i]=g.members.filter(m=>counts[m]>=(choices[m].total||1)).length/g.target
+ draw()
+}
+function toggle(j,i){const g=goals[j];if(g.members)delete g.counts[i];g.history[i]=g.history[i]>=1?0:1;draw()}
 function cards(mode,i){
  return '<div class="row"><h3>'+(i===today?'أهداف اليوم':label(i))+'</h3><button onclick="edit(-1)">＋ هدف</button></div>'+goals.map((g,j)=>{
  if(g.history[i]==null)return ''
- const item=g.id<0?{title:"هدف مخصّص",words:safeText(g.name)}:choices[g.id],done=g.history[i]>=1,count=Math.round(g.history[i]*g.target)
+ const item=g.id<0?{title:g.members?"مجموعة أذكار":"هدف مخصّص",words:safeText(g.name)}:choices[g.id],done=g.history[i]>=1,count=Math.round(g.history[i]*g.target)
  return '<div class="card"><div class="goal"><button class="tick '+(done?'done':'')+'" aria-label="تسجيل الإنجاز" aria-pressed="'+done+'" onclick="toggle('+j+','+i+')">'+(done?'✓':'')+'</button><div class="grow"><small>'+item.title+'</small><h3>'+(g.id<0?item.words:item.words.split(' ').slice(0,5).join(' ')+(item.words.split(' ').length>5?'…':''))+'</h3></div><button aria-label="تعديل الهدف والتذكيرات" onclick="edit('+j+')">'+icon+'</button></div>'+
- (mode===1?'<progress max="1" value="'+g.history[i]+'"></progress>':'')+'<div class="row"><small dir="ltr">'+(done&&g.skip?'تمّ':g.times.length?g.times.join(' · '):'بدون تذكير')+'</small><b dir="ltr">'+count+' / '+g.target+'</b><small>'+(g.id<0?safeText(g.unit):g.id===quran?'صفحات':'مرات')+'</small>'+(i===today&&!done?'<button onclick="goals['+j+'].history[today]=('+count+'+1)/'+g.target+';draw()"><bdi>+1</bdi></button>':'')+'</div></div>'
+ (mode===1?'<progress max="1" value="'+g.history[i]+'"></progress>':'')+'<div class="row"><small dir="ltr">'+(done&&g.skip?'تمّ':g.notify&&g.times.length?g.times.join(' · '):'بدون تذكير')+'</small><b dir="ltr">'+count+' / '+g.target+'</b><small>'+(g.id<0?safeText(g.unit):g.id===quran?'صفحات':'مرات')+'</small>'+(i===today&&!done&&!g.members?'<button onclick="goals['+j+'].history[today]=('+count+'+1)/'+g.target+';draw()"><bdi>+1</bdi></button>':'')+'</div>'+(g.members?groupRows(g,j,i):'')+'</div>'
  }).join('')
 }
 function draw(){
@@ -563,6 +666,7 @@ function draw(){
  bindMap()
 }
 function edit(j){
+ $('notice').textContent=''
  editing=j
  const g=goals[j]
  const available=k=>!goals.some((v,i)=>v.id===k&&i!==j)
@@ -571,19 +675,31 @@ function edit(j){
  $('kind').options[1].disabled=first<0
  $('customName').value=g?.name||''
  $('customUnit').value=g?.unit||''
- $('kind').value=g?.id<0?'custom':(g?g.id===quran:available(quran))?'pages':first<0?'custom':'dhikr'
+ $('period').value=g?.period||'الصباح'
+ function populate(){
+   const excluded=$('period').value==='الصباح'?'في المساء':'في الصباح'
+   $('members').innerHTML=athkar[0].entries.map((c,k)=>c.occasion===excluded?'':`<label><input type="checkbox" value="${k}" ${g?.members?.includes(k)?'checked':''}><span>${c.words} <b>× ${c.total||1}</b></span></label>`).join('')
+ }
+ $('period').onchange=populate
+ populate()
+ $('kind').value=g?.members?'group':g?.id<0?'custom':(g?g.id===quran:available(quran))?'pages':first<0?'custom':'dhikr'
  $('pick').innerHTML=choices.slice(0,quran).map((c,k)=>'<option value="'+k+'" '+(available(k)?'':'disabled')+'>'+c.title+' · '+c.words.slice(0,42)+'</option>').join('')
  $('pick').value=g&&g.id>=0&&g.id!==quran?g.id:first
  function refreshGoal(){
+   const group=$('kind').value==='group'
+   $('bundle').hidden=!group
+   $('amount').disabled=group
+   $('amount').parentElement.style.display=group?'none':'block'
    const pages=$('kind').value==='pages'
    const custom=$('kind').value==='custom'
    $('personal').hidden=!custom
    $('personal').disabled=!custom
    $('quote').textContent=''
    $('customName').required=$('customUnit').required=custom
-   $('quote').style.display=custom?'none':'block'
+   $('quote').style.display=custom||group?'none':'block'
    $('choose').hidden=pages||custom
-   $('choose').style.display=pages||custom?'none':'block'
+   $('choose').style.display=pages||custom||group?'none':'block'
+   if(group)return
    if(custom){
      $('unit').textContent='الهدف اليومي'
      $('amount').max=9999
@@ -600,7 +716,7 @@ function edit(j){
  refreshGoal()
  if(g)$('amount').value=g.target
  times=g?.times.length?[...g.times]:['08:00']
- $('enabled').checked=!!g?.times.length
+ $('enabled').checked=!!g?.notify&&!!g?.times.length
  $('skip').checked=g?.skip??true
  $('removeGoal').hidden=!g||goals.length===1
  $('removeGoal').onclick=()=>{goals.splice(j,1);modal.close();draw()}
@@ -610,18 +726,54 @@ function adjust(d){if(d<0&&times.length>1)times.pop();if(d>0&&times.length<8)tim
 function schedule(){
  $('scheduleBox').hidden=!$('enabled').checked
  $('times').textContent=times.length
- $('slots').innerHTML=times.map((v,i)=>'<label class="row">التذكير '+(i+1)+'<input type="time" value="'+v+'" required onchange="times['+i+']=this.value"></label>').join('')
+ $('notice').textContent=$('enabled').checked?'يعمل التذكير أثناء فتح الصفحة فقط.':''
+ $('slots').innerHTML=times.map((v,i)=>'<label class="row">التذكير '+(i+1)+'<input type="time" value="' +v+'" '+($('enabled').checked?'required':'disabled')+' onchange="times['+i+']=this.value"></label>').join('')
 }
-$('form').onsubmit=e=>{
+async function allowReminder(){
+ if(!window.Notification||!window.isSecureContext)return false
+ if(Notification.permission==='granted')return true
+ if(Notification.permission==='denied'||localStorage.getItem('qtv.askedReminder'))return false
+ localStorage.setItem('qtv.askedReminder','1')
+ try{return await Notification.requestPermission()==='granted'}catch{return false}
+}
+async function remind(){
+ if(window.Notification?.permission!=='granted')return
+ const d=new Date()
+ if(d.toDateString()!==now.toDateString())return
+ const time=d.toTimeString().slice(0,5)
+ const due=goals.filter(g=>g.notify&&g.times.includes(time)&&(!g.skip||g.history[today]<1))
+ if(!due.length)return
+ const key='qtv.lastReminder',stamp=y+'-'+today+'-'+time
+ if(localStorage.getItem(key)===stamp)return
+ localStorage.setItem(key,stamp)
+ const body=due.map(g=>g.id<0?g.name:choices[g.id].words.slice(0,35)).join(' · ')
+ try{
+  const worker=await navigator.serviceWorker?.getRegistration()
+  if(worker?.active)await worker.showNotification('وِرد اليوم',{body,tag:stamp})
+  else new Notification('وِرد اليوم',{body,tag:stamp})
+ }catch{ $('status').textContent='تعذّر إرسال التذكير على هذا الجهاز' }
+}
+setInterval(remind,15000)
+$('form').onsubmit=async e=>{
  e.preventDefault()
- const old=goals[editing],target=+$('amount').value
+ const group=$('kind').value==='group'
+ const members=Array.from(document.querySelectorAll('#members input:checked'),el=>+el.value)
+ if(group&&!members.length){$('members').firstElementChild.querySelector('input').focus();$('notice').textContent='اختر ذكرًا واحدًا على الأقل';return}
+ if($('enabled').checked&&!await allowReminder()){
+   $('enabled').checked=false;schedule()
+   $('notice').textContent='الإشعارات غير متاحة. فعّلها من إعدادات المتصفح أو احفظ بدون تذكير.'
+   return
+ }
+ const old=goals[editing],target=group?members.length:+$('amount').value
  const custom=$('kind').value==='custom'
- const id=custom?(old?.id<0?old.id:nextCustom--):$('kind').value==='pages'?quran:+$('pick').value
- const fields=custom?{name:$('customName').value.trim(),unit:$('customUnit').value.trim()}:{}
+ const period=$('period').value
+ const same=group&&old?.period===period&&String(old.members)===String(members)
+ const id=group?(same?old.id:nextCustom--):custom?(old?.id<0&&!old.members?old.id:nextCustom--):$('kind').value==='pages'?quran:+$('pick').value
+ const fields=group?{members,period,name:'أذكار '+period,unit:'أذكار',counts:same?old.counts:{}}:custom?{name:$('customName').value.trim(),unit:$('customUnit').value.trim()}:{}
  const history=old?.id===id?old.history:Array(today).fill(null).concat(0)
- if(old?.id===id)history[today]=Math.min(1,Math.round(history[today]*old.target)/target)
- goals[editing<0?goals.length:editing]={id,...fields,target,history,times:$('enabled').checked?times:[],skip:$('skip').checked}
- modal.close();draw()
+ if(old?.id===id&&!group)history[today]=Math.min(1,Math.round(history[today]*old.target)/target)
+ goals[editing<0?goals.length:editing]={id,...fields,target,history,notify:$('enabled').checked,times:$('enabled').checked?times:[],skip:$('skip').checked}
+ modal.close();draw();remind()
 }
-draw()
+draw();remind()
 </script></html>

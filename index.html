@@ -2988,7 +2988,7 @@ html[lang="ar"] #readerHome{font:400 30px/1.2 'Mushaf',serif}
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v276">
+<meta name="qtv-build" content="qtv-v277">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -3957,6 +3957,7 @@ const UI_ROWS_WEB = [
 ['تعذّر تشغيل الكلمة', 'Could not play the word', 'Kelime çalınamadı'],
 ['تسميع الحفظ', 'Memorisation check', 'Ezber dinletme'],
 ['ممارسة التلاوة', 'Recitation practice', 'Tilavet alıştırması'],
+['النسخ الاحتياطي والاستعادة', 'Backup and restore', 'Yedekle ve geri yükle'],
 ['الوِرد اليومي', 'Daily goals', 'Günlük hedefler'],
 ['الأذكار', 'Athkar', 'Zikirler'],
 ['الصباح والمساء', 'Morning and evening', 'Sabah ve akşam'],
@@ -5978,7 +5979,7 @@ function quickMenu(row, toggle, tile, swatches){
     group('go', (canOpenFolio() ? item('home', 'home', 'الرئيسية') : '') + item('setMenu', 'gear', 'الإعدادات')) +
     group('big', item('listen', 'listen', 'الاستماع') +
       (practice ? item('tasmee', 'mic', 'تسميع الحفظ', practice.tasmeeOn()) : '') +
-      (tilawa ? item('tilawa', 'word', 'ممارسة التلاوة') : '') + item('athkar', 'beads', 'الأذكار') + item('daily', 'clock', 'الوِرد اليومي')) +
+      (tilawa ? item('tilawa', 'word', 'ممارسة التلاوة') : '') + item('athkar', 'beads', 'الأذكار') + item('daily', 'clock', 'الوِرد اليومي') + item('backup', 'info', 'النسخ الاحتياطي والاستعادة')) +
     group('small', practice ? item('mistakes', 'mistake', 'أخطائي') +
       item('prayer', 'prayer', 'وضع الصلاة', practice.enabled()) : '') +
     '</div>';
@@ -6303,6 +6304,7 @@ function pickMenu(act){
     return;
   }
   if (act === 'ayahs') return showSavedAyahs();
+  if (act === 'backup'){ location.href='daily.html#backup'; return; }
   if (act === 'daily'){ location.href='daily.html'; return; }
   if (act === 'athkar') return showAthkar();
   if (act === 'mistakes') return showMistakes();
