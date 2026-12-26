@@ -1103,6 +1103,20 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   .menu.quickmenu .quick .it .lbl{flex:none;text-align:center}
   #ov .menu.quickmenu .quick.go,#ov .menu.quickmenu .quick.small{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
   #ov .menu.quickmenu .quick.go .it{flex-direction:row;min-height:48px}
+  #ov .quick.big .dhikrRow{min-width:0;position:relative}
+  #ov .menu.quickmenu .quick.big button.dhikrCount{
+    width:100%;height:auto;flex-direction:column;justify-content:center;gap:6px;
+    white-space:normal;text-align:center;padding:14px 12px 10px;font:22px/1.95 serif}
+  .dhikrCount span{width:100%;overflow-wrap:anywhere}
+  .dhikrCount b{white-space:nowrap;color:var(--accent);font:16px system-ui}
+  .dhikrTime{text-align:center;padding:8px;color:var(--accent);font-size:15px}
+  .dhikrInfo summary{position:absolute;bottom:0;left:0;width:44px;height:44px;display:grid;
+    place-items:center;list-style:none;color:var(--accent);cursor:pointer}
+  .dhikrInfo summary::-webkit-details-marker{display:none}
+  .dhikrInfo summary .mi{width:18px;height:18px;margin:0}
+  .dhikrInfo[open] summary{bottom:44px}
+  .dhikrSource{display:block;text-align:center;color:var(--accent);font:13px/44px system-ui;height:44px}
+  #ov[data-mode="dhikr"] #ovFoot:empty{display:none}
   #ov .menu.quickmenu .quick.big{grid-template-columns:1fr}
   #ov .menu.quickmenu .quick.big .it{flex-direction:row;justify-content:flex-start;gap:14px;min-height:64px;padding:8px 18px;font-size:18px}
   #ov .menu.quickmenu .quick.big .it .mi{width:28px;height:28px}
@@ -2974,7 +2988,7 @@ html[lang="ar"] #readerHome{font:400 30px/1.2 'Mushaf',serif}
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v271">
+<meta name="qtv-build" content="qtv-v276">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -3943,6 +3957,26 @@ const UI_ROWS_WEB = [
 ['تعذّر تشغيل الكلمة', 'Could not play the word', 'Kelime çalınamadı'],
 ['تسميع الحفظ', 'Memorisation check', 'Ezber dinletme'],
 ['ممارسة التلاوة', 'Recitation practice', 'Tilavet alıştırması'],
+['الوِرد اليومي', 'Daily goals', 'Günlük hedefler'],
+['الأذكار', 'Athkar', 'Zikirler'],
+['الصباح والمساء', 'Morning and evening', 'Sabah ve akşam'],
+['بعد الصلاة', 'After prayer', 'Namazdan sonra'],
+['قبل النوم', 'Before sleep', 'Uyumadan önce'],
+['الاستيقاظ من النوم', 'Waking up', 'Uyanınca'],
+['أذكار يومية', 'Daily remembrance', 'Günlük zikirler'],
+['أذكار المسجد والخلاء', 'Mosque and restroom', 'Cami ve tuvalet'],
+['أدعية نبوية', 'Prophetic supplications', 'Peygamberimizin duaları'],
+['في الصباح', 'In the morning', 'Sabah'],
+['في المساء', 'In the evening', 'Akşam'],
+['تمام المائة بعد التسبيح والتحميد والتكبير', 'Complete the hundred after the three sets of 33', 'Üç defa 33 zikrin ardından yüzü tamamlamak için'],
+['آخر ما تقول قبل النوم', 'Last words before sleep', 'Uyumadan önce son sözler'],
+['عند الاستيقاظ ليلًا', 'On waking during the night', 'Gece uyanınca'],
+['دخول المسجد', 'Entering the mosque', 'Camiye girerken'],
+['الخروج من المسجد', 'Leaving the mosque', 'Camiden çıkarken'],
+['دخول الخلاء', 'Entering the restroom', 'Tuvalete girerken'],
+['عند الكرب', 'In distress', 'Sıkıntı anında'],
+['في الصلاة', 'During prayer', 'Namazda'],
+['اكتمل الذكر', 'Dhikr complete', 'Zikir tamamlandı'],
 ['قائمة القرآن', 'Quran menu', 'Kur’an menüsü'],
 ['الاستماع', 'Listen', 'Dinle'],
 ['تسميع مع التجويد', 'Memorisation with tajweed', 'Tecvidli ezber dinletme'],
@@ -5572,7 +5606,7 @@ function openOverlay(mode, title, html, foot){
   const seen = (ov.trail || []).indexOf(mode);
   if (!wasOpen || TAB_SCREENS.includes(mode)) ov.trail = [];
   else if (seen >= 0) ov.trail.length = seen;
-  else if (ov.mode !== mode && ['menu', 'help', 'index', 'mutashabih-list', 'hadith-list', 'adhan'].includes(ov.mode)) ov.trail.push(ov.mode);
+  else if (ov.mode !== mode && ['menu', 'help', 'index', 'mutashabih-list', 'hadith-list', 'athkar', 'adhan'].includes(ov.mode)) ov.trail.push(ov.mode);
   if (!wasOpen) ov.playerReturnFocus = document.activeElement.closest('#player button');
   if (window.qtvStats && (!wasOpen || ov.mode !== mode)) window.qtvStats('screen', {s: mode});
   ov.open = true; ov.mode = mode; ov.sel = 0; ov.items = []; ov.onPick = null;
@@ -5669,7 +5703,7 @@ const TAB_SCREENS = ['menu', 'index', 'marks', 'ayahs', 'visited', 'playlist'];
 function ovBack(){
   const from = ov.trail.pop();
   if (!from) return closeOverlay();
-  ({menu: () => showMenu('back'), adhan: () => qtvAdhan.open(), help: () => showHelp(), index: () => showIndex(), 'mutashabih-list': showMutashabihat, 'hadith-list': showHadithList})[from]();
+  ({athkar: showAthkar, menu: () => showMenu('back'), adhan: () => qtvAdhan.open(), help: () => showHelp(), index: () => showIndex(), 'mutashabih-list': showMutashabihat, 'hadith-list': showHadithList})[from]();
 }
 $('#ovClose').onclick = ovBack;
 $('#ov').addEventListener('click', e => { if (e.target.id === 'ov') closeOverlay(); });
@@ -5734,6 +5768,9 @@ function overlayStep(k){
 /* each menu row carries the same line icon as the toolbar, so the row reads
    before the label is read */
 const MI = {
+  beads: '<circle cx="12" cy="10" r="8" stroke-dasharray="1 3.19"/><path d="M12 18v4m-3 0 3-4 3 4"/>',
+  sunrise: '<path d="M2 19h20M6 15a6 6 0 0 1 12 0M12 2v3M3 6l2 2m14 0 2-2M2 15h1m18 0h1"/>',
+  crescent: '<path d="M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z"/>',
   home: '<path d="M3 11l9-8 9 8M5 9.5V21h5v-6h4v6h5V9.5"/>',
   index: '<path d="M4 19.5V6.5A2.5 2.5 0 0 1 6.5 4H20v15.5H6.5A2.5 2.5 0 0 0 4 22z"/><path d="M8 8h8M8 11.5h6"/>',
   goto: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/>',
@@ -5835,6 +5872,101 @@ const AWAY = [['index','index','الفهرس — السور'], ['search','search
   ['ayahs','mark','الآيات المظللة']];
 // the compass needs a phone's sensors; the packaged Android app is left as it is
 const hasQibla = () => isPhone() && !window.QTV_APP;
+const praises = ['سُبْحَانَ اللَّهِ', 'الْحَمْدُ لِلَّهِ', 'اللَّهُ أَكْبَرُ'];
+const tawhid = 'لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ';
+const tasbih = 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ';
+// A null target leaves the counter open when the narration specifies no number.
+function dhikr(words, ref, total = null, occasion = ''){
+  return {words, ref, total, occasion};
+}
+const athkar = [
+  {title:'الصباح والمساء', icon:'sunrise', entries:[
+    dhikr(tasbih, 'muslim:2692', 100),
+    dhikr('اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ لَكَ بِذَنْبِي، فَاغْفِرْ لِي فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ', 'bukhari:6306'),
+    dhikr('سُبْحَانَ اللَّهِ وَبِحَمْدِهِ عَدَدَ خَلْقِهِ، وَرِضَا نَفْسِهِ، وَزِنَةَ عَرْشِهِ، وَمِدَادَ كَلِمَاتِهِ', 'muslim:2726a', 3, 'في الصباح'),
+    dhikr('أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ وَالْحَمْدُ لِلَّهِ، ' + tawhid + '، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَذِهِ اللَّيْلَةِ وَخَيْرَ مَا بَعْدَهَا، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَذِهِ اللَّيْلَةِ وَشَرِّ مَا بَعْدَهَا، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ', 'muslim:2723b', null, 'في المساء'),
+    dhikr('أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ', 'muslim:2709a', null, 'في المساء')
+  ]},
+  {title:'بعد الصلاة', icon:'prayer', entries:[
+    dhikr('أَسْتَغْفِرُ اللَّهَ', 'muslim:591', 3),
+    dhikr('اللَّهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ، تَبَارَكْتَ ذَا الْجَلَالِ وَالْإِكْرَامِ', 'muslim:591'),
+    dhikr(tawhid + '، اللَّهُمَّ لَا مَانِعَ لِمَا أَعْطَيْتَ وَلَا مُعْطِيَ لِمَا مَنَعْتَ وَلَا يَنْفَعُ ذَا الْجَدِّ مِنْكَ الْجَدُّ', 'muslim:593a'),
+    dhikr(tawhid + '، لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَلَا نَعْبُدُ إِلَّا إِيَّاهُ، لَهُ النِّعْمَةُ وَلَهُ الْفَضْلُ وَلَهُ الثَّنَاءُ الْحَسَنُ، لَا إِلَهَ إِلَّا اللَّهُ مُخْلِصِينَ لَهُ الدِّينَ وَلَوْ كَرِهَ الْكَافِرُونَ', 'muslim:594a'),
+    ...praises.map(words => dhikr(words, 'muslim:597a', 33)),
+    dhikr(tawhid, 'muslim:597a', 1, 'تمام المائة بعد التسبيح والتحميد والتكبير')
+  ]},
+  {title:'قبل النوم', icon:'crescent', entries:[
+    ...praises.map((words, i) => dhikr(words, 'bukhari:5362', i === 2 ? 34 : 33)),
+    dhikr('بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا', 'bukhari:6324'),
+    dhikr('الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنَا وَسَقَانَا وَكَفَانَا وَآوَانَا، فَكَمْ مِمَّنْ لَا كَافِيَ لَهُ وَلَا مُؤْوِيَ', 'muslim:2715'),
+    dhikr('بِاسْمِكَ رَبِّ وَضَعْتُ جَنْبِي وَبِكَ أَرْفَعُهُ، إِنْ أَمْسَكْتَ نَفْسِي فَارْحَمْهَا، وَإِنْ أَرْسَلْتَهَا فَاحْفَظْهَا بِمَا تَحْفَظُ بِهِ عِبَادَكَ الصَّالِحِينَ', 'bukhari:6320'),
+    dhikr('اللَّهُمَّ أَسْلَمْتُ وَجْهِي إِلَيْكَ، وَفَوَّضْتُ أَمْرِي إِلَيْكَ، وَأَلْجَأْتُ ظَهْرِي إِلَيْكَ، رَغْبَةً وَرَهْبَةً إِلَيْكَ، لَا مَلْجَأَ وَلَا مَنْجَا مِنْكَ إِلَّا إِلَيْكَ، آمَنْتُ بِكِتَابِكَ الَّذِي أَنْزَلْتَ وَبِنَبِيِّكَ الَّذِي أَرْسَلْتَ', 'bukhari:6311', null, 'آخر ما تقول قبل النوم')
+  ]},
+  {title:'الاستيقاظ من النوم', icon:'clock', entries:[
+    dhikr('الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ', 'bukhari:6324'),
+    dhikr(tawhid + '، الْحَمْدُ لِلَّهِ وَسُبْحَانَ اللَّهِ وَلَا إِلَهَ إِلَّا اللَّهُ وَاللَّهُ أَكْبَرُ وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ، اللَّهُمَّ اغْفِرْ لِي', 'bukhari:1154', null, 'عند الاستيقاظ ليلًا')
+  ]},
+  {title:'أذكار يومية', icon:'beads', entries:[
+    dhikr(tawhid, 'bukhari:6403', 100),
+    dhikr(tasbih, 'bukhari:6405', 100),
+    dhikr(praises[0], 'muslim:2698', 100),
+    dhikr('سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ', 'muslim:2694'),
+    dhikr('سُبْحَانَ اللَّهِ وَالْحَمْدُ لِلَّهِ وَلَا إِلَهَ إِلَّا اللَّهُ وَاللَّهُ أَكْبَرُ', 'muslim:2695'),
+    dhikr('أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ', 'bukhari:6307')
+  ]},
+  {title:'أذكار المسجد والخلاء', icon:'home', entries:[
+    dhikr('اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ', 'muslim:713a', null, 'دخول المسجد'),
+    dhikr('اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِكَ', 'muslim:713a', null, 'الخروج من المسجد'),
+    dhikr('اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْخُبُثِ وَالْخَبَائِثِ', 'bukhari:142', null, 'دخول الخلاء')
+  ]},
+  {title:'أدعية نبوية', icon:'heart', entries:[
+    dhikr('اللَّهُمَّ إِنِّي أَسْأَلُكَ الْهُدَى وَالتُّقَى وَالْعَفَافَ وَالْغِنَى', 'muslim:2721a'),
+    dhikr('اللَّهُمَّ رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ', 'bukhari:6389'),
+    dhikr('اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ، وَالْعَجْزِ وَالْكَسَلِ، وَالْجُبْنِ وَالْبُخْلِ، وَضَلَعِ الدَّيْنِ وَغَلَبَةِ الرِّجَالِ', 'bukhari:6369'),
+    dhikr('لَا إِلَهَ إِلَّا اللَّهُ الْعَظِيمُ الْحَلِيمُ، لَا إِلَهَ إِلَّا اللَّهُ رَبُّ الْعَرْشِ الْعَظِيمِ، لَا إِلَهَ إِلَّا اللَّهُ رَبُّ السَّمَوَاتِ وَرَبُّ الْأَرْضِ وَرَبُّ الْعَرْشِ الْكَرِيمِ', 'bukhari:6346', null, 'عند الكرب'),
+    dhikr('اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ زَوَالِ نِعْمَتِكَ وَتَحَوُّلِ عَافِيَتِكَ وَفُجَاءَةِ نِقْمَتِكَ وَجَمِيعِ سَخَطِكَ', 'muslim:2739'),
+    dhikr('اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْعَجْزِ وَالْكَسَلِ وَالْجُبْنِ وَالْهَرَمِ، وَأَعُوذُ بِكَ مِنْ عَذَابِ الْقَبْرِ، وَأَعُوذُ بِكَ مِنْ فِتْنَةِ الْمَحْيَا وَالْمَمَاتِ', 'bukhari:6367'),
+    dhikr('اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْبُخْلِ، وَأَعُوذُ بِكَ مِنَ الْجُبْنِ، وَأَعُوذُ بِكَ مِنْ أَنْ نُرَدَّ إِلَى أَرْذَلِ الْعُمُرِ، وَأَعُوذُ بِكَ مِنْ فِتْنَةِ الدُّنْيَا وَعَذَابِ الْقَبْرِ', 'bukhari:6390'),
+    dhikr('اللَّهُمَّ إِنِّي ظَلَمْتُ نَفْسِي ظُلْمًا كَثِيرًا وَلَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ، فَاغْفِرْ لِي مَغْفِرَةً مِنْ عِنْدِكَ وَارْحَمْنِي إِنَّكَ أَنْتَ الْغَفُورُ الرَّحِيمُ', 'bukhari:834', null, 'في الصلاة')
+  ]}
+];
+
+function showAthkar(){
+  const rows = athkar.map(group => '<button class="it">' + mi(group.icon) +
+    '<span class="lbl">' + t(group.title) + '</span></button>').join('');
+  openOverlay('athkar', 'الأذكار', '<div class="menu quickmenu"><div class="quick big">' + rows + '</div></div>', '');
+  collectItems('.it');
+  ov.items.forEach((button, i) => button.onclick = () => readAthkar(athkar[i]));
+}
+
+function readAthkar(group){
+  const rows = group.entries.map(({words, total, ref, occasion}) => {
+    const book = ref.startsWith('muslim:') ? 'صحيح مسلم' : 'صحيح البخاري';
+    const target = total === null ? '' : ' / ' + total;
+    const heading = occasion ? '<div class="dhikrTime">' + t(occasion) + '</div>' : '';
+    const citation = t(book) + ' ' + ref.split(':')[1];
+    return '<div class="dhikrRow">' + heading +
+    '<button class="it dhikrCount"><span dir="rtl" lang="ar">' + words +
+    '</span><b dir="ltr">0' + target + '</b></button>' +
+    '<details class="dhikrInfo"><summary aria-label="' + citation + '">' + mi('info') + '</summary>' +
+    '<a class="dhikrSource" target="_blank" rel="noopener noreferrer" href="https://sunnah.com/' +
+    ref + '">' + citation + '</a></details></div>';
+  }).join('');
+  openOverlay('dhikr', group.title, '<div class="menu quickmenu"><div class="quick big">' +
+    rows + '</div></div>', '');
+  const buttons = Array.from($('#ovBody').querySelectorAll('.dhikrCount'));
+  buttons.forEach((button, index) => {
+    const {total} = group.entries[index];
+    let count = 0;
+    button.onclick = () => {
+      count++;
+      button.querySelector('b').textContent = total === null ? String(count) : count + ' / ' + total;
+      button.disabled = count === total;
+      if (buttons.every(item => item.disabled)) $('#ovFoot').textContent = t('اكتمل الذكر');
+    };
+  });
+}
+
 function quickMenu(row, toggle, tile, swatches){
   if (menuView === 'set') return settingsMenu(row, toggle, tile, swatches);
   const item = (act, icon, label, on) => '<div class="it" data-act="' + act + '">' + mi(icon) +
@@ -5846,7 +5978,7 @@ function quickMenu(row, toggle, tile, swatches){
     group('go', (canOpenFolio() ? item('home', 'home', 'الرئيسية') : '') + item('setMenu', 'gear', 'الإعدادات')) +
     group('big', item('listen', 'listen', 'الاستماع') +
       (practice ? item('tasmee', 'mic', 'تسميع الحفظ', practice.tasmeeOn()) : '') +
-      (tilawa ? item('tilawa', 'word', 'ممارسة التلاوة') : '')) +
+      (tilawa ? item('tilawa', 'word', 'ممارسة التلاوة') : '') + item('athkar', 'beads', 'الأذكار') + item('daily', 'clock', 'الوِرد اليومي')) +
     group('small', practice ? item('mistakes', 'mistake', 'أخطائي') +
       item('prayer', 'prayer', 'وضع الصلاة', practice.enabled()) : '') +
     '</div>';
@@ -6171,6 +6303,8 @@ function pickMenu(act){
     return;
   }
   if (act === 'ayahs') return showSavedAyahs();
+  if (act === 'daily'){ location.href='daily.html'; return; }
+  if (act === 'athkar') return showAthkar();
   if (act === 'mistakes') return showMistakes();
   if (act === 'tasmee' && window.prayerMode){
     if (!window.prayerMode.tasmeeOn()){
