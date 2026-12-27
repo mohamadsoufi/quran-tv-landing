@@ -3078,7 +3078,7 @@ html[lang="ar"] #readerHome{font:400 30px/1.2 'Mushaf',serif}
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
 <meta name="qtv-app-version" content="1.2.0">
-<meta name="qtv-build" content="qtv-v303">
+<meta name="qtv-build" content="qtv-v308">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -3135,11 +3135,18 @@ if (!window.QTV_APP && 'serviceWorker' in navigator) addEventListener('load', fu
 #ov .xpCard .xpToggle[aria-pressed="true"]{border-color:var(--folio-line);color:var(--folio-muted)}
 #ov .xpNone{text-align:center;color:var(--folio-muted);padding:24px 0}
 #folioHome .folio-mytools[hidden]{display:none}
-#folioHome .folio-mytools .xpHead{grid-column:1/-1;flex:0 0 100%;display:flex;justify-content:space-between;align-items:center}
+/* the reader's tools are a second grid under the tiles: keep the same gap between the two */
+@media not all and (min-width:821px) and (min-height:521px){ #folioHome .folio-mytools{margin-top:12px} }
+#folioHome .folio-mytools .xpHead{grid-column:1/-1;flex:0 0 100%;display:flex;align-items:center}
 #folioHome .folio-mytools h2{font-size:18px;margin:0}
-#folioHome .folio-mytools .xpHead button{min-height:44px;min-width:44px;border:0;background:none;color:var(--folio-accent);font-weight:700;padding:0 8px}
-#folioHome .folio-mytools .xpTile{position:relative;display:grid}
-#folioHome .folio-mytools .xpTile button.xpMinus{position:absolute;top:-8px;inset-inline-start:-8px;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;display:grid;place-content:center;font-size:24px}
+#folioHome .folio-mytools button.xpEdit{grid-column:1/-1;flex:0 0 100%;justify-content:center;align-items:center;min-height:44px;border:0;background:none;color:var(--folio-accent);font-weight:700}
+#folioHome .folio-tiles .xpOff{display:none}
+/* edit mode: every tile that can come off wears a minus */
+#folioHome.xpEditing :is(.folio-tiles:not(.folio-mytools) > button,.folio-prayer button,button.xpTile){position:relative;border-style:dashed}
+#folioHome.xpEditing :is(.folio-tiles:not(.folio-mytools) > button,.folio-prayer button,button.xpTile)::after{content:"−";position:absolute;top:-6px;inset-inline-end:-6px;width:28px;height:28px;border-radius:50%;display:grid;place-content:center;background:var(--folio-primary);color:var(--folio-on-primary);font:700 22px/1 system-ui}
+.xpGone{display:flex;flex-wrap:wrap;gap:8px}
+.xpGone h3{flex:0 0 100%;margin:12px 0 0;font-size:14px;color:var(--folio-muted)}
+#ov .xpGone button{min-height:44px;padding:0 16px;border-radius:22px;border:1.5px dashed var(--folio-primary);background:none;color:var(--folio-accent);font:inherit;font-weight:700;cursor:pointer}
 /* wide screens: a narrower sheet and compact cards, so one look takes in the tools */
 @media (min-width:700px){
   #ov[data-mode="explore"] .panel,#ov[data-mode^="tool-"] .panel{width:min(780px,94vw)}
@@ -3498,13 +3505,13 @@ if (startsInFolio){
   loading.textContent = labels[0];
   document.documentElement.classList.add('folio-loading');
   addEventListener('error', event => {
-    if (event.target instanceof HTMLScriptElement && event.target.getAttribute('src') === 'data.js?v=qtv-v303')
+    if (event.target instanceof HTMLScriptElement && event.target.getAttribute('src') === 'data.js?v=qtv-v308')
       loading.textContent = labels[1];
   }, true);
 }
 </script>
-<script src="data.js?v=qtv-v303"></script>
-<script src="mutashabihat.js?v=qtv-v303"></script>
+<script src="data.js?v=qtv-v308"></script>
+<script src="mutashabihat.js?v=qtv-v308"></script>
 <script>
 'use strict';
 const $ = s => document.querySelector(s);
@@ -11007,20 +11014,20 @@ addEventListener('DOMContentLoaded', () => setTimeout(() => {
 </script>
 <script src="recitation.js?v=11879d1f8c0a2fde"></script>
 <script src="adhan-lib.js?v=298915ae799ae638"></script>
-<script src="sync.js?v=qtv-v303"></script>
-<script src="athkar.js?v=qtv-v303"></script>
+<script src="sync.js?v=qtv-v308"></script>
+<script src="athkar.js?v=qtv-v308"></script>
 <script src="adhan-mosques.js?v=298915ae799ae638"></script>
 <script src="adhan.js?v=298915ae799ae638"></script>
-<script src="explore.js?v=b64fa5efa10b11ee"></script>
-<script src="tools/ayah-card.js?v=b64fa5efa10b11ee"></script>
-<script src="tools/catch-up-plan.js?v=b64fa5efa10b11ee"></script>
-<script src="tools/fasting-calendar-data.js?v=b64fa5efa10b11ee"></script>
-<script src="tools/fasting-calendar.js?v=b64fa5efa10b11ee"></script>
-<script src="tools/friday-page.js?v=b64fa5efa10b11ee"></script>
-<script src="tools/lock-screen-controls.js?v=b64fa5efa10b11ee"></script>
-<script src="tools/night-prayer.js?v=b64fa5efa10b11ee"></script>
-<script src="tools/tawaf-counter.js?v=b64fa5efa10b11ee"></script>
-<script src="tools/zakat.js?v=b64fa5efa10b11ee"></script>
+<script src="explore.js?v=fcf9a9310bef48f2"></script>
+<script src="tools/ayah-card.js?v=fcf9a9310bef48f2"></script>
+<script src="tools/catch-up-plan.js?v=fcf9a9310bef48f2"></script>
+<script src="tools/fasting-calendar-data.js?v=fcf9a9310bef48f2"></script>
+<script src="tools/fasting-calendar.js?v=fcf9a9310bef48f2"></script>
+<script src="tools/friday-page.js?v=fcf9a9310bef48f2"></script>
+<script src="tools/lock-screen-controls.js?v=fcf9a9310bef48f2"></script>
+<script src="tools/night-prayer.js?v=fcf9a9310bef48f2"></script>
+<script src="tools/tawaf-counter.js?v=fcf9a9310bef48f2"></script>
+<script src="tools/zakat.js?v=fcf9a9310bef48f2"></script>
 <script>
 
 /* boot */

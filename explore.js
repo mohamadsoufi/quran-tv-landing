@@ -10,7 +10,9 @@ let category = '', query = '', editing = false;
 const words = rows => rows.forEach(row => { if (!UI_LOOKUP.has(row[0])) UI_LOOKUP.set(row[0], row); });
 words([['استكشف الأدوات', 'Explore tools', 'Araçları keşfet'], ['أدواتي', 'My tools', 'Araçlarım'],
   ['ابحث عن أداة', 'Find a tool', 'Araç ara'], ['الكل', 'All', 'Tümü'], ['إضافة', 'Add', 'Ekle'],
-  ['إزالة', 'Remove', 'Kaldır'], ['فتح', 'Open', 'Aç'], ['تعديل', 'Edit', 'Düzenle'], ['تم', 'Done', 'Bitti'],
+  ['إزالة', 'Remove', 'Kaldır'], ['فتح', 'Open', 'Aç'], ['تم', 'Done', 'Bitti'],
+  ['تعديل الصفحة الرئيسية', 'Edit home page', 'Ana sayfayı düzenle'],
+  ['أُزيلت من الصفحة الرئيسية', 'Removed from home', 'Ana sayfadan kaldırılanlar'],
   ['لا توجد أداة بهذا الاسم', 'No tool by that name', 'Bu adda araç yok'],
   ['القرآن والتلاوة', 'Quran and recitation', 'Kur’an ve tilavet'], ['الحفظ والمراجعة', 'Memorising', 'Hıfz ve tekrar'],
   ['العبادة اليومية', 'Daily worship', 'Günlük ibadet'], ['المواسم', 'Seasons', 'Mevsimler'],
@@ -27,6 +29,32 @@ function toggle(id){
   store.set('tools', has(id) ? saved().filter(other => other !== id) : saved().concat(id));
   dispatchEvent(new Event('qtv-tools'));
   paintHome();
+}
+
+/* The reader's own tiles come off the home page too. Each stays reachable from the menu, and
+   Explore lists it until it is put back. */
+const gone = () => { const list = store.get('hiddenTiles', []); return Array.isArray(list) ? list : []; };
+const builtIn = () => [...document.querySelectorAll('#folioHome .folio-tiles:not(.folio-mytools) > *')]
+  .map(tile => ({tile, key: tile.dataset.folio || 'adhan'}));
+function tileName(key){
+  if (key === 'adhan') return t('الأذان ومواقيت الصلاة');
+  return $('#folioHome .folio-tiles [data-folio="' + key + '"] > span').textContent;
+}
+function setGone(key, off){
+  store.set('hiddenTiles', gone().filter(other => other !== key).concat(off ? key : []));
+  paintHome();
+}
+function removed(){
+  const list = builtIn().filter(({tile, key}) => gone().includes(key) && !tile.hidden &&
+    !window.qtvFlags?.covers(tile.querySelector('[data-folio]') || tile));
+  return list.length ? '<h3>' + t('أُزيلت من الصفحة الرئيسية') + '</h3>' + list.map(({key}) =>
+    '<button type="button" data-restore="' + key + '" aria-label="' + t('إضافة') + ' ' + tileName(key) + '">+ ' +
+    tileName(key) + '</button>').join('') : '';
+}
+function paintRemoved(){
+  const box = $('#xpGone');
+  box.innerHTML = removed();
+  box.querySelectorAll('[data-restore]').forEach(b => b.onclick = () => { setGone(b.dataset.restore, false); paintRemoved(); });
 }
 
 function register(tool){
@@ -87,7 +115,7 @@ function explore(){
     'placeholder="' + t('ابحث عن أداة') + '" aria-label="' + t('ابحث عن أداة') + '">' +
     '<div class="xpChips">' + [['', 'الكل']].concat(CATEGORIES.filter(([key]) => used.has(key))).map(([key, label]) =>
       '<button type="button" data-category="' + key + '" aria-pressed="' + (key === category) + '">' + t(label) + '</button>').join('') +
-    '</div><div id="xpList"></div></div>', '');
+    '</div><div id="xpGone" class="xpGone"></div><div id="xpList"></div></div>', '');
   const find = $('#ovBody .xpFind');
   find.value = query;
   find.oninput = () => { query = find.value; paintCards(); };
@@ -96,6 +124,7 @@ function explore(){
     $('#ovBody').querySelectorAll('[data-category]').forEach(other => other.setAttribute('aria-pressed', other === chip));
     paintCards();
   });
+  paintRemoved();
   paintCards();
 }
 
@@ -112,23 +141,32 @@ function paintHome(){
       const control = event.target.closest('button');
       if (!control) return;
       event.stopPropagation();   // the home page's own click handler is not for these
-      if (control.dataset.remove){ toggle(control.dataset.remove); return; }
-      if (control.dataset.tool) return editing ? undefined : open(control.dataset.tool);
       if (control.classList.contains('xpEdit')){ editing = !editing; paintHome(); return; }
+      if (control.dataset.tool) return editing ? toggle(control.dataset.tool) : open(control.dataset.tool);
+      editing = false;
+      paintHome();
       explore();
     });
+    // while editing, a press on a tile takes it off instead of opening it
+    $('#folioHome').addEventListener('click', event => {
+      const hit = editing && builtIn().find(({tile}) => tile.contains(event.target));
+      if (!hit || !event.target.closest('[data-folio]')) return;
+      event.preventDefault();
+      event.stopPropagation();
+      setGone(hit.key, true);
+    }, true);
   }
-  const list = mine();
-  if (!list.length) editing = false;
-  box.hidden = !available().length;
-  box.innerHTML = (list.length ? '<div class="xpHead" data-more><h2>' + t('أدواتي') + '</h2><button type="button" class="xpEdit">' +
-      t(editing ? 'تم' : 'تعديل') + '</button></div>' : '') +
-    list.map(tool => '<div class="xpTile" data-more><button type="button" data-tool="' + tool.id + '" data-more>' +
-      mi('tool-' + tool.id) + '<span>' + t(tool.name[0]) + '</span></button>' +
-      (editing ? '<button type="button" class="xpMinus" data-remove="' + tool.id + '" aria-label="' +
-        t('إزالة') + ' ' + t(tool.name[0]) + '">−</button>' : '') + '</div>').join('') +
+  const list = mine(), off = gone();
+  for (const {tile, key} of builtIn()) tile.classList.toggle('xpOff', off.includes(key));
+  box.hidden = !available().length && !off.length;
+  $('#folioHome').classList.toggle('xpEditing', editing);
+  const label = name => editing ? ' aria-label="' + t('إزالة') + ' ' + name + '"' : '';
+  box.innerHTML = (list.length ? '<div class="xpHead" data-more><h2>' + t('أدواتي') + '</h2></div>' : '') +
+    list.map(tool => '<button type="button" class="xpTile" data-tool="' + tool.id + '" data-more' + label(t(tool.name[0])) + '>' +
+      mi('tool-' + tool.id) + '<span>' + t(tool.name[0]) + '</span></button>').join('') +
     '<button type="button" class="xpMore" data-more>' + mi('explore') + '<span>' + t('استكشف الأدوات') + '</span>' +
-      featureBadge('explore') + '</button>';
+      featureBadge('explore') + '</button>' +
+    '<button type="button" class="xpEdit" data-more aria-pressed="' + editing + '">' + t(editing ? 'تم' : 'تعديل الصفحة الرئيسية') + '</button>';
 }
 
 window.qtvTool = register;
