@@ -3,7 +3,7 @@
    it is drawn, so precaching all 48 faces (~36 MB) is not forced on anyone.
    Translation packs get their own cache, so a new build never wipes a pack the
    reader downloaded. Bump CACHE whenever index.html or data.js changes. */
-const CACHE = 'qtv-v308';
+const CACHE = 'qtv-v310';
 const PACKS = 'qtv-packs-v1';
 const PREVIOUS = 'qtv-previous-shell-v1';
 const PAGE_FACE = /\/fonts\/qcf\//;   // one per page of the mushaf, never changed under its name
@@ -12,7 +12,7 @@ const PAGE = new URL('./index.html', self.location).href;
 const DAILY = new URL('./daily.html', self.location).href;
 const CATALOGUE = new URL('./translations/index.json', self.location).pathname;
 const HADITH_CATALOGUE = new URL('./hadith/index.json', self.location).pathname;
-const SHELL = ['./index.html', './daily.html', './athkar.js?v=qtv-v308', './sync.js?v=qtv-v308', './qr-lib.js', './explore.js?v=fcf9a9310bef48f2', './tools/ayah-card.js?v=fcf9a9310bef48f2', './tools/catch-up-plan.js?v=fcf9a9310bef48f2', './tools/fasting-calendar-data.js?v=fcf9a9310bef48f2', './tools/fasting-calendar.js?v=fcf9a9310bef48f2', './tools/friday-page.js?v=fcf9a9310bef48f2', './tools/lock-screen-controls.js?v=fcf9a9310bef48f2', './tools/night-prayer.js?v=fcf9a9310bef48f2', './tools/tawaf-counter.js?v=fcf9a9310bef48f2', './tools/zakat.js?v=fcf9a9310bef48f2', './data.js?v=qtv-v308', './mutashabihat.js?v=qtv-v308', './recitation.js?v=11879d1f8c0a2fde', './NOTICE.txt',
+const SHELL = ['./index.html', './daily.html', './athkar.js?v=qtv-v310', './sync.js?v=qtv-v310', './qr-lib.js', './explore.js?v=fcf9a9310bef48f2', './tools/ayah-card.js?v=fcf9a9310bef48f2', './tools/catch-up-plan.js?v=fcf9a9310bef48f2', './tools/fasting-calendar-data.js?v=fcf9a9310bef48f2', './tools/fasting-calendar.js?v=fcf9a9310bef48f2', './tools/friday-page.js?v=fcf9a9310bef48f2', './tools/lock-screen-controls.js?v=fcf9a9310bef48f2', './tools/night-prayer.js?v=fcf9a9310bef48f2', './tools/tawaf-counter.js?v=fcf9a9310bef48f2', './tools/zakat.js?v=fcf9a9310bef48f2', './data.js?v=qtv-v310', './mutashabihat.js?v=qtv-v310', './recitation.js?v=11879d1f8c0a2fde', './NOTICE.txt',
                './prayer-mode.js?v=f9f17bcdfb54c9db', './prayer-follow.js?v=f9f17bcdfb54c9db',
                './prayer-mode.css?v=f9f17bcdfb54c9db', './quran-listener.js?v=f9f17bcdfb54c9db',
                './tilawa-tasmee.js?v=f9f17bcdfb54c9db', './quranlab-judge.js?v=f9f17bcdfb54c9db', './tajweed-engine.js?v=f9f17bcdfb54c9db',

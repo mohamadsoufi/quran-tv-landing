@@ -3077,7 +3077,7 @@ html[lang="ar"] #readerHome{font:400 30px/1.2 'Mushaf',serif}
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v308">
+<meta name="qtv-build" content="qtv-v310">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -3132,6 +3132,13 @@ if (!window.QTV_APP && 'serviceWorker' in navigator) addEventListener('load', fu
 #ov .xpCard .xpOpen{background:var(--folio-primary);color:var(--folio-on-primary)}
 #ov .xpCard .xpToggle{background:none;color:var(--folio-accent)}
 #ov .xpCard .xpToggle[aria-pressed="true"]{border-color:var(--folio-line);color:var(--folio-muted)}
+/* on a phone the card is the «open» control: the button covers it, unseen, so a screen reader and a keyboard keep it */
+@media (pointer:coarse), (max-width:699px){
+  #ov .xpCard{position:relative}
+  #ov .xpCard .xpOpen{position:absolute;inset:0;opacity:0;border-radius:18px}
+  #ov .xpCard .xpToggle{position:relative;z-index:1}
+  #ov .xpCard:has(.xpOpen:focus-visible){outline:2px solid var(--folio-accent);outline-offset:2px}
+}
 #ov .xpNone{text-align:center;color:var(--folio-muted);padding:24px 0}
 #folioHome .folio-mytools[hidden]{display:none}
 /* the reader's tools are a second grid under the tiles: keep the same gap between the two */
@@ -3504,13 +3511,13 @@ if (startsInFolio){
   loading.textContent = labels[0];
   document.documentElement.classList.add('folio-loading');
   addEventListener('error', event => {
-    if (event.target instanceof HTMLScriptElement && event.target.getAttribute('src') === 'data.js?v=qtv-v308')
+    if (event.target instanceof HTMLScriptElement && event.target.getAttribute('src') === 'data.js?v=qtv-v310')
       loading.textContent = labels[1];
   }, true);
 }
 </script>
-<script src="data.js?v=qtv-v308"></script>
-<script src="mutashabihat.js?v=qtv-v308"></script>
+<script src="data.js?v=qtv-v310"></script>
+<script src="mutashabihat.js?v=qtv-v310"></script>
 <script>
 'use strict';
 const $ = s => document.querySelector(s);
@@ -11013,8 +11020,8 @@ addEventListener('DOMContentLoaded', () => setTimeout(() => {
 </script>
 <script src="recitation.js?v=11879d1f8c0a2fde"></script>
 <script src="adhan-lib.js?v=298915ae799ae638"></script>
-<script src="sync.js?v=qtv-v308"></script>
-<script src="athkar.js?v=qtv-v308"></script>
+<script src="sync.js?v=qtv-v310"></script>
+<script src="athkar.js?v=qtv-v310"></script>
 <script src="adhan-mosques.js?v=298915ae799ae638"></script>
 <script src="adhan.js?v=298915ae799ae638"></script>
 <script src="explore.js?v=fcf9a9310bef48f2"></script>
