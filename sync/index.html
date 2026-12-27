@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>المزامنة — القرآن الكريم</title>
+<style>
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
+  padding:24px;box-sizing:border-box;text-align:center;background:#080B10;color:#ECE6D8;font:17px/1.7 system-ui,sans-serif}
+a{display:block;width:100%;max-width:320px;box-sizing:border-box;padding:14px;border-radius:12px;color:#D8B46A;text-decoration:none}
+#app{background:#D8B46A;color:#14100A;font-weight:600}
+</style>
+</head>
+<body>
+<!-- where a scanned sync code lands when the phone did not open the app by itself. The code stays
+     in the part after #, which is never sent to the server. -->
+<h1 id="title">المزامنة</h1>
+<a id="app" hidden>افتح في التطبيق</a>
+<a id="web">المتابعة في المتصفح</a>
+<script>
+(function(){
+  var code = location.hash.slice(1);
+  if (!/^[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{43}$/.test(code)){ location.replace('../app/'); return; }
+  var web = '../app/#sync=' + code, button = document.getElementById('app'), link = document.getElementById('web');
+  link.href = web;
+  if (!/Android/i.test(navigator.userAgent)){ location.replace(web); return; }
+  var words = {en: ['Sync', 'Open in the app', 'Continue in the browser'],
+               tr: ['Eşitleme', 'Uygulamada aç', 'Tarayıcıda devam et']}[(navigator.language || '').slice(0, 2)];
+  if (words){
+    document.documentElement.dir = 'ltr';
+    document.getElementById('title').textContent = words[0];
+    button.textContent = words[1];
+    link.textContent = words[2];
+  }
+  button.href = 'intent://sync/' + code + '#Intent;scheme=qurantv;package=com.mohamad.qurantv;end';
+  button.hidden = false;
+})();
+</script>
+</body>
+</html>

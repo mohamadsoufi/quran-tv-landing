@@ -119,7 +119,7 @@ melbourne|ملبورن|Melbourne|Melbourne|-37.8136|144.9631|Australia/Melbourne
   const two = n => (n < 10 ? '0' : '') + n;
   const langAt = () => uiLang === 'en' ? 1 : uiLang === 'tr' ? 2 : 0;
   // a phone is glanced at and put away: today's times in a list, no screen that stays on
-  const phone = () => onWeb && isPhone();
+  const phone = () => onWeb && typeof isPhone === 'function' && isPhone();
   const hintClose = () => onWeb ? hint('✕ للإغلاق') : hint('▲▼ تنقل', 'OK اختيار', 'رجوع خروج');
 
   /* ---------- settings ---------- */
@@ -128,9 +128,11 @@ melbourne|ملبورن|Melbourne|Melbourne|-37.8136|144.9631|Australia/Melbourne
     // a package built for one TV may name its city (QTV_CITY in package-webos.sh)
     const preset = CITIES.filter(c => c.id === window.QTV_CITY)[0];
     return Object.assign({city: preset ? preset.id : '', lat:null, lon:null, method: preset ? preset.method : 'MuslimWorldLeague',
-      asr:'shafi', mosque:'', sound:SOUNDS[0][0], background:true, weather:false, masjid:''}, s, {
+      asr:'shafi', mosque:'', sound:SOUNDS[0][0], background:!window.QTV_APP, weather:false, masjid:''}, s, {
       adjust: Object.assign({fajr:0, dhuhr:0, asr:0, maghrib:0, isha:0}, s.adjust),
-      on: Object.assign({fajr:true, dhuhr:true, asr:true, maghrib:true, isha:true}, s.on)});
+      on: Object.assign({fajr:true, dhuhr:true, asr:true, maghrib:true, isha:true}, s.on)},
+      // on Android it runs only after a yes to the question below
+      native && !s.agreed ? {background:false} : {});
   }
   function save(change){
     const s = load();
@@ -236,7 +238,7 @@ melbourne|ملبورن|Melbourne|Melbourne|-37.8136|144.9631|Australia/Melbourne
       });
     }
     try {
-      if (native) return native.schedule(JSON.stringify({events, sound: soundFile(), stop: t('إيقاف'), channel: t('الأذان')}));
+      if (native) return native.schedule(JSON.stringify({events, consent: s.background, sound: soundFile(), stop: t('إيقاف'), channel: t('الأذان')}));
       bridge = new PalmServiceBridge();
       bridge.onservicecallback = answer => { if (!JSON.parse(answer).returnValue) console.warn('adhan schedule', answer); };
       bridge.call(lg, JSON.stringify({events: events.map(e => ({at: e.at, id: e.id})).sort((a, b) => a.at - b.at)}));
@@ -478,7 +480,13 @@ melbourne|ملبورن|Melbourne|Melbourne|-37.8136|144.9631|Australia/Melbourne
       return;
     }
     if (k.indexOf('on:') === 0){ const id = k.slice(3); s.on[id] = !s.on[id]; save({on: s.on}); }
-    else save({[k]: !s[k]});
+    else {
+      // Android asks before it takes the alarm (and on a phone the notification) permission
+      const asks = k === 'background' && !s[k] && native;
+      if (asks && !confirm(t(window.QTV_APP ? 'للأذان والتطبيق مغلق يحتاج التطبيق إلى إذن الإشعارات وإذن المنبّهات. هل توافق؟'
+        : 'للأذان والتطبيق في الخلفية يحتاج التطبيق إلى إذن المنبّهات. هل توافق؟'))) return;
+      save(asks ? {background: true, agreed: true} : {[k]: !s[k]});
+    }
     if (k === 'background' && phone()) return settings(k);
     open(k);
   }
@@ -559,7 +567,7 @@ melbourne|ملبورن|Melbourne|Melbourne|-37.8136|144.9631|Australia/Melbourne
       '<div class="adhan-grid" id="adhanAll">' + list.map(c => '<button type="button" class="it' + (c.id === s.city ? ' adhan-chosen' : '') +
       '" data-k="' + c.id + '" data-notr>' + esc(c.names[at]) + '</button>').join('') + '</div>';
     html += '<div class="adhan-grid">' +
-      (onWeb && !window.QTV_APP && navigator.geolocation ? item('here', esc(t('استخدم موقعي'))) : '') +
+      (onWeb && navigator.geolocation ? item('here', esc(t('استخدم موقعي'))) : '') +
       item('coords', esc(t('إدخال الإحداثيات'))) + '</div><p class="adhan-note" id="adhanStatus" role="status"></p>';
     let zone = '';
     try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e){}
@@ -634,12 +642,20 @@ melbourne|ملبورن|Melbourne|Melbourne|-37.8136|144.9631|Australia/Melbourne
       if (again) return;
       save({sound: k});
       sounds(k);
+      keepSound();
       if (window.qtvPauseRecitation) qtvPauseRecitation();
       play();
       previewing = true;
     });
   }
   let previewing = false;
+  // the phone app comes with one recording: the chosen one is fetched and kept (Downloads.java)
+  function keepSound(){
+    if (!window.QtvDownloadsNative || QtvDownloadsNative.count(soundFile())) return;
+    fetch(soundFile()).then(res => res.ok ? res.arrayBuffer() : Promise.reject(res.status))
+      .catch(() => ayahNotice(t('تعذّر التنزيل — أعد المحاولة')));
+  }
+  keepSound();          // a choice brought back by a backup has no file yet
   // the countdown on the open phone list keeps up with the clock
   setInterval(() => {
     const el = $('#adhanHero'), s = el && load(), p = s && place(s), now = Date.now();
@@ -676,10 +692,10 @@ melbourne|ملبورن|Melbourne|Melbourne|-37.8136|144.9631|Australia/Melbourne
   const SKY = [[0, 'صحو'], [3, 'غائم'], [48, 'ضباب'], [67, 'ممطر'], [77, 'ثلج'], [82, 'ممطر'], [86, 'ثلج'], [99, 'عاصفة رعدية']];
   let screenTimer = 0, weather = null, shift = 0;
   function fetchWeather(s, p){
-    const key = p.lat.toFixed(2) + ',' + p.lon.toFixed(2);
+    const key = p.lat.toFixed(1) + ',' + p.lon.toFixed(1);
     if (weather && weather.key === key && Date.now() - weather.asked < 30 * 60000) return;
     const mine = weather = {key, asked: Date.now(), line: weather && weather.key === key ? weather.line : null};
-    fetch('https://api.open-meteo.com/v1/forecast?latitude=' + p.lat.toFixed(2) + '&longitude=' + p.lon.toFixed(2) +
+    fetch('https://api.open-meteo.com/v1/forecast?latitude=' + p.lat.toFixed(1) + '&longitude=' + p.lon.toFixed(1) +
       '&current=temperature_2m,weather_code', {credentials: 'omit', referrerPolicy: 'no-referrer'})
       .then(r => r.ok ? r.json() : Promise.reject(r.status))
       .then(({current}) => {
@@ -782,8 +798,19 @@ melbourne|ملبورن|Melbourne|Melbourne|-37.8136|144.9631|Australia/Melbourne
     document.addEventListener('webOSRelaunch', answerSummons, true);
   }
   setInterval(() => check(Date.now()), 1000);
-  sync();
+  // Android answered a permission question, or one was taken back: no permission, no background adhan
+  const refused = () => !!(native && native.allowed && load().background && !native.allowed());
+  window.qtvAdhanSettle = () => {
+    if (!native || !load().background) return;
+    if (!refused()) return sync();
+    save({background:false});
+    if (ov.open && $('#ovBody [data-k="background"]')) settings('background');
+  };
+  if (refused()) save({background:false}); else sync();
   if (lg) answerSummons();
 
-  return {card, open, stop, place: () => place(load())};
+  // one day's times for the chosen place (offset in days from today), for the Explore tools
+  const timesAt = (now, offset) => { const s = load(), p = place(s); return p ? {name: p.name, tz: p.tz, list: dayFrom(s, p, now, offset)} : null; };
+
+  return {card, open, stop, place: () => place(load()), times: timesAt};
 })();

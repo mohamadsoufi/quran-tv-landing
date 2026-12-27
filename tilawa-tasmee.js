@@ -67,7 +67,7 @@ export function listenForTilawa({passage, pronunciation = true, notice, onListen
     mic?.stop();
     prepared?.release();
     session?.dispose();
-    onFail();
+    onFail(error);
   });
   function deafen(on){
     deaf = on;

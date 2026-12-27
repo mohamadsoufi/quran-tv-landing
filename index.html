@@ -428,10 +428,10 @@ addEventListener('load', () => { document.documentElement.style.background = '';
     font-feature-settings:'liga' 0,'clig' 0,'calt' 0,'ccmp' 0,'rlig' 0}
   .pgno{font-size:calc(var(--fs) * 1.35)}
   html.holding .pgno{font-size:calc(var(--fs) * 1.9)}
-  html.phone-paper body .pgno{font-size:min(21px, 3.2vh)}
+  html.phone-paper body .pgno{font-size:min(28px, 4.3vh)}
   html:not([lang=ar]) .pgno, html.latin-nums .pgno{font-size:calc(var(--fs) * .85)}
   html.holding:not([lang=ar]) .pgno, html.holding.latin-nums .pgno{font-size:calc(var(--fs) * 1.2)}
-  html.phone-paper:not([lang=ar]) body .pgno, html.phone-paper.latin-nums body .pgno{font-size:min(13px, 2vh)}
+  html.phone-paper:not([lang=ar]) body .pgno, html.phone-paper.latin-nums body .pgno{font-size:min(17px, 2.6vh)}
 
   .sh{display:block;margin:2px -8px 10px;padding:4px 0;text-align:center;
       border-top:1px solid var(--frame);border-bottom:1px solid var(--frame);
@@ -628,6 +628,11 @@ addEventListener('load', () => { document.documentElement.style.background = '';
     color:var(--folio-muted);font:inherit;font-size:13px;cursor:pointer}
   .trp .dl:hover,.trp .dl:focus{background:color-mix(in srgb,var(--folio-accent) 24%,transparent);border-color:var(--accent);color:#fff}
   .trp .dl[disabled]{opacity:.5;cursor:default}
+  /* the phone app's fourth control drops to a second line on a narrow screen */
+  .tafsir-controls:has(.dlbtn){flex-wrap:wrap}
+  .tafsir-controls:has(.dlbtn) #tafsirEdition{min-width:150px}
+  .dlbtn{min-height:40px;padding:0 16px;border:1px solid var(--accent);border-radius:999px;background:none;
+    color:inherit;font:inherit;font-size:14px;white-space:nowrap;cursor:pointer}
   .trnote.err{color:#e0a0a0}
 
   /* overlays */
@@ -679,6 +684,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   #ov[data-mode="settings"] .sw:after{width:26px;height:26px}
   #ov[data-mode="settings"] .sw.on:after{right:35px}
   #ov[data-mode="about"] .panel{width:min(1100px,92vw)}
+  .sync-sheet{text-align:center} .sync-sheet img{border-radius:12px;max-width:100%;height:auto}
   .about{padding:8px 4px;font-size:20px;line-height:1.85;color:var(--folio-muted)}
   .about p{margin:0 0 14px}
   .about b{color:var(--accent);font-weight:700}
@@ -912,7 +918,8 @@ addEventListener('load', () => { document.documentElement.style.background = '';
     background:none;border:0;padding:0;cursor:pointer;white-space:nowrap;overflow:hidden;
     text-overflow:ellipsis}
   #ayahActions button{-webkit-tap-highlight-color:transparent}
-  #ayahActions button:hover,#ayahActions button[aria-pressed="true"]{background:#ffffff20}
+  #ayahActions button[aria-pressed="true"]{background:#ffffff20}
+  @media (hover:hover){ #ayahActions button:hover{background:#ffffff20} }
   #ayahActions button:focus-visible,#spread [data-r]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   #ayahActions .mi{width:18px;height:18px;color:var(--accent)}
   /* close is a small badge on the bar's outer corner, out of the actions' way */
@@ -963,6 +970,11 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   @media (hover:none), (max-width:820px){
     .pbody{scrollbar-width:none}
     .pbody::-webkit-scrollbar{display:none}
+  }
+  /* on a touch screen no scroller shows a bar; a mouse keeps its bars */
+  @media (hover:none), (pointer:coarse){
+    *{scrollbar-width:none !important}
+    ::-webkit-scrollbar{display:none}
   }
 
   .menu{display:flex;flex-direction:column;gap:16px}
@@ -1104,7 +1116,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   #ov .menu.quickmenu .menu-share[data-act="share"] .mi{margin:0}
   .menu.quickmenu .quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
   .menu.quickmenu .quick .it{position:relative;flex-direction:column;justify-content:center;gap:8px;min-height:82px;
-    padding:8px 4px;border-radius:16px;background:#1a222b;font-size:13px;text-align:center;cursor:pointer}
+    padding:8px 4px;border-radius:16px;background:#1a222b;color:inherit;font-family:inherit;font-size:13px;text-align:center;cursor:pointer}
   .menu.quickmenu .quick .it:hover{background:#222c37}
   #ov .menu.quickmenu .quick.wird{grid-template-columns:1fr}
   .menu.quickmenu .quick.wird .it[aria-pressed="true"]{background:var(--folio-soft);border-color:var(--accent)}
@@ -1140,6 +1152,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   .menu.quickmenu .seg .it[aria-selected="true"]{background:var(--accent);color:var(--folio-on-primary)}
   .menu.quickmenu .seg .it.sel{border-color:var(--folio-accent)}
   .menu.quickmenu .mpane{display:flex;flex-direction:column;gap:2px}
+  #ov .menu.quickmenu .it.appver{cursor:default}
   .menu.quickmenu .mpane[hidden]{display:none}
   .menu.quickmenu .mpane > .it{min-height:46px;padding:4px 12px;font-size:16px;flex:none}
   .menu.quickmenu .mpane > .it[data-act="theme"]{flex-wrap:wrap;row-gap:10px}
@@ -1639,7 +1652,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   }
   button:not(:disabled),a[href],summary,[role="button"],[onclick]{cursor:pointer}
 </style>
-<link rel="stylesheet" href="adhan.css?v=2cb95fb5505ad128">
+<link rel="stylesheet" href="adhan.css?v=298915ae799ae638">
 <style>
 /* Prayer times and adhan. LG runs Chrome 68: grid gap only, no flex gap, clamp,
    min(), inset or :is(), and margin-inline-* only under its -webkit- name. */
@@ -1940,8 +1953,12 @@ html:root{--bar:var(--folio-nav);--barTx:var(--folio-muted)}
   #ayahActions button:not(.dismiss){background:var(--folio-card);border-color:transparent}
   #ayahActions button:not(.dismiss) .mi{color:var(--accent)}
   #ayahActions .dismiss{background:var(--folio-card)}
-  #ayahActions button:not(.dismiss):is(:hover,:active,[aria-pressed=true]),
-  #ayahActions .dismiss:is(:hover,:active){border-color:var(--accent);background:var(--folio-soft)}
+  #ayahActions button:not(.dismiss):is(:active,[aria-pressed=true]),
+  #ayahActions .dismiss:active{border-color:var(--accent);background:var(--folio-soft)}
+  /* a finger leaves :hover behind after a tap, which would read as «تظليل» still on */
+  @media (hover:hover){
+    #ayahActions button:hover{border-color:var(--accent);background:var(--folio-soft)}
+  }
   #player{--sheet:var(--folio-base);--sub:var(--folio-card);--gold:var(--folio-accent);--soft:var(--folio-soft);--muted:var(--folio-muted);--line:var(--folio-line);background:var(--folio-wash);color:var(--folio-ink);color-scheme:var(--folio-scheme)}
   #player #scope [aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--folio-edge)}
   #player :is(#playRange,#listenSelection){background:var(--folio-primary);color:var(--folio-on-primary)}
@@ -2122,7 +2139,6 @@ html:root{--bar:var(--folio-nav);--barTx:var(--folio-muted)}
     margin-inline-end:var(--folio-space);
   }
   @media (max-width:375px){
-    html:not([lang="ar"]) #ov .menu.quickmenu .quick{grid-template-columns:repeat(3,minmax(0,1fr))}
     /* A longer localized label can take spare width from the shorter tabs. */
     html:not([lang="ar"]) footer .grp.tabbar > button{flex:1 1 auto}
   }
@@ -2527,6 +2543,8 @@ html[lang="ar"] #readerHome{font:400 30px/1.2 'Mushaf',serif}
   #folioHome .folio-tiles .lbl small{display:block;font-weight:700;font-size:var(--folio-label);color:var(--folio-muted)}
 }
 #folioHome .folio-tiles [hidden]{display:none}
+/* a tile is a button, not a text link: hover and a touch's lingering hover only tint it */
+#folioHome .folio-tiles button:hover,#folioHome .folio-tiles button[aria-current="page"]{text-decoration:none}
 /* a phone's tab bar already has the index, listening and the saved places */
 @media (max-width:820px), (max-height:520px), (pointer:coarse) and (orientation:landscape) and (max-width:1024px){
   #folioHome .folio-tiles :is([data-folio="index"],[data-folio="saved"]),
@@ -2597,6 +2615,7 @@ html[lang="ar"] #readerHome{font:400 30px/1.2 'Mushaf',serif}
 </style>
 <!-- the web copy only: flag + anonymous counters with an opt-out -->
 <script>window.QTV_WEB = true; window.QTV_STATS_URL = 'https://eu.i.posthog.com/i/v0/e/';</script>
+<script>window.QTV_SYNC_URL = window.QTV_SYNC_URL || '';</script>
 <script>
 /* Without an explicit yes: fixed labels only, nothing about what is read, no
    identifier that outlives the load. The reader being opened is counted for
@@ -3028,7 +3047,7 @@ html[lang="ar"] #readerHome{font:400 30px/1.2 'Mushaf',serif}
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v291">
+<meta name="qtv-build" content="qtv-v302">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -3039,21 +3058,69 @@ html[lang="ar"] #readerHome{font:400 30px/1.2 'Mushaf',serif}
 if (!window.QTV_APP && 'serviceWorker' in navigator) addEventListener('load', function(){
   navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).then(function(reg){
     var had = !!navigator.serviceWorker.controller;
-    var quiet = Date.now() + 8000;        // a fresh launch already holds the new copy
     navigator.serviceWorker.addEventListener('controllerchange', function(){
       if (!had){ had = true; return; }    // the first install claims this page
-      if (Date.now() < quiet) return;
       if (window.qtvUpdateReady) qtvUpdateReady();
     });
-    function check(){ reg.update().catch(function(){}); }
+    function watchInstall(worker){
+      if (!worker) return;
+      var activated = worker.state === 'activated';
+      worker.addEventListener('statechange', function(){
+        if (worker.state === 'activated') activated = true;
+        if (worker.state === 'redundant' && !activated)
+          console.warn('Could not install offline reader shell');
+      });
+    }
+    watchInstall(reg.installing);
+    reg.addEventListener('updatefound', function(){ watchInstall(reg.installing); });
+    function check(){ reg.update().catch(function(error){ console.warn('Could not check offline reader update', error); }); }
     check();
     setInterval(check, 30 * 60e3);
     document.addEventListener('visibilitychange', function(){
       if (document.visibilityState === 'visible') check();
     });
-  }).catch(function(){});
+  }).catch(function(error){ console.warn('Could not register offline reader', error); });
 });
 </script>
+<style>
+.xp{padding:0 4px 8px}
+#ov .xpFind{width:100%;min-height:44px;border-radius:22px;border:1px solid var(--folio-edge);background:var(--folio-card);color:var(--folio-ink);font:inherit;padding:0 18px}
+#ov .xpChips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px}
+#ov .xpChips button{flex:none;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--folio-line);background:var(--folio-card);color:var(--folio-ink);font:inherit;font-size:13px}
+#ov .xpChips [aria-pressed="true"]{background:var(--folio-primary);border-color:var(--folio-primary);color:var(--folio-on-primary);font-weight:700}
+#ov .xpCards{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:14px}
+@media (min-width:360px){ #ov .xpCards{grid-template-columns:repeat(2,minmax(0,1fr))} }
+#ov .xpCard{display:flex;flex-direction:column;gap:6px;padding:14px;border-radius:18px;background:var(--folio-card);border:1px solid var(--folio-line);color:var(--folio-ink);text-align:start}
+#ov .xpCard{cursor:pointer}
+#ov .xpCard:hover{border-color:var(--folio-accent)}
+#ov .xpCard .mi{width:28px;height:28px;margin:0;color:var(--folio-accent)}
+#ov .xpCard b{font-size:15px}
+#ov .xpCard small{flex:1;font-size:12.5px;color:var(--folio-muted)}
+#ov .xpCard .newFeature{align-self:flex-end;background:var(--folio-primary);color:var(--folio-on-primary);font:700 12px/1.6 system-ui;border-radius:10px;padding:0 8px}
+#ov .xpCard button{min-height:44px;border-radius:22px;border:1.5px solid var(--folio-primary);font:700 14px/1.4 inherit;font-family:inherit;cursor:pointer}
+#ov .xpCard .xpActs{display:flex;flex-direction:column;gap:6px}
+#ov .xpCard .xpOpen{background:var(--folio-primary);color:var(--folio-on-primary)}
+#ov .xpCard .xpToggle{background:none;color:var(--folio-accent)}
+#ov .xpCard .xpToggle[aria-pressed="true"]{border-color:var(--folio-line);color:var(--folio-muted)}
+#ov .xpNone{text-align:center;color:var(--folio-muted);padding:24px 0}
+#folioHome .folio-mytools[hidden]{display:none}
+#folioHome .folio-mytools .xpHead{grid-column:1/-1;flex:0 0 100%;display:flex;justify-content:space-between;align-items:center}
+#folioHome .folio-mytools h2{font-size:18px;margin:0}
+#folioHome .folio-mytools .xpHead button{min-height:44px;min-width:44px;border:0;background:none;color:var(--folio-accent);font-weight:700;padding:0 8px}
+#folioHome .folio-mytools .xpTile{position:relative;display:grid}
+#folioHome .folio-mytools .xpTile button.xpMinus{position:absolute;top:-8px;inset-inline-start:-8px;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;display:grid;place-content:center;font-size:24px}
+/* wide screens: a narrower sheet and compact cards, so one look takes in the tools */
+@media (min-width:700px){
+  #ov[data-mode="explore"] .panel,#ov[data-mode^="tool-"] .panel{width:min(780px,94vw)}
+  #ov[data-mode="tool-fasting-calendar"] .panel{width:min(1000px,94vw)}
+  #ov .xpCards{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  #ov .xpCard{padding:16px}
+  #ov .xpCard b{font-size:17px}
+  #ov .xpCard small{font-size:14px;line-height:1.6}
+  #ov .xpCard .xpActs{flex-direction:row;flex-wrap:wrap}
+  #ov .xpCard button{min-width:76px;padding:0 16px}
+}
+</style>
 </head>
 <body>
 
@@ -3376,7 +3443,7 @@ if (!window.QTV_APP && 'serviceWorker' in navigator) addEventListener('load', fu
 const isPhone = () => matchMedia('(max-width:820px), (max-height:520px), (pointer:coarse) and (orientation:landscape) and (max-width:1024px)').matches;
 const installedReader = window.QTV_APP === true || matchMedia('(display-mode: fullscreen)').matches ||
   matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-const canOpenFolio = () => window.top === window && !window.QTV_APP && (isPhone() || !installedReader);
+const canOpenFolio = () => window.top === window && (window.QTV_APP || isPhone() || !installedReader);
 const folioQuery = new URLSearchParams(location.search);
 const trackerReturn = history.state?.returnMenu || folioQuery.get('returnMenu');
 window.addEventListener('pageshow', event=>{
@@ -3400,13 +3467,13 @@ if (startsInFolio){
   loading.textContent = labels[0];
   document.documentElement.classList.add('folio-loading');
   addEventListener('error', event => {
-    if (event.target instanceof HTMLScriptElement && event.target.getAttribute('src') === 'data.js')
+    if (event.target instanceof HTMLScriptElement && event.target.getAttribute('src') === 'data.js?v=qtv-v302')
       loading.textContent = labels[1];
   }, true);
 }
 </script>
-<script src="data.js"></script>
-<script src="mutashabihat.js"></script>
+<script src="data.js?v=qtv-v302"></script>
+<script src="mutashabihat.js?v=qtv-v302"></script>
 <script>
 'use strict';
 const $ = s => document.querySelector(s);
@@ -3484,6 +3551,10 @@ const UI_ROWS = [
 ['تجربة أذان الخلفية بعد دقيقة', 'Test the background adhan in one minute', 'Arka plan ezanını bir dakika sonra dene'],
 ['انتقل الآن إلى تطبيق آخر: سيؤذّن بعد دقيقة.', 'Switch to another app now: the adhan plays in one minute.', 'Şimdi başka bir uygulamaya geçin: ezan bir dakika sonra okunacak.'],
 ['استخدم موقعي', 'Use my location', 'Konumumu kullan'],
+['التلاوة الصوتية تُحمَّل من MP3Quran، ويتلقّى عنوان الشبكة ضمن الطلب.', 'Recitation audio is loaded from MP3Quran, which receives your network address with the request.', 'Tilavet sesi MP3Quran’dan yüklenir; istekle birlikte ağ adresiniz ona ulaşır.'],
+['يتحقّق التطبيق من aldaffatain.com عن تحديث لصفحاته وينزّله؛ ويتلقّى الموقع عنوان الشبكة ضمن الطلب.', 'The app checks aldaffatain.com for an update to its pages and downloads it; the site receives your network address with the request.', 'Uygulama, sayfalarının güncellemesi için aldaffatain.com’u kontrol eder ve indirir; istekle birlikte ağ adresiniz siteye ulaşır.'],
+['للأذان والتطبيق مغلق يحتاج التطبيق إلى إذن الإشعارات وإذن المنبّهات. هل توافق؟', 'To call the adhan while the app is closed, it needs permission for notifications and alarms. Do you agree?', 'Uygulama kapalıyken ezan okuyabilmesi için bildirim ve alarm izni gerekir. Onaylıyor musunuz?'],
+['للأذان والتطبيق في الخلفية يحتاج التطبيق إلى إذن المنبّهات. هل توافق؟', 'To call the adhan while the app is in the background, it needs permission for alarms. Do you agree?', 'Uygulama arka plandayken ezan okuyabilmesi için alarm izni gerekir. Onaylıyor musunuz?'],
 ['إدخال الإحداثيات', 'Enter coordinates', 'Koordinat gir'],
 ['تعذّر تحديد الموقع.', 'Your location could not be found.', 'Konumunuz bulunamadı.'],
 ['خط العرض', 'Latitude', 'Enlem'],
@@ -3631,6 +3702,7 @@ const UI_ROWS = [
 ['تثبيت التطبيق', 'Install the app', 'Uygulamayı yükle'],
 ['تحميل', 'Download', 'İndir'],
 ['معلومات وحقوق الاستخدام', 'About and credits', 'Hakkında ve lisanslar'],
+['الإصدار', 'Version', 'Sürüm'],
 ['الإبلاغ عن مشكلة', 'Report a problem', 'Sorun bildir'],
 ['ماذا حدث؟', 'What happened?', 'Ne oldu?'],
 ['مثال: ضغطت «الاستماع» ولم أسمع شيئًا', 'For example: I pressed “Listen” and heard nothing', 'Örneğin: «Dinle»ye bastım, ses gelmedi'],
@@ -3684,6 +3756,9 @@ const UI_ROWS = [
 ['اختر لغة · ✕ للإغلاق', 'Pick a language · ✕ to close', 'Bir dil seçin · ✕ kapatır'],
 ['✕ للإغلاق', '✕ to close', '✕ kapatmak için'],
 ['انتقال', 'Go', 'Git'],
+['معاني الكلمات', 'Word meanings', 'Kelime anlamları'],
+['من كتاب «السراج في بيان غريب القرآن» للدكتور محمد بن عبد العزيز الخضيري عبر الموسوعة القرآنية', 'from “Al-Siraj fi Bayan Gharib al-Quran” by Dr. Muhammad bin Abdulaziz al-Khudairi, via QuranPedia', 'Dr. Muhammed bin Abdülaziz el-Hudayrî’nin «es-Sirâc fî Beyâni Garîbi’l-Kur’ân» kitabından, QuranPedia aracılığıyla'],
+['، ويُكمّل ما لم يشرحه كتاب «معاني كلمات القرآن الكريم كلمة كلمة» — دار النفائس (CC BY-NC-ND) عبر Itqan.', ', completed where it gives no meaning from “Meanings of the Words of the Holy Quran, Word by Word” — Dar al-Nafais (CC BY-NC-ND), via Itqan.', '; açıklamadığı yerler «Kelime Kelime Kur’ân-ı Kerîm’in Anlamları» — Dârü’n-Nefâis (CC BY-NC-ND) kitabından, Itqan aracılığıyla tamamlanmıştır.'],
 ['لا توجد علامات بعد', 'No bookmarks yet', 'Henüz işaret yok'],
 ['ضع علامة على هذه الصفحة', 'Bookmark this page', 'Bu sayfayı işaretle'],
 ['أزل علامة هذه الصفحة', 'Remove this page’s bookmark', 'Bu sayfanın işaretini kaldır'],
@@ -3746,6 +3821,7 @@ const UI_ROWS = [
 ['الميسّر', 'Al-Muyassar', 'el-Müyesser'],
 ['المختصر', 'Al-Mukhtasar', 'el-Muhtasar'],
 ['مصدر النص: قرطبة', 'Text source: Qurtuba', 'Metin kaynağı: Kurtuba'],
+['تحتوي نسخة قرطبة الرقمية من تفسير ابن كثير لهذه السورة على مواضع ناقصة. راجع طبعة محققة.', 'The Qurtuba digital edition of Ibn Kathir for this surah contains gaps. Consult a verified edition.', 'İbn Kesîr tefsirinin Kurtuba dijital nüshasında bu surede eksik bölümler vardır. Tahkikli bir baskıya başvurun.'],
 ['الناشر: مجمع الملك فهد لطباعة المصحف الشريف · المصدر: Tanzil.net', 'Publisher: King Fahd Complex · Source: Tanzil.net', 'Yayıncı: Kral Fehd Mushaf Basım Kompleksi · Kaynak: Tanzil.net'],
 ['الناشر: مركز تفسير للدراسات القرآنية · المصدر: QuranEnc.com · الإصدار 1.0.0', 'Publisher: Tafsir Center for Quranic Studies · Source: QuranEnc.com · Version 1.0.0', 'Yayıncı: Tefsir Kur’ân Araştırmaları Merkezi · Kaynak: QuranEnc.com · Sürüm 1.0.0'],
 ['جارٍ تحميل التفسير…', 'Loading the tafsir…', 'Tefsir yükleniyor…'],
@@ -3868,6 +3944,14 @@ const UI_ROWS = [
 ['تُحفَظ عند قراءتها', 'Saved as you read it', 'Okundukça kaydedilir'],
 ['حذف', 'Delete', 'Sil'],
 ['تنزيل', 'Download', 'İndir'],
+['التنزيلات', 'Downloads', 'İndirilenler'],
+['التفسير', 'Tafsir', 'Tefsir'],
+['تفسير السعدي', 'Tafsir al-Saadi', 'Sâdî Tefsiri'],
+['الجامع الوجيز', 'Al-Jami al-Wajiz', 'el-Câmiu\'l-Vecîz'],
+['المختصر — الطبعة السابعة', 'Al-Mukhtasar, 7th edition', 'El-Muhtasar, 7. baskı'],
+['تنزيل كل التفاسير', 'Download all tafsirs', 'Tüm tefsirleri indir'],
+['يأتي مع التطبيق تفسير المختصر وأذان الحرم المكي. ما تنزّله هنا يُقرأ دون اتصال.', 'Al-Mukhtasar and the Makkah adhan come with the app. What you download here works offline.', 'El-Muhtasar ve Mekke ezanı uygulamayla gelir. Burada indirdikleriniz çevrimdışı çalışır.'],
+['ما تنزّله من تفاسير وترجمات وأصوات أذان يأتي من aldaffatain.com.', 'Tafsirs, translations and adhan voices you download come from aldaffatain.com.', 'İndirdiğiniz tefsirler, mealler ve ezan sesleri aldaffatain.com adresinden gelir.'],
 ['الإصدار ', 'Version ', 'Sürüm '],
 ['تظهر الترجمة تحت كل آية في عرض الصفحة الواحدة. «تنزيل» يحفظ سور اللغة كلها على الجهاز لتُقرأ دون اتصال. لغة معاني الكلمات تُختار من القائمة: الترجمة ومعاني الكلمات ← لغة معاني الكلمات.', 'The translation appears under every ayah in the one-page view. «Download» keeps all the surahs of a language on the device to read offline. The word-meaning language is chosen from the menu: Translation and word meanings → Word-meaning language.', 'Çeviri, tek sayfa görünümünde her âyetin altında görünür. «İndir», o dilin bütün sûrelerini çevrimdışı okumak için cihaza kaydeder. Kelime anlamı dili menüden seçilir: Çeviri ve kelime anlamları → Kelime anlamı dili.'],
 ['تتبع اللغة المختارة للترجمة', 'Follows the chosen translation language', 'Seçilen çeviri dilini izler'],
@@ -4178,6 +4262,8 @@ const UI_ROWS_WEB = [
 ['يعمل على جهازك ولا يُرسل صوتك. يلزم تنزيل ملفات أول مرة.', 'Runs on your device and your voice is not sent. Files download the first time.', 'Cihazınızda çalışır, sesiniz gönderilmez. İlk seferde dosyalar indirilir.'],
 ['ملاحظات التلاوة جاهزة', 'Recitation notes are ready', 'Tilavet notları hazır'],
 ['تعذّر تشغيل ملاحظات التلاوة', 'Recitation notes could not run', 'Tilavet notları çalıştırılamadı'],
+['تجاوز نموذج التلاوة حصة التخزين أو الاستخدام. تحقّق من مساحة تخزين المتصفح، أو أعد المحاولة لاحقًا.', 'The recitation model hit a storage or usage quota. Check available browser storage, or try again later.', 'Tilavet modeli depolama veya kullanım kotasını aştı. Tarayıcı depolama alanını kontrol edin veya daha sonra yeniden deneyin.'],
+['إعادة المحاولة', 'Try again', 'Yeniden dene'],
 ['حركة مغايرة', 'Different vowel', 'Farklı hareke'],
 ['حرف المد', 'Long vowel', 'Uzun ses'],
 ['طول الحركة', 'Vowel length', 'Hareke uzunluğu'],
@@ -4205,6 +4291,18 @@ const UI_ROWS_WEB = [
 ['امسح الرمز بكاميرا هاتفك', 'Scan the code with your phone camera', 'Kodu telefon kameranızla tarayın'],
 ['ثم أضف المصحف إلى الشاشة الرئيسية', 'Then add the Mushaf to your home screen', 'Ardından Mushaf’ı ana ekrana ekleyin'],
 ['معاينة الرسالة', 'Preview message', 'Mesajı önizle'],
+['مزامنة مع الهاتف', 'Sync with your phone', 'Telefonla eşitle'],
+['مزامنة مع الكمبيوتر', 'Sync with your computer', 'Bilgisayarla eşitle'],
+['امسح الرمز بكاميرا هاتفك، ثم وافق على المزامنة', 'Scan the code with your phone camera, then agree to sync', 'Kodu telefon kameranızla tarayın, ardından eşitlemeyi onaylayın'],
+['علاماتك وتظليلك وأخطاؤك وأهدافك تنتقل في الاتجاهين، مشفّرةً لا يقرؤها غير جهازيك.', 'Bookmarks, highlights, mistakes and goals go both ways, encrypted so only your two devices can read them.', 'Yer imleri, işaretler, hatalar ve hedefler iki yönde de aktarılır; yalnızca iki cihazınızın okuyabileceği şekilde şifrelenir.'],
+['افتح المصحف على الكمبيوتر، واختر «مزامنة مع الهاتف» من الإعدادات، ثم امسح الرمز بكاميرا هذا الهاتف.', 'Open the reader on your computer, choose “Sync with your phone” in Settings, then scan the code with this phone’s camera.', 'Bilgisayarda okuyucuyu açın, Ayarlar’dan «Telefonla eşitle»yi seçin, ardından kodu bu telefonun kamerasıyla tarayın.'],
+['مزامنة هذا الجهاز مع الجهاز الذي عرض الرمز؟ وافق فقط إن كان الرمز على شاشتك أنت.', 'Sync this device with the one that showed the code? Agree only if the code was on your own screen.', 'Bu cihaz, kodu gösteren cihazla eşitlensin mi? Yalnızca kod kendi ekranınızdaysa onaylayın.'],
+['تمت المزامنة', 'Synced', 'Eşitlendi'],
+['انتهت صلاحية الرمز. اعرض رمزًا جديدًا على الكمبيوتر.', 'The code has expired. Show a new one on the computer.', 'Kodun süresi doldu. Bilgisayarda yeni bir kod gösterin.'],
+['تعذّرت المزامنة. تحقّق من الاتصال وحاول مجددًا.', 'Sync failed. Check your connection and try again.', 'Eşitleme başarısız. Bağlantınızı kontrol edip yeniden deneyin.'],
+['جارٍ التحضير…', 'Preparing…', 'Hazırlanıyor…'],
+['تنزّل حاسبة الزكاة أسعار الذهب والفضة والعملات من cdn.jsdelivr.net، ولا يُرسل إليه أي مبلغ ولا العملة التي اخترتها.', 'The zakat calculator downloads gold, silver and currency prices from cdn.jsdelivr.net. No amount and not the currency you chose is sent to it.', 'Zekât hesaplayıcı altın, gümüş ve döviz fiyatlarını cdn.jsdelivr.net adresinden indirir. Ona hiçbir tutar ve seçtiğiniz para birimi gönderilmez.'],
+['المزامنة بين جهازيك تمرّ مشفّرة عبر خادمنا ولا تبقى فيه.', 'Syncing your two devices passes through our server encrypted and is not kept there.', 'İki cihazınız arasındaki eşitleme sunucumuzdan şifreli geçer ve orada saklanmaz.'],
 ['معلومات المصدر', 'Source information', 'Kaynak bilgisi'],
 ['معاني الكلمات حسب اللغة المختارة. قد يرد الشرح ضمن عبارة، ويعرضه القارئ بجوار الكلمة.',
   'Word meanings in the selected language. Phrase explanations may be shown beside individual words.',
@@ -4586,7 +4684,8 @@ function flowWords(i){
     '<span class="w"' + wordAttrs(ref, n) + '>' + word + '</span>').join(' ');
 }
 function printedAyahMarker(font, code, label = ''){
-  const accessible = label ? ' role="img" aria-label="' + label + '"' : '';
+  let accessible = label ? ' role="img" aria-label="' + label + '"' : '';
+  if (!label) accessible = ' aria-hidden="true"';
   return '<span class="mg" style="font-family:qcf' + font + '"' + accessible + '>' + code + '</span>';
 }
 // single-page mode keeps the reflowed reader (text flows to fill the panel)
@@ -4622,13 +4721,17 @@ function pageLines(pg){
     if (head === 's'){
       const p = toks[0].split(':');
       s = +p[0].slice(1); a = 1;
-      out += '<div class="ln hd" dir="rtl"><span class="shg" style="font-family:qcf' + p[1] +
+      let headingName = '';
+      headingName = ' role="img" lang="ar" aria-label="' + escHTML('سورة ' + SURAH_NAMES[s-1]) + '"';
+      out += '<div class="ln hd" dir="rtl"><span class="shg"' + headingName + ' style="font-family:qcf' + p[1] +
              '">&#x' + p[2] + ';</span></div>';
       continue;
     }
     if (head === 'b'){
       const p = toks[0].split(':');
-      out += '<div class="ln bs" dir="rtl"><span class="bsg" style="font-family:qcf' + p[0].slice(1) +
+      let bismillahName = '';
+      bismillahName = ' role="img" lang="ar" aria-label="' + escHTML(BISMILLAH) + '"';
+      out += '<div class="ln bs" dir="rtl"><span class="bsg"' + bismillahName + ' style="font-family:qcf' + p[0].slice(1) +
              '">&#x' + p[1] + ';</span></div>';
       continue;
     }
@@ -4644,7 +4747,7 @@ function pageLines(pg){
         index = 0;
       } else if (p[0][0] === 'h' || p[0][0] === 'j'){
         if (p[0][0] === 'h') printedHizb = true;
-        cells += '<span class="hz" style="font-family:qcf' + f + '">' + code + '</span> ';
+        cells += '<span class="hz" aria-hidden="true" style="font-family:qcf' + f + '">' + code + '</span> ';
       } else {
         const ref = s + ':' + a;
         let attrs = '';
@@ -5021,6 +5124,16 @@ function measurePhonePaper(pages, flows, column){
   fs = Math.floor(fs * 10) / 10;
   // Centre landscape text at its natural measure instead of stretching word gaps.
   column.style.setProperty('--phone-column', Math.ceil(widest * fs / probe + 2) + 'px');
+  // Glyph widths do not always scale evenly (Chrome 160 draws small sizes wider), so
+  // check the chosen size itself and step down until the longest line fits.
+  const spill = () => Math.max(...flows.flatMap(flow => [...flow.querySelectorAll('.ln:not(.hd):not(.bs)')].map(ln => {
+    rng.selectNodeContents(ln);
+    return rng.getBoundingClientRect().width - flow.clientWidth;
+  })), 0);
+  for (let tries = 0; tries < 20 && fs > 8; tries++, fs = Math.round((fs - .2) * 10) / 10){
+    column.style.setProperty('--fs', fs + 'px');
+    if (spill() <= .5) break;
+  }
   column.style.removeProperty('--fs');
   return fs;
 }
@@ -5117,15 +5230,26 @@ function render(){
 
   fitReader();
 }
+function labelAyahButton(word){
+  const ref = word.dataset.r;
+  const [s, a] = ref.split(':').map(Number);
+  const flat = SURAH_FIRST[s-1] + a - 1;
+  const hidden = veilFrom !== null && flat >= veilFrom && flat <= veilTo;
+  // Never expose the memorization answer through the accessible name.
+  const label = t('خيارات الآية') + ' ' + ref.split(':').map(arNum).join(':') +
+    (hidden ? '' : ' — ' + TEXT[flat]);
+  if (word.getAttribute('aria-label') !== label) word.setAttribute('aria-label', label);
+}
 function labelAyahs(root){
   const refs = new Set();
   for (const word of root.querySelectorAll('[data-r]')){
     const ref = word.dataset.r;
-    if (refs.has(ref)) continue;
+    if (refs.has(ref)){ word.setAttribute('aria-hidden', 'true'); continue; }
     refs.add(ref);
     word.tabIndex = 0;
     word.setAttribute('role', 'button');
-    word.setAttribute('aria-label', t('خيارات الآية') + ' ' + ref.split(':').map(arNum).join(':'));
+    word.setAttribute('lang', 'ar');
+    labelAyahButton(word);
   }
 }
 function fitReader(){
@@ -5280,7 +5404,7 @@ function placeBands(){
 function hb(){}   // the web page has no host to report to
 
 /* ---------- navigation ---------- */
-function goPage(p, highlightRef, term){
+function goPage(p, highlightRef, term, restoreDock = false){
   const fromFolio = folioOpen;
   if (fromFolio) showFolio(false);
   if (window.prayerMode) window.prayerMode.onNavigate();
@@ -5304,7 +5428,8 @@ function goPage(p, highlightRef, term){
     $('#title').focus({preventScroll:true});
     if (folioRestorePlayer){
       folioRestorePlayer = false;
-      queueMicrotask(() => { if ($('#player').hidden) restorePlace(); });
+      // Only a resume action may restore the old recording; a selected page/ayah takes priority.
+      if (restoreDock) queueMicrotask(() => { if ($('#player').hidden) restorePlace(); });
     }
   }
   if (leaf){ leaf.build(); leaf.run(leaf.end, 850); }
@@ -5795,7 +5920,7 @@ function openOverlay(mode, title, html, foot){
   const seen = (ov.trail || []).indexOf(mode);
   if (!wasOpen || TAB_SCREENS.includes(mode)) ov.trail = [];
   else if (seen >= 0) ov.trail.length = seen;
-  else if (ov.mode !== mode && ['menu', 'help', 'index', 'mutashabih-list', 'hadith-list', 'athkar', 'adhan'].includes(ov.mode)) ov.trail.push(ov.mode);
+  else if (ov.mode !== mode && ['menu', 'help', 'index', 'mutashabih-list', 'hadith-list', 'athkar', 'adhan', 'explore'].includes(ov.mode)) ov.trail.push(ov.mode);
   if (!wasOpen) ov.playerReturnFocus = document.activeElement.closest('#player button');
   if (window.qtvStats && (!wasOpen || ov.mode !== mode)) window.qtvStats('screen', {s: mode});
   ov.open = true; ov.mode = mode; ov.sel = 0; ov.items = []; ov.onPick = null;
@@ -5892,7 +6017,7 @@ const TAB_SCREENS = ['menu', 'index', 'marks', 'ayahs', 'visited', 'playlist'];
 function ovBack(){
   const from = ov.trail.pop();
   if (!from) return closeOverlay();
-  ({athkar: showAthkar, menu: () => showMenu('back'), adhan: () => qtvAdhan.open(), help: () => showHelp(), index: () => showIndex(), 'mutashabih-list': showMutashabihat, 'hadith-list': showHadithList})[from]();
+  ({athkar: showAthkar, explore: () => qtvTools.explore(), menu: () => showMenu('back'), adhan: () => qtvAdhan.open(), help: () => showHelp(), index: () => showIndex(), 'mutashabih-list': showMutashabihat, 'hadith-list': showHadithList})[from]();
 }
 $('#ovClose').onclick = ovBack;
 $('#ov').addEventListener('click', e => { if (e.target.id === 'ov') closeOverlay(); });
@@ -5910,6 +6035,11 @@ function moveSel(d){
   ov.sel = Math.min(ov.items.length - 1, Math.max(0, ov.sel + d));
   paint(ov.items);
   if (ov.mode === 'search') ov.items[ov.sel].focus({preventScroll:true});
+  if (ov.mode === 'menu'){
+    const el = ov.items[ov.sel];
+    if (el.tabIndex >= 0) el.focus({preventScroll:true});
+    else if (document.activeElement?.closest('#ovBody')) document.activeElement.blur();
+  }
 }
 // the adhan screens mix columns, grids and rows: go to the nearest item that way on screen
 function screenStep(k){
@@ -6052,6 +6182,73 @@ function showPhoneCode(){
     '<p>' + t('ثم أضف المصحف إلى الشاشة الرئيسية') + '</p>' +
     '<p dir="ltr">aldaffatain.com</p></div>', hint(close));
 }
+/* ---------- sync with the other device (sync.js) ---------- */
+// taken before anything rewrites the address, and not left there to be shared
+const scannedSync = (/^#sync=(.+)$/.exec(location.hash) || [])[1];
+if (scannedSync) history.replaceState(history.state, '', location.pathname + location.search);
+const syncTitle = () => isPhone() ? 'مزامنة مع الكمبيوتر' : 'مزامنة مع الهاتف';
+const SYNC_WAIT = 5 * 60000;           // as long as the relay keeps the message
+let syncRun = 0;
+function loadQr(){
+  return window.qrcode ? Promise.resolve() : new Promise((done, failed) => {
+    const script = document.createElement('script');
+    script.src = 'qr-lib.js';
+    script.onload = done;
+    script.onerror = () => { script.remove(); failed(Error('qr')); };
+    document.head.appendChild(script);
+  });
+}
+// a phone reads the code; anything with a larger screen shows it
+async function showSync(){
+  const run = ++syncRun;
+  openOverlay('sync', syncTitle(), '<div class="about sync-sheet">' + (isPhone()
+    ? '<p>' + t('افتح المصحف على الكمبيوتر، واختر «مزامنة مع الهاتف» من الإعدادات، ثم امسح الرمز بكاميرا هذا الهاتف.') + '</p>'
+    : '<div id="syncCode" role="status">' + t('جارٍ التحضير…') + '</div>' +
+      '<p>' + t('امسح الرمز بكاميرا هاتفك، ثم وافق على المزامنة') + '</p>') +
+    '<p>' + t('علاماتك وتظليلك وأخطاؤك وأهدافك تنتقل في الاتجاهين، مشفّرةً لا يقرؤها غير جهازيك.') + '</p></div>', '');
+  if (isPhone()) return;
+  // the sheet closed or opened again: this wait is over
+  const shown = () => run === syncRun && ov.open && ov.mode === 'sync';
+  const say = text => { if (shown()) $('#syncCode').textContent = t(text); };
+  try {
+    const code = window.qtvSync.newCode();
+    await Promise.all([loadQr(), window.qtvSync.offer(QTV_SYNC_URL, code, localStorage)]);
+    if (!shown()) return;
+    const link = 'https://aldaffatain.com/sync/#' + code;
+    const qr = qrcode(0, 'M');
+    qr.addData(link);
+    qr.make();
+    const box = $('#syncCode');
+    box.innerHTML = '<img alt="QR" width="264" height="264" src="' + qr.createDataURL(8, 16) + '">';
+    box.dataset.link = link;
+    for (const until = Date.now() + SYNC_WAIT; Date.now() < until && shown();){
+      await new Promise(again => setTimeout(again, 1500));
+      if (shown() && await window.qtvSync.receive(QTV_SYNC_URL, code, localStorage)) return synced();
+    }
+    say('انتهت صلاحية الرمز. اعرض رمزًا جديدًا على الكمبيوتر.');
+  } catch (e){
+    console.warn('sync', e);
+    say('تعذّرت المزامنة. تحقّق من الاتصال وحاول مجددًا.');
+  }
+}
+// the page holds what it read at start: begin again on what was just written
+function synced(){
+  try { sessionStorage.setItem('qtvSynced', '1'); } catch (e){}
+  location.reload();
+}
+/* a scanned code, from the address or from the phone app. Asked first: a link from a
+   stranger would otherwise hand them this device's notes */
+window.qtvSyncOpen = async code => {
+  if (!window.QTV_SYNC_URL || !window.qtvSync.CODE.test(code)) return;
+  if (!confirm(t('مزامنة هذا الجهاز مع الجهاز الذي عرض الرمز؟ وافق فقط إن كان الرمز على شاشتك أنت.'))) return;
+  try {
+    if (await window.qtvSync.answer(QTV_SYNC_URL, code, localStorage)) return synced();
+    ayahNotice('انتهت صلاحية الرمز. اعرض رمزًا جديدًا على الكمبيوتر.', 'update', 5000);
+  } catch (e){
+    console.warn('sync', e);
+    ayahNotice('تعذّرت المزامنة. تحقّق من الاتصال وحاول مجددًا.', 'update', 5000);
+  }
+};
 /* the web menu is the recitation toolbar: what starts a session, then home and settings.
    Everything else lives on the home screen, the tab bar and the settings view */
 let menuView = 'main';
@@ -6060,8 +6257,8 @@ const AWAY = [['index','index','الفهرس — السور'], ['search','search
   ['qibla','qibla','القبلة'], ['mutashabih','mut','الآيات المتشابهة'], ['hadithList','hadith','آيات لها أحاديث'],
   ['marks','marks','العلامات المرجعية'], ['visited','clock','آخر الزيارات'], ['playlist','playlist','قائمتي'],
   ['ayahs','mark','الآيات المظللة']];
-// the compass needs a phone's sensors; the packaged Android app is left as it is
-const hasQibla = () => isPhone() && !window.QTV_APP;
+// the compass needs a phone's sensors
+const hasQibla = () => isPhone();
 // the adhkar come from athkar.js, built from حصن المسلم by build-athkar.py
 function showAthkar(){
   const athkar = window.QTV_ATHKAR || [];   // its script comes after this one
@@ -6103,7 +6300,7 @@ function readAthkar(group){
 }
 
 // UTC publication dates are fixed per feature; unrelated releases do not extend them.
-const featureLaunches = {athkar:'2026-12-26', daily:'2026-12-26', backup:'2026-12-26', report:'2026-12-26'};
+const featureLaunches = {athkar:'2026-12-26', daily:'2026-12-26', backup:'2026-12-26', report:'2026-12-26', version:'2026-12-27', downloads:'2026-12-27', sync:'2026-12-27'};
 function featureBadge(act){
   const start = Date.parse(featureLaunches[act] + 'T00:00:00Z');
   const elapsed = Date.now() - start;
@@ -6137,19 +6334,22 @@ function toggleWird(){
 }
 function quickMenu(row, toggle, tile, swatches){
   if (menuView === 'set') return settingsMenu(row, toggle, tile, swatches);
-  const item = (act, icon, label, on) => '<div class="it" data-act="' + act + '">' + mi(icon) +
-    '<span class="lbl">' + label + '</span>' + featureBadge(act) + (on ? '<em>إيقاف</em>' : '') + '</div>';
+  const item = (act, icon, label, on) => '<button type="button" class="it" data-act="' + act + '">' + mi(icon) +
+    '<span class="lbl">' + label + '</span>' + featureBadge(act) + (on ? '<em>إيقاف</em>' : '') + '</button>';
   const group = (name, inner) => inner ? '<div class="quick ' + name + '">' + inner + '</div>' : '';
   const practice = window.prayerMode;
   const tilawa = practice && window.QTV_TILAWA && (!window.QTV_NEEDS_KEY || window.QTV_QURANLAB_KEY);
   const wird = wirdState();
   return '<div class="menu quickmenu">' +
-    group('wird', wird ? '<div class="it" data-act="wird" aria-pressed="' + wird.done + '">' + mi('check') +
-      '<span class="lbl">' + (wird.done ? 'تم وِرد اليوم ✓' : 'أتممت وِرد اليوم') + '</span></div>' : '') +
+    group('wird', wird ? '<button type="button" class="it" data-act="wird" aria-pressed="' + wird.done + '">' + mi('check') +
+      '<span class="lbl">' + (wird.done ? 'تم وِرد اليوم ✓' : 'أتممت وِرد اليوم') + '</span></button>' : '') +
     group('go', (canOpenFolio() ? item('home', 'home', 'الرئيسية') : '') + item('setMenu', 'gear', 'الإعدادات')) +
     group('big', item('listen', 'listen', 'الاستماع') +
       (practice ? item('tasmee', 'mic', 'تسميع الحفظ', practice.tasmeeOn()) : '') +
       (tilawa ? item('tilawa', 'word', 'ممارسة التلاوة') : '') + item('athkar', 'beads', 'الأذكار') + item('daily', 'clock', 'الوِرد اليومي')) +
+    // the reader's own tools, and the way to more of them (explore.js)
+    (window.qtvTools?.available().length ? group('small', qtvTools.mine().map(tool => item('tool-' + tool.id, 'tool-' + tool.id, tool.name[0])).join('') +
+      item('explore', 'explore', 'استكشف الأدوات')) : '') +
     group('small', practice ? item('mistakes', 'mistake', 'أخطائي') +
       item('prayer', 'prayer', 'وضع الصلاة', practice.enabled()) : '') +
     '</div>';
@@ -6189,11 +6389,22 @@ function settingsMenu(row, toggle, tile, swatches){
       (installedReader && !window.QTV_APP ? row('update', 'update', 'تحديث التطبيق') : '') +
       (window.QTV_APP ? '' : toggle('stats', 'gear', 'إحصاءات استخدام مجهولة',
         !!(window.qtvStatsOn && window.qtvStatsOn()), sourceInfoButton('stats'))) +
-      row('backup', 'update', 'النسخ الاحتياطي والاستعادة', featureBadge('backup')) +
+      (window.QTV_APP ? '' : row('backup', 'update', 'النسخ الاحتياطي والاستعادة', featureBadge('backup'))) +
+      (window.QTV_SYNC_URL ? row('sync', 'update', syncTitle(), featureBadge('sync')) : '') +
+      (window.QtvDownloadsNative ? row('downloads', 'update', 'التنزيلات', featureBadge('downloads')) : '') +
       row('report', 'mistake', 'الإبلاغ عن مشكلة', featureBadge('report')) +
       row('about', 'about', 'معلومات وحقوق الاستخدام') +
-      away +
+      away + versionRow() +
     '</div></div>';
+}
+// the version in the reader's hands: the phone app's number, or the website build's
+function versionRow(){
+  const meta = name => (document.querySelector('meta[name="' + name + '"]') || {}).content;
+  // the app's pages can update ahead of the app, so the installed app is asked first
+  const installed = window.QtvPlayerNative && QtvPlayerNative.appVersion && QtvPlayerNative.appVersion();
+  const version = installed || meta('qtv-app-version') || (meta('qtv-build') || '').replace('qtv-v', '');
+  return version ? '<div class="it appver">' + mi('info') + '<span class="lbl">الإصدار</span>' + featureBadge('version') +
+    '<em><bdi dir="ltr">' + uiNum(version) + '</bdi></em></div>' : '';
 }
 
 /* the Qibla compass: a horizon strip that turns with the phone. The bearing is worked out
@@ -6427,9 +6638,25 @@ function showMenu(active){
   openOverlay('menu', title, html, hint('اختر بندًا بالضغط عليه'));
   let shown = '.it';
   // the keyboard walks only the rows that can be seen
-  shown = '.menu > .it, .menu .quick .it, .menu .mpane .it';
+  shown = '.menu > .it, .menu .quick .it, .menu .mpane .it:not(.appver)';
   collectItems(shown);
-  $('#ovBody').querySelectorAll('.it[data-act]').forEach(el => el.onclick = () => pickMenu(el.dataset.act));
+  $('#ovBody').querySelectorAll('.it[data-act]').forEach(el => {
+    el.onclick = () => pickMenu(el.dataset.act);
+    // Settings rows with nested controls remain containers rather than nested buttons.
+    if (!el.matches('button, a[href], input, select') && !el.querySelector('button, a[href], input, select')){
+      if (!el.hasAttribute('role')) el.setAttribute('role', 'button');
+      el.tabIndex = 0;
+      el.addEventListener('keydown', e => {
+        if (e.target === el && (e.key === 'Enter' || e.key === ' ')){
+          e.preventDefault(); e.stopPropagation(); el.click();
+        }
+      });
+    }
+    el.addEventListener('focusin', () => {
+      const index = ov.items.indexOf(el);
+      if (index >= 0){ ov.sel = index; paint(ov.items, false); }
+    });
+  });
   // a swatch picks its tint directly; the row around it only steps through the tints
   $('#ovBody').querySelectorAll('.swatch').forEach(el => el.onclick = e => {
     e.stopPropagation();
@@ -6437,7 +6664,7 @@ function showMenu(active){
   });
 }
 function pickMenu(act){
-  if (act === 'wird') return toggleWird();
+  if (act === 'wird' && typeof toggleWird === 'function') return toggleWird();
   if (act === 'adhan') return qtvAdhan.open(undefined, () => showMenu('adhan'));
   if (act === 'qibla') return showQibla();
   if (act === 'listen') return $('#tabListen').onclick();
@@ -6477,12 +6704,15 @@ function pickMenu(act){
     return;
   }
   if (act === 'ayahs') return showSavedAyahs();
+  if (act === 'sync') return showSync();
   if (act === 'backup' || act === 'daily'){
     history.replaceState({...history.state,returnMenu:act},'');
     location.href='daily.html?from=menu'+(act==='backup'?'#backup':'');
     return;
   }
   if (act === 'athkar') return showAthkar();
+  if (act === 'explore') return qtvTools.explore();
+  if (act.startsWith('tool-')) return qtvTools.open(act.slice(5));
   if (act === 'mistakes') return showMistakes();
   if (act === 'tasmee' && window.prayerMode){
     if (!window.prayerMode.tasmeeOn()){
@@ -6528,6 +6758,7 @@ function pickMenu(act){
   if (act === 'about') return showAbout();
   if (act === 'help') return showHelp();
   if (act === 'report') return showReport();
+  if (act === 'downloads') return showDownloads();
   if (act === 'bold' || act === 'pgnum' || act === 'bands'){
     if (act === 'bold') toggleBold();
     else { state[act] = !state[act]; render(); }
@@ -6966,7 +7197,7 @@ const HELP_QUESTIONS = [
   ["لماذا لا أرى صفحتين على هاتفي؟", ["الشاشة الرأسية لا تتسع لصفحتين جنبًا إلى جنب. أدر الهاتف أفقيًا."], "", ""],
   ["لماذا لا يعمل الميكروفون؟", ["التسميع ووضع الصلاة يحتاجان إلى متصفح يدعم التعرّف على الكلام، وإلى إذنك باستخدام الميكروفون. تأكد من الإذن في إعدادات المتصفح."], "", "tasmee"],
   ["هل يُرسل صوتي إلى أحد؟", ["قد يرسل المتصفح الصوت إلى مزود خدمة التعرّف على الكلام. لا يُرسل الصوت إلى خادم التطبيق."], "", "tasmee"],
-  ["ماذا يُحصى عن استخدامي؟", ["تفصّل سياسة الخصوصية ما يُحصى وما يحتاج إلى موافقتك. ويمكنك إيقاف «إحصاءات استخدام مجهولة» من القائمة."], "privacy", ""],
+  ["ماذا يُحصى عن استخدامي؟", ["تفصّل سياسة الخصوصية ما يُحصى وما يحتاج إلى موافقتك. ويمكنك إيقاف «إحصاءات استخدام مجهولة» من القائمة."], "privacy", "web"],
   ["ما مصدر نص المصحف؟", ["من «مصحف المدينة النبوية للنشر الحاسوبي» لمجمع الملك فهد. بقية المصادر في «معلومات وحقوق الاستخدام»."], "", ""],
   ["هل توجد اختصارات لوحة مفاتيح؟", ["← → للصفحات، I للفهرس، S للبحث، G للانتقال، B للعلامة، L للعلامات، N للوضع الليلي، V للعرض، M للقائمة."], "", "desktop"],
   ["وجدت خطأ أو لدي اقتراح", ["راسلنا على البريد التالي."], "mail", ""]
@@ -6983,7 +7214,7 @@ const HELP_TRY = {
 const helpOpen = new Set();   // stays unfolded across a «try it» and back
 function showHelp(){
   const shows = when => !when ||
-    (when === 'desktop' ? !isPhone() : when === 'install' ? !installedReader : !!window.prayerMode);
+    (when === 'web' ? !window.QTV_APP : when === 'desktop' ? !isPhone() : when === 'install' ? !installedReader : !!window.prayerMode);
   const say = text => escHTML(t(text));
   const fold = (key, head, body) => '<details data-help="' + key + '"' + (helpOpen.has(key) ? ' open' : '') +
     '><summary>' + head + '</summary><div class="hbody">' + body + '</div></details>';
@@ -7062,12 +7293,17 @@ function showAbout(fromSettings = false){
       t('، ويُكمّل ما لم يشرحه كتاب «معاني كلمات القرآن الكريم كلمة كلمة» — دار النفائس (CC BY-NC-ND) عبر Itqan.') +
       ' <a class="ltr" href="translations/NOTICE.txt" target="_blank" rel="noopener">translations/NOTICE.txt</a></p>' +
     '</section><section><h3>' + t('الخصوصية والاتصال') + '</h3>' +
-    '<p>' + t('التطبيق يعمل دون إنترنت، بلا إعلانات، بلا حساب، ولا يجمع تفاصيل قراءتك إلا بموافقتك.') + '</p>' +
+    '<p>' + t(window.QTV_APP ? 'التطبيق يعمل دون إنترنت، بلا إعلانات، بلا حساب، ولا يجمع أي بيانات.' : 'التطبيق يعمل دون إنترنت، بلا إعلانات، بلا حساب، ولا يجمع تفاصيل قراءتك إلا بموافقتك.') + '</p>' +
+    '<p>' + t('تنزّل حاسبة الزكاة أسعار الذهب والفضة والعملات من cdn.jsdelivr.net، ولا يُرسل إليه أي مبلغ ولا العملة التي اخترتها.') + '</p>' +
     (window.QTV_APP ? '<p><a class="ltr" href="https://aldaffatain.com/privacy.html">' + t('سياسة الخصوصية') + '</a></p>' :
+    (window.QTV_SYNC_URL ? '<p>' + t('المزامنة بين جهازيك تمرّ مشفّرة عبر خادمنا ولا تبقى فيه.') + '</p>' : '') +
     '<p>' + t('خارج الولايات المتحدة لا يُحصى شيء قبل موافقتك. ويمر الاتصال بالموقع عبر Cloudflare الذي يتلقّى عنوان الشبكة ومعلومات المتصفح.') + '</p>' +
     '<p>' + t('في الولايات المتحدة يُحصى فتح القارئ عدًّا مجهولًا: وضع الفتح والإصدار، ويُشتق البلد والمدينة من عنوان الطلب ثم يُهمل العنوان. و«إحصاءات استخدام مجهولة» (مفعّلة افتراضيًا في الولايات المتحدة) تضيف الصفحات والأزرار المستعملة ونتائج التلاوة والتنزيل والتثبيت والتحديث ومدة الاستماع ونتائج التسميع وعدد نتائج البحث واختيارات العرض وأخطاء التطبيق — وبعد موافقة صريحة فقط: الصفحة والآية، ونص البحث، ومدة الزيارة، ورقم عشوائي يُحفظ على جهازك، وتسجيل للشاشة — ') +
       '<a class="ltr" href="../privacy.html" target="_blank" rel="noopener">' + t('سياسة الخصوصية') + '</a>.</p>') +
-    '<p>' + t('التدقيق الأدق في التسميع (اختياري) يُنزّل نموذجًا من Hugging Face وjsDelivr؛ ويتلقّيان عنوان الشبكة ومعلومات المتصفح ضمن الطلب. النموذج يعمل على جهازك ولا يرسل الصوت.') + '</p>' +
+    (window.QTV_APP ? '<p>' + t('التلاوة الصوتية تُحمَّل من MP3Quran، ويتلقّى عنوان الشبكة ضمن الطلب.') + ' ' +
+      t('ما تنزّله من تفاسير وترجمات وأصوات أذان يأتي من aldaffatain.com.') + '</p>' : '') +
+    (window.QTV_APP ? '<p>' + t('يتحقّق التطبيق من aldaffatain.com عن تحديث لصفحاته وينزّله؛ ويتلقّى الموقع عنوان الشبكة ضمن الطلب.') + '</p>' : '') +
+    (window.QTV_APP ? '' : '<p>' + t('التدقيق الأدق في التسميع (اختياري) يُنزّل نموذجًا من Hugging Face وjsDelivr؛ ويتلقّيان عنوان الشبكة ومعلومات المتصفح ضمن الطلب. النموذج يعمل على جهازك ولا يرسل الصوت.') + '</p>') +
     '<p>' + t('ألوان التجويد (عند تشغيلها) تُحمَّل من Quran Foundation وQuran.com وتحتاج اتصالًا؛ ويتلقّيان عنوان الشبكة ومعلومات المتصفح ضمن الطلب.') + '</p>' +
     '<p>' + t('مواقيت الصلاة تُحسب على جهازك. وعند تشغيل الطقس تُرسل إحداثيات المكان المختار إلى Open-Meteo، ويتلقّى عنوان الشبكة ضمن الطلب.') + '</p>' +
     '</section>' +
@@ -7174,7 +7410,7 @@ function showGoto(){
       '" placeholder="' + t('رقم الصفحة') + ' 1–' + NPAGES + '" value="' + state.page + '">',
     hint('اكتب رقم الصفحة ثم اضغط «انتقال»'));
   // a phone number pad has no Enter key, so the dialog carries its own button
-  $('#ovBody').insertAdjacentHTML('beforeend', '<button id="gotoGo" type="button">انتقال</button>');
+  $('#ovBody').insertAdjacentHTML('beforeend', '<button id="gotoGo" type="button">' + t('انتقال') + '</button>');
   const inp = $('#gotoIn');
   inp.focus(); inp.select();
   $('#gotoGo').onclick = () => {
@@ -7667,6 +7903,29 @@ function searchQuery(input, options = {}){
     const passes = key.includes('ء') ?
       [[hamzaNorm, hamzaAyahs], [hamzaLooseNorm, hamzaAyahsLoose], [hamzaFoldNorm, hamzaAyahsFold]] :
       [[norm, normAyahs], [looseNorm, normAyahsLoose], [foldNorm, normAyahsFold]];
+    // An exact phrase is a contiguous sequence of complete normalized words.
+    // Prefer it to fragments, just as a single-word lookup prefers a surface posting.
+    if (phrase){
+      const [normalize, cached] = passes[0], query = normalize(input);
+      if (query.length >= 2){
+        const ayahs = cached(), whole = new Map(), any = new Map();
+        for (let verse = 0; verse < ayahs.length && any.size < 400; verse++){
+          if (!ayahs[verse].includes(query)) continue;
+          const all = textMatchPositions(TEXT[verse], query, normalize);
+          if (!all.size) continue;
+          any.set(verse, all);
+          const exact = textMatchPositions(TEXT[verse], query, normalize, true);
+          if (exact.size) whole.set(verse, exact);
+        }
+        if (whole.size){
+          const exact = whole.size === any.size;
+          for (const [verse, words] of exact ? whole : any)
+            for (const word of words) add(verse * 256 + word, 0);
+          partial = !exact;
+          return;
+        }
+      }
+    }
     for (const [normalize, cached] of passes){
       const query = normalize(input);
       if (query.length < 2) continue;
@@ -7693,7 +7952,7 @@ function searchQuery(input, options = {}){
   return {hits, groups, partial, phrase, choices, lemmaChoices, rootChoices, short: !letter, surahs: matchSurahs(input)};
 }
 // Find whole display words overlapped by a normalized text match, including phrases.
-function textMatchPositions(text, query, normalize){
+function textMatchPositions(text, query, normalize, wholeWords = false){
   const ranges = [];
   let joined = '';
   text.split(/\s+/).filter(w => w !== '۩').forEach((word, i) => {
@@ -7706,6 +7965,8 @@ function textMatchPositions(text, query, normalize){
   });
   const positions = new Set();
   for (let start = joined.indexOf(query); start !== -1; start = joined.indexOf(query, start + 1)){
+    if (wholeWords && ((start > 0 && joined[start - 1] !== ' ') ||
+        (start + query.length < joined.length && joined[start + query.length] !== ' '))) continue;
     for (const [from, to, i] of ranges){
       if (from >= start + query.length) break;
       if (to > start) positions.add(i);
@@ -8129,6 +8390,8 @@ document.addEventListener('keydown', e => {
     if (d < 0 && ov.sel + d < 0){ e.preventDefault(); closeBtn.focus(); return; }  // up off the first row: the way out
     if (d){ e.preventDefault(); moveSel(d); return; }
     if (k === 'ok'){
+      // The focused control owns Enter/Space; don't activate a stale selection.
+      if (ov.mode === 'menu' && ae?.matches('#ovBody button, #ovBody a[href]')) return;
       e.preventDefault();
       const el = ov.items[ov.sel];
       if (el && el.onclick) el.onclick();
@@ -8630,7 +8893,9 @@ async function showTafsir(ref){
     Object.entries(ITQAN_TAFSIR).map(([key,row]) => '<option value="' + key + '">' + row.name + '</option>').join('') +
     '</select><div class="tafsir-font" role="group" aria-label="حجم الخط">' +
     '<button type="button" class="ovclose" id="tafsirFontDown" aria-label="تصغير الخط"><bdi dir="ltr">A−</bdi></button>' +
-    '<button type="button" class="ovclose" id="tafsirFontUp" aria-label="تكبير الخط"><bdi dir="ltr">A+</bdi></button></div></div>';
+    '<button type="button" class="ovclose" id="tafsirFontUp" aria-label="تكبير الخط"><bdi dir="ltr">A+</bdi></button></div>' +
+    (window.QtvDownloadsNative ? '<button type="button" class="dlbtn" id="tafsirDownloads">' + t('التنزيلات') + '</button>' : '') +
+    '</div>';
   openOverlay('tafsir', t('تفسير') + ' · ' + surahLabel(s) + ' ' + uiNum(a),
     '<div class="about" lang="ar">' + options + '<p data-ayah></p><p data-tafsir-status role="status"></p>' +
     '<div data-tafsir-text></div><p data-tafsir-source></p></div>', foot);
@@ -8645,7 +8910,9 @@ async function showTafsir(ref){
   const status = $('[data-tafsir-status]'), body = $('[data-tafsir-text]');
   const source = $('[data-tafsir-source]');
   const picker = $('#tafsirEdition');
-  const preferred = store.get('tafsirEdition', 'kathir');
+  // the phone app comes with al-Mukhtasar only
+  const preferred = store.get('tafsirEdition', window.QtvDownloadsNative ? 'mokhtasar' : 'kathir');
+  if (window.QtvDownloadsNative) $('#tafsirDownloads').onclick = showDownloads;
   if (Array.from(picker.options).some(option => option.value === preferred)) picker.value = preferred;
   const smaller = $('#tafsirFontDown'), larger = $('#tafsirFontUp');
   const maxFontOffset = 12;
@@ -8699,7 +8966,11 @@ async function showTafsir(ref){
           body.append(p);
         }
       }
-      status.textContent = '';
+      // Upstream Qortoba XHTML at ded5ca9d77a98f8930081a25cfabcff9cf3f1d8d
+      // (ibn-katheer_112.xml) contains visibly incomplete narrations. Preserve
+      // the attributed text, but alert readers rather than reconstructing it.
+      status.textContent = edition === 'kathir' && s === 112 ?
+        t('تحتوي نسخة قرطبة الرقمية من تفسير ابن كثير لهذه السورة على مواضع ناقصة. راجع طبعة محققة.') : '';
     } catch (error) {
       if (!status.isConnected || revision !== request) return;
       console.warn('Could not load tafsir', edition, ref, error);
@@ -8709,6 +8980,7 @@ async function showTafsir(ref){
   picker.addEventListener('change', () => {
     store.set('tafsirEdition', picker.value);
     load(picker.value);
+    if (window.QtvDownloadsNative) download('tafsir/' + picker.value);
   });
   return load(picker.value);
 }
@@ -9390,7 +9662,7 @@ function showTrPicker(){
     '<span class="t1">بدون ترجمة</span><span class="t2">النص العربي وحده</span><span class="st"></span></div>';
   const rows = TR.langs.map(lang => {
     const on = lang.key === state.trLang;
-    const saved = packs[lang.key];
+    const saved = hasPack(lang.key);
     return '<div class="trp' + (on ? ' cur' : '') + '" data-lang="' + lang.key + '" role="button"' +
       ' tabindex="0" aria-pressed="' + on + '">' +
       '<span class="t1">' + escHTML(langLabel(lang)) +
@@ -9425,6 +9697,8 @@ function pickTr(key){
   if (key){
     startStudy();
     ayahNotice(t('الترجمة: ') + (langLabel(trRow()) || key));
+    // in the phone app a picked language is fetched whole, so it reads offline afterwards
+    if (window.QtvDownloadsNative && !hasPack(key)) togglePack(key);
   } else {
     state.trShow = false;
     studyFlag = state.trShow;
@@ -9486,7 +9760,8 @@ function showWordLangPicker(){
 // a pack is every surah of the language, kept in the cache the reader reads from;
 // the page fills it itself, so the download does not depend on the worker controlling it
 async function downloadPack(key, progress){
-  const cache = 'caches' in window ? await caches.open(PACK_CACHE) : null;
+  // the phone app keeps what it fetches as files (Downloads.java), with no cache of its own
+  const cache = !window.QtvDownloadsNative && 'caches' in window ? await caches.open(PACK_CACHE) : null;
   const queue = [];
   for (let s = 1; s <= 114; s++) queue.push('translations/' + key + '/' + s + '.json');
   const total = queue.length;
@@ -9504,7 +9779,8 @@ async function downloadPack(key, progress){
   await Promise.all([work(), work(), work(), work()]);
 }
 async function deletePack(key){
-  if ('caches' in window){
+  if (window.QtvDownloadsNative) QtvDownloadsNative.remove('translations/' + key);
+  else if ('caches' in window){
     const cache = await caches.open(PACK_CACHE);
     for (let s = 1; s <= 114; s++)
       await cache.delete(new URL('translations/' + key + '/' + s + '.json', location.href).href);
@@ -9513,10 +9789,12 @@ async function deletePack(key){
   delete packs[key];
   store.set('trPacks', packs);
 }
+// a restored backup brings the list of packs without the files, so the app counts the files
+const hasPack = key => window.QtvDownloadsNative
+  ? QtvDownloadsNative.count('translations/' + key) >= 114 : !!store.get('trPacks', {})[key];
 async function togglePack(key){
   const state_ = $('[data-st="' + key + '"]');
-  const packs = store.get('trPacks', {});
-  if (packs[key]){
+  if (hasPack(key)){
     if (state_) state_.textContent = t('جارٍ الحذف…');
     await deletePack(key);
     ayahNotice(t('حُذفت الحزمة من الجهاز'));
@@ -9541,7 +9819,7 @@ async function togglePack(key){
     store.set('trPacks', saved);
     ayahNotice(t('تم تنزيل الترجمة للاستخدام دون اتصال'));
     if (window.qtvStats) window.qtvStats('download', {r: 'ok'});
-    showTrPicker();
+    if (ov.open && ov.mode === 'translations') showTrPicker();
   } catch (error){
     console.warn('Pack download failed', key, error);
     if (window.qtvStats) window.qtvStats('download', {r: 'fail'});
@@ -9551,6 +9829,78 @@ async function togglePack(key){
     const again = $('[data-dl="' + key + '"]');
     if (again) again.disabled = false;
   }
+}
+
+/* ---------- the phone app's optional downloads ---------- */
+// name: what Downloads.java counts and deletes; size: megabytes on the phone
+const DL_TAFSIR = [['kathir','ابن كثير',19], ['tabari','الطبري',33], ['baghawi','البغوي',13],
+  ['wajeez','الجامع الوجيز',9], ['saadi','تفسير السعدي',7], ['muyassar','الميسّر',2],
+  ['mokhtasar7','المختصر — الطبعة السابعة',2]].map(([id, label, size]) => ({name:'tafsir/' + id, label, size}));
+const DL_ADHAN = [['qatami','ناصر القطامي',2], ['daghriri','حمد الدغريري',3], ['zahrani','منصور الزهراني',3]]
+  .map(([id, label, size]) => ({name:'adhan-' + id + '.mp3', label, size}));
+const dlBusy = {}, dlFailed = new Set();
+const dlFiles = name => {
+  if (name.endsWith('.mp3')) return [name];
+  const folder = name === 'tafsir/kathir' ? 'tafsir' : name;     // Ibn Kathir sits in the root folder
+  return Array.from({length:114}, (_, i) => folder + '/' + (i + 1) + '.json');
+};
+const dlFolder = name => name === 'tafsir/kathir' ? 'tafsir' : name;
+const dlHas = name => QtvDownloadsNative.count(dlFolder(name)) >= dlFiles(name).length;
+function dlState(name){
+  if (name in dlBusy) return t('جارٍ التنزيل · ') + uiNum(dlBusy[name]) + '/' + uiNum(dlFiles(name).length);
+  return dlHas(name) ? t('منزّلة على الجهاز') : dlFailed.has(name) ? t('تعذّر التنزيل — أعد المحاولة') : '';
+}
+function dlPaint(name){
+  const state_ = $('[data-st="' + name + '"]'), button = $('[data-get="' + name + '"]');
+  if (state_) state_.textContent = dlState(name);
+  if (!button) return;
+  button.disabled = name in dlBusy;
+  button.textContent = t(dlHas(name) ? 'حذف' : 'تنزيل');
+}
+async function download(name){
+  if (name === 'tafsir/mokhtasar' || name in dlBusy || dlHas(name)) return;
+  const queue = dlFiles(name);
+  dlBusy[name] = 0;
+  dlFailed.delete(name);
+  dlPaint(name);
+  const work = async () => {
+    while (queue.length && !dlFailed.has(name)){
+      const res = await fetch(queue.shift()).catch(() => null);
+      if (!res || !res.ok){ dlFailed.add(name); return; }
+      await res.arrayBuffer();
+      dlBusy[name]++;
+      dlPaint(name);
+    }
+  };
+  await Promise.all([work(), work(), work(), work()]);
+  delete dlBusy[name];
+  dlPaint(name);
+}
+function showDownloads(){
+  const row = item => '<div class="trp"><span class="t1">' + escHTML(t(item.label)) + '</span>' +
+    '<span class="t2"><bdi dir="ltr">' + uiNum(item.size) + '</bdi> ' + t('م.ب') + '</span>' +
+    '<span class="st" data-st="' + item.name + '">' + dlState(item.name) + '</span>' +
+    '<button type="button" class="dl" data-get="' + item.name + '"' + (item.name in dlBusy ? ' disabled' : '') + '>' +
+    t(dlHas(item.name) ? 'حذف' : 'تنزيل') + '</button></div>';
+  openOverlay('downloads', 'التنزيلات',
+    '<p class="trnote">' + t('يأتي مع التطبيق تفسير المختصر وأذان الحرم المكي. ما تنزّله هنا يُقرأ دون اتصال.') + '</p>' +
+    '<h3 class="trnote">' + t('التفسير') + '</h3><div class="trlist">' +
+    '<button type="button" class="dlbtn" id="dlAllTafsir">' + t('تنزيل كل التفاسير') + '</button>' +
+    DL_TAFSIR.map(row).join('') + '</div>' +
+    '<h3 class="trnote">' + t('صوت الأذان') + '</h3><div class="trlist">' + DL_ADHAN.map(row).join('') + '</div>' +
+    '<h3 class="trnote">' + t('الترجمة') + '</h3><div class="trlist">' +
+    '<button type="button" class="dlbtn" id="dlTranslations">' + t('لغة الترجمة') + '</button></div>',
+    hint('✕ للإغلاق'));
+  const body = $('#ovBody');
+  body.querySelectorAll('[data-get]').forEach(button => button.onclick = () => {
+    const name = button.dataset.get;
+    if (!dlHas(name)) return void download(name);
+    QtvDownloadsNative.remove(dlFolder(name));
+    dlPaint(name);
+  });
+  $('#dlAllTafsir').onclick = async () => { for (const item of DL_TAFSIR) await download(item.name); };
+  $('#dlTranslations').onclick = showTrPicker;
+  collectItems('.dl, .dlbtn');
 }
 
 const reading = $('#spread');
@@ -9584,6 +9934,7 @@ function paintVeil(){
     el.classList.toggle('veiled', veilFrom !== null && flat >= veilFrom && flat <= veilTo &&
       !peeked.has(el.dataset.wr ? ref + ' ' + el.dataset.w : ref));
   });
+  reading.querySelectorAll('[data-r][role="button"]').forEach(labelAyahButton);
   reading.querySelectorAll('[data-wr]').forEach(el => {
     const key = el.dataset.wr + ' ' + el.dataset.w;
     el.classList.toggle('missed', missed.has(key));
@@ -9767,7 +10118,7 @@ function paintPrayerAyah(){
     previous.removeAttribute('aria-current');
   }
   if (!prayerAyahRef) return;
-  const verse = studyFlow.querySelector('.v[data-r="' + prayerAyahRef + '"]');
+  const verse = typeof studyFlow === 'undefined' ? null : studyFlow.querySelector('.v[data-r="' + prayerAyahRef + '"]');
   if (!verse) return;
   verse.classList.add('prayer-ayah');
   verse.setAttribute('aria-current', 'true');
@@ -10495,7 +10846,10 @@ function showFolio(open, focus = false){
       tile.insertAdjacentHTML('beforeend', featureBadge(act));
     }
     $('[data-folio="qibla"]').hidden = !hasQibla();
+    // Android's web view has no speech service to listen with
+    $('.folio-tiles [data-folio="tasmee"]').hidden = !!window.QTV_APP;
     $('.folio-prayer').innerHTML = window.qtvAdhan ? qtvAdhan.card('data-folio') : '';
+    window.qtvTools?.paintHome();
     if (folioDirectoryLang !== uiLang) paintFolioDirectory();
     folioHome.scrollTop = folioScrollTop;
     if (focus) (folioReturnFocus?.isConnected ? folioReturnFocus : $('.folio-brand')).focus({preventScroll:true});
@@ -10514,7 +10868,7 @@ folioHome.addEventListener('click', event => {
   if (control.dataset.surah){ jumpSurah(+control.dataset.surah); return; }
   switch (control.dataset.folio){
     case 'directory': folioDirectoryFocus(); break;
-    case 'resume': goPage(state.page); break;
+    case 'resume': goPage(state.page, undefined, undefined, true); break;
     case 'listen':
       goPage(state.page);
       if ($('#player').hidden) openRecitation(AYAH_REF[PAGE_START[state.page - 1]].join(':'));
@@ -10601,13 +10955,40 @@ addEventListener('popstate', () => {
     webRestoring = false;
   }
 });
+/* Android's Back asks here first: a held ayah's sheet and a picked passage own no history entry */
+window.qtvBack = () => {
+  if (ov.open) return false;          // an open screen has its own entry
+  if (selectedRefs.size){ $('#cancelSelection').click(); return true; }
+  if (selectedAyah){ closeAyahActions(true); return true; }
+  return false;
+};
+/* the app asks for this: an update whose page never gets here is thrown away. Keep it last */
+window.qtvPageReady = true;
+// once every script is in (sync.js follows this one): a scanned link, or the sync just finished
+addEventListener('DOMContentLoaded', () => setTimeout(() => {
+  if (scannedSync) qtvSyncOpen(scannedSync);
+  let done = false;
+  try { done = sessionStorage.getItem('qtvSynced'); sessionStorage.removeItem('qtvSynced'); } catch (e){}
+  if (done) ayahNotice('تمت المزامنة', 'update', 4000);
+}, 0));
 
 </script>
-<script src="recitation.js?v=843eb89fb11988b7"></script>
-<script src="adhan-lib.js?v=2cb95fb5505ad128"></script>
-<script src="athkar.js"></script>
-<script src="adhan-mosques.js?v=2cb95fb5505ad128"></script>
-<script src="adhan.js?v=2cb95fb5505ad128"></script>
+<script src="recitation.js?v=11879d1f8c0a2fde"></script>
+<script src="adhan-lib.js?v=298915ae799ae638"></script>
+<script src="sync.js?v=qtv-v302"></script>
+<script src="athkar.js?v=qtv-v302"></script>
+<script src="adhan-mosques.js?v=298915ae799ae638"></script>
+<script src="adhan.js?v=298915ae799ae638"></script>
+<script src="explore.js?v=f154b7d1834ae94a"></script>
+<script src="tools/ayah-card.js?v=f154b7d1834ae94a"></script>
+<script src="tools/catch-up-plan.js?v=f154b7d1834ae94a"></script>
+<script src="tools/fasting-calendar-data.js?v=f154b7d1834ae94a"></script>
+<script src="tools/fasting-calendar.js?v=f154b7d1834ae94a"></script>
+<script src="tools/friday-page.js?v=f154b7d1834ae94a"></script>
+<script src="tools/lock-screen-controls.js?v=f154b7d1834ae94a"></script>
+<script src="tools/night-prayer.js?v=f154b7d1834ae94a"></script>
+<script src="tools/tawaf-counter.js?v=f154b7d1834ae94a"></script>
+<script src="tools/zakat.js?v=f154b7d1834ae94a"></script>
 <script>
 
 /* boot */
@@ -10623,10 +11004,10 @@ render();
 hb();
 wakeUI();
 paintTabs();
-// a refresh drops the recitation dock back on the second it stopped at
-if (!folioOpen)
+// A refresh restores the listening place, but an explicit link must open its own reading place.
+if (!folioOpen && !linkedAyahPage && !(wantPage >= 1 && wantPage <= NPAGES))
 restorePlace();
-if (linkedAyahPage) openedRef = linkedAyah;   // over the restored dock's choice
+if (linkedAyahPage) openedRef = linkedAyah;
 /* Keep the reader awake with the platform API, or try silent video where unavailable. */
 (function(){
   let lock = null;
@@ -11057,8 +11438,8 @@ window.prayerReader = {
   }
 };
 </script>
-<link rel="stylesheet" href="prayer-mode.css?v=a67b48e8958d9bce">
-<script type="module" src="prayer-mode.js?v=a67b48e8958d9bce"></script>
+<link rel="stylesheet" href="prayer-mode.css?v=f9f17bcdfb54c9db">
+<script type="module" src="prayer-mode.js?v=f9f17bcdfb54c9db"></script>
 
 <!-- the web copy only: on a phone or tablet, a quiet offer to install the reader -->
 <style>

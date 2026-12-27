@@ -195,7 +195,31 @@ const {openRecitation, selectPassage, restorePlace, keepsPlayer} = (() => {
         uiNum(first.value) + (first.value === last.value ? '' : ' – ' + uiNum(last.value)));
     }
     paintProgress();
+    // the Android app keeps a player running, so the recitation outlives the screen
+    if (!lockScreen() && window.QtvPlayerNative) QtvPlayerNative.state(mode, surah ? surahName(surah) : '', reciter.selectedOptions[0].text);
   }
+  // the optional lock-screen tool (tools/lock-screen-controls.js) answers true when it has told the phone itself
+  function lockScreen(){
+    return !!window.qtvLockScreen && window.qtvLockScreen({mode, surah: surah ? surahName(surah) : '',
+      ayah: current, voice: reciter.selectedOptions[0].text});
+  }
+  // its buttons: one ayah back (-1), on (1) or the same one again (0), inside the chosen passage
+  function goAyah(by){
+    if (!times || !current || (mode !== 'playing' && mode !== 'paused')) return;
+    const at = current + by;
+    if (at < +first.value || at > +last.value) return;
+    audio.currentTime = scope === 'all' && at === 1 ? 0 : times[at-1].start_time / 1000;
+    highlight(at);
+    paintProgress();
+    if (!by && mode === 'paused') resume();
+    else savePlace(true);
+  }
+  // the buttons of that player: the notification, the lock screen, a headset
+  window.qtvPlayerKey = key => {
+    if (key === 'prev' || key === 'next' || key === 'repeat') goAyah({prev: -1, repeat: 0, next: 1}[key]);
+    else if (key === 'stop') stop.click();
+    else if (mode === (key === 'play' ? 'paused' : 'playing')) play.click();
+  };
   function chooseScope(value, end){
     scope = value;
     for (const button of $('#scope').children) button.setAttribute('aria-pressed', button.value === value);
@@ -262,7 +286,7 @@ const {openRecitation, selectPassage, restorePlace, keepsPlayer} = (() => {
     $('#trackName').textContent = surahName(surah) + (ayah ? ' · ' + uiNum(ayah) : '');
     if (ayah){
       const page = ayahPage(SURAH_FIRST[surah-1] + ayah - 1);
-      if (continuousReading()) followStudyAyah(page, recitingRef);
+      if (continuousReading() && typeof followStudyAyah === 'function') followStudyAyah(page, recitingRef);
       else if (!shownPages().includes(page)) goPage(page);
       // the TV pages drop the phone layout, and phoneScroll with it
       if (!continuousReading() && typeof phoneScroll === 'function' && phoneScroll()){
@@ -271,6 +295,7 @@ const {openRecitation, selectPassage, restorePlace, keepsPlayer} = (() => {
       }
     }
     paintSavedAyahs();
+    if (ayah) lockScreen();
   }
   function reset(message){
     generation++;

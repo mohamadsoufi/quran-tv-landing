@@ -1,7 +1,7 @@
-import {normalizeWord, locateRecitation, missedWords} from './prayer-follow.js?v=a67b48e8958d9bce';
-import {listenToQuran} from './quran-listener.js?v=a67b48e8958d9bce';
-import {listenForTilawa, tasmeeMode} from './tilawa-tasmee.js?v=a67b48e8958d9bce';
-import {listenForJudgement, judgeAvailable} from './quranlab-judge.js?v=a67b48e8958d9bce';
+import {normalizeWord, locateRecitation, missedWords} from './prayer-follow.js?v=f9f17bcdfb54c9db';
+import {listenToQuran} from './quran-listener.js?v=f9f17bcdfb54c9db';
+import {listenForTilawa, tasmeeMode} from './tilawa-tasmee.js?v=f9f17bcdfb54c9db';
+import {listenForJudgement, judgeAvailable} from './quranlab-judge.js?v=f9f17bcdfb54c9db';
 
 const reader = window.prayerReader;
 if (reader){
@@ -72,6 +72,7 @@ if (reader){
   const $ = selector => document.querySelector(selector);
   let session = null, turning = false, hiding = false;   // hiding: تسميع
   let passage = null;   // تسميع of chosen ayahs: flat indexes {from, to}; none means from this page on
+  let retryPassage = null; // a failed local recitation setup, never a request to send voice elsewhere
   const tr = text => window.t ? window.t(text) : text;
   const status = text => { $('#prayerStatus').textContent = tr(text); };
   const label = text => { control.title = tr(text); control.setAttribute('aria-label', tr(text)); };
@@ -126,6 +127,10 @@ if (reader){
 
   function show(tasmee = false){
     if (session) stop();
+    retryPassage = null;
+    $('#prayerAbout').hidden = false;
+    $('#prayerConsentNote').hidden = false;
+    $('#prayerStart').disabled = !browserAvailable;
     hiding = tasmee;
     if (!tasmee) passage = null;
     reader.closeMenu();
@@ -136,6 +141,23 @@ if (reader){
     error(browserAvailable ? '' : 'التعرّف على الصوت غير متاح. افتح القارئ عبر HTTPS في متصفح يدعم التعرّف على الكلام.');
     consentLine();
     dialog.showModal();
+  }
+  function recitationLoadFailed(s, quota){
+    // Keep the entire chosen range and the mode/reciter already saved by the setup form.
+    // Retry is a fresh local attempt; do not silently enable browser speech recognition.
+    const chosen = {from:s.start, to:s.end};
+    stop();
+    retryPassage = chosen;
+    $('#prayerTitle').textContent = tr('تعذّر تشغيل ملاحظات التلاوة');
+    $('#prayerAbout').hidden = true;
+    $('#prayerConsentNote').hidden = true;
+    $('#prayerWithdraw').hidden = true;
+    error(quota
+      ? 'تجاوز نموذج التلاوة حصة التخزين أو الاستخدام. تحقّق من مساحة تخزين المتصفح، أو أعد المحاولة لاحقًا.'
+      : 'تعذّر تشغيل ملاحظات التلاوة');
+    $('#prayerStart').textContent = tr('إعادة المحاولة');
+    $('#prayerStart').disabled = false;
+    if (!dialog.open) dialog.showModal();
   }
   function stop(message = ''){
     const old = session;
@@ -796,9 +818,13 @@ if (reader){
         reader.label(found, [kind]);
         reader.notice('أعد الكلمة المعلَّمة');
       },
-      onFail:() => {                                 // today's way takes over
+      onFail:failure => {
         if (session !== s) return;
-        if (s.mode === 'tilawa') return stop('تعذّر تشغيل ملاحظات التلاوة');   // nothing else hears تلاوة
+        // The SDK can wrap QuotaExceededError as a generic load error. Its text does
+        // not identify whether the quota belongs to browser storage or the provider.
+        const quota = /quota/i.test([failure?.name, failure?.message, failure?.cause?.name, failure?.cause?.message].join(' '));
+        if (s.mode === 'tilawa' || (s.mode === 'both' && quota))
+          return recitationLoadFailed(s, quota);   // never silently downgrade a tajweed quota failure
         reader.now(s.now = null);
         stopJudge?.();
         s.noTilawa = true;
@@ -1069,7 +1095,12 @@ if (reader){
     if (!browserAvailable) return;
     startBrowser(beginSession());
   }
-  $('#prayerStart').onclick = start;
+  $('#prayerStart').onclick = () => {
+    if (!retryPassage) return start();
+    const chosen = retryPassage;
+    retryPassage = null;
+    startTasmee(chosen.from, chosen.to);
+  };
   function startListening(){
     if (session?.tasmee) stop();
     if (session) return;
@@ -1122,7 +1153,10 @@ if (reader){
   control.onclick = () => choices(quit.hidden);
   // Reader shortcuts must not cancel native dialog/input behavior (especially Escape).
   dialog.addEventListener('keydown', event => event.stopPropagation());
-  dialog.addEventListener('close', () => control.focus({preventScroll:true}));
+  dialog.addEventListener('close', () => {
+    if (!dialog.open) retryPassage = null;
+    control.focus({preventScroll:true});
+  });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && session) pause();
   });

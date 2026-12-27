@@ -1,0 +1,1288 @@
+<!doctype html><html lang="ar" dir="rtl" class="night"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>متابعة الوِرد اليومي</title>
+<style>
+/* Shared UI tokens. Printed Quran pages have their own palette. */
+  html{
+    --folio-space:8px;
+    --folio-gutter:16px;
+    --folio-radius:16px;
+    --folio-touch:44px;
+    --folio-label:13px;
+    --folio-body:17px;
+    --folio-base:#edf7f3;
+    --folio-glow:#bce6d9;
+    --folio-mid:#def0ea;
+    --folio-card:#fff;
+    --folio-nav:#f9fffc;
+    --folio-soft:#d9efe8;
+    --folio-line:#c1d9d3;
+    --folio-edge:#65857e;
+    --folio-ink:#142e2c;
+    --folio-muted:#45635f;
+    --folio-accent:#14685d;
+    --folio-primary:#196d60;
+    --folio-on-primary:#fff;
+    --folio-danger:#9b3030;
+    --folio-shade:#153e3973;
+    --folio-shadow:#153d392e;
+    --folio-scheme:light;
+    --folio-wash:radial-gradient(ellipse 120% 58% at 0 0,var(--folio-glow),var(--folio-mid) 45%,transparent),var(--folio-base);
+  }
+  html.night{
+    --folio-base:#071319;
+    --folio-glow:#206c68;
+    --folio-mid:#0d333c;
+    --folio-card:#13262e;
+    --folio-nav:#11242b;
+    --folio-soft:#21484a;
+    --folio-line:#304b52;
+    --folio-edge:#6c8c8d;
+    --folio-ink:#f4fffc;
+    --folio-muted:#d0e4e0;
+    --folio-accent:#a5f4dd;
+    --folio-primary:#a5f4dd;
+    --folio-on-primary:#082523;
+    --folio-danger:#ffdad5;
+    --folio-shade:#010a10b3;
+    --folio-shadow:#0006;
+    --folio-scheme:dark;
+  }
+dialog{color-scheme:var(--folio-scheme)}.row{flex-wrap:wrap}#tabs{display:flex;justify-content:center;gap:4px;margin-bottom:12px}
+.grid{display:block;max-width:480px;margin:auto}article:not(.picked){display:none}
+header{max-width:480px;margin:0 auto 12px}
+article.picked nav{display:none}
+#tabs button{font-size:15px;padding:6px 12px}
+.card.annual{padding:0;overflow:hidden;background:linear-gradient(148deg,var(--folio-mid),var(--folio-card) 46%);border:1px solid var(--folio-line);border-radius:22px}
+.summary,.records,.records>div,.dial{display:flex;align-items:center}
+.summary{position:relative;justify-content:space-between;padding:18px 20px;background:radial-gradient(ellipse at 0% 0%,var(--folio-glow),transparent 80%);border-bottom:1px solid var(--folio-line)}
+.number{font:bold 39px/1.3 system-ui;letter-spacing:-1px}
+.number span{font-size:16px;letter-spacing:0}
+.dial{position:relative;width:88px;justify-content:center;aspect-ratio:1}
+.dial svg{width:100%;height:100%;position:absolute;transform:rotate(-90deg);fill:none;stroke-width:7;stroke:var(--folio-soft)}
+.dial circle+circle{stroke:var(--folio-accent);stroke-linecap:round}
+.dial b{font-size:21px}
+.months{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 12px;padding:14px}
+.months .miniMonth{min-width:0;padding:0;display:block;font:13px system-ui;color:var(--folio-muted);border-radius:6px;text-align:start;align-self:start}
+.miniMonth div{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-top:5px}
+.miniMonth i{aspect-ratio:1;border-radius:2px}
+.miniMonth .tile,.annual .key i{background:var(--folio-line)}
+.miniMonth .some,.annual .key .some{background:#419e94}
+.miniMonth .full,.annual .key .full{background:var(--folio-accent)}
+.miniMonth .future{background:transparent;box-shadow:inset 0 0 0 1px var(--folio-line)}
+.miniMonth .current{outline:1px solid var(--folio-ink);outline-offset:1px}
+.annual .key{justify-content:center;gap:8px;padding:0 0 14px}
+.records{border-top:1px solid var(--folio-line);padding:14px 0}
+.records>div{flex:1;justify-content:center;gap:6px;font-size:13px}
+.records>div+div{border-inline-start:1px solid var(--folio-line)}
+.records svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;color:var(--folio-accent)}
+.records strong{color:var(--folio-accent);font-size:21px}
+@media(max-width:365px){.months{gap:9px;padding:10px}.records svg{width:16px}.records>div{gap:3px;font-size:12px}#tabs button{padding:5px;font-size:14px}.summary{padding:12px}.number{font-size:30px}}
+.yearSwitch{display:flex;margin:14px 14px 0;background:var(--folio-base);border-radius:24px;padding:4px}
+.yearSwitch button{flex:1;font-size:14px;min-height:38px;border-radius:22px}
+.yearSwitch [aria-pressed=true]{background:var(--folio-soft);color:var(--folio-accent);font-weight:bold}
+.whole{margin:18px 14px 14px;display:grid;grid-template-columns:16px minmax(0,1fr);gap:6px;align-items:end}
+.weeknames,.matrix{display:grid;grid-template-rows:repeat(7,1fr);gap:2px}
+.weeknames{height:100%;position:relative}
+.weeknames span{position:relative}
+.weeknames em{position:absolute;inset:50% 0 auto;transform:translateY(-50%);font:10px/1 system-ui;color:var(--folio-muted)}
+.matrix{grid-auto-flow:column;grid-auto-columns:1fr}
+.matrix i{aspect-ratio:1;border-radius:1.5px}
+.matrix .tile{background:var(--folio-line)}
+.matrix .some{background:#419e94}
+.matrix .full{background:var(--folio-accent)}
+.matrix .future{background:transparent;box-shadow:inset 0 0 0 1px var(--folio-line)}
+.matrix .current{outline:1px solid var(--folio-ink);outline-offset:0}
+.quarters{display:flex;justify-content:space-between;font-size:12px;color:var(--folio-muted);margin-bottom:8px}
+.rangeYear{text-align:center;color:var(--folio-muted);font-size:13px;margin:12px 0}
+@media(max-width:400px){.matrix{gap:1px}.whole{margin-inline:9px}}
+.annual{--partial:#409e92}
+.matrix{touch-action:none;cursor:crosshair}
+.matrix .later{opacity:.15}.matrix .cursor{outline:2px solid var(--folio-ink)}
+.playback{margin:12px;padding:12px;border-radius:16px;background:var(--folio-base)}
+.playback input{flex:1;min-width:0;width:50%;accent-color:var(--folio-accent);padding:0;border:none}
+.duo{display:grid;grid-template-columns:1fr 1fr;margin:12px 0;font-size:14px}
+.duo>div+div{border-inline-start:1px solid var(--folio-line);padding-inline-start:14px}
+.duo strong{display:block;color:var(--folio-accent);font-size:19px}
+.tools,.tool,#part{display:grid;gap:10px}
+.tools .yearSwitch{margin:0}.tools progress{margin:0}
+.prayers{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin:12px 0}
+.prayers button{padding:6px 0;font-size:13px;border-radius:12px}
+.prayers b{display:block;font-size:22px}
+.prayers small{font-size:11px}
+.tool input{min-height:18px;width:19px}
+.tool label{margin:10px 0 0;justify-content:start;font-size:14px}
+.tool p{color:var(--folio-accent);text-align:center}
+.tool .row{gap:4px;font-size:14px}
+#session{color:var(--folio-ink)}
+#part{margin:16px 0;max-height:50vh;overflow:auto}
+button:disabled{opacity:.55}
+html{--heat0:#d7e5df;--heat1:#a7d6c6;--heat2:#65b69f;--heat3:#28846e;--heat4:#08533f}
+html.night{--heat0:#293e48;--heat1:#225e60;--heat2:#328d83;--heat3:#5ac9af;--heat4:var(--folio-accent)}
+.annual .tile,.heatKey i{background:var(--heat0);color:var(--folio-muted)}
+.annual .heat1{background:var(--heat1)}
+.annual .heat2{background:var(--heat2)}
+.annual .heat3{background:var(--heat3)}
+.annual .complete{background:var(--heat4)}
+.annual .tile.future{background:transparent;color:var(--folio-edge)}
+.annual .tile.cursor{outline:2px solid var(--folio-ink);outline-offset:1px}
+.annual .tile{display:grid;place-items:center;cursor:pointer;font:0/1 system-ui}
+.annual .tile.later{opacity:.18}
+.annual .matrix{touch-action:auto}
+.annual .miniMonth button{padding:0;min-height:32px;font-size:14px}
+.annual .miniMonth div{margin-top:0}
+.readDay,.heatKey{display:flex;justify-content:space-between;align-items:center;margin:14px;font-size:14px}
+.readDay strong{color:var(--folio-accent);font-size:21px}
+.heatKey span{display:grid;justify-items:center;gap:4px;font-size:11px}
+.heatKey i{width:24px;height:10px;border-radius:3px}
+.annual .yearSwitch+.yearSwitch{margin-top:6px}
+.annual .months{padding-top:0}
+.annual .whole{margin-top:6px}
+@media(min-width:380px){.annual .miniMonth .tile{font:bold 7px/1 system-ui}.annual .miniMonth .heat3,.annual .miniMonth .complete{color:var(--folio-base)}}
+.grow h3,.goal+.row small{overflow-wrap:anywhere}#personal[hidden]{display:none}#habitBox a,.habitInfo a{color:var(--folio-accent);font-size:14px}#habitBox[hidden]{display:none}details.habitInfo{background:transparent;padding:0;font-size:14px}
+.habitInfo summary{display:grid;place-items:center;cursor:pointer;width:44px;height:44px;list-style:none;border-radius:50%;color:var(--folio-accent);margin-inline-start:auto}
+.habitInfo summary::-webkit-details-marker{display:none}
+.habitInfo summary:hover,.habitInfo[open] summary{background:var(--folio-soft)}
+.habitInfo svg{width:19px;height:19px}
+.habitInfo p{margin:6px 0}
+#members label{display:flex;align-items:start;gap:8px;background:var(--folio-base);border-radius:12px;padding:10px;font-size:15px}
+#members input{flex:none;width:20px;min-height:20px;margin-top:4px}
+#members span,.bundleItem{line-height:1.9;overflow-wrap:anywhere}
+.goalName{display:block;text-align:start;color:inherit;padding:0 6px}.goalName small,.goalName strong{display:block;overflow-wrap:anywhere}.goalName::after{content:'▾';float:inline-end;margin-top:-22px;color:var(--folio-accent)}.goalName[aria-expanded=true]::after{content:'▴'}
+.bundleItem{background:var(--folio-base);border-radius:14px;margin-top:10px;padding:14px;font-size:19px;line-height:2;text-align:center}.bundleItem.full{outline:1px solid var(--folio-accent)}.step{display:flex;justify-content:center;align-items:center;gap:20px;margin-top:10px}.step b{min-width:96px;font-size:18px}.step button{width:48px;height:48px;padding:0;border-radius:50%;border:1px solid var(--folio-edge);font-size:24px;line-height:1}.step button:last-child:not(:disabled){background:var(--folio-primary);color:var(--folio-on-primary)}
+#notice{color:var(--folio-accent);font-size:14px}
+#bySurah label{display:flex;align-items:center;gap:8px;margin:0;min-height:44px}#bySurah input{min-height:20px}#readingLinks a{color:var(--folio-accent)}#part{overflow:auto;max-height:56vh}.welcome{text-align:center;padding:24px 12px}.welcome p{margin:12px auto;color:var(--folio-muted);font-size:15px}
+.preset{padding:10px 0;border-bottom:1px solid var(--folio-line)}.preset button{background:var(--folio-soft);font-size:22px}
+.proxy{position:absolute!important;opacity:0;width:1px!important;height:1px!important;min-height:0!important;padding:0!important;border:0!important;pointer-events:none}.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.chips button{flex:1 0 auto;min-height:44px;padding:0 14px}#picks{max-height:36vh;overflow:auto;margin-top:6px}#picks button{display:block;width:100%;text-align:start;margin:0 0 8px;padding:10px 12px;line-height:1.9;font-weight:normal}#picks span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#picks [aria-pressed=true] span{display:block}#picks small{display:block;color:var(--folio-accent)}#picks h4{margin:8px 0 6px;font-size:14px}dialog .chips [aria-pressed=true],#picks [aria-pressed=true]{border:2px solid var(--folio-accent);background:var(--folio-soft)}#members{max-height:40vh;overflow:auto}#members h4{margin:8px 0 6px;font-size:14px}.member{margin-bottom:8px}.member>label{margin:0!important}.chips button{border:1px solid var(--folio-line);border-radius:14px;background:transparent}#picks button{border:1px solid var(--folio-line)}#form>.row:last-child{position:sticky;bottom:-18px;background:var(--folio-card);padding:8px 0 4px}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0}.cards button,.chosenCat{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:76px;padding:8px 4px;font-size:13px;line-height:1.5;border:1px solid var(--folio-line);border-radius:14px;background:var(--folio-base)}.cards svg,.chosenCat svg{width:24px;height:24px;flex:none;color:var(--folio-accent)}.chosenCat{flex-direction:row;justify-content:flex-start;gap:10px;width:100%;min-height:52px;margin:6px 0;padding:0 14px;font-size:15px}.chosenCat small{margin-inline-start:auto;color:var(--folio-accent)}#periodCards h4,#catCards h4{margin:8px 0 2px;font-size:13px}dialog .cards [aria-pressed=true]{border:2px solid var(--folio-accent);background:var(--folio-soft)}.source summary{list-style:none}.source summary::-webkit-details-marker{display:none}#wiz{display:flex;align-items:center;gap:8px;margin:8px 0}#wiz i{flex:1;height:4px;border-radius:2px;background:var(--folio-line)}#wiz i.on{background:var(--folio-accent)}#next,#addReady{width:100%;margin-top:8px;position:sticky;bottom:-18px}#addReady:disabled{display:none}
+#form[data-step="1"]>:not(.row:first-child,#wiz,#typeBox,#ready){display:none!important}#form[data-step="2"] #setList,#form[data-step="3"] #periodBox{display:none}#form[data-step="2"]>:not(.row:first-child,#wiz,#bundle,#catBox,#next,#notice){display:none!important}#form[data-step="3"]>:not(.row:first-child,#wiz,#bundle,#catBox,#next,#notice){display:none!important}#form[data-step="4"]>:is(#typeBox,#ready,#bundle,#next){display:none!important}
+#form[data-step="1"] #kinds{grid-template-columns:1fr}#form[data-step="1"] #kinds button{flex-direction:row;justify-content:flex-start;gap:14px;min-height:60px;padding:0 18px;font-size:16px}
+.member{display:flex;flex-wrap:wrap;align-items:center;background:var(--folio-base);border-radius:12px;padding-inline-end:6px}.member>label{flex:1;min-width:0;margin:0!important;padding:10px}#readyList label{display:flex;align-items:center;gap:8px}.member details[open]{flex-basis:100%;padding:0 10px 8px}#back{flex:none;min-height:44px;padding:0 14px;border:1px solid var(--folio-line);border-radius:12px;background:var(--folio-base);color:var(--folio-accent);font-weight:bold}details.source{background:transparent;padding:0;border-radius:0}.source summary{cursor:pointer;width:44px;line-height:44px;text-align:center}button:enabled,summary,.member label{cursor:pointer}#ready{background:transparent;border:1px solid var(--folio-line);margin-top:8px}#ready>summary{cursor:pointer;line-height:32px}#ready[open]>summary{margin-bottom:10px}#readyList input{flex:none;width:20px;height:20px}.catHead{display:flex;align-items:center;gap:8px;margin:10px 0 6px}.catHead svg{width:22px;height:22px;color:var(--folio-accent)}.catHead h4{margin:0;flex:1;font-size:15px}.catHead .all{min-height:36px;padding:0 10px;font-size:13px;border:1px solid var(--folio-line);border-radius:10px;background:transparent;color:var(--folio-accent)}#members h5{margin:6px 0;font-size:12px;opacity:.75}#members section{padding:0;margin:0;background:transparent;border:0;box-shadow:none;min-height:0}#sync{width:100%;min-height:44px;margin-top:8px;border:1px solid var(--folio-line);border-radius:12px;background:var(--folio-base);color:var(--folio-accent);font-weight:bold}#sync[hidden],#timesRow[hidden]{display:none}#allow{border:1px solid var(--folio-accent);border-radius:12px;padding:10px;margin:8px 0}#allow p{margin:0;line-height:1.8;font-size:14px}#allow button{width:100%;min-height:44px;margin-top:8px;border:0;border-radius:10px;background:var(--folio-accent);color:var(--folio-card);font-weight:bold}#allow[hidden],#allow button[hidden]{display:none}.source p{margin:4px 0;line-height:1.8}.source a{display:inline-block;padding:8px 0}#source details{color:var(--folio-accent);font-size:14px}#source summary{list-style:none;width:44px;line-height:44px;cursor:pointer;font-size:19px}.preset details,.card details{background:transparent;padding:0;color:var(--folio-accent);font-size:14px}
+.preset summary,.card summary{list-style:none;width:44px;cursor:pointer;font-size:19px}
+.presets>summary,.sessions>summary{cursor:pointer;color:var(--folio-accent);font-weight:bold;line-height:44px}
+main>header{position:sticky;top:0;z-index:20;background:var(--folio-base);padding:calc(6px + env(safe-area-inset-top,0px)) 0 6px;border-bottom:1px solid var(--folio-line)}
+.returnReader{display:inline-flex;align-items:center;min-height:44px;background:var(--folio-soft);color:var(--folio-accent);padding:0 15px;border-radius:26px;font-weight:bold;text-decoration:none}
+main>h1{max-width:480px;margin:12px auto;text-align:center;font-size:21px}
+html{scroll-padding-top:82px}
+/* Year cells show intensity; the selected date and percentage appear above the grid. */
+.annual .months{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:0 12px 12px}
+.annual .miniMonth{min-width:0;width:100%;padding:0}
+.annual .miniMonth>div{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+.annual .miniMonth>div>i,.annual .matrix>i{display:block;width:100%;min-width:0;aspect-ratio:1;overflow:hidden;font-size:0;line-height:0}
+.annual .miniMonth>button{width:100%;padding:0}
+@media(min-width:455px){.annual .months{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:350px){.annual .months{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#backup>summary{display:flex;align-items:center;width:100%;min-height:48px;gap:10px;font-size:clamp(14px,4vw,17px);font-weight:600;line-height:1.55;color:var(--folio-ink);text-align:start}
+#backup>summary::-webkit-details-marker{display:none}
+#backup>summary svg{width:22px;height:22px;flex:none;color:var(--folio-accent);fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#backup>summary .caret{margin-inline-start:auto;width:18px}
+#backup[open]>summary .caret{transform:rotate(180deg)}
+#backup[open]>summary{border-bottom:1px solid var(--folio-line);margin-bottom:12px}
+.timePair{display:flex;align-items:center;gap:4px;background:var(--folio-base);border-radius:16px;color:var(--folio-accent);font-weight:bold;max-width:52%}
+.timeWheel{width:62px;height:132px;padding:44px 0;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;background:linear-gradient(transparent 44px,var(--folio-soft) 44px 88px,transparent 88px);border-radius:12px;cursor:pointer}
+.timeWheel::-webkit-scrollbar{display:none}
+@media (hover:none),(pointer:coarse){*{scrollbar-width:none !important}::-webkit-scrollbar{display:none}}
+.timeWheel>div{height:44px;line-height:44px;text-align:center;scroll-snap-align:center;font-size:20px;font-variant-numeric:tabular-nums;opacity:.5}
+.timeWheel>div.centerTime,.timeWheel>div:hover{opacity:1}
+.timeWheel:focus-visible{outline:2px solid var(--folio-accent)}
+#slots .row{margin:10px 0;flex-wrap:wrap}
+</style>
+<style>
+*{box-sizing:border-box}body{margin:0;background:var(--folio-base);color:var(--folio-ink);font:var(--folio-body)/1.55 system-ui;color-scheme:var(--folio-scheme)}
+main{max-width:1390px;margin:auto;padding:20px}header,.row,nav,.bar{display:flex;align-items:center;justify-content:space-between;gap:8px}header{margin-bottom:20px}h1,h2,h3,p{margin:0}h1{font-size:23px}h2{font-size:20px}h3{font-size:16px}small,.sub{font-size:var(--folio-label);color:var(--folio-muted)}button,input,select{font:inherit;color:inherit;background:transparent;border:0;cursor:pointer;min-height:var(--folio-touch);border-radius:14px;padding:6px 10px}button,a,b{color:var(--folio-accent)}button:hover,button:focus-visible,.active{background:var(--folio-soft);outline:1px solid var(--folio-accent)}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}article{border-radius:24px;overflow:hidden;border:1px solid var(--folio-line);background:var(--folio-wash);display:flex;flex-direction:column}nav{padding:10px 12px;border-bottom:1px solid var(--folio-line)}section{padding:14px;display:grid;gap:12px;align-content:start;flex:1}.card,details{background:var(--folio-card);border-radius:var(--folio-radius);padding:14px;min-width:0}.hero{font-size:32px;font-weight:700;line-height:1.2}.ring{background:conic-gradient(var(--folio-accent) var(--fill),var(--folio-soft) 0);width:116px;height:116px;padding:8px;border-radius:50%;margin:12px auto}.ring div{height:100%;border-radius:50%;background:var(--folio-card);display:grid;place-content:center;text-align:center}.year{display:grid;grid-template-columns:repeat(27,1fr);gap:3px;direction:ltr;margin:10px 0}.year i{aspect-ratio:1;border-radius:2px;background:var(--folio-line)}.year .full,.days .full,.key i.full{background:var(--folio-accent);color:var(--folio-base)}.year .some,.days .some,.key i.some{background:var(--folio-glow);color:var(--folio-ink)}.year .future,.days .future{background:transparent;box-shadow:inset 0 0 0 1px var(--folio-line);color:var(--folio-edge)}.key{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--folio-muted)}.key i{width:10px;height:10px;background:var(--folio-line);border-radius:3px}.days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center;margin:10px 0}.days button,.days span{font-size:14px;min-height:0;padding:0;aspect-ratio:1;display:grid;place-items:center;border-radius:50%}.days button{background:var(--folio-line);color:inherit}.days .chosen{outline:2px solid var(--folio-ink);outline-offset:1px}.days button:disabled{cursor:default}.goal{display:flex;align-items:center;gap:10px}.grow{flex:1;min-width:0}.tick{border:1px solid var(--folio-edge);border-radius:50%;width:44px;font-size:22px}.done,.primary,#next,#addReady:enabled{background:var(--folio-primary);color:var(--folio-base)}progress{display:block;width:100%;height:7px;appearance:none;margin:9px 0;background:var(--folio-soft);border:none;border-radius:9px;overflow:hidden}progress::-webkit-progress-bar{background:var(--folio-soft)}progress::-webkit-progress-value{background:var(--folio-accent);border-radius:9px}.week{display:flex;justify-content:space-between;margin-top:12px}.week span{display:grid;text-align:center;gap:5px;font-size:13px}.week b{border-radius:50%;width:30px;line-height:30px;background:var(--folio-soft)}.week .full{background:var(--folio-accent);color:var(--folio-base)}.bar{background:var(--folio-nav);margin:8px 12px 12px;border:1px solid var(--folio-line);border-radius:32px;padding:4px}.bar button{flex:1;font-size:15px;border-radius:24px}.bar .active{outline:none;font-weight:bold}svg{vertical-align:middle;width:21px;height:21px}dialog{background:var(--folio-card);color:inherit;border:1px solid var(--folio-line);border-radius:20px;width:min(410px,94vw);padding:18px}dialog::backdrop{background:var(--folio-shade)}dialog label,dialog p{display:block;margin:12px 0}input,select{background:var(--folio-base);border:1px solid var(--folio-line);max-width:100%}select{width:100%}input[type=checkbox]{min-height:0;width:20px;height:20px;vertical-align:middle;accent-color:var(--folio-primary)}footer{text-align:center;padding:18px;font-size:14px;color:var(--folio-muted)}#tabs{display:none}.danger{color:var(--folio-danger)}
+@media(max-width:1000px){.grid{display:block;max-width:480px;margin:auto}article:not(.picked){display:none}#tabs{display:flex;justify-content:center;gap:8px;margin-bottom:12px}main{padding:10px}header{margin:0 auto 10px;max-width:480px}h1{font-size:19px}section{padding:10px}.card{padding:12px}}
+dialog{color-scheme:var(--folio-scheme)}.row{flex-wrap:wrap}#tabs{display:flex;justify-content:center;gap:4px;margin-bottom:12px}
+.grid{display:block;max-width:480px;margin:auto}article:not(.picked){display:none}
+header{max-width:480px;margin:0 auto 12px}
+article.picked nav{display:none}
+#tabs button{font-size:15px;padding:6px 12px}
+.card.annual{padding:0;overflow:hidden;background:linear-gradient(148deg,var(--folio-mid),var(--folio-card) 46%);border:1px solid var(--folio-line);border-radius:22px}
+.summary,.records,.records>div,.dial{display:flex;align-items:center}
+.summary{position:relative;justify-content:space-between;padding:18px 20px;background:radial-gradient(ellipse at 0% 0%,var(--folio-glow),transparent 80%);border-bottom:1px solid var(--folio-line)}
+.number{font:bold 39px/1.3 system-ui;letter-spacing:-1px}
+.number span{font-size:16px;letter-spacing:0}
+.dial{position:relative;width:88px;justify-content:center;aspect-ratio:1}
+.dial svg{width:100%;height:100%;position:absolute;transform:rotate(-90deg);fill:none;stroke-width:7;stroke:var(--folio-soft)}
+.dial circle+circle{stroke:var(--folio-accent);stroke-linecap:round}
+.dial b{font-size:21px}
+.months{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 12px;padding:14px}
+.months .miniMonth{min-width:0;padding:0;display:block;font:13px system-ui;color:var(--folio-muted);border-radius:6px;text-align:start;align-self:start}
+.miniMonth div{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-top:5px}
+.miniMonth i{aspect-ratio:1;border-radius:2px}
+.miniMonth .tile,.annual .key i{background:var(--folio-line)}
+.miniMonth .some,.annual .key .some{background:#419e94}
+.miniMonth .full,.annual .key .full{background:var(--folio-accent)}
+.miniMonth .future{background:transparent;box-shadow:inset 0 0 0 1px var(--folio-line)}
+.miniMonth .current{outline:1px solid var(--folio-ink);outline-offset:1px}
+.annual .key{justify-content:center;gap:8px;padding:0 0 14px}
+.records{border-top:1px solid var(--folio-line);padding:14px 0}
+.records>div{flex:1;justify-content:center;gap:6px;font-size:13px}
+.records>div+div{border-inline-start:1px solid var(--folio-line)}
+.records svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;color:var(--folio-accent)}
+.records strong{color:var(--folio-accent);font-size:21px}
+@media(max-width:365px){.months{gap:9px;padding:10px}.records svg{width:16px}.records>div{gap:3px;font-size:12px}#tabs button{padding:5px;font-size:14px}.summary{padding:12px}.number{font-size:30px}}
+.yearSwitch{display:flex;margin:14px 14px 0;background:var(--folio-base);border-radius:24px;padding:4px}
+.yearSwitch button{flex:1;font-size:14px;min-height:38px;border-radius:22px}
+.yearSwitch [aria-pressed=true]{background:var(--folio-soft);color:var(--folio-accent);font-weight:bold}
+.whole{margin:18px 14px 14px;display:grid;grid-template-columns:16px minmax(0,1fr);gap:6px;align-items:end}
+.weeknames,.matrix{display:grid;grid-template-rows:repeat(7,1fr);gap:2px}
+.weeknames{height:100%;position:relative}
+.weeknames span{position:relative}
+.weeknames em{position:absolute;inset:50% 0 auto;transform:translateY(-50%);font:10px/1 system-ui;color:var(--folio-muted)}
+.matrix{grid-auto-flow:column;grid-auto-columns:1fr}
+.matrix i{aspect-ratio:1;border-radius:1.5px}
+.matrix .tile{background:var(--folio-line)}
+.matrix .some{background:#419e94}
+.matrix .full{background:var(--folio-accent)}
+.matrix .future{background:transparent;box-shadow:inset 0 0 0 1px var(--folio-line)}
+.matrix .current{outline:1px solid var(--folio-ink);outline-offset:0}
+.quarters{display:flex;justify-content:space-between;font-size:12px;color:var(--folio-muted);margin-bottom:8px}
+.rangeYear{text-align:center;color:var(--folio-muted);font-size:13px;margin:12px 0}
+@media(max-width:400px){.matrix{gap:1px}.whole{margin-inline:9px}}
+.annual{--partial:#409e92}
+.matrix{touch-action:none;cursor:crosshair}
+.matrix .later{opacity:.15}.matrix .cursor{outline:2px solid var(--folio-ink)}
+.playback{margin:12px;padding:12px;border-radius:16px;background:var(--folio-base)}
+.playback input{flex:1;min-width:0;width:50%;accent-color:var(--folio-accent);padding:0;border:none}
+.duo{display:grid;grid-template-columns:1fr 1fr;margin:12px 0;font-size:14px}
+.duo>div+div{border-inline-start:1px solid var(--folio-line);padding-inline-start:14px}
+.duo strong{display:block;color:var(--folio-accent);font-size:19px}
+.tools,.tool,#part{display:grid;gap:10px}
+.tools .yearSwitch{margin:0}.tools progress{margin:0}
+.prayers{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin:12px 0}
+.prayers button{padding:6px 0;font-size:13px;border-radius:12px}
+.prayers b{display:block;font-size:22px}
+.prayers small{font-size:11px}
+.tool input{min-height:18px;width:19px}
+.tool label{margin:10px 0 0;justify-content:start;font-size:14px}
+.tool p{color:var(--folio-accent);text-align:center}
+.tool .row{gap:4px;font-size:14px}
+#session{color:var(--folio-ink)}
+#part{margin:16px 0;max-height:50vh;overflow:auto}
+button:disabled{opacity:.55}
+html{--heat0:#d7e5df;--heat1:#a7d6c6;--heat2:#65b69f;--heat3:#28846e;--heat4:#08533f}
+html.night{--heat0:#293e48;--heat1:#225e60;--heat2:#328d83;--heat3:#5ac9af;--heat4:var(--folio-accent)}
+.annual .tile,.heatKey i{background:var(--heat0);color:var(--folio-muted)}
+.annual .heat1{background:var(--heat1)}
+.annual .heat2{background:var(--heat2)}
+.annual .heat3{background:var(--heat3)}
+.annual .complete{background:var(--heat4)}
+.annual .tile.future{background:transparent;color:var(--folio-edge)}
+.annual .tile.cursor{outline:2px solid var(--folio-ink);outline-offset:1px}
+.annual .tile{display:grid;place-items:center;cursor:pointer;font:0/1 system-ui}
+.annual .tile.later{opacity:.18}
+.annual .matrix{touch-action:auto}
+.annual .miniMonth button{padding:0;min-height:32px;font-size:14px}
+.annual .miniMonth div{margin-top:0}
+.readDay,.heatKey{display:flex;justify-content:space-between;align-items:center;margin:14px;font-size:14px}
+.readDay strong{color:var(--folio-accent);font-size:21px}
+.heatKey span{display:grid;justify-items:center;gap:4px;font-size:11px}
+.heatKey i{width:24px;height:10px;border-radius:3px}
+.annual .yearSwitch+.yearSwitch{margin-top:6px}
+.annual .months{padding-top:0}
+.annual .whole{margin-top:6px}
+@media(min-width:380px){.annual .miniMonth .tile{font:bold 7px/1 system-ui}.annual .miniMonth .heat3,.annual .miniMonth .complete{color:var(--folio-base)}}
+.grow h3,.goal+.row small{overflow-wrap:anywhere}#personal[hidden]{display:none}#habitBox a,.habitInfo a{color:var(--folio-accent);font-size:14px}#habitBox[hidden]{display:none}details.habitInfo{background:transparent;padding:0;font-size:14px}
+.habitInfo summary{display:grid;place-items:center;cursor:pointer;width:44px;height:44px;list-style:none;border-radius:50%;color:var(--folio-accent);margin-inline-start:auto}
+.habitInfo summary::-webkit-details-marker{display:none}
+.habitInfo summary:hover,.habitInfo[open] summary{background:var(--folio-soft)}
+.habitInfo svg{width:19px;height:19px}
+.habitInfo p{margin:6px 0}
+#members label{display:flex;align-items:start;gap:8px;background:var(--folio-base);border-radius:12px;padding:10px;font-size:15px}
+#members input{flex:none;width:20px;min-height:20px;margin-top:4px}
+#members span,.bundleItem{line-height:1.9;overflow-wrap:anywhere}
+.goalName{display:block;text-align:start;color:inherit;padding:0 6px}.goalName small,.goalName strong{display:block;overflow-wrap:anywhere}.goalName::after{content:'▾';float:inline-end;margin-top:-22px;color:var(--folio-accent)}.goalName[aria-expanded=true]::after{content:'▴'}
+.bundleItem{background:var(--folio-base);border-radius:14px;margin-top:10px;padding:14px;font-size:19px;line-height:2;text-align:center}.bundleItem.full{outline:1px solid var(--folio-accent)}.step{display:flex;justify-content:center;align-items:center;gap:20px;margin-top:10px}.step b{min-width:96px;font-size:18px}.step button{width:48px;height:48px;padding:0;border-radius:50%;border:1px solid var(--folio-edge);font-size:24px;line-height:1}.step button:last-child:not(:disabled){background:var(--folio-primary);color:var(--folio-on-primary)}
+#notice{color:var(--folio-accent);font-size:14px}
+#bySurah label{display:flex;align-items:center;gap:8px;margin:0;min-height:44px}#bySurah input{min-height:20px}#readingLinks a{color:var(--folio-accent)}#part{overflow:auto;max-height:56vh}.welcome{text-align:center;padding:24px 12px}.welcome p{margin:12px auto;color:var(--folio-muted);font-size:15px}
+.preset{padding:10px 0;border-bottom:1px solid var(--folio-line)}.preset button{background:var(--folio-soft);font-size:22px}
+.proxy{position:absolute!important;opacity:0;width:1px!important;height:1px!important;min-height:0!important;padding:0!important;border:0!important;pointer-events:none}.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.chips button{flex:1 0 auto;min-height:44px;padding:0 14px}#picks{max-height:36vh;overflow:auto;margin-top:6px}#picks button{display:block;width:100%;text-align:start;margin:0 0 8px;padding:10px 12px;line-height:1.9;font-weight:normal}#picks span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#picks [aria-pressed=true] span{display:block}#picks small{display:block;color:var(--folio-accent)}#picks h4{margin:8px 0 6px;font-size:14px}dialog .chips [aria-pressed=true],#picks [aria-pressed=true]{border:2px solid var(--folio-accent);background:var(--folio-soft)}#members{max-height:40vh;overflow:auto}#members h4{margin:8px 0 6px;font-size:14px}.member{margin-bottom:8px}.member>label{margin:0!important}.chips button{border:1px solid var(--folio-line);border-radius:14px;background:transparent}#picks button{border:1px solid var(--folio-line)}#form>.row:last-child{position:sticky;bottom:-18px;background:var(--folio-card);padding:8px 0 4px}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0}.cards button,.chosenCat{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:76px;padding:8px 4px;font-size:13px;line-height:1.5;border:1px solid var(--folio-line);border-radius:14px;background:var(--folio-base)}.cards svg,.chosenCat svg{width:24px;height:24px;flex:none;color:var(--folio-accent)}.chosenCat{flex-direction:row;justify-content:flex-start;gap:10px;width:100%;min-height:52px;margin:6px 0;padding:0 14px;font-size:15px}.chosenCat small{margin-inline-start:auto;color:var(--folio-accent)}#periodCards h4,#catCards h4{margin:8px 0 2px;font-size:13px}dialog .cards [aria-pressed=true]{border:2px solid var(--folio-accent);background:var(--folio-soft)}.source summary{list-style:none}.source summary::-webkit-details-marker{display:none}#wiz{display:flex;align-items:center;gap:8px;margin:8px 0}#wiz i{flex:1;height:4px;border-radius:2px;background:var(--folio-line)}#wiz i.on{background:var(--folio-accent)}#next,#addReady{width:100%;margin-top:8px;position:sticky;bottom:-18px}#addReady:disabled{display:none}
+#form[data-step="1"]>:not(.row:first-child,#wiz,#typeBox,#ready){display:none!important}#form[data-step="2"] #setList,#form[data-step="3"] #periodBox{display:none}#form[data-step="2"]>:not(.row:first-child,#wiz,#bundle,#catBox,#next,#notice){display:none!important}#form[data-step="3"]>:not(.row:first-child,#wiz,#bundle,#catBox,#next,#notice){display:none!important}#form[data-step="4"]>:is(#typeBox,#ready,#bundle,#next){display:none!important}
+#form[data-step="1"] #kinds{grid-template-columns:1fr}#form[data-step="1"] #kinds button{flex-direction:row;justify-content:flex-start;gap:14px;min-height:60px;padding:0 18px;font-size:16px}
+.member{display:flex;flex-wrap:wrap;align-items:center;background:var(--folio-base);border-radius:12px;padding-inline-end:6px}.member>label{flex:1;min-width:0;margin:0!important;padding:10px}#readyList label{display:flex;align-items:center;gap:8px}.member details[open]{flex-basis:100%;padding:0 10px 8px}#back{flex:none;min-height:44px;padding:0 14px;border:1px solid var(--folio-line);border-radius:12px;background:var(--folio-base);color:var(--folio-accent);font-weight:bold}details.source{background:transparent;padding:0;border-radius:0}.source summary{cursor:pointer;width:44px;line-height:44px;text-align:center}button:enabled,summary,.member label{cursor:pointer}#ready{background:transparent;border:1px solid var(--folio-line);margin-top:8px}#ready>summary{cursor:pointer;line-height:32px}#ready[open]>summary{margin-bottom:10px}#readyList input{flex:none;width:20px;height:20px}.catHead{display:flex;align-items:center;gap:8px;margin:10px 0 6px}.catHead svg{width:22px;height:22px;color:var(--folio-accent)}.catHead h4{margin:0;flex:1;font-size:15px}.catHead .all{min-height:36px;padding:0 10px;font-size:13px;border:1px solid var(--folio-line);border-radius:10px;background:transparent;color:var(--folio-accent)}#members h5{margin:6px 0;font-size:12px;opacity:.75}#members section{padding:0;margin:0;background:transparent;border:0;box-shadow:none;min-height:0}#sync{width:100%;min-height:44px;margin-top:8px;border:1px solid var(--folio-line);border-radius:12px;background:var(--folio-base);color:var(--folio-accent);font-weight:bold}#sync[hidden],#timesRow[hidden]{display:none}#allow{border:1px solid var(--folio-accent);border-radius:12px;padding:10px;margin:8px 0}#allow p{margin:0;line-height:1.8;font-size:14px}#allow button{width:100%;min-height:44px;margin-top:8px;border:0;border-radius:10px;background:var(--folio-accent);color:var(--folio-card);font-weight:bold}#allow[hidden],#allow button[hidden]{display:none}.source p{margin:4px 0;line-height:1.8}.source a{display:inline-block;padding:8px 0}#source details{color:var(--folio-accent);font-size:14px}#source summary{list-style:none;width:44px;line-height:44px;cursor:pointer;font-size:19px}.preset details,.card details{background:transparent;padding:0;color:var(--folio-accent);font-size:14px}
+.preset summary,.card summary{list-style:none;width:44px;cursor:pointer;font-size:19px}
+.presets>summary,.sessions>summary{cursor:pointer;color:var(--folio-accent);font-weight:bold;line-height:44px}
+main>header{position:sticky;top:0;z-index:20;background:var(--folio-base);padding:calc(6px + env(safe-area-inset-top,0px)) 0 6px;border-bottom:1px solid var(--folio-line)}
+.returnReader{display:inline-flex;align-items:center;min-height:44px;background:var(--folio-soft);color:var(--folio-accent);padding:0 15px;border-radius:26px;font-weight:bold;text-decoration:none}
+main>h1{max-width:480px;margin:12px auto;text-align:center;font-size:21px}
+html{scroll-padding-top:82px}
+/* Year cells show intensity; the selected date and percentage appear above the grid. */
+.annual .months{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:0 12px 12px}
+.annual .miniMonth{min-width:0;width:100%;padding:0}
+.annual .miniMonth>div{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+.annual .miniMonth>div>i,.annual .matrix>i{display:block;width:100%;min-width:0;aspect-ratio:1;overflow:hidden;font-size:0;line-height:0}
+.annual .miniMonth>button{width:100%;padding:0}
+@media(min-width:455px){.annual .months{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:350px){.annual .months{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#backup>summary{display:flex;align-items:center;width:100%;min-height:48px;gap:10px;font-size:clamp(14px,4vw,17px);font-weight:600;line-height:1.55;color:var(--folio-ink);text-align:start}
+#backup>summary::-webkit-details-marker{display:none}
+#backup>summary svg{width:22px;height:22px;flex:none;color:var(--folio-accent);fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#backup>summary .caret{margin-inline-start:auto;width:18px}
+#backup[open]>summary .caret{transform:rotate(180deg)}
+#backup[open]>summary{border-bottom:1px solid var(--folio-line);margin-bottom:12px}
+.timePair{display:flex;align-items:center;gap:4px;background:var(--folio-base);border-radius:16px;color:var(--folio-accent);font-weight:bold;max-width:52%}
+.timeWheel{width:62px;height:132px;padding:44px 0;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;background:linear-gradient(transparent 44px,var(--folio-soft) 44px 88px,transparent 88px);border-radius:12px;cursor:pointer}
+.timeWheel::-webkit-scrollbar{display:none}
+@media (hover:none),(pointer:coarse){*{scrollbar-width:none !important}::-webkit-scrollbar{display:none}}
+.timeWheel>div{height:44px;line-height:44px;text-align:center;scroll-snap-align:center;font-size:20px;font-variant-numeric:tabular-nums;opacity:.5}
+.timeWheel>div.centerTime,.timeWheel>div:hover{opacity:1}
+.timeWheel:focus-visible{outline:2px solid var(--folio-accent)}
+#slots .row{margin:10px 0;flex-wrap:wrap}
+.backupOnly :is(#tabs,.grid,#status,header button,#backup summary){display:none}
+.restore{display:flex;justify-content:center;align-items:center;min-height:44px;margin-top:8px;border:1px solid var(--folio-edge);border-radius:999px;cursor:pointer;font-weight:bold;position:relative}
+.restore input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.restore:focus-within{outline:3px solid var(--folio-accent)}
+#backup{display:none}
+label:has(#enabled){display:none}
+</style>
+<main><header><a class="returnReader" href="./?reader=1&amp;returnMenu=daily">‹ العودة إلى القائمة</a><button onclick="document.documentElement.classList.toggle('night')">◐ المظهر</button></header><h1>متابعة الوِرد اليومي</h1><div id="tabs"></div><div class="grid"></div><footer id="status">يُحفظ التقدّم على هذا الجهاز.</footer><details id="backup" class="card"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18H4a4 4 0 0 1 0-8 7 7 0 0 1 14-1 5 5 0 0 1 1 9h-1M12 21V10m-4 4 4-4 4 4"/></svg><span>النسخ الاحتياطي والاستعادة</span><svg class="caret" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+<p id="transferNote">قبل تغيير المتصفح أو مسح بياناته، نزّل نسخة احتياطية. لا تنتقل بياناتك تلقائيًا بين المتصفحات.</p>
+<small>تشمل النسخة إعدادات القارئ والعلامات والأهداف وسجلّ المتابعة. احتفظ بالملف في مكان خاص.</small>
+<p id="transferSteps">في المتصفح الجديد، افتح الدفتين ثم اختر المزيد ← النسخ الاحتياطي والاستعادة ← استيراد نسخة احتياطية، وحدّد الملف الذي نزّلته.</p>
+<small>بعد الاستيراد، أعد تفعيل التذكيرات التي تريدها.</small>
+<button class="primary" id="download" type="button">تنزيل نسخة احتياطية</button>
+<label class="restore">استيراد نسخة احتياطية<input type="file" id="restore" accept=".json,application/json"></label>
+<p role="status" id="backupMessage"></p></details></main>
+<dialog><form id="form"><div class="row"><h2>تخصيص الهدف</h2><button type="button" onclick="modal.close()">✕</button></div><div id="wiz"><button type="button" id="back"><span aria-hidden="true">→</span> رجوع</button><i></i><i></i><i></i><i></i></div><div id="typeBox">نوع الهدف<select id="kind" class="proxy" tabindex="-1" aria-hidden="true"><option value="pages">قراءة القرآن</option><option value="dhikr">الأذكار</option><option value="group">مجموعة أذكار</option><option value="custom">حدد هدفك بنفسك</option></select><div id="kinds" class="cards" role="group" aria-label="نوع الهدف"></div></div><details id="ready"><summary>أو اختر عدة أهداف جاهزة معًا</summary><div id="readyList"></div><button type="button" id="addReady">إضافة المختارة</button></details>
+<fieldset id="personal" hidden style="border:0;padding:0;margin:0">
+<label>اسم الهدف<input id="customName" maxlength="64" placeholder="مثال: مراجعة المحفوظ" pattern=".*\S.*" style="width:100%"></label>
+<label>وحدة القياس<input id="customUnit" maxlength="20" placeholder="دقائق، آيات، مرات…" pattern=".*\S.*" style="width:100%"></label></fieldset><div id="bundle" hidden><div id="periodBox">اختر تصنيفًا أو أكثر<div id="periodCards"></div></div><div id="setList"><p>اختر ذكرًا أو أكثر <b id="count"></b></p><div id="members"></div></div></div><div id="catBox">التصنيف<select id="cat" class="proxy" tabindex="-1" aria-hidden="true"></select><div id="catCards"></div></div><div id="choose">الذكر<select id="pick" class="proxy" tabindex="-1" aria-hidden="true"></select><div id="picks" role="group" aria-label="الذكر"></div></div><p id="quote" class="sub"></p><div id="source"></div><label><span id="unit"></span> <input id="amount" type="number" min="1" max="9999" required></label><div id="amounts" class="chips" role="group" aria-label="أعداد سريعة"></div><label><input id="enabled" type="checkbox" onchange="schedule()"> تذكيرات لهذا الهدف</label><small id="notice" role="status"></small><div id="allow" role="status" hidden><p></p><button type="button" id="allowButton">فعّل الإشعارات</button></div><div id="scheduleBox"><div class="row" id="timesRow">عدد التذكيرات يوميًا<button type="button" onclick="adjust(-1)">−</button><b id="times"></b><button type="button" onclick="adjust(1)">＋</button></div><div id="slots"></div><button type="button" id="sync" hidden>نفس الوقت للكل</button><label><input type="checkbox" id="skip"> إخفاء المواعيد عند بلوغ الهدف</label></div><p class="sub" id="hint">يحتاج التنبيه إلى إذن الجهاز وبقاء صفحة المتابعة مفتوحة.</p><button type="button" id="next">التالي</button><div class="row"><button class="primary grow">حفظ الهدف</button><button type="button" class="danger" id="removeGoal">حذف الهدف</button></div></form></dialog>
+<dialog id="session"><div class="row"><h2>جلسة قصيرة</h2><button onclick="$('session').close()">✕</button></div><div id="part"></div><button class="primary" onclick="finishPart()">أتممت القراءة أو الذكر</button></dialog><script src="./athkar.js?v=qtv-v302"></script><script src="./data.js?v=qtv-v302"></script><script>
+const praises = ['سُبْحَانَ اللَّهِ', 'الْحَمْدُ لِلَّهِ', 'اللَّهُ أَكْبَرُ'];
+const tawhid = 'لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ';
+const tasbih = 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ';
+// A null target leaves the counter open when the narration specifies no number.
+function dhikr(words, ref, total = null, occasion = ''){
+  return {words, ref, total, occasion};
+}
+const athkar = [
+  {title:'الصباح والمساء', icon:'sunrise', entries:[
+    dhikr(tasbih, 'muslim:2692', 100),
+    dhikr('اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ لَكَ بِذَنْبِي، فَاغْفِرْ لِي فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ', 'bukhari:6306'),
+    dhikr('سُبْحَانَ اللَّهِ وَبِحَمْدِهِ عَدَدَ خَلْقِهِ، وَرِضَا نَفْسِهِ، وَزِنَةَ عَرْشِهِ، وَمِدَادَ كَلِمَاتِهِ', 'muslim:2726a', 3, 'في الصباح'),
+    dhikr('أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ وَالْحَمْدُ لِلَّهِ، ' + tawhid + '، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَذِهِ اللَّيْلَةِ وَخَيْرَ مَا بَعْدَهَا، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَذِهِ اللَّيْلَةِ وَشَرِّ مَا بَعْدَهَا، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ', 'muslim:2723b', null, 'في المساء'),
+    dhikr('أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ', 'muslim:2709a', null, 'في المساء')
+  ]},
+  {title:'بعد الصلاة', icon:'prayer', entries:[
+    dhikr('أَسْتَغْفِرُ اللَّهَ', 'muslim:591', 3),
+    dhikr('اللَّهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ، تَبَارَكْتَ ذَا الْجَلَالِ وَالْإِكْرَامِ', 'muslim:591'),
+    dhikr(tawhid + '، اللَّهُمَّ لَا مَانِعَ لِمَا أَعْطَيْتَ وَلَا مُعْطِيَ لِمَا مَنَعْتَ وَلَا يَنْفَعُ ذَا الْجَدِّ مِنْكَ الْجَدُّ', 'muslim:593a'),
+    dhikr(tawhid + '، لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَلَا نَعْبُدُ إِلَّا إِيَّاهُ، لَهُ النِّعْمَةُ وَلَهُ الْفَضْلُ وَلَهُ الثَّنَاءُ الْحَسَنُ، لَا إِلَهَ إِلَّا اللَّهُ مُخْلِصِينَ لَهُ الدِّينَ وَلَوْ كَرِهَ الْكَافِرُونَ', 'muslim:594a'),
+    ...praises.map(words => dhikr(words, 'muslim:597a', 33)),
+    dhikr(tawhid, 'muslim:597a', 1, 'تمام المائة بعد التسبيح والتحميد والتكبير')
+  ]},
+  {title:'قبل النوم', icon:'crescent', entries:[
+    ...praises.map((words, i) => dhikr(words, 'bukhari:5362', i === 2 ? 34 : 33)),
+    dhikr('بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا', 'bukhari:6324'),
+    dhikr('الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنَا وَسَقَانَا وَكَفَانَا وَآوَانَا، فَكَمْ مِمَّنْ لَا كَافِيَ لَهُ وَلَا مُؤْوِيَ', 'muslim:2715'),
+    dhikr('بِاسْمِكَ رَبِّ وَضَعْتُ جَنْبِي وَبِكَ أَرْفَعُهُ، إِنْ أَمْسَكْتَ نَفْسِي فَارْحَمْهَا، وَإِنْ أَرْسَلْتَهَا فَاحْفَظْهَا بِمَا تَحْفَظُ بِهِ عِبَادَكَ الصَّالِحِينَ', 'bukhari:6320'),
+    dhikr('اللَّهُمَّ أَسْلَمْتُ وَجْهِي إِلَيْكَ، وَفَوَّضْتُ أَمْرِي إِلَيْكَ، وَأَلْجَأْتُ ظَهْرِي إِلَيْكَ، رَغْبَةً وَرَهْبَةً إِلَيْكَ، لَا مَلْجَأَ وَلَا مَنْجَا مِنْكَ إِلَّا إِلَيْكَ، آمَنْتُ بِكِتَابِكَ الَّذِي أَنْزَلْتَ وَبِنَبِيِّكَ الَّذِي أَرْسَلْتَ', 'bukhari:6311', null, 'آخر ما تقول قبل النوم')
+  ]},
+  {title:'الاستيقاظ من النوم', icon:'clock', entries:[
+    dhikr('الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ', 'bukhari:6324'),
+    dhikr(tawhid + '، الْحَمْدُ لِلَّهِ وَسُبْحَانَ اللَّهِ وَلَا إِلَهَ إِلَّا اللَّهُ وَاللَّهُ أَكْبَرُ وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ، اللَّهُمَّ اغْفِرْ لِي', 'bukhari:1154', null, 'عند الاستيقاظ ليلًا')
+  ]},
+  {title:'أذكار يومية', icon:'beads', entries:[
+    dhikr(tawhid, 'bukhari:6403', 100),
+    dhikr(tasbih, 'bukhari:6405', 100),
+    dhikr(praises[0], 'muslim:2698', 100),
+    dhikr('سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ', 'muslim:2694'),
+    dhikr('سُبْحَانَ اللَّهِ وَالْحَمْدُ لِلَّهِ وَلَا إِلَهَ إِلَّا اللَّهُ وَاللَّهُ أَكْبَرُ', 'muslim:2695'),
+    dhikr('أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ', 'bukhari:6307')
+  ]},
+  {title:'أذكار المسجد', icon:'home', entries:[
+    dhikr('اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ', 'muslim:713a', null, 'دخول المسجد'),
+    dhikr('اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِكَ', 'muslim:713a', null, 'الخروج من المسجد'),
+    dhikr('اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْخُبُثِ وَالْخَبَائِثِ', 'bukhari:142', null, 'دخول الخلاء')
+  ]},
+  {title:'أدعية نبوية', icon:'heart', entries:[
+    dhikr('اللَّهُمَّ إِنِّي أَسْأَلُكَ الْهُدَى وَالتُّقَى وَالْعَفَافَ وَالْغِنَى', 'muslim:2721a'),
+    dhikr('اللَّهُمَّ رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ', 'bukhari:6389'),
+    dhikr('اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ، وَالْعَجْزِ وَالْكَسَلِ، وَالْجُبْنِ وَالْبُخْلِ، وَضَلَعِ الدَّيْنِ وَغَلَبَةِ الرِّجَالِ', 'bukhari:6369'),
+    dhikr('لَا إِلَهَ إِلَّا اللَّهُ الْعَظِيمُ الْحَلِيمُ، لَا إِلَهَ إِلَّا اللَّهُ رَبُّ الْعَرْشِ الْعَظِيمِ، لَا إِلَهَ إِلَّا اللَّهُ رَبُّ السَّمَوَاتِ وَرَبُّ الْأَرْضِ وَرَبُّ الْعَرْشِ الْكَرِيمِ', 'bukhari:6346', null, 'عند الكرب'),
+    dhikr('اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ زَوَالِ نِعْمَتِكَ وَتَحَوُّلِ عَافِيَتِكَ وَفُجَاءَةِ نِقْمَتِكَ وَجَمِيعِ سَخَطِكَ', 'muslim:2739'),
+    dhikr('اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْعَجْزِ وَالْكَسَلِ وَالْجُبْنِ وَالْهَرَمِ، وَأَعُوذُ بِكَ مِنْ عَذَابِ الْقَبْرِ، وَأَعُوذُ بِكَ مِنْ فِتْنَةِ الْمَحْيَا وَالْمَمَاتِ', 'bukhari:6367'),
+    dhikr('اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْبُخْلِ، وَأَعُوذُ بِكَ مِنَ الْجُبْنِ، وَأَعُوذُ بِكَ مِنْ أَنْ نُرَدَّ إِلَى أَرْذَلِ الْعُمُرِ، وَأَعُوذُ بِكَ مِنْ فِتْنَةِ الدُّنْيَا وَعَذَابِ الْقَبْرِ', 'bukhari:6390'),
+    dhikr('اللَّهُمَّ إِنِّي ظَلَمْتُ نَفْسِي ظُلْمًا كَثِيرًا وَلَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ، فَاغْفِرْ لِي مَغْفِرَةً مِنْ عِنْدِكَ وَارْحَمْنِي إِنَّكَ أَنْتَ الْغَفُورُ الرَّحِيمُ', 'bukhari:834', null, 'في الصلاة')
+  ]}
+];
+
+
+const $=id=>document.getElementById(id)
+const backLink=document.querySelector('.returnReader')
+if(location.hash==='#backup')backLink.href='./?reader=1&returnMenu=backup'
+if(new URLSearchParams(location.search).get('from')==='menu'&&history.length>1&&document.referrer&&new URL(document.referrer).origin===location.origin){
+ backLink.onclick=e=>{
+   if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return
+   e.preventDefault()
+   history.back()
+ }
+}
+const modal=document.querySelector('dialog')
+const now=new Date(), y=now.getFullYear(), day=86400000
+const date=i=>new Date(Date.UTC(y,0,i+1))
+const index=(m,d)=>Math.round((Date.UTC(y,m,d)-Date.UTC(y,0,1))/day)
+const today=index(now.getMonth(),now.getDate()), lengthYear=index(12,1)
+const label=i=>date(i).toLocaleDateString('ar-EG',{month:'long',day:'numeric',timeZone:'UTC'})
+let month=now.getMonth(), selected=today, view=1, editing, times
+const choices=athkar.flatMap(group=>group.entries.map(entry=>({...entry,title:entry.ref==='bukhari:142'?entry.occasion:group.title})))
+let nextCustom=-1
+function safeText(value){
+ const span=document.createElement('span')
+ span.textContent=value
+ return span.innerHTML
+}
+const quran=choices.length
+choices.push({title:'القرآن الكريم',words:'قراءة القرآن',total:10})
+// حصن المسلم sits above 1000, so goals saved against the earlier list keep their numbers
+const bookGroups=window.QTV_ATHKAR||[]
+for(const group of bookGroups)for(const e of group.entries)
+ choices[1000+e.id]={title:'حصن المسلم '+e.id,words:e.words.replace(/[«»]/g,''),total:e.total,occasion:e.occasion,hisn:e.id,takhrij:e.takhrij}
+// a goal is something done routinely: what is said only when the occasion comes (sickness, death,
+// travel, distress, weather and so on) stays in the reader's الأذكار and is not offered here
+const OCCASIONAL=[[6,8],[50,51],[74,74],[112,115],[120,177],[182,218],[224,247],[267,267]]
+const occasional=id=>OCCASIONAL.some(([from,to])=>id>=from&&id<=to)
+const ROUTINE_TITLES={'الطعام والصيام والمطر':'الطعام','أذكار وآداب متنوعة':'التسبيح والاستغفار'}
+// the dhikr picker goes through categories, not one long list
+let offset=0
+const categories=[...athkar.map(group=>({title:group.title,ids:group.entries.map(()=>offset++),book:false})),
+ ...bookGroups.map(group=>({title:ROUTINE_TITLES[group.title]||group.title,ids:group.entries.filter(e=>!occasional(e.id)).map(e=>1000+e.id),book:true})).filter(c=>c.ids.length)]
+// the source behind ⓘ: the Sahih collection, or the book's own takhrij and grading
+function sourceInfo(c){
+ if(!c?.ref&&!c?.hisn)return ''
+ const page=c.ref||'hisn:'+c.hisn
+ const name=c.ref?(c.ref.startsWith('muslim')?'صحيح مسلم ':'صحيح البخاري ')+c.ref.split(':')[1]:'حصن المسلم '+c.hisn
+ return '<details class="source"><summary aria-label="المصدر">ⓘ</summary>'+(c.takhrij?'<p>'+safeText(c.takhrij)+'</p>':'')+
+  '<a target="_blank" rel="noopener noreferrer" href="https://sunnah.com/'+page+'">'+name+' · sunnah.com ↗</a></details>'
+}
+// a set is picked by category; morning and evening keep their own list
+const setCategories=[...['الصباح','المساء'].map(period=>({title:'أذكار '+period,period,book:false,
+   ids:categories[0].ids.filter(k=>choices[k].occasion!==(period==='الصباح'?'في المساء':'في الصباح'))})),
+ ...categories.slice(1)]
+const storageKey='qtv.dailyGoals'
+function loadSaved(){
+ try{return JSON.parse(localStorage.getItem(storageKey)||'null')}
+ catch{ $('status').textContent='تعذّر الوصول إلى التخزين المحلي';return null }
+}
+const saved=loadSaved()
+// The first tracker build inserted these rows before the user chose anything.
+// Only retire untouched rows when the full legacy set is present.
+function chosenGoals(data){
+ const rows=data?.goals??[]
+ if(!data||data.optIn||![[quran,10],[5,3],[0,100]].every(([id,target])=>
+   rows.some(g=>g.id===id&&g.target===target)))return rows
+ return rows.filter(g=>![quran,5,0].includes(g.id)||g.times.length||g.notify||g.nextPage||
+   !g.skip||g.history.some(v=>v>0)||Object.values(data.years||{}).some(list=>
+     Array.isArray(list)&&list.some(old=>old.id===g.id&&old.history.some(v=>v>0))))
+}
+const goals=chosenGoals(saved)
+const starters=[
+ ['قراءة عشر صفحات من القرآن',quran,10],
+ ['أستغفر الله ثلاثًا بعد الصلاة',5,3,'muslim:591'],
+ ['سبحان الله وبحمده مئة مرة في اليوم',0,100,'bukhari:6405'],
+ ['اللهم أنت السلام ومنك السلام',6,1,'muslim:591'],
+ ['الاستغفار مئة مرة في اليوم',null,100,'muslim:2702a'],
+ ['دعاء النوم',null,1,'bukhari:6324'],
+ ['دعاء الاستيقاظ',null,1,'bukhari:6324'],
+ ['ركعتا الفجر قبل الفريضة',null,1,'muslim:725a'],
+ ['صلاة الضحى ركعتين',null,1,'muslim:720'],
+ ['صلاة الوتر قبل النوم',null,1,'bukhari:1178'],
+ ['قراءة المعوّذات قبل النوم مع النفث والمسح',null,1,'bukhari:6319'],
+ ['البدء باليمين عند لبس النعل',null,1,'bukhari:168'],
+ ['التسمية والأكل باليمين',null,1,'bukhari:5376'],
+ ['السواك مع الصلاة',null,1,'bukhari:887']
+]
+for(const row of starters){
+ if(row[0]==='دعاء النوم'||row[0]==='دعاء الاستيقاظ')row[1]=choices.findIndex(c=>c.ref===row[3]&&c.title===(row[0]==='دعاء النوم'?'قبل النوم':'الاستيقاظ من النوم'))
+}
+function hasStarter(k){
+ const [name,id]=starters[k]
+ return goals.some(g=>id==null?g.name===name:g.id===id)
+}
+function pushStarter(k){
+ const [name,id,target,ref]=starters[k]
+ const fields=id==null?{id:nextCustom--,name,unit:'مرات',ref}:{id}
+ goals.push({...fields,target,history:Array(today).fill(null).concat(0),times:[],skip:true})
+}
+function addStarter(k){
+ if(hasStarter(k))return
+ pushStarter(k)
+ draw()
+ edit(goals.length-1)
+ $('enabled').focus()
+ $('enabled').scrollIntoView({block:'center'})
+}
+function suggestionsPanel(){
+ const rows=starters.map(([name,id,target,ref],k)=>{
+   const added=hasStarter(k)
+   const source=sourceInfo({ref})
+   return '<div class="row preset"><div class="grow">'+name+source+'</div><button aria-label="إضافة '+name+'" '+(added?'disabled':'')+' onclick="addStarter('+k+')">'+(added?'✓':'＋')+'</button></div>'
+ }).join('')
+ return '<details class="presets"><summary>أهداف مقترحة</summary><small>اختر ما يناسبك بالضغط على ＋</small>'+rows+'</details>'
+}
+for(const goal of goals){
+ nextCustom=Math.min(nextCustom,goal.id-1)
+ if(saved?.year!==y)goal.history=[]
+ while(goal.history.length<=today)goal.history.push(0)
+}
+const preferenceKeys='dailyGoals lang latinNums opening tasmeeMode theme lightTheme mode page pageFlip pgnum zoom zooms bands bm bold corrector favs mistakes playlist qibla recFavs reciter scrollView tafsirEdition tafsirFontOffset tajweed tasmeeMode tasmeeModel tilawaMistakes trLang trPacks trShow tvSingleZoom visited wordLang wordLangV ayahHighlights'.split(' ').map(k=>'qtv.'+k)
+function preferences(){
+ return Object.fromEntries(preferenceKeys.filter(k=>localStorage.getItem(k)!=null).map(k=>[k,localStorage.getItem(k)]))
+}
+function checkBackup(file){
+ if(file?.format!=='qtv-goals-1'||typeof file.data?.[storageKey]!=='string')throw Error()
+ for(const [key,value] of Object.entries(file.data)){
+   if(!preferenceKeys.includes(key)||typeof value!=='string')throw Error()
+   JSON.parse(value)
+ }
+ const {year,goals:items}=JSON.parse(file.data[storageKey])
+ if(!Number.isInteger(year)||year>y||!Array.isArray(items))throw Error()
+ const ids=new Set()
+ for(const g of items){
+   if(!Number.isSafeInteger(g.id)||g.id>=0&&!choices[g.id]||ids.has(g.id)||!Number.isInteger(g.target)||g.target<1||g.target>9999)throw Error()
+   ids.add(g.id)
+   if(!Array.isArray(g.history)||g.history.length>366||!g.history.every(v=>v===null||Number.isFinite(v)&&v>=0&&v<=1))throw Error()
+   if(!Array.isArray(g.times)||g.times.length>8||!g.times.every(v=>typeof v==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(v)))throw Error()
+   if(g.id<0&&(typeof g.name!=='string'||typeof g.unit!=='string'))throw Error()
+   if(g.ref&&!starters.some(row=>row[3]===g.ref))throw Error()
+   if(g.members!=null&&(!Array.isArray(g.members)||!g.members.length||g.members.length!==g.target||!g.members.every(k=>Number.isInteger(k)&&k!==quran&&choices[k])))throw Error()
+   if(g.members&&(!g.counts||g.period!=null&&!['الصباح','المساء'].includes(g.period)||typeof g.counts!=='object'))throw Error()
+   if(g.counts)for(const counts of Object.values(g.counts)){
+     if(!Object.values(counts).every(v=>Number.isInteger(v)&&v>=0))throw Error()
+   }
+ }
+}
+$('download').onclick=()=>{
+ const file={format:'qtv-goals-1',data:preferences()}
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(file)],{type:'application/json'}))
+ a.download='quran-backup-'+now.toISOString().slice(0,10)+'.json'
+ a.click()
+ setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+$('restore').onchange=async e=>{
+ const input=e.target,file=input.files[0]
+ if(!file)return
+ try{
+   if(file.size>10000000)throw Error()
+   const backup=JSON.parse(await file.text())
+   checkBackup(backup)
+   if(!confirm('ستحلّ النسخة محل الأهداف والإعدادات المحفوظة في الملف. هل تريد المتابعة؟'))return
+   const restored=JSON.parse(backup.data[storageKey])
+   for(const g of restored.goals)g.notify=false
+   backup.data[storageKey]=JSON.stringify(restored)
+   const previous=preferences()
+   try{
+     for(const [key,value] of Object.entries(backup.data))localStorage.setItem(key,value)
+   }catch(error){
+     for(const key of Object.keys(backup.data))localStorage.removeItem(key)
+     for(const [key,value] of Object.entries(previous))localStorage.setItem(key,value)
+     throw error
+   }
+   location.reload()
+ }catch{ $('backupMessage').textContent='تعذّر الاستيراد. تحقّق من ملف النسخة ومساحة الجهاز.' }
+ finally{input.value=''}
+}
+if(window.matchMedia('(display-mode: standalone), (display-mode: minimal-ui)').matches||navigator.standalone){
+ $('transferNote').textContent='قبل حذف التطبيق، نزّل نسخة احتياطية. قد تفقد أهدافك وسجلّك وإعداداتك عند الحذف.'
+ $('transferSteps').textContent='بعد إعادة التثبيت، افتح المزيد ← النسخ الاحتياطي والاستعادة ← استيراد نسخة احتياطية، ثم اختر الملف الذي نزّلته.'
+}
+if(new URLSearchParams(location.search).get('from')==='home')document.querySelector('.returnReader').href='./'
+if(location.hash==='#backup'){
+ // reached from the settings: the backup alone, not the tracker scrolled to its end
+ document.body.classList.add('backupOnly')
+ document.title=document.querySelector('h1').textContent='النسخ الاحتياطي والاستعادة'
+ document.querySelector('.returnReader').textContent='‹ رجوع'
+ $('backup').open=true
+ requestAnimationFrame(()=>$('backup').scrollIntoView())
+}
+window.addEventListener('storage',e=>{if(e.key===storageKey&&!modal.open)location.reload()})
+function persist(){
+ try{
+   const previous=loadSaved()
+   const years=previous?.years||{}
+   if(previous&&previous.year!==y)years[previous.year]=previous.goals
+   const data=JSON.stringify({year:y,goals,years,optIn:true})
+   if(localStorage.getItem(storageKey)!==data)localStorage.setItem(storageKey,data)
+ }
+ catch{$('status').textContent='تعذّر حفظ التقدّم على الجهاز'}
+}
+setInterval(()=>{
+ const d=new Date()
+ if(d.toDateString()!==now.toDateString()&&!modal.open)location.reload()
+},30000)
+const icon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 17h14l-1.5-3V9a5.5 5.5 0 0 0-11 0v5zM10 20q2 2 4 0M12 2v2"/></svg>'
+const styles=['خريطة السنة','ورد اليوم','تقويم الشهر']
+function level(i){
+ if(i>today)return 'future'
+ const active=goals.filter(g=>g.history[i]!=null)
+ if(!active.length)return ''
+ const hits=active.filter(g=>g.history[i]>=1).length
+ return hits===active.length?'full':goals.some(g=>g.history[i]>0)?'some':''
+}
+const key='<div class="key"><i class="full"></i> مكتمل <i class="some"></i> جزئي <i></i> لم يكتمل</div>'
+function year(){
+ let html=''
+ for(let m=0;m<12;m++){
+   const first=index(m,1),end=index(m+1,1)
+   const name=date(first).toLocaleDateString('ar-EG',{month:'long',timeZone:'UTC'})
+   const blanks='<i></i>'.repeat(date(first).getUTCDay())
+   const cells=Array.from({length:end-first},(_,j)=>{
+     const i=first+j
+     return tile(i)
+   }).join('')
+   html+='<div class="miniMonth"><button '+(first>today?'disabled':'')+' onclick="view=2;month='+m+';selected=Math.min(today,'+(end-1)+');draw()">'+name+'</button><div>'+blanks+cells+'</div></div>'
+ }
+ return '<div class="months">'+html+'</div>'
+}
+let continuous=true
+const prayerNames=['الفجر','الظهر','العصر','المغرب','العشاء']
+let cursor=today, playing, duration=5, slot=1, assigned=[0,0,0,0,0], planOn=false
+const reading=()=>goals.find(g=>g.id===quran)
+const amountAt=(g,i)=>Math.round((g.history[i]||0)*g.target)
+let filterMode=0
+function score(i){
+ const active=goals.filter(g=>g.history[i]!=null&&(!filterMode||(filterMode===1?g.id===quran:g.id>=0&&g.id!==quran)))
+ if(!active.length)return null
+ const fraction=active.reduce((sum,g)=>sum+Math.min(1,g.history[i]),0)/active.length
+ return fraction===1?100:Math.min(99,Math.ceil(fraction*100))
+}
+function tile(i){
+ const pct=score(i)
+ const tone=pct===null?'future':pct===0?'empty':pct===100?'complete':'heat'+Math.min(3,Math.ceil(pct/33))
+ const hint=label(i)+' · '+(pct===null?'لا توجد بيانات':pct+'٪')
+ return '<i class="tile '+tone+'" data-day="'+i+'" title="'+hint+'">'+date(i).getUTCDate()+'</i>'
+}
+function heatControls(){
+ return '<div class="yearSwitch">'+['الكل','القرآن','الأذكار'].map((name,k)=>
+   '<button aria-pressed="'+(filterMode===k)+'" onclick="filterMode='+k+';draw()">'+name+'</button>').join('')+
+   '</div><div class="readDay" id="readDay"></div>'
+}
+function readDay(i){
+ const pct=score(i)
+ $('readDay').innerHTML='<b>'+date(i).toLocaleDateString('ar-EG',{weekday:'long',month:'long',day:'numeric',timeZone:'UTC'})+'</b><strong>'+(pct===null?'لا توجد بيانات':pct+'٪')+'</strong>'
+}
+const scale='<div class="heatKey">'+['٠٪','١–٣٣٪','٣٤–٦٦٪','٦٧–٩٩٪','١٠٠٪'].map((v,i)=>'<span><i class="'+['empty','heat1','heat2','heat3','complete'][i]+'"></i><bdi dir="ltr">'+v+'</bdi></span>').join('')+'</div>'
+function snapshot(i){
+ const sum=stop=>goals.reduce((a,g)=>{
+   if(g.id<0)return a
+   const k=g.id===quran?0:1
+   for(let j=0;j<=stop;j++)a[k]+=amountAt(g,j)
+   return a
+ },[0,0])
+ const [pages,reps]=sum(i),[before,prev]=sum(i-1)
+ return `<div class="row"><b>${label(i)}</b><small>منذ بداية السنة</small></div>
+ <div class="duo"><div>القرآن الكريم<strong>${pages-before} صفحات</strong><small>المجموع · ${pages}</small></div><div>الأذكار<strong>${reps-prev} تكرارًا</strong><small>المجموع · ${reps}</small></div></div>`
+}
+function replay(){
+ return `<div class="playback"><div id="snap">${snapshot(cursor)}</div>
+ <div class="row"><button id="play" onclick="animateYear()">▶ عرض السنة</button><input id="seek" dir="ltr" type="range" min="0" max="${today}" value="${cursor}" aria-label="اختر يومًا" oninput="stopYear();seekDay(+this.value)"></div></div>`
+}
+function stopYear(){
+ clearInterval(playing);playing=null
+ if($('play'))$('play').textContent='▶ عرض السنة'
+}
+function seekDay(i){
+ cursor=Math.max(0,Math.min(today,i))
+ $('snap').innerHTML=snapshot(cursor)
+ $('seek').value=cursor
+ readDay(cursor)
+ document.querySelectorAll('.annual .tile').forEach(el=>{
+   const j=+el.dataset.day
+   el.classList.toggle('later',playing&&j>cursor)
+   el.classList.toggle('cursor',j===cursor)
+ })
+}
+function animateYear(){
+ if(playing)return stopYear()
+ if(cursor===today)seekDay(0)
+ $('play').textContent='Ⅱ إيقاف'
+ playing=setInterval(()=>{seekDay(cursor+1);if(cursor===today)stopYear()},75)
+}
+function bindMap(){
+ const grid=document.querySelector('.annual .matrix,.annual .months')
+ if(!grid)return
+ function selectTile(e){
+   const cell=e.target.closest('[data-day]')
+   if(!cell)return
+   stopYear()
+   const i=+cell.dataset.day
+   if(i<=today)seekDay(i)
+   else readDay(i)
+ }
+ grid.onpointerover=selectTile
+ grid.onclick=selectTile
+ seekDay(cursor)
+}
+function syncPlan(){
+ const g=reading()
+ if(!g)return
+ const total=amountAt(g,today)
+ if(total!==assigned.reduce((a,b)=>a+b,0)){
+   assigned=[0,0,0,0,0]
+   assigned[slot]=total
+ }
+}
+function allot(){
+ const g=reading(),left=g.target-amountAt(g,today),remaining=5-slot
+ return prayerNames.map((name,j)=>j<slot?0:Math.floor(left/remaining)+(j-slot<left%remaining?1:0))
+}
+function recordPages(k){
+ const g=reading(),count=amountAt(g,today)
+ if(k>0&&count<g.target||k<0&&assigned[slot]>0){
+  assigned[slot]+=k;g.history[today]=(count+k)/g.target;draw()
+ }
+}
+function prayerPlan(){
+ const g=reading()
+ if(!g)return ''
+ const plan=allot()
+ return `<details class="tool" open><summary>وِردي بعد الصلاة</summary>
+ <div class="prayers">${prayerNames.map((l,j)=>`<button class="${slot===j?'active':''}" onclick="slot=${j};draw()">${l}<b>${assigned[j]||plan[j]||'—'}</b><small>${assigned[j]?'قُرئت':plan[j]?'مقترح':' '}</small></button>`).join('')}</div>
+ <div class="row"><span>بعد ${prayerNames[slot]} · ${assigned[slot]} صفحات</span><button onclick="recordPages(-1)" ${!assigned[slot]?'disabled':''}>−</button><button class="primary" onclick="recordPages(1)">＋ صفحة</button></div>
+ <small>المتبقي اليوم: ${g.target-amountAt(g,today)} · يُوزّع على الصلوات من الوقت المختار.</small>
+</details>`
+}
+function suggestion(){
+ let budget=duration*60
+ const parts=[]
+ for(const g of goals){
+   if(g.id<0)continue
+   const cost=g.id===quran?90:3
+   const take=Math.min(g.target-amountAt(g,today),Math.floor(budget/cost))
+   if(take>0){parts.push({g,take});budget-=take*cost}
+ }
+ return parts
+}
+function sessionCard(){
+ const parts=suggestion()
+ return `<div class="card tools"><div class="row"><h3>كم لديك من الوقت؟</h3><small>جلسة قصيرة</small></div>
+ <div class="yearSwitch">${[2,5,10].map((v,j)=>`<button aria-pressed="${v===duration}" onclick="duration=${v};draw()">${['دقيقتان','٥ دقائق','١٠ دقائق'][j]}</button>`).join('')}</div>
+ ${parts.map(({g,take})=>'<p>'+choices[g.id].words.slice(0,40)+' <b>× '+take+'</b></p>').join('')||'<p>لا يوجد هدف متبقٍ يناسب هذا الوقت</p>'}
+ ${parts.length?'<button class="primary" onclick="startSession()">بدء الجلسة</button>':''}</div>`
+}
+let queue=[]
+// Juz starts follow the reader's quarterStarts table.
+const juzRefs=[[1,1],[2,142],[2,253],[3,93],[4,24],[4,148],[5,82],[6,111],[7,88],[8,41],[9,93],[11,6],[12,53],[15,1],[17,1],[18,75],[21,1],[23,1],[25,21],[27,56],[29,46],[33,31],[36,28],[39,32],[41,47],[46,1],[51,31],[58,1],[67,1],[78,1]]
+function pageFor(flat){
+ let page=1
+ while(page<604&&PAGE_START[page]<=flat)page++
+ return page
+}
+function startSession(){
+ queue=suggestion()
+ showPart()
+ $('session').showModal()
+}
+function showPart(){
+ const {g,take}=queue[0]
+ $('part').innerHTML='<small>المتبقي في الجلسة · '+queue.length+'</small><h2 dir="rtl">'+choices[g.id].words+'</h2>'
+ if(g.id!==quran){
+   $('part').innerHTML+='<p>عدد التكرارات · '+take+'</p>'
+   return
+ }
+ const start=Math.min(604,g.nextPage||amountAt(g,today)+1)
+ $('part').innerHTML+=`<label>اختيار القراءة<select id="readMode" onchange="readingRange()"><option value="pages">صفحات</option><option value="surahs">سورة أو عدة سور</option><option value="juz">جزء</option></select></label>
+ <div id="byPage"><label>من الصفحة<input id="fromPage" type="number" min="1" max="604" value="${start}" oninput="readingRange()"></label>
+ <label>إلى الصفحة<input id="toPage" type="number" min="1" max="604" value="${Math.min(604,start+take-1)}" oninput="readingRange()"></label></div>
+ <label id="byJuz">الجزء<select id="juzPick" onchange="readingRange()">${juzRefs.map(([n,v],i)=>'<option value="'+i+'">'+(i+1)+' · '+SURAH_NAMES[n-1]+' '+v+'</option>').join('')}</select></label>
+ <div id="bySurah" style="max-height:28vh;overflow:auto">${SURAH_NAMES.map((name,i)=>'<label><input type="checkbox" value="'+i+'" onchange="readingRange()"> '+(i+1)+' · '+name+'</label>').join('')}</div>
+ <div id="readingLinks"></div>`
+ readingRange()
+}
+function readingRange(){
+ const mode=$('readMode').value
+ $('byPage').style.display=mode==='pages'?'block':'none'
+ $('byJuz').style.display=mode==='juz'?'block':'none'
+ $('bySurah').style.display=mode==='surahs'?'block':'none'
+ const pages=new Set(),links=[]
+ function add(first,last,name){
+   const from=pageFor(first),to=pageFor(last)
+   for(let p=from;p<=to;p++)pages.add(p)
+   const range=from===to?'الصفحة '+from:'الصفحات '+from+' – '+to
+   links.push('<p><a target="_blank" rel="noopener" href="./?reader=1&ayah='+AYAH_REF[first].join(':')+'">'+name+' · '+range+' ↗</a></p>')
+ }
+ if(mode==='pages'){
+   const a=+$('fromPage').value,b=+$('toPage').value
+   if(Number.isInteger(a)&&Number.isInteger(b)&&a>=1&&a<=b&&b<=604)add(PAGE_START[a-1],(PAGE_START[b]??AYAH_REF.length)-1,'فتح المصحف')
+ }else if(mode==='juz'){
+   const j=+$('juzPick').value
+   const firstVerse=([n,v])=>SURAH_FIRST[n-1]+v-1
+   add(firstVerse(juzRefs[j]),j===29?AYAH_REF.length-1:firstVerse(juzRefs[j+1])-1,'الجزء '+(j+1))
+ }else{
+   for(const box of document.querySelectorAll('#bySurah input:checked')){
+     const k=+box.value
+     add(SURAH_FIRST[k],SURAH_FIRST[k]+SURAH_COUNT[k]-1,SURAH_NAMES[k])
+   }
+ }
+ const part=queue[0]
+ part.take=Math.min(pages.size,part.g.target-amountAt(part.g,today))
+ part.nextPage=pages.size?Math.max(...pages)%604+1:1
+ $('readingLinks').innerHTML=links.length?links.join('')+'<small>يُحتسب ضمن هدف اليوم: '+part.take+' من الصفحات المختارة. تُحسب الصفحة المشتركة مرة واحدة.</small>':mode==='pages'?'اختر نطاقًا صحيحًا من ١ إلى ٦٠٤':'اختر سورة واحدة على الأقل'
+ $('session').querySelector('.primary').disabled=!pages.size
+}
+function finishPart(){
+ const {g,take,nextPage}=queue.shift()
+ if(g.id===quran)g.nextPage=nextPage
+ if(g.id===quran)assigned[slot]+=take
+ g.history[today]=Math.min(1,(amountAt(g,today)+take)/g.target)
+ if(queue.length)showPart();else $('session').close()
+ draw()
+}
+function wholeYear(){
+ const pad=date(0).getUTCDay()
+ const tiles=Array.from({length:lengthYear},(_,i)=>
+   tile(i)).join('')
+ const names='ح ن ث ر خ ج س'.split(' ').map(d=>'<span><em>'+d+'</em></span>').join('')
+ const months=[0,3,6,9,11].map(m=>'<span>'+date(index(m,1)).toLocaleDateString('ar-EG',{month:'short',timeZone:'UTC'})+'</span>').join('')
+ return '<div class="whole"><div class="weeknames">'+names+'</div><div><div class="quarters">'+months+'</div><div class="matrix">'+
+   '<i></i>'.repeat(pad)+tiles+'</div></div></div><div class="rangeYear">'+label(0)+' — '+label(lengthYear-1)+' '+y+'</div>'
+}
+function annual(n,streak,best){
+ const tracked=Array.from({length:today+1},(_,i)=>goals.some(g=>g.history[i]!=null)).filter(Boolean).length
+ const pct=Math.round(n/Math.max(1,tracked)*100)
+ const flame='<path d="M12 2c1 6 7 8 7 13a7 7 0 0 1-14 0c0-3 1-5 3-7 0 2 1 3 2 4 2-3 3-6 2-10Z"/>'
+ const medal='<path d="M8 3h8v8a4 4 0 0 1-8 0zM8 5H4q0 6 4 6m8-6h4q0 6-4 6m-4 4v5m-4 0h8"/>'
+ const metric=(shape,title,value)=>'<div><svg fill="none" stroke="currentColor" viewBox="0 0 24 24">'+shape+'</svg><span>'+title+'</span><strong>'+value+'</strong></div>'
+ return `<div class="card annual">
+ <div class="summary"><div><small>حصيلة ${y}</small><div class="number">${n} <span>يومًا مكتملًا</span></div><small>من أصل ${tracked} يومًا مسجّلًا</small></div>
+ <div class="dial"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44"/><circle cx="50" cy="50" r="44" pathLength="100" stroke-dasharray="${pct} 100"/></svg><b>${pct}٪</b></div></div>
+ <div class="yearSwitch"><button aria-pressed="${continuous}" onclick="continuous=true;draw()">السنة كاملة</button><button aria-pressed="${!continuous}" onclick="continuous=false;draw()">حسب الأشهر</button></div>
+ ${heatControls()}${continuous?wholeYear():year()}${scale}${replay()}<div class="records">${metric(flame,'التتابع الحالي',streak)}${metric(medal,'أطول تتابع',best)}</div></div>`
+}
+function calendar(){
+ const first=index(month,1),end=index(month+1,1)
+ let cells='ح ن ث ر خ ج س'.split(' ').map(d=>'<small>'+d+'</small>').join('')+'<i></i>'.repeat(date(first).getUTCDay())
+ for(let i=first;i<end;i++)cells+='<button aria-label="'+label(i)+'" class="'+level(i)+(selected===i?' chosen':'')+'" '+(i>today?'disabled':'')+' onclick="selected='+i+';draw()">'+date(i).getUTCDate()+'</button>'
+ return '<div class="card"><div class="row"><button aria-label="السابق" '+(!month?'disabled':'')+' onclick="move(-1)">❮</button><h2>'+date(first).toLocaleDateString('ar-EG',{month:'long',year:'numeric',timeZone:'UTC'})+'</h2><button aria-label="التالي" '+(month===11?'disabled':'')+' onclick="move(1)">❯</button></div><div class="days">'+cells+'</div>'+key+'</div>'
+}
+function move(n){month+=n;selected=Math.min(today,index(month+1,1)-1);draw()}
+function groupRows(g,j,i){
+ return g.members.map(k=>{
+   const c=choices[k],target=c.total||1
+   const count=g.counts?.[i]?.[k]??(g.history[i]>=1?target:0)
+   return `<div class="bundleItem${count>=target?' full':''}">${c.words}${sourceInfo(c)}<div class="step">
+    <button aria-label="إنقاص" onclick="groupStep(${j},${i},${k},-1)" ${!count?'disabled':''}>−</button><b dir="ltr">${count} / ${target}</b>
+    <button aria-label="زيادة" onclick="groupStep(${j},${i},${k},1)" ${count>=target?'disabled':''}>＋</button></div></div>`
+ }).join('')
+}
+function groupStep(j,i,k,d){
+ const g=goals[j]
+ const counts=g.counts[i]??=Object.fromEntries(g.members.map(m=>[m,g.history[i]>=1?choices[m].total||1:0]))
+ counts[k]=Math.max(0,Math.min(choices[k].total||1,counts[k]+d))
+ g.history[i]=g.members.filter(m=>counts[m]>=(choices[m].total||1)).length/g.target
+ draw()
+}
+function toggle(j,i){const g=goals[j];if(g.members)delete g.counts[i];g.history[i]=g.history[i]>=1?0:1;draw()}
+// a goal shows only its name until it is opened, and stays as left while the page redraws
+const openGoals=new Set()
+function toggleGoal(button,id){
+ const open=!openGoals.has(id)
+ openGoals[open?'add':'delete'](id)
+ button.setAttribute('aria-expanded',open)
+ button.closest('.card').querySelector('.goalBody').hidden=!open
+}
+function cards(mode,i){
+ return '<div class="row"><h3>'+(i===today?'أهداف اليوم':label(i))+'</h3><button onclick="edit(-1)">＋ هدف</button></div>'+goals.map((g,j)=>{
+ if(g.history[i]==null)return ''
+ const item=g.id<0?{title:g.members?"مجموعة أذكار":g.ref?"من السنة":"حدد هدفك بنفسك",words:safeText(g.name)}:choices[g.id],done=g.history[i]>=1,count=Math.round(g.history[i]*g.target)
+ return '<div class="card"><div class="goal"><button class="tick '+(done?'done':'')+'" aria-label="تسجيل الإنجاز" aria-pressed="'+done+'" onclick="toggle('+j+','+i+')">'+(done?'✓':'')+'</button><button class="grow goalName" aria-expanded="'+openGoals.has(g.id)+'" onclick="toggleGoal(this,'+g.id+')"><small>'+item.title+'</small><strong>'+(g.id<0?item.words:item.words.split(' ').slice(0,5).join(' ')+(item.words.split(' ').length>5?'…':''))+'</strong></button><button aria-label="تعديل الهدف والتذكيرات" onclick="edit('+j+')">'+icon+'</button></div><div class="goalBody"'+(openGoals.has(g.id)?'':' hidden')+'>'+
+ sourceInfo(g.ref?g:g.id>=0?choices[g.id]:null)+
+ (mode===1?'<progress max="1" value="'+g.history[i]+'"></progress>':'')+'<div class="row"><small dir="ltr">'+(done&&g.skip?'تمّ':g.notify&&g.times.length?g.times.join(' · '):'بدون تذكير')+'</small><b dir="ltr">'+count+' / '+g.target+'</b><small>'+(g.id<0?safeText(g.unit):g.id===quran?'صفحات':'مرات')+'</small>'+(i===today&&!done&&!g.members?'<button onclick="goals['+j+'].history[today]=('+count+'+1)/'+g.target+';draw()"><bdi>+1</bdi></button>':'')+'</div>'+(g.members?groupRows(g,j,i):'')+'</div></div>'
+ }).join('')
+}
+function draw(){
+ const expanded=document.querySelector('.picked .presets[open]')
+ const sessions=document.querySelector('.picked .sessions[open]')
+
+ stopYear();syncPlan();persist()
+ const days=Array.from({length:today+1},(_,i)=>level(i)),n=days.filter(x=>x==='full').length
+ let streak=0,best=0
+ days.forEach(v=>{streak=v==='full'?streak+1:0;best=Math.max(best,streak)})
+ if(days[today]!=='full'){for(let i=today-1;i>=0&&days[i]==='full';i--)streak++}
+ const done=goals.filter(g=>g.history[today]>=1).length
+ const stats='<div class="row"><span>التتابع الحالي <b>'+streak+'</b></span><span>الأطول <b>'+best+'</b></span></div>'
+ const map=annual(n,streak,best)
+ const daily='<div class="card"><div class="row"><h3>'+label(today)+'</h3><b>'+streak+' أيام متتالية</b></div><div class="ring" style="--fill:'+done/Math.max(1,goals.length)*100+'%"><div><strong class="hero" dir="ltr">'+done+' / '+goals.length+'</strong><small>أهداف مكتملة</small></div></div><div class="week">'+days.slice(-7).map((v,j,arr)=>{const d=date(today-arr.length+1+j);return '<span>'+d.toLocaleDateString('ar-EG',{weekday:'short',timeZone:'UTC'})+'<b class="'+v+'">'+(v==='full'?'✓':d.getUTCDate())+'</b></span>'}).join('')+'</div></div>'
+ $('tabs').innerHTML=styles.map((l,i)=>'<button class="'+(view===i?'active':'')+'" onclick="view='+i+';draw()">'+l+'</button>').join('')
+ document.querySelector('.grid').innerHTML=styles.map((l,i)=>'<article class="'+(view===i?'picked':'')+'"><nav><b>'+['١','٢','٣'][i]+'</b><h2>'+l+'</h2><button onclick="edit(goals.length?0:-1)" aria-label="التذكيرات">'+icon+'</button></nav><section>'+(!goals.length&&i===1?'<div class="card welcome"><h2>ابدأ وِردك اليومي</h2><p>لم تضف أي هدف بعد. اختر من الأهداف الجاهزة أو أنشئ هدفك الخاص.</p><button class="primary" onclick="edit(-1)">＋ أضف هدفك الأول</button></div>':[map,daily,calendar()][i]+cards(i,i===2?selected:today))+(i===1?suggestionsPanel():'')+(i===1&&goals.length?'<details class="sessions"><summary>اقتراحات لجلسة قصيرة</summary>'+sessionCard()+prayerPlan()+'</details>':'')+(i?'<details><summary>حصيلة السنة · '+n+' يومًا</summary>'+year()+key+stats+'</details>':'')+'</section><div class="bar"><button onclick="edit(-1)">＋ هدف</button><button class="active" onclick="view=1;selected=today;month=now.getMonth();draw()">اليوم</button><button onclick="edit(goals.length?0:-1)">التذكيرات</button></div></article>').join('')
+ if(expanded&&view===1)document.querySelector('.picked .presets').open=true
+ if(sessions&&view===1&&goals.length)document.querySelector('.picked .sessions').open=true
+ bindMap()
+}
+function choose(id,value){$(id).value=value;$(id).onchange()}
+// icons for the goal types and the categories (paths as in the reader's icon set)
+const ICONS={
+ book:'<path d="M12 6c-2-2-6-2-9-1v14c3-1 7-1 9 1 2-2 6-2 9-1V5c-3-1-7-1-9 1zM12 6v14"/>',
+ beads:'<circle cx="12" cy="10" r="8" stroke-dasharray="1 3.19"/><path d="M12 18v4m-3 0 3-4 3 4"/>',
+ target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>',
+ sunrise:'<path d="M2 19h20M6 15a6 6 0 0 1 12 0M12 2v3M3 6l2 2m14 0 2-2M2 15h1m18 0h1"/>',
+ crescent:'<path d="M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z"/>',
+ prayer:'<circle cx="13" cy="4.5" r="2.6"/><path d="M12 9c-2.5 1-3.5 4-3 8h9l-4-2.5M12 9l1 5 3.5 1M9 17l-3 2h11M3 22h18"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7.5v4.5l3 2"/>',
+ home:'<path d="M3 11l9-8 9 8M5 9.5V21h5v-6h4v6h5V9.5"/>',
+ heart:'<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>',
+ call:'<path d="M3 16v-4a9 9 0 0 1 18 0v4M3 13h4v8H5a2 2 0 0 1-2-2zM21 13h-4v8h2a2 2 0 0 0 2-2z"/>',
+ cross:'<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>',
+ cup:'<path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10h1a3 3 0 0 1 0 6h-1M8 3v3m5-3v3"/>',
+ compass:'<circle cx="12" cy="12" r="9"/><path d="M12 7l3 8-3-2-3 2z" fill="currentColor"/>',
+ squares:'<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>'}
+const CATEGORY_ICONS={'أذكار الصباح':'sunrise','أذكار المساء':'crescent','الصباح والمساء':'sunrise','بعد الصلاة':'prayer','قبل النوم':'crescent',
+ 'الاستيقاظ من النوم':'clock','أذكار يومية':'beads','أذكار المسجد':'home','أدعية نبوية':'heart','النوم والاستيقاظ':'crescent',
+ 'الطعام':'cup','التسبيح والاستغفار':'beads','الصلاة والأذان':'call','المنزل والمسجد والخلاء':'home','الهم والكرب':'heart','المرض والجنائز':'cross','الطعام والصيام والمطر':'cup','السفر والحج':'compass'}
+const svg=name=>'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+ICONS[name||'squares']+'</svg>'
+let browsing=false,step=1
+// the dialog is a few short steps: type, category, adhkar, then count and reminder
+function go(n){
+ step=n;$('form').dataset.step=n
+ const set=$('kind').value==='group'
+ document.querySelectorAll('#wiz i').forEach((bar,k)=>{bar.hidden=!set&&n>1&&k>1;bar.className=k<n?'on':''})
+ $('back').style.display=n>1?'':'none'
+}
+function browse(){browsing=true;drawPickers();if($('kind').value==='group')go(2)}
+$('back').onclick=()=>{
+ const set=$('kind').value==='group'
+ go(step===4&&!set?1:step-1)
+ if(set&&step===2)drawSetCategories()
+}
+$('next').onclick=()=>{
+ const form=$('form')
+ if(step===2){
+   if(!form.cats.size){$('notice').textContent='اختر تصنيفًا واحدًا على الأقل';return}
+   form.populate();$('notice').textContent='';go(3)
+ }else{
+   if(!form.chosen.size){$('notice').textContent='اختر ذكرًا واحدًا على الأقل';return}
+   $('notice').textContent='';nameSlots();go(4);schedule()
+ }
+}
+// a set can take from several categories: tap to add or remove each
+function toggleCategory(n){
+ const cats=$('form').cats
+ cats.has(n)?cats.delete(n):cats.add(n)
+ $('notice').textContent=''
+ drawSetCategories()
+}
+function drawSetCategories(){
+ const {cats,chosen}=$('form')
+ const card=(c,n)=>{
+   const count=[...chosen].filter(key=>key.startsWith(n+':')).length
+   return '<button type="button" aria-pressed="'+cats.has(n)+'" onclick="toggleCategory('+n+')">'+svg(CATEGORY_ICONS[c.title])+'<span>'+c.title+'</span>'+(count?'<small>'+count+' ✓</small>':'')+'</button>'
+ }
+ $('periodCards').innerHTML=['مختارة','حصن المسلم'].map((name,book)=>'<h4>'+name+'</h4><div class="cards">'+setCategories.map((c,n)=>c.book===!!book?card(c,n):'').join('')+'</div>').join('')
+}
+// what was picked, one entry for each category: each becomes its own goal with its own reminder
+function pickedSets(){
+ const {cats,chosen}=$('form')
+ return [...cats].sort((a,b)=>a-b).map(n=>({...setCategories[n],
+   members:[...chosen].filter(key=>key.startsWith(n+':')).map(key=>+key.split(':')[1])})).filter(set=>set.members.length)
+}
+const usualTime=title=>title.includes('الصباح')?'07:00':title.includes('المساء')?'18:00':title.includes('النوم')?'22:00':'12:00'
+// with several sets the reminders are one for each, named after it
+let slotNames=null
+function nameSlots(){
+ const sets=$('kind').value==='group'?pickedSets():[]
+ const kept=Object.fromEntries((slotNames||[]).map((name,i)=>[name,times[i]]))
+ if(sets.length>1){
+   slotNames=sets.map(set=>set.title)
+   times=slotNames.map(name=>kept[name]||usualTime(name))
+ }else if(slotNames){slotNames=null;times=times.slice(0,1)}
+}
+// several ready goals, ticked and added together
+function drawReady(){
+ const rows=starters.map(([name,,,ref],k)=>hasStarter(k)?'':'<div class="member"><label><input type="checkbox" value="'+k+'"><span>'+name+'</span></label>'+sourceInfo({ref})+'</div>').join('')
+ $('readyList').innerHTML=rows
+ $('addReady').disabled=true;$('addReady').textContent='إضافة المختارة'
+ return !!rows
+}
+$('readyList').onchange=()=>{
+ const n=$('readyList').querySelectorAll('input:checked').length
+ $('addReady').disabled=!n;$('addReady').textContent='إضافة المختارة'+(n?' ('+n+')':'')
+}
+$('addReady').onclick=()=>{
+ for(const box of $('readyList').querySelectorAll('input:checked'))pushStarter(+box.value)
+ modal.close();draw()
+}
+// the categories as small cards; after a tap only the chosen one stays, above its adhkar
+function drawCategories(id,list,body){
+ if(id==='period')return drawSetCategories()
+ const select=$(id),picked=$('form').chosen
+ const usable=new Set([...select.options].filter(o=>!o.disabled).map(o=>+o.value))
+ const card=(c,n)=>{
+   const count=id==='period'?c.ids.filter(k=>picked.has(k)).length:0
+   return '<button type="button" aria-pressed="'+(+select.value===n)+'" '+(usable.has(n)?'':'disabled')+' onclick="browsing=false;choose(\''+id+'\','+n+')">'+svg(CATEGORY_ICONS[c.title])+'<span>'+c.title+'</span>'+(count?'<small>'+count+' ✓</small>':'')+'</button>'
+ }
+ $(id+'Cards').innerHTML=browsing
+  ?['مختارة','حصن المسلم'].map((name,book)=>'<h4>'+name+'</h4><div class="cards">'+list.map((c,n)=>c.book===!!book?card(c,n):'').join('')+'</div>').join('')
+  :'<button type="button" class="chosenCat" onclick="browse()">'+svg(CATEGORY_ICONS[list[select.value].title])+'<span>'+list[select.value].title+'</span><small>تغيير</small></button>'
+ body.hidden=browsing
+}
+// the visible picker: one tap for the goal type, the dhikr and the usual numbers
+function drawPickers(){
+ const kind=$('kind').value
+ $('kinds').innerHTML=[...$('kind').options].filter(o=>o.value!=='dhikr'||goals[editing]?.id>=0&&goals[editing].id!==quran).map(o=>'<button type="button" aria-pressed="'+(o.value===kind)+'" '+(o.disabled?'disabled':'')+' onclick="choose(\'kind\',\''+o.value+'\')">'+svg({pages:'book',custom:'target'}[o.value]||'beads')+'<span>'+o.text+'</span></button>').join('')
+ let chapter
+ const top=$('picks').scrollTop
+ $('picks').innerHTML=[...$('pick').options].map(o=>{
+   const c=choices[o.value],heading=c.hisn&&c.occasion!==chapter?'<h4>'+(chapter=c.occasion)+'</h4>':''
+   const note=[c.hisn?'':c.occasion,c.total>1?'× '+c.total:'',o.disabled?'مضاف':''].filter(Boolean).join(' · ')
+   return heading+'<button type="button" aria-pressed="'+(o.value===$('pick').value)+'" '+(o.disabled?'disabled':'')+' onclick="choose(\'pick\',\''+o.value+'\')"><span>'+c.words+'</span>'+(note?'<small>'+note+'</small>':'')+'</button>'
+ }).join('')
+ $('picks').scrollTop=top
+ drawAmounts()
+ $('picks').parentElement.hidden=false
+ if(kind==='group')drawCategories('period',setCategories,$('setList'))
+ if(kind==='dhikr')drawCategories('cat',categories,$('picks').parentElement)
+}
+function drawAmounts(){
+ const counts={pages:[2,5,10,20],dhikr:[1,3,10,33,100]}[$('kind').value]||[]
+ $('amounts').innerHTML=counts.map(n=>'<button type="button" aria-label="'+n+' يوميًا" aria-pressed="'+(+$('amount').value===n)+'" onclick="$(\'amount\').value='+n+';drawAmounts()">'+n+'</button>').join('')
+}
+function edit(j){
+ $('notice').textContent=''
+ editing=j
+ const g=goals[j]
+ const available=k=>!goals.some((v,i)=>v.id===k&&i!==j)
+ // Preserve stored indices for earlier goals and exported backups.
+ const selectable=k=>choices[k].ref!=='bukhari:142'||g?.id===k
+ const first=choices.findIndex((c,k)=>k!==quran&&selectable(k)&&available(k))
+ $('kind').options[0].disabled=!available(quran)
+ $('kind').options[1].disabled=first<0
+ $('customName').value=g?.name||''
+ $('customUnit').value=g?.unit||''
+ const chosen=new Set()
+ browsing=!g
+ const cats=new Set()
+ const first_=setCategories.findIndex(c=>g?.period&&c.period===g.period)
+ if(first_>=0)cats.add(first_)
+ for(const k of g?.members||[]){
+   const held=[...cats].find(n=>setCategories[n].ids.includes(k))
+   const n=held??setCategories.findIndex(c=>c.ids.includes(k))
+   if(n>=0){cats.add(n);chosen.add(n+':'+k)}
+ }
+ function count(){
+   $('count').textContent=chosen.size?'· المختار '+chosen.size:''
+   for(const part of $('members').querySelectorAll('section'))
+     part.querySelector('.all').textContent=part.querySelector('input:not(:checked)')?'تحديد الكل':'إلغاء الكل'
+ }
+ function populate(){
+   // what belongs to a category that was taken off is dropped with it
+   for(const key of chosen)if(!cats.has(+key.split(':')[0]))chosen.delete(key)
+   $('members').innerHTML=[...cats].sort((a,b)=>a-b).map(n=>{
+     const set=setCategories[n]
+     let chapter
+     const rows=set.ids.map(k=>{
+       const c=choices[k],heading=c.hisn&&c.occasion!==chapter?'<h5>'+(chapter=c.occasion)+'</h5>':''
+       return heading+'<div class="member"><label><input type="checkbox" value="'+k+'" '+(chosen.has(n+':'+k)?'checked':'')+'><span>'+c.words+' <b>× '+(c.total||1)+'</b></span></label>'+sourceInfo(c)+'</div>'
+     }).join('')
+     return '<section data-n="'+n+'"><div class="catHead">'+svg(CATEGORY_ICONS[set.title])+'<h4>'+set.title+'</h4><button type="button" class="all"></button></div>'+rows+'</section>'
+   }).join('')
+   $('members').scrollTop=0
+   count()
+ }
+ const key=box=>box.closest('section').dataset.n+':'+box.value
+ $('members').onchange=e=>{if(e.target.type!=='checkbox')return;chosen[e.target.checked?'add':'delete'](key(e.target));count()}
+ $('members').onclick=e=>{
+   const all=e.target.closest('.all')
+   if(!all)return
+   const boxes=[...all.closest('section').querySelectorAll('input')],on=boxes.some(b=>!b.checked)
+   for(const b of boxes){b.checked=on;chosen[on?'add':'delete'](key(b))}
+   count()
+ }
+ Object.assign($('form'),{chosen,cats,populate})
+ populate()
+ $('kind').value=g?.members?'group':g?.id<0?'custom':(g?g.id===quran:available(quran))?'pages':'group'
+ const picked=g&&g.id>=0&&g.id!==quran?g.id:first
+ const open=c=>c.ids.some(k=>selectable(k)&&available(k))
+ $('cat').innerHTML=['مختارة','حصن المسلم'].map((name,book)=>'<optgroup label="'+name+'">'+categories.map((c,n)=>c.book===!!book?'<option value="'+n+'" '+(open(c)||c.ids.includes(picked)?'':'disabled')+'>'+c.title+'</option>':'').join('')+'</optgroup>').join('')
+ function fill(){
+   $('pick').innerHTML=categories[$('cat').value].ids.filter(selectable).map(k=>'<option value="'+k+'" '+(available(k)?'':'disabled')+'>'+(choices[k].occasion?choices[k].occasion+' · ':'')+choices[k].words.slice(0,42)+'</option>').join('')
+ }
+ $('cat').value=Math.max(0,categories.findIndex(c=>c.ids.includes(picked)))
+ fill()
+ $('pick').value=picked
+ $('cat').onchange=()=>{browsing=false;fill();$('pick').value=categories[$('cat').value].ids.find(k=>selectable(k)&&available(k));refreshGoal()}
+ function refreshGoal(){
+   const group=$('kind').value==='group'
+   $('bundle').hidden=!group
+   $('amount').disabled=group
+   $('amount').parentElement.style.display=group?'none':'block'
+   const pages=$('kind').value==='pages'
+   const custom=$('kind').value==='custom'
+   $('personal').hidden=!custom
+   $('personal').disabled=!custom
+   $('quote').textContent=''
+   $('source').innerHTML=''
+   $('customName').required=$('customUnit').required=custom
+   $('quote').style.display=custom||group?'none':'block'
+   $('choose').hidden=pages||custom
+   $('choose').style.display=pages||custom||group?'none':'block'
+   $('catBox').style.display=$('choose').style.display
+   if(group)return drawPickers()
+   if(custom){
+     $('unit').textContent='الهدف اليومي'
+     $('amount').max=9999
+     $('amount').value=g?.id<0?g.target:1
+     return drawPickers()
+   }
+   const c=choices[pages?quran:$('pick').value]
+   $('quote').textContent=pages?'سجّل كل صفحة تقرؤها ضمن وِرد اليوم.':''
+   $('quote').style.display=pages?'block':'none'
+   $('source').innerHTML=pages?'':sourceInfo(c)
+   $('unit').textContent=pages?'عدد الصفحات يوميًا':'عدد التكرارات يوميًا'
+   $('amount').max=pages?604:9999
+   $('amount').value=c.total||1
+   drawPickers()
+ }
+ $('amount').oninput=drawAmounts
+ $('pick').onchange=refreshGoal
+ $('kind').onchange=()=>{
+   const set=$('kind').value==='group'
+   if(set)browsing=true
+   refreshGoal();go(set?2:4)
+ }
+ refreshGoal()
+ if(g)$('amount').value=g.target
+ drawAmounts()
+ times=g?.times.length?[...g.times]:['08:00']
+ wanted=false
+ slotNames=null
+ $('enabled').checked=!!g?.notify&&!!g?.times.length
+ $('skip').checked=g?.skip??true
+ $('removeGoal').hidden=!g
+ $('removeGoal').onclick=()=>{goals.splice(j,1);modal.close();draw()}
+ $('ready').hidden=!(!g&&drawReady())
+ $('ready').open=false
+ go(g?4:1)
+ modal.showModal();schedule()
+ $('picks').scrollTop=0
+ const on=$('picks').querySelector('[aria-pressed=true]')
+ if(on)$('picks').scrollTop=on.offsetTop-$('picks').offsetTop
+}
+function adjust(d){if(d<0&&times.length>1)times.pop();if(d>0&&times.length<8)times.push(String(8+times.length).padStart(2,'0')+':00');schedule()}
+function schedule(){
+ $('scheduleBox').hidden=$('hint').hidden=!$('enabled').checked
+ $('times').textContent=times.length
+ $('timesRow').hidden=!!slotNames
+ $('sync').hidden=!slotNames
+ $('notice').textContent=$('enabled').checked?'يعمل التذكير أثناء فتح الصفحة فقط.':''
+ permissionHelp()
+ $('slots').innerHTML=times.map((v,i)=>`<div class="row"><span>${slotNames?slotNames[i]:'التذكير '+(i+1)}</span><div class="timePair" dir="ltr"></div></div>`).join('')
+ if(!$('enabled').checked)return
+ $('slots').querySelectorAll('.timePair').forEach((pair,i)=>{
+   const parts=times[i].split(':')
+   for(const [k,size] of [24,60].entries()){
+     if(k)pair.append(':')
+     const wheel=document.createElement('div')
+     wheel.className='timeWheel'
+     wheel.tabIndex=0
+     wheel.setAttribute('role','spinbutton')
+     wheel.setAttribute('aria-label',(k?'الدقائق':'الساعة')+' للتذكير '+(i+1))
+     wheel.setAttribute('aria-valuemin',0)
+     wheel.setAttribute('aria-valuemax',size-1)
+     wheel.innerHTML=Array.from({length:size},(_,n)=>'<div>'+String(n).padStart(2,'0')+'</div>').join('')
+     pair.append(wheel)
+     const height=44
+     function setTime(n,move){
+       if(!wheel.isConnected)return
+       n=Math.max(0,Math.min(size-1,n))
+       parts[k]=String(n).padStart(2,'0')
+       times[i]=parts.join(':')
+       const last=wheel.querySelector('.centerTime')
+       if(last)last.classList.remove('centerTime')
+       wheel.children[n].classList.add('centerTime')
+       wheel.setAttribute('aria-valuenow',n)
+       if(move)wheel.scrollTop=n*height
+     }
+     setTime(+parts[k],true)
+     wheel.onscroll=()=>setTime(Math.round(wheel.scrollTop/height),false)
+     wheel.onclick=e=>{if(e.target!==wheel)setTime(+e.target.textContent,true)}
+     wheel.onkeydown=e=>{
+       const n=+parts[k],keys={ArrowUp:n-1,ArrowDown:n+1,Home:0,End:size-1}
+       if(Object.hasOwn(keys,e.key)){e.preventDefault();setTime(keys[e.key],true)}
+     }
+   }
+ })
+
+}
+$('sync').onclick=()=>{times=times.map(()=>times[0]);schedule()}
+// ask as soon as the box is ticked; if the browser will not, say exactly what to do
+let wanted=false
+function permissionHelp(){
+ const state=!window.Notification||!window.isSecureContext?'unsupported':Notification.permission
+ if(state==='granted'&&wanted){wanted=false;$('enabled').checked=true;schedule();return}
+ $('allow').hidden=state==='granted'||!($('enabled').checked||wanted)
+ $('allow').querySelector('p').textContent={
+   denied:'المتصفح يمنع الإشعارات لهذا الموقع، ولا يمكن للصفحة طلبها مرة أخرى. اضغط الأيقونة بجانب عنوان الصفحة ثم اسمح بالإشعارات، وسيتفعّل التذكير تلقائيًا.',
+   unsupported:'هذا المتصفح لا يدعم الإشعارات. على الآيفون: أضف الموقع إلى الشاشة الرئيسية وافتحه منها.',
+   default:'اضغط «فعّل الإشعارات» ثم اختر السماح.'}[state]||''
+ $('allowButton').hidden=state!=='default'
+}
+$('enabled').onchange=async()=>{
+ wanted=false;schedule()
+ if($('enabled').checked){await allowReminder();permissionHelp()}
+}
+$('allowButton').onclick=async()=>{
+ try{await Notification.requestPermission()}catch{}
+ permissionHelp()
+}
+// allowed from the address bar or the settings: notice it without a reload
+window.addEventListener('focus',()=>{if(modal.open)permissionHelp()})
+navigator.permissions?.query({name:'notifications'}).then(status=>status.onchange=()=>{if(modal.open)permissionHelp()}).catch(()=>{})
+async function allowReminder(){
+ if(!window.Notification||!window.isSecureContext)return false
+ if(Notification.permission==='granted')return true
+ if(Notification.permission==='denied'||localStorage.getItem('qtv.askedReminder'))return false
+ localStorage.setItem('qtv.askedReminder','1')
+ try{return await Notification.requestPermission()==='granted'}catch{return false}
+}
+async function remind(){
+ if(window.Notification?.permission!=='granted')return
+ const d=new Date()
+ if(d.toDateString()!==now.toDateString())return
+ const time=d.toTimeString().slice(0,5)
+ const due=goals.filter(g=>g.notify&&g.times.includes(time)&&(!g.skip||g.history[today]<1))
+ if(!due.length)return
+ const key='qtv.lastReminder',stamp=y+'-'+today+'-'+time
+ if(localStorage.getItem(key)===stamp)return
+ localStorage.setItem(key,stamp)
+ const body=due.map(g=>g.id<0?g.name:choices[g.id].words.slice(0,35)).join(' · ')
+ try{
+  const worker=await navigator.serviceWorker?.getRegistration()
+  if(worker?.active)await worker.showNotification('وِرد اليوم',{body,tag:stamp})
+  else new Notification('وِرد اليوم',{body,tag:stamp})
+ }catch{ $('status').textContent='تعذّر إرسال التذكير على هذا الجهاز' }
+}
+setInterval(remind,15000)
+$('form').onsubmit=async e=>{
+ e.preventDefault()
+ const group=$('kind').value==='group'
+ const sets=group?pickedSets():[]
+ const members=sets[0]?.members||[]
+ if(group&&!members.length){$('members').querySelector('input').focus();$('notice').textContent='اختر ذكرًا واحدًا على الأقل';return}
+ if($('enabled').checked&&!await allowReminder()){
+   $('enabled').checked=false;wanted=true;schedule()
+   $('notice').textContent='لم يُحفظ بعد. فعّل الإشعارات، أو اضغط حفظ مرة أخرى للمتابعة بدون تذكير.'
+   return
+ }
+ const old=goals[editing],target=group?members.length:+$('amount').value
+ const custom=$('kind').value==='custom'
+ if(sets.length>1){
+   const made=sets.map((set,i)=>{
+     const kept=old?.name===set.title&&String(old.members)===String(set.members)
+     return {id:kept?old.id:nextCustom--,members:set.members,...(set.period?{period:set.period}:{}),name:set.title,unit:'أذكار',
+       counts:kept?old.counts:{},target:set.members.length,history:kept?old.history:Array(today).fill(null).concat(0),
+       notify:$('enabled').checked,times:$('enabled').checked?[times[i]]:[],skip:$('skip').checked}
+   })
+   goals.splice(editing<0?goals.length:editing,editing<0?0:1,...made)
+   modal.close();draw();remind()
+   return
+ }
+ const period=sets[0]?.period, name=sets[0]?.title
+ const same=group&&old?.name===name&&String(old.members)===String(members)
+ const id=group?(same?old.id:nextCustom--):custom?(old?.id<0&&!old.members?old.id:nextCustom--):$('kind').value==='pages'?quran:+$('pick').value
+ const fields=group?{members,...(period?{period}:{}),name,unit:'أذكار',counts:same?old.counts:{}}:custom?{name:$('customName').value.trim(),unit:$('customUnit').value.trim()}:{}
+ if(old?.ref&&old.id===id&&old.name===fields.name)fields.ref=old.ref
+ const history=old?.id===id?old.history:Array(today).fill(null).concat(0)
+ if(old?.id===id&&!group)history[today]=Math.min(1,Math.round(history[today]*old.target)/target)
+ goals[editing<0?goals.length:editing]={id,...fields,...(id===quran&&old?.nextPage?{nextPage:old.nextPage}:{}),target,history,notify:$('enabled').checked,times:$('enabled').checked?times:[],skip:$('skip').checked}
+ modal.close();draw();remind()
+}
+draw();remind()
+</script></html>
