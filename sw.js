@@ -3,17 +3,17 @@
    it is drawn, so precaching all 48 faces (~36 MB) is not forced on anyone.
    Translation packs get their own cache, so a new build never wipes a pack the
    reader downloaded. Bump CACHE whenever index.html or data.js changes. */
-const CACHE = 'qtv-v287';
+const CACHE = 'qtv-v291';
 const PACKS = 'qtv-packs-v1';
 const PAGE_FACE = /\/fonts\/qcf\//;   // one per page of the mushaf, never changed under its name
 const ROOT = new URL('./', self.location).pathname;
 const PAGE = new URL('./index.html', self.location).href;
 const CATALOGUE = new URL('./translations/index.json', self.location).pathname;
 const HADITH_CATALOGUE = new URL('./hadith/index.json', self.location).pathname;
-const SHELL = ['./index.html', './daily.html', './data.js', './mutashabihat.js', './recitation.js?v=843eb89fb11988b7', './NOTICE.txt',
-               './prayer-mode.js?v=81693edc7d4fa608', './prayer-follow.js?v=81693edc7d4fa608',
-               './prayer-mode.css?v=81693edc7d4fa608', './quran-listener.js?v=81693edc7d4fa608',
-               './tilawa-tasmee.js?v=81693edc7d4fa608', './quranlab-judge.js?v=81693edc7d4fa608', './tajweed-engine.js?v=81693edc7d4fa608',
+const SHELL = ['./index.html', './daily.html', './athkar.js', './data.js', './mutashabihat.js', './recitation.js?v=843eb89fb11988b7', './NOTICE.txt',
+               './prayer-mode.js?v=a67b48e8958d9bce', './prayer-follow.js?v=a67b48e8958d9bce',
+               './prayer-mode.css?v=a67b48e8958d9bce', './quran-listener.js?v=a67b48e8958d9bce',
+               './tilawa-tasmee.js?v=a67b48e8958d9bce', './quranlab-judge.js?v=a67b48e8958d9bce', './tajweed-engine.js?v=a67b48e8958d9bce',
                './adhan-lib.js?v=2cb95fb5505ad128', './adhan.js?v=2cb95fb5505ad128', './adhan.css?v=2cb95fb5505ad128', './adhan-makkah.mp3',
                './adhan-plex-light.woff2', './adhan-plex-medium.woff2', './adhan-mosques.js?v=2cb95fb5505ad128', './adhan-cities.js?v=2cb95fb5505ad128',
                './manifest.json', './wake.webm', './wake.mp4', './translations/index.json', './hadith/index.json',

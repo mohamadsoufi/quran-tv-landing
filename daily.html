@@ -146,11 +146,15 @@ html.night{--heat0:#293e48;--heat1:#225e60;--heat2:#328d83;--heat3:#5ac9af;--hea
 #members label{display:flex;align-items:start;gap:8px;background:var(--folio-base);border-radius:12px;padding:10px;font-size:15px}
 #members input{flex:none;width:20px;min-height:20px;margin-top:4px}
 #members span,.bundleItem{line-height:1.9;overflow-wrap:anywhere}
-.bundleItem{border-top:1px solid var(--folio-line);margin-top:10px;padding-top:10px}
+.goalName{display:block;text-align:start;color:inherit;padding:0 6px}.goalName small,.goalName strong{display:block;overflow-wrap:anywhere}.goalName::after{content:'▾';float:inline-end;margin-top:-22px;color:var(--folio-accent)}.goalName[aria-expanded=true]::after{content:'▴'}
+.bundleItem{background:var(--folio-base);border-radius:14px;margin-top:10px;padding:14px;font-size:19px;line-height:2;text-align:center}.bundleItem.full{outline:1px solid var(--folio-accent)}.step{display:flex;justify-content:center;align-items:center;gap:20px;margin-top:10px}.step b{min-width:96px;font-size:18px}.step button{width:48px;height:48px;padding:0;border-radius:50%;border:1px solid var(--folio-edge);font-size:24px;line-height:1}.step button:last-child:not(:disabled){background:var(--folio-primary);color:var(--folio-on-primary)}
 #notice{color:var(--folio-accent);font-size:14px}
 #bySurah label{display:flex;align-items:center;gap:8px;margin:0;min-height:44px}#bySurah input{min-height:20px}#readingLinks a{color:var(--folio-accent)}#part{overflow:auto;max-height:56vh}.welcome{text-align:center;padding:24px 12px}.welcome p{margin:12px auto;color:var(--folio-muted);font-size:15px}
 .preset{padding:10px 0;border-bottom:1px solid var(--folio-line)}.preset button{background:var(--folio-soft);font-size:22px}
-.preset details,.card details{background:transparent;padding:0;color:var(--folio-accent);font-size:14px}
+.proxy{position:absolute!important;opacity:0;width:1px!important;height:1px!important;min-height:0!important;padding:0!important;border:0!important;pointer-events:none}.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.chips button{flex:1 0 auto;min-height:44px;padding:0 14px}#picks{max-height:36vh;overflow:auto;margin-top:6px}#picks button{display:block;width:100%;text-align:start;margin:0 0 8px;padding:10px 12px;line-height:1.9;font-weight:normal}#picks span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#picks [aria-pressed=true] span{display:block}#picks small{display:block;color:var(--folio-accent)}#picks h4{margin:8px 0 6px;font-size:14px}dialog .chips [aria-pressed=true],#picks [aria-pressed=true]{border:2px solid var(--folio-accent);background:var(--folio-soft)}#members{max-height:40vh;overflow:auto}#members h4{margin:8px 0 6px;font-size:14px}.member{margin-bottom:8px}.member>label{margin:0!important}.chips button{border:1px solid var(--folio-line);border-radius:14px;background:transparent}#picks button{border:1px solid var(--folio-line)}#form>.row:last-child{position:sticky;bottom:-18px;background:var(--folio-card);padding:8px 0 4px}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0}.cards button,.chosenCat{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:76px;padding:8px 4px;font-size:13px;line-height:1.5;border:1px solid var(--folio-line);border-radius:14px;background:var(--folio-base)}.cards svg,.chosenCat svg{width:24px;height:24px;flex:none;color:var(--folio-accent)}.chosenCat{flex-direction:row;justify-content:flex-start;gap:10px;width:100%;min-height:52px;margin:6px 0;padding:0 14px;font-size:15px}.chosenCat small{margin-inline-start:auto;color:var(--folio-accent)}#periodCards h4,#catCards h4{margin:8px 0 2px;font-size:13px}dialog .cards [aria-pressed=true]{border:2px solid var(--folio-accent);background:var(--folio-soft)}.source summary{list-style:none}.source summary::-webkit-details-marker{display:none}#wiz{display:flex;align-items:center;gap:8px;margin:8px 0}#wiz i{flex:1;height:4px;border-radius:2px;background:var(--folio-line)}#wiz i.on{background:var(--folio-accent)}#next,#addReady{width:100%;margin-top:8px;position:sticky;bottom:-18px}#addReady:disabled{display:none}
+#form[data-step="1"]>:not(.row:first-child,#wiz,#typeBox,#ready){display:none!important}#form[data-step="2"] #setList,#form[data-step="3"] #periodBox{display:none}#form[data-step="2"]>:not(.row:first-child,#wiz,#bundle,#catBox,#next,#notice){display:none!important}#form[data-step="3"]>:not(.row:first-child,#wiz,#bundle,#catBox,#next,#notice){display:none!important}#form[data-step="4"]>:is(#typeBox,#ready,#bundle,#next){display:none!important}
+#form[data-step="1"] #kinds{grid-template-columns:1fr}#form[data-step="1"] #kinds button{flex-direction:row;justify-content:flex-start;gap:14px;min-height:60px;padding:0 18px;font-size:16px}
+.member{display:flex;flex-wrap:wrap;align-items:center;background:var(--folio-base);border-radius:12px;padding-inline-end:6px}.member>label{flex:1;min-width:0;margin:0!important;padding:10px}#readyList label{display:flex;align-items:center;gap:8px}.member details[open]{flex-basis:100%;padding:0 10px 8px}#back{flex:none;min-height:44px;padding:0 14px;border:1px solid var(--folio-line);border-radius:12px;background:var(--folio-base);color:var(--folio-accent);font-weight:bold}details.source{background:transparent;padding:0;border-radius:0}.source summary{cursor:pointer;width:44px;line-height:44px;text-align:center}button:enabled,summary,.member label{cursor:pointer}#ready{background:transparent;border:1px solid var(--folio-line);margin-top:8px}#ready>summary{cursor:pointer;line-height:32px}#ready[open]>summary{margin-bottom:10px}#readyList input{flex:none;width:20px;height:20px}.catHead{display:flex;align-items:center;gap:8px;margin:10px 0 6px}.catHead svg{width:22px;height:22px;color:var(--folio-accent)}.catHead h4{margin:0;flex:1;font-size:15px}.catHead .all{min-height:36px;padding:0 10px;font-size:13px;border:1px solid var(--folio-line);border-radius:10px;background:transparent;color:var(--folio-accent)}#members h5{margin:6px 0;font-size:12px;opacity:.75}#members section{padding:0;margin:0;background:transparent;border:0;box-shadow:none;min-height:0}#sync{width:100%;min-height:44px;margin-top:8px;border:1px solid var(--folio-line);border-radius:12px;background:var(--folio-base);color:var(--folio-accent);font-weight:bold}#sync[hidden],#timesRow[hidden]{display:none}#allow{border:1px solid var(--folio-accent);border-radius:12px;padding:10px;margin:8px 0}#allow p{margin:0;line-height:1.8;font-size:14px}#allow button{width:100%;min-height:44px;margin-top:8px;border:0;border-radius:10px;background:var(--folio-accent);color:var(--folio-card);font-weight:bold}#allow[hidden],#allow button[hidden]{display:none}.source p{margin:4px 0;line-height:1.8}.source a{display:inline-block;padding:8px 0}#source details{color:var(--folio-accent);font-size:14px}#source summary{list-style:none;width:44px;line-height:44px;cursor:pointer;font-size:19px}.preset details,.card details{background:transparent;padding:0;color:var(--folio-accent);font-size:14px}
 .preset summary,.card summary{list-style:none;width:44px;cursor:pointer;font-size:19px}
 .presets>summary,.sessions>summary{cursor:pointer;color:var(--folio-accent);font-weight:bold;line-height:44px}
 main>header{position:sticky;top:0;z-index:20;background:var(--folio-base);padding:calc(6px + env(safe-area-inset-top,0px)) 0 6px;border-bottom:1px solid var(--folio-line)}
@@ -181,7 +185,7 @@ html{scroll-padding-top:82px}
 </style>
 <style>
 *{box-sizing:border-box}body{margin:0;background:var(--folio-base);color:var(--folio-ink);font:var(--folio-body)/1.55 system-ui;color-scheme:var(--folio-scheme)}
-main{max-width:1390px;margin:auto;padding:20px}header,.row,nav,.bar{display:flex;align-items:center;justify-content:space-between;gap:8px}header{margin-bottom:20px}h1,h2,h3,p{margin:0}h1{font-size:23px}h2{font-size:20px}h3{font-size:16px}small,.sub{font-size:var(--folio-label);color:var(--folio-muted)}button,input,select{font:inherit;color:inherit;background:transparent;border:0;cursor:pointer;min-height:var(--folio-touch);border-radius:14px;padding:6px 10px}button,a,b{color:var(--folio-accent)}button:hover,button:focus-visible,.active{background:var(--folio-soft);outline:1px solid var(--folio-accent)}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}article{border-radius:24px;overflow:hidden;border:1px solid var(--folio-line);background:var(--folio-wash);display:flex;flex-direction:column}nav{padding:10px 12px;border-bottom:1px solid var(--folio-line)}section{padding:14px;display:grid;gap:12px;align-content:start;flex:1}.card,details{background:var(--folio-card);border-radius:var(--folio-radius);padding:14px;min-width:0}.hero{font-size:32px;font-weight:700;line-height:1.2}.ring{background:conic-gradient(var(--folio-accent) var(--fill),var(--folio-soft) 0);width:116px;height:116px;padding:8px;border-radius:50%;margin:12px auto}.ring div{height:100%;border-radius:50%;background:var(--folio-card);display:grid;place-content:center;text-align:center}.year{display:grid;grid-template-columns:repeat(27,1fr);gap:3px;direction:ltr;margin:10px 0}.year i{aspect-ratio:1;border-radius:2px;background:var(--folio-line)}.year .full,.days .full,.key i.full{background:var(--folio-accent);color:var(--folio-base)}.year .some,.days .some,.key i.some{background:var(--folio-glow);color:var(--folio-ink)}.year .future,.days .future{background:transparent;box-shadow:inset 0 0 0 1px var(--folio-line);color:var(--folio-edge)}.key{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--folio-muted)}.key i{width:10px;height:10px;background:var(--folio-line);border-radius:3px}.days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center;margin:10px 0}.days button,.days span{font-size:14px;min-height:0;padding:0;aspect-ratio:1;display:grid;place-items:center;border-radius:50%}.days button{background:var(--folio-line);color:inherit}.days .chosen{outline:2px solid var(--folio-ink);outline-offset:1px}.days button:disabled{cursor:default}.goal{display:flex;align-items:center;gap:10px}.grow{flex:1;min-width:0}.tick{border:1px solid var(--folio-edge);border-radius:50%;width:44px;font-size:22px}.done,.primary{background:var(--folio-primary);color:var(--folio-base)}progress{display:block;width:100%;height:7px;appearance:none;margin:9px 0;background:var(--folio-soft);border:none;border-radius:9px;overflow:hidden}progress::-webkit-progress-bar{background:var(--folio-soft)}progress::-webkit-progress-value{background:var(--folio-accent);border-radius:9px}.week{display:flex;justify-content:space-between;margin-top:12px}.week span{display:grid;text-align:center;gap:5px;font-size:13px}.week b{border-radius:50%;width:30px;line-height:30px;background:var(--folio-soft)}.week .full{background:var(--folio-accent);color:var(--folio-base)}.bar{background:var(--folio-nav);margin:8px 12px 12px;border:1px solid var(--folio-line);border-radius:32px;padding:4px}.bar button{flex:1;font-size:15px;border-radius:24px}.bar .active{outline:none;font-weight:bold}svg{vertical-align:middle;width:21px;height:21px}dialog{background:var(--folio-card);color:inherit;border:1px solid var(--folio-line);border-radius:20px;width:min(410px,94vw);padding:18px}dialog::backdrop{background:var(--folio-shade)}dialog label,dialog p{display:block;margin:12px 0}input,select{background:var(--folio-base);border:1px solid var(--folio-line);max-width:100%}select{width:100%}input[type=checkbox]{min-height:0;width:20px;height:20px;vertical-align:middle;accent-color:var(--folio-primary)}footer{text-align:center;padding:18px;font-size:14px;color:var(--folio-muted)}#tabs{display:none}.danger{color:var(--folio-danger)}
+main{max-width:1390px;margin:auto;padding:20px}header,.row,nav,.bar{display:flex;align-items:center;justify-content:space-between;gap:8px}header{margin-bottom:20px}h1,h2,h3,p{margin:0}h1{font-size:23px}h2{font-size:20px}h3{font-size:16px}small,.sub{font-size:var(--folio-label);color:var(--folio-muted)}button,input,select{font:inherit;color:inherit;background:transparent;border:0;cursor:pointer;min-height:var(--folio-touch);border-radius:14px;padding:6px 10px}button,a,b{color:var(--folio-accent)}button:hover,button:focus-visible,.active{background:var(--folio-soft);outline:1px solid var(--folio-accent)}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}article{border-radius:24px;overflow:hidden;border:1px solid var(--folio-line);background:var(--folio-wash);display:flex;flex-direction:column}nav{padding:10px 12px;border-bottom:1px solid var(--folio-line)}section{padding:14px;display:grid;gap:12px;align-content:start;flex:1}.card,details{background:var(--folio-card);border-radius:var(--folio-radius);padding:14px;min-width:0}.hero{font-size:32px;font-weight:700;line-height:1.2}.ring{background:conic-gradient(var(--folio-accent) var(--fill),var(--folio-soft) 0);width:116px;height:116px;padding:8px;border-radius:50%;margin:12px auto}.ring div{height:100%;border-radius:50%;background:var(--folio-card);display:grid;place-content:center;text-align:center}.year{display:grid;grid-template-columns:repeat(27,1fr);gap:3px;direction:ltr;margin:10px 0}.year i{aspect-ratio:1;border-radius:2px;background:var(--folio-line)}.year .full,.days .full,.key i.full{background:var(--folio-accent);color:var(--folio-base)}.year .some,.days .some,.key i.some{background:var(--folio-glow);color:var(--folio-ink)}.year .future,.days .future{background:transparent;box-shadow:inset 0 0 0 1px var(--folio-line);color:var(--folio-edge)}.key{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--folio-muted)}.key i{width:10px;height:10px;background:var(--folio-line);border-radius:3px}.days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center;margin:10px 0}.days button,.days span{font-size:14px;min-height:0;padding:0;aspect-ratio:1;display:grid;place-items:center;border-radius:50%}.days button{background:var(--folio-line);color:inherit}.days .chosen{outline:2px solid var(--folio-ink);outline-offset:1px}.days button:disabled{cursor:default}.goal{display:flex;align-items:center;gap:10px}.grow{flex:1;min-width:0}.tick{border:1px solid var(--folio-edge);border-radius:50%;width:44px;font-size:22px}.done,.primary,#next,#addReady:enabled{background:var(--folio-primary);color:var(--folio-base)}progress{display:block;width:100%;height:7px;appearance:none;margin:9px 0;background:var(--folio-soft);border:none;border-radius:9px;overflow:hidden}progress::-webkit-progress-bar{background:var(--folio-soft)}progress::-webkit-progress-value{background:var(--folio-accent);border-radius:9px}.week{display:flex;justify-content:space-between;margin-top:12px}.week span{display:grid;text-align:center;gap:5px;font-size:13px}.week b{border-radius:50%;width:30px;line-height:30px;background:var(--folio-soft)}.week .full{background:var(--folio-accent);color:var(--folio-base)}.bar{background:var(--folio-nav);margin:8px 12px 12px;border:1px solid var(--folio-line);border-radius:32px;padding:4px}.bar button{flex:1;font-size:15px;border-radius:24px}.bar .active{outline:none;font-weight:bold}svg{vertical-align:middle;width:21px;height:21px}dialog{background:var(--folio-card);color:inherit;border:1px solid var(--folio-line);border-radius:20px;width:min(410px,94vw);padding:18px}dialog::backdrop{background:var(--folio-shade)}dialog label,dialog p{display:block;margin:12px 0}input,select{background:var(--folio-base);border:1px solid var(--folio-line);max-width:100%}select{width:100%}input[type=checkbox]{min-height:0;width:20px;height:20px;vertical-align:middle;accent-color:var(--folio-primary)}footer{text-align:center;padding:18px;font-size:14px;color:var(--folio-muted)}#tabs{display:none}.danger{color:var(--folio-danger)}
 @media(max-width:1000px){.grid{display:block;max-width:480px;margin:auto}article:not(.picked){display:none}#tabs{display:flex;justify-content:center;gap:8px;margin-bottom:12px}main{padding:10px}header{margin:0 auto 10px;max-width:480px}h1{font-size:19px}section{padding:10px}.card{padding:12px}}
 dialog{color-scheme:var(--folio-scheme)}.row{flex-wrap:wrap}#tabs{display:flex;justify-content:center;gap:4px;margin-bottom:12px}
 .grid{display:block;max-width:480px;margin:auto}article:not(.picked){display:none}
@@ -283,11 +287,15 @@ html.night{--heat0:#293e48;--heat1:#225e60;--heat2:#328d83;--heat3:#5ac9af;--hea
 #members label{display:flex;align-items:start;gap:8px;background:var(--folio-base);border-radius:12px;padding:10px;font-size:15px}
 #members input{flex:none;width:20px;min-height:20px;margin-top:4px}
 #members span,.bundleItem{line-height:1.9;overflow-wrap:anywhere}
-.bundleItem{border-top:1px solid var(--folio-line);margin-top:10px;padding-top:10px}
+.goalName{display:block;text-align:start;color:inherit;padding:0 6px}.goalName small,.goalName strong{display:block;overflow-wrap:anywhere}.goalName::after{content:'▾';float:inline-end;margin-top:-22px;color:var(--folio-accent)}.goalName[aria-expanded=true]::after{content:'▴'}
+.bundleItem{background:var(--folio-base);border-radius:14px;margin-top:10px;padding:14px;font-size:19px;line-height:2;text-align:center}.bundleItem.full{outline:1px solid var(--folio-accent)}.step{display:flex;justify-content:center;align-items:center;gap:20px;margin-top:10px}.step b{min-width:96px;font-size:18px}.step button{width:48px;height:48px;padding:0;border-radius:50%;border:1px solid var(--folio-edge);font-size:24px;line-height:1}.step button:last-child:not(:disabled){background:var(--folio-primary);color:var(--folio-on-primary)}
 #notice{color:var(--folio-accent);font-size:14px}
 #bySurah label{display:flex;align-items:center;gap:8px;margin:0;min-height:44px}#bySurah input{min-height:20px}#readingLinks a{color:var(--folio-accent)}#part{overflow:auto;max-height:56vh}.welcome{text-align:center;padding:24px 12px}.welcome p{margin:12px auto;color:var(--folio-muted);font-size:15px}
 .preset{padding:10px 0;border-bottom:1px solid var(--folio-line)}.preset button{background:var(--folio-soft);font-size:22px}
-.preset details,.card details{background:transparent;padding:0;color:var(--folio-accent);font-size:14px}
+.proxy{position:absolute!important;opacity:0;width:1px!important;height:1px!important;min-height:0!important;padding:0!important;border:0!important;pointer-events:none}.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.chips button{flex:1 0 auto;min-height:44px;padding:0 14px}#picks{max-height:36vh;overflow:auto;margin-top:6px}#picks button{display:block;width:100%;text-align:start;margin:0 0 8px;padding:10px 12px;line-height:1.9;font-weight:normal}#picks span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#picks [aria-pressed=true] span{display:block}#picks small{display:block;color:var(--folio-accent)}#picks h4{margin:8px 0 6px;font-size:14px}dialog .chips [aria-pressed=true],#picks [aria-pressed=true]{border:2px solid var(--folio-accent);background:var(--folio-soft)}#members{max-height:40vh;overflow:auto}#members h4{margin:8px 0 6px;font-size:14px}.member{margin-bottom:8px}.member>label{margin:0!important}.chips button{border:1px solid var(--folio-line);border-radius:14px;background:transparent}#picks button{border:1px solid var(--folio-line)}#form>.row:last-child{position:sticky;bottom:-18px;background:var(--folio-card);padding:8px 0 4px}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0}.cards button,.chosenCat{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:76px;padding:8px 4px;font-size:13px;line-height:1.5;border:1px solid var(--folio-line);border-radius:14px;background:var(--folio-base)}.cards svg,.chosenCat svg{width:24px;height:24px;flex:none;color:var(--folio-accent)}.chosenCat{flex-direction:row;justify-content:flex-start;gap:10px;width:100%;min-height:52px;margin:6px 0;padding:0 14px;font-size:15px}.chosenCat small{margin-inline-start:auto;color:var(--folio-accent)}#periodCards h4,#catCards h4{margin:8px 0 2px;font-size:13px}dialog .cards [aria-pressed=true]{border:2px solid var(--folio-accent);background:var(--folio-soft)}.source summary{list-style:none}.source summary::-webkit-details-marker{display:none}#wiz{display:flex;align-items:center;gap:8px;margin:8px 0}#wiz i{flex:1;height:4px;border-radius:2px;background:var(--folio-line)}#wiz i.on{background:var(--folio-accent)}#next,#addReady{width:100%;margin-top:8px;position:sticky;bottom:-18px}#addReady:disabled{display:none}
+#form[data-step="1"]>:not(.row:first-child,#wiz,#typeBox,#ready){display:none!important}#form[data-step="2"] #setList,#form[data-step="3"] #periodBox{display:none}#form[data-step="2"]>:not(.row:first-child,#wiz,#bundle,#catBox,#next,#notice){display:none!important}#form[data-step="3"]>:not(.row:first-child,#wiz,#bundle,#catBox,#next,#notice){display:none!important}#form[data-step="4"]>:is(#typeBox,#ready,#bundle,#next){display:none!important}
+#form[data-step="1"] #kinds{grid-template-columns:1fr}#form[data-step="1"] #kinds button{flex-direction:row;justify-content:flex-start;gap:14px;min-height:60px;padding:0 18px;font-size:16px}
+.member{display:flex;flex-wrap:wrap;align-items:center;background:var(--folio-base);border-radius:12px;padding-inline-end:6px}.member>label{flex:1;min-width:0;margin:0!important;padding:10px}#readyList label{display:flex;align-items:center;gap:8px}.member details[open]{flex-basis:100%;padding:0 10px 8px}#back{flex:none;min-height:44px;padding:0 14px;border:1px solid var(--folio-line);border-radius:12px;background:var(--folio-base);color:var(--folio-accent);font-weight:bold}details.source{background:transparent;padding:0;border-radius:0}.source summary{cursor:pointer;width:44px;line-height:44px;text-align:center}button:enabled,summary,.member label{cursor:pointer}#ready{background:transparent;border:1px solid var(--folio-line);margin-top:8px}#ready>summary{cursor:pointer;line-height:32px}#ready[open]>summary{margin-bottom:10px}#readyList input{flex:none;width:20px;height:20px}.catHead{display:flex;align-items:center;gap:8px;margin:10px 0 6px}.catHead svg{width:22px;height:22px;color:var(--folio-accent)}.catHead h4{margin:0;flex:1;font-size:15px}.catHead .all{min-height:36px;padding:0 10px;font-size:13px;border:1px solid var(--folio-line);border-radius:10px;background:transparent;color:var(--folio-accent)}#members h5{margin:6px 0;font-size:12px;opacity:.75}#members section{padding:0;margin:0;background:transparent;border:0;box-shadow:none;min-height:0}#sync{width:100%;min-height:44px;margin-top:8px;border:1px solid var(--folio-line);border-radius:12px;background:var(--folio-base);color:var(--folio-accent);font-weight:bold}#sync[hidden],#timesRow[hidden]{display:none}#allow{border:1px solid var(--folio-accent);border-radius:12px;padding:10px;margin:8px 0}#allow p{margin:0;line-height:1.8;font-size:14px}#allow button{width:100%;min-height:44px;margin-top:8px;border:0;border-radius:10px;background:var(--folio-accent);color:var(--folio-card);font-weight:bold}#allow[hidden],#allow button[hidden]{display:none}.source p{margin:4px 0;line-height:1.8}.source a{display:inline-block;padding:8px 0}#source details{color:var(--folio-accent);font-size:14px}#source summary{list-style:none;width:44px;line-height:44px;cursor:pointer;font-size:19px}.preset details,.card details{background:transparent;padding:0;color:var(--folio-accent);font-size:14px}
 .preset summary,.card summary{list-style:none;width:44px;cursor:pointer;font-size:19px}
 .presets>summary,.sessions>summary{cursor:pointer;color:var(--folio-accent);font-weight:bold;line-height:44px}
 main>header{position:sticky;top:0;z-index:20;background:var(--folio-base);padding:calc(6px + env(safe-area-inset-top,0px)) 0 6px;border-bottom:1px solid var(--folio-line)}
@@ -315,6 +323,10 @@ html{scroll-padding-top:82px}
 .timeWheel>div.centerTime,.timeWheel>div:hover{opacity:1}
 .timeWheel:focus-visible{outline:2px solid var(--folio-accent)}
 #slots .row{margin:10px 0;flex-wrap:wrap}
+.backupOnly :is(#tabs,.grid,#status,header button,#backup summary){display:none}
+.restore{display:flex;justify-content:center;align-items:center;min-height:44px;margin-top:8px;border:1px solid var(--folio-edge);border-radius:999px;cursor:pointer;font-weight:bold;position:relative}
+.restore input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.restore:focus-within{outline:3px solid var(--folio-accent)}
 </style>
 <main><header><a class="returnReader" href="./?reader=1&amp;returnMenu=daily">‹ العودة إلى القائمة</a><button onclick="document.documentElement.classList.toggle('night')">◐ المظهر</button></header><h1>متابعة الوِرد اليومي</h1><div id="tabs"></div><div class="grid"></div><footer id="status">يُحفظ التقدّم على هذا الجهاز. تعمل التذكيرات عند فتح المتابعة فقط.</footer><details id="backup" class="card"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18H4a4 4 0 0 1 0-8 7 7 0 0 1 14-1 5 5 0 0 1 1 9h-1M12 21V10m-4 4 4-4 4 4"/></svg><span>النسخ الاحتياطي والاستعادة</span><svg class="caret" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
 <p id="transferNote">قبل تغيير المتصفح أو مسح بياناته، نزّل نسخة احتياطية. لا تنتقل بياناتك تلقائيًا بين المتصفحات.</p>
@@ -322,13 +334,13 @@ html{scroll-padding-top:82px}
 <p id="transferSteps">في المتصفح الجديد، افتح الدفتين ثم اختر المزيد ← النسخ الاحتياطي والاستعادة ← استيراد نسخة احتياطية، وحدّد الملف الذي نزّلته.</p>
 <small>بعد الاستيراد، أعد تفعيل التذكيرات التي تريدها.</small>
 <button class="primary" id="download" type="button">تنزيل نسخة احتياطية</button>
-<label>استيراد نسخة احتياطية<input type="file" id="restore" accept=".json,application/json" style="width:100%"></label>
+<label class="restore">استيراد نسخة احتياطية<input type="file" id="restore" accept=".json,application/json"></label>
 <p role="status" id="backupMessage"></p></details></main>
-<dialog><form id="form"><div class="row"><h2>تخصيص الهدف</h2><button type="button" onclick="modal.close()">✕</button></div><label>نوع الهدف<select id="kind"><option value="pages">قراءة القرآن</option><option value="dhikr">الأذكار</option><option value="group">مجموعة أذكار</option><option value="custom">هدف مخصّص</option></select></label>
+<dialog><form id="form"><div class="row"><h2>تخصيص الهدف</h2><button type="button" onclick="modal.close()">✕</button></div><div id="wiz"><button type="button" id="back"><span aria-hidden="true">→</span> رجوع</button><i></i><i></i><i></i><i></i></div><div id="typeBox">نوع الهدف<select id="kind" class="proxy" tabindex="-1" aria-hidden="true"><option value="pages">قراءة القرآن</option><option value="dhikr">الأذكار</option><option value="group">مجموعة أذكار</option><option value="custom">حدد هدفك بنفسك</option></select><div id="kinds" class="cards" role="group" aria-label="نوع الهدف"></div></div><details id="ready"><summary>أو اختر عدة أهداف جاهزة معًا</summary><div id="readyList"></div><button type="button" id="addReady">إضافة المختارة</button></details>
 <fieldset id="personal" hidden style="border:0;padding:0;margin:0">
 <label>اسم الهدف<input id="customName" maxlength="64" placeholder="مثال: مراجعة المحفوظ" pattern=".*\S.*" style="width:100%"></label>
-<label>وحدة القياس<input id="customUnit" maxlength="20" placeholder="دقائق، آيات، مرات…" pattern=".*\S.*" style="width:100%"></label></fieldset><div id="bundle" hidden><label>وقت المجموعة<select id="period"><option>الصباح</option><option>المساء</option></select></label><p>اختر ذكرًا أو أكثر</p><div id="members"></div></div><label id="choose">الذكر<select id="pick"></select></label><p id="quote" class="sub"></p><label><span id="unit"></span> <input id="amount" type="number" min="1" max="9999" required></label><label><input id="enabled" type="checkbox" onchange="schedule()"> تذكيرات لهذا الهدف</label><small id="notice" role="status"></small><div id="scheduleBox"><div class="row">عدد التذكيرات يوميًا<button type="button" onclick="adjust(-1)">−</button><b id="times"></b><button type="button" onclick="adjust(1)">＋</button></div><div id="slots"></div><label><input type="checkbox" id="skip"> إخفاء المواعيد عند بلوغ الهدف</label></div><p class="sub">يحتاج التنبيه إلى إذن الجهاز وبقاء صفحة المتابعة مفتوحة.</p><div class="row"><button class="primary grow">حفظ الهدف</button><button type="button" class="danger" id="removeGoal">حذف الهدف</button></div></form></dialog>
-<dialog id="session"><div class="row"><h2>جلسة قصيرة</h2><button onclick="$('session').close()">✕</button></div><div id="part"></div><button class="primary" onclick="finishPart()">أتممت القراءة أو الذكر</button></dialog><script src="./data.js"></script><script>
+<label>وحدة القياس<input id="customUnit" maxlength="20" placeholder="دقائق، آيات، مرات…" pattern=".*\S.*" style="width:100%"></label></fieldset><div id="bundle" hidden><div id="periodBox">اختر تصنيفًا أو أكثر<div id="periodCards"></div></div><div id="setList"><p>اختر ذكرًا أو أكثر <b id="count"></b></p><div id="members"></div></div></div><div id="catBox">التصنيف<select id="cat" class="proxy" tabindex="-1" aria-hidden="true"></select><div id="catCards"></div></div><div id="choose">الذكر<select id="pick" class="proxy" tabindex="-1" aria-hidden="true"></select><div id="picks" role="group" aria-label="الذكر"></div></div><p id="quote" class="sub"></p><div id="source"></div><label><span id="unit"></span> <input id="amount" type="number" min="1" max="9999" required></label><div id="amounts" class="chips" role="group" aria-label="أعداد سريعة"></div><label><input id="enabled" type="checkbox" onchange="schedule()"> تذكيرات لهذا الهدف</label><small id="notice" role="status"></small><div id="allow" role="status" hidden><p></p><button type="button" id="allowButton">فعّل الإشعارات</button></div><div id="scheduleBox"><div class="row" id="timesRow">عدد التذكيرات يوميًا<button type="button" onclick="adjust(-1)">−</button><b id="times"></b><button type="button" onclick="adjust(1)">＋</button></div><div id="slots"></div><button type="button" id="sync" hidden>نفس الوقت للكل</button><label><input type="checkbox" id="skip"> إخفاء المواعيد عند بلوغ الهدف</label></div><p class="sub" id="hint">يحتاج التنبيه إلى إذن الجهاز وبقاء صفحة المتابعة مفتوحة.</p><button type="button" id="next">التالي</button><div class="row"><button class="primary grow">حفظ الهدف</button><button type="button" class="danger" id="removeGoal">حذف الهدف</button></div></form></dialog>
+<dialog id="session"><div class="row"><h2>جلسة قصيرة</h2><button onclick="$('session').close()">✕</button></div><div id="part"></div><button class="primary" onclick="finishPart()">أتممت القراءة أو الذكر</button></dialog><script src="./athkar.js"></script><script src="./data.js"></script><script>
 const praises = ['سُبْحَانَ اللَّهِ', 'الْحَمْدُ لِلَّهِ', 'اللَّهُ أَكْبَرُ'];
 const tawhid = 'لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ';
 const tasbih = 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ';
@@ -415,6 +427,31 @@ function safeText(value){
 }
 const quran=choices.length
 choices.push({title:'القرآن الكريم',words:'قراءة القرآن',total:10})
+// حصن المسلم sits above 1000, so goals saved against the earlier list keep their numbers
+const bookGroups=window.QTV_ATHKAR||[]
+for(const group of bookGroups)for(const e of group.entries)
+ choices[1000+e.id]={title:'حصن المسلم '+e.id,words:e.words.replace(/[«»]/g,''),total:e.total,occasion:e.occasion,hisn:e.id,takhrij:e.takhrij}
+// a goal is something done routinely: what is said only when the occasion comes (sickness, death,
+// travel, distress, weather and so on) stays in the reader's الأذكار and is not offered here
+const OCCASIONAL=[[6,8],[50,51],[74,74],[112,115],[120,177],[182,218],[224,247],[267,267]]
+const occasional=id=>OCCASIONAL.some(([from,to])=>id>=from&&id<=to)
+const ROUTINE_TITLES={'الطعام والصيام والمطر':'الطعام','أذكار وآداب متنوعة':'التسبيح والاستغفار'}
+// the dhikr picker goes through categories, not one long list
+let offset=0
+const categories=[...athkar.map(group=>({title:group.title,ids:group.entries.map(()=>offset++),book:false})),
+ ...bookGroups.map(group=>({title:ROUTINE_TITLES[group.title]||group.title,ids:group.entries.filter(e=>!occasional(e.id)).map(e=>1000+e.id),book:true})).filter(c=>c.ids.length)]
+// the source behind ⓘ: the Sahih collection, or the book's own takhrij and grading
+function sourceInfo(c){
+ if(!c?.ref&&!c?.hisn)return ''
+ const page=c.ref||'hisn:'+c.hisn
+ const name=c.ref?(c.ref.startsWith('muslim')?'صحيح مسلم ':'صحيح البخاري ')+c.ref.split(':')[1]:'حصن المسلم '+c.hisn
+ return '<details class="source"><summary aria-label="المصدر">ⓘ</summary>'+(c.takhrij?'<p>'+safeText(c.takhrij)+'</p>':'')+
+  '<a target="_blank" rel="noopener noreferrer" href="https://sunnah.com/'+page+'">'+name+' · sunnah.com ↗</a></details>'
+}
+// a set is picked by category; morning and evening keep their own list
+const setCategories=[...['الصباح','المساء'].map(period=>({title:'أذكار '+period,period,book:false,
+   ids:categories[0].ids.filter(k=>choices[k].occasion!==(period==='الصباح'?'في المساء':'في الصباح'))})),
+ ...categories.slice(1)]
 const storageKey='qtv.dailyGoals'
 function loadSaved(){
  try{return JSON.parse(localStorage.getItem(storageKey)||'null')}
@@ -455,11 +492,14 @@ function hasStarter(k){
  const [name,id]=starters[k]
  return goals.some(g=>id==null?g.name===name:g.id===id)
 }
-function addStarter(k){
- if(hasStarter(k))return
+function pushStarter(k){
  const [name,id,target,ref]=starters[k]
  const fields=id==null?{id:nextCustom--,name,unit:'مرات',ref}:{id}
  goals.push({...fields,target,history:Array(today).fill(null).concat(0),times:[],skip:true})
+}
+function addStarter(k){
+ if(hasStarter(k))return
+ pushStarter(k)
  draw()
  edit(goals.length-1)
  $('enabled').focus()
@@ -468,7 +508,7 @@ function addStarter(k){
 function suggestionsPanel(){
  const rows=starters.map(([name,id,target,ref],k)=>{
    const added=hasStarter(k)
-   const source=ref?'<details><summary aria-label="الدليل">ⓘ</summary><a target="_blank" rel="noopener noreferrer" href="https://sunnah.com/'+ref+'">'+(ref.startsWith('muslim')?'صحيح مسلم':'صحيح البخاري')+' '+ref.split(':')[1]+' ↗</a></details>':''
+   const source=sourceInfo({ref})
    return '<div class="row preset"><div class="grow">'+name+source+'</div><button aria-label="إضافة '+name+'" '+(added?'disabled':'')+' onclick="addStarter('+k+')">'+(added?'✓':'＋')+'</button></div>'
  }).join('')
  return '<details class="presets"><summary>أهداف مقترحة</summary><small>اختر ما يناسبك بالضغط على ＋</small>'+rows+'</details>'
@@ -492,14 +532,14 @@ function checkBackup(file){
  if(!Number.isInteger(year)||year>y||!Array.isArray(items))throw Error()
  const ids=new Set()
  for(const g of items){
-   if(!Number.isSafeInteger(g.id)||g.id>quran||ids.has(g.id)||!Number.isInteger(g.target)||g.target<1||g.target>9999)throw Error()
+   if(!Number.isSafeInteger(g.id)||g.id>=0&&!choices[g.id]||ids.has(g.id)||!Number.isInteger(g.target)||g.target<1||g.target>9999)throw Error()
    ids.add(g.id)
    if(!Array.isArray(g.history)||g.history.length>366||!g.history.every(v=>v===null||Number.isFinite(v)&&v>=0&&v<=1))throw Error()
    if(!Array.isArray(g.times)||g.times.length>8||!g.times.every(v=>typeof v==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(v)))throw Error()
    if(g.id<0&&(typeof g.name!=='string'||typeof g.unit!=='string'))throw Error()
    if(g.ref&&!starters.some(row=>row[3]===g.ref))throw Error()
-   if(g.members!=null&&(!Array.isArray(g.members)||!g.members.length||g.members.length!==g.target||!g.members.every(k=>Number.isInteger(k)&&k>=0&&k<athkar[0].entries.length)))throw Error()
-   if(g.members&&(!g.counts||!['الصباح','المساء'].includes(g.period)||typeof g.counts!=='object'))throw Error()
+   if(g.members!=null&&(!Array.isArray(g.members)||!g.members.length||g.members.length!==g.target||!g.members.every(k=>Number.isInteger(k)&&k!==quran&&choices[k])))throw Error()
+   if(g.members&&(!g.counts||g.period!=null&&!['الصباح','المساء'].includes(g.period)||typeof g.counts!=='object'))throw Error()
    if(g.counts)for(const counts of Object.values(g.counts)){
      if(!Object.values(counts).every(v=>Number.isInteger(v)&&v>=0))throw Error()
    }
@@ -540,7 +580,12 @@ if(window.matchMedia('(display-mode: standalone), (display-mode: minimal-ui)').m
  $('transferNote').textContent='قبل حذف التطبيق، نزّل نسخة احتياطية. قد تفقد أهدافك وسجلّك وإعداداتك عند الحذف.'
  $('transferSteps').textContent='بعد إعادة التثبيت، افتح المزيد ← النسخ الاحتياطي والاستعادة ← استيراد نسخة احتياطية، ثم اختر الملف الذي نزّلته.'
 }
+if(new URLSearchParams(location.search).get('from')==='home')document.querySelector('.returnReader').href='./'
 if(location.hash==='#backup'){
+ // reached from the settings: the backup alone, not the tracker scrolled to its end
+ document.body.classList.add('backupOnly')
+ document.title=document.querySelector('h1').textContent='النسخ الاحتياطي والاستعادة'
+ document.querySelector('.returnReader').textContent='‹ رجوع'
  $('backup').open=true
  requestAnimationFrame(()=>$('backup').scrollIntoView())
 }
@@ -809,9 +854,9 @@ function groupRows(g,j,i){
  return g.members.map(k=>{
    const c=choices[k],target=c.total||1
    const count=g.counts?.[i]?.[k]??(g.history[i]>=1?target:0)
-   return `<div class="bundleItem">${c.words}<div class="row"><b dir="ltr">${count} / ${target}</b>
-    <button onclick="groupStep(${j},${i},${k},-1)" ${!count?'disabled':''}>−</button>
-    <button onclick="groupStep(${j},${i},${k},1)" ${count>=target?'disabled':''}>＋</button></div></div>`
+   return `<div class="bundleItem${count>=target?' full':''}">${c.words}${sourceInfo(c)}<div class="step">
+    <button aria-label="إنقاص" onclick="groupStep(${j},${i},${k},-1)" ${!count?'disabled':''}>−</button><b dir="ltr">${count} / ${target}</b>
+    <button aria-label="زيادة" onclick="groupStep(${j},${i},${k},1)" ${count>=target?'disabled':''}>＋</button></div></div>`
  }).join('')
 }
 function groupStep(j,i,k,d){
@@ -822,13 +867,21 @@ function groupStep(j,i,k,d){
  draw()
 }
 function toggle(j,i){const g=goals[j];if(g.members)delete g.counts[i];g.history[i]=g.history[i]>=1?0:1;draw()}
+// a goal shows only its name until it is opened, and stays as left while the page redraws
+const openGoals=new Set()
+function toggleGoal(button,id){
+ const open=!openGoals.has(id)
+ openGoals[open?'add':'delete'](id)
+ button.setAttribute('aria-expanded',open)
+ button.closest('.card').querySelector('.goalBody').hidden=!open
+}
 function cards(mode,i){
  return '<div class="row"><h3>'+(i===today?'أهداف اليوم':label(i))+'</h3><button onclick="edit(-1)">＋ هدف</button></div>'+goals.map((g,j)=>{
  if(g.history[i]==null)return ''
- const item=g.id<0?{title:g.members?"مجموعة أذكار":g.ref?"من السنة":"هدف مخصّص",words:safeText(g.name)}:choices[g.id],done=g.history[i]>=1,count=Math.round(g.history[i]*g.target)
- return '<div class="card"><div class="goal"><button class="tick '+(done?'done':'')+'" aria-label="تسجيل الإنجاز" aria-pressed="'+done+'" onclick="toggle('+j+','+i+')">'+(done?'✓':'')+'</button><div class="grow"><small>'+item.title+'</small><h3>'+(g.id<0?item.words:item.words.split(' ').slice(0,5).join(' ')+(item.words.split(' ').length>5?'…':''))+'</h3></div><button aria-label="تعديل الهدف والتذكيرات" onclick="edit('+j+')">'+icon+'</button></div>'+
- (g.ref?'<details><summary aria-label="الدليل">ⓘ</summary><a href="https://sunnah.com/'+g.ref+'" target="_blank" rel="noopener noreferrer">'+g.ref+'</a></details>':'')+
- (mode===1?'<progress max="1" value="'+g.history[i]+'"></progress>':'')+'<div class="row"><small dir="ltr">'+(done&&g.skip?'تمّ':g.notify&&g.times.length?g.times.join(' · '):'بدون تذكير')+'</small><b dir="ltr">'+count+' / '+g.target+'</b><small>'+(g.id<0?safeText(g.unit):g.id===quran?'صفحات':'مرات')+'</small>'+(i===today&&!done&&!g.members?'<button onclick="goals['+j+'].history[today]=('+count+'+1)/'+g.target+';draw()"><bdi>+1</bdi></button>':'')+'</div>'+(g.members?groupRows(g,j,i):'')+'</div>'
+ const item=g.id<0?{title:g.members?"مجموعة أذكار":g.ref?"من السنة":"حدد هدفك بنفسك",words:safeText(g.name)}:choices[g.id],done=g.history[i]>=1,count=Math.round(g.history[i]*g.target)
+ return '<div class="card"><div class="goal"><button class="tick '+(done?'done':'')+'" aria-label="تسجيل الإنجاز" aria-pressed="'+done+'" onclick="toggle('+j+','+i+')">'+(done?'✓':'')+'</button><button class="grow goalName" aria-expanded="'+openGoals.has(g.id)+'" onclick="toggleGoal(this,'+g.id+')"><small>'+item.title+'</small><strong>'+(g.id<0?item.words:item.words.split(' ').slice(0,5).join(' ')+(item.words.split(' ').length>5?'…':''))+'</strong></button><button aria-label="تعديل الهدف والتذكيرات" onclick="edit('+j+')">'+icon+'</button></div><div class="goalBody"'+(openGoals.has(g.id)?'':' hidden')+'>'+
+ sourceInfo(g.ref?g:g.id>=0?choices[g.id]:null)+
+ (mode===1?'<progress max="1" value="'+g.history[i]+'"></progress>':'')+'<div class="row"><small dir="ltr">'+(done&&g.skip?'تمّ':g.notify&&g.times.length?g.times.join(' · '):'بدون تذكير')+'</small><b dir="ltr">'+count+' / '+g.target+'</b><small>'+(g.id<0?safeText(g.unit):g.id===quran?'صفحات':'مرات')+'</small>'+(i===today&&!done&&!g.members?'<button onclick="goals['+j+'].history[today]=('+count+'+1)/'+g.target+';draw()"><bdi>+1</bdi></button>':'')+'</div>'+(g.members?groupRows(g,j,i):'')+'</div></div>'
  }).join('')
 }
 function draw(){
@@ -850,6 +903,133 @@ function draw(){
  if(sessions&&view===1&&goals.length)document.querySelector('.picked .sessions').open=true
  bindMap()
 }
+function choose(id,value){$(id).value=value;$(id).onchange()}
+// icons for the goal types and the categories (paths as in the reader's icon set)
+const ICONS={
+ book:'<path d="M12 6c-2-2-6-2-9-1v14c3-1 7-1 9 1 2-2 6-2 9-1V5c-3-1-7-1-9 1zM12 6v14"/>',
+ beads:'<circle cx="12" cy="10" r="8" stroke-dasharray="1 3.19"/><path d="M12 18v4m-3 0 3-4 3 4"/>',
+ target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>',
+ sunrise:'<path d="M2 19h20M6 15a6 6 0 0 1 12 0M12 2v3M3 6l2 2m14 0 2-2M2 15h1m18 0h1"/>',
+ crescent:'<path d="M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z"/>',
+ prayer:'<circle cx="13" cy="4.5" r="2.6"/><path d="M12 9c-2.5 1-3.5 4-3 8h9l-4-2.5M12 9l1 5 3.5 1M9 17l-3 2h11M3 22h18"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7.5v4.5l3 2"/>',
+ home:'<path d="M3 11l9-8 9 8M5 9.5V21h5v-6h4v6h5V9.5"/>',
+ heart:'<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>',
+ call:'<path d="M3 16v-4a9 9 0 0 1 18 0v4M3 13h4v8H5a2 2 0 0 1-2-2zM21 13h-4v8h2a2 2 0 0 0 2-2z"/>',
+ cross:'<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>',
+ cup:'<path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10h1a3 3 0 0 1 0 6h-1M8 3v3m5-3v3"/>',
+ compass:'<circle cx="12" cy="12" r="9"/><path d="M12 7l3 8-3-2-3 2z" fill="currentColor"/>',
+ squares:'<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>'}
+const CATEGORY_ICONS={'أذكار الصباح':'sunrise','أذكار المساء':'crescent','الصباح والمساء':'sunrise','بعد الصلاة':'prayer','قبل النوم':'crescent',
+ 'الاستيقاظ من النوم':'clock','أذكار يومية':'beads','أذكار المسجد':'home','أدعية نبوية':'heart','النوم والاستيقاظ':'crescent',
+ 'الطعام':'cup','التسبيح والاستغفار':'beads','الصلاة والأذان':'call','المنزل والمسجد والخلاء':'home','الهم والكرب':'heart','المرض والجنائز':'cross','الطعام والصيام والمطر':'cup','السفر والحج':'compass'}
+const svg=name=>'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+ICONS[name||'squares']+'</svg>'
+let browsing=false,step=1
+// the dialog is a few short steps: type, category, adhkar, then count and reminder
+function go(n){
+ step=n;$('form').dataset.step=n
+ const set=$('kind').value==='group'
+ document.querySelectorAll('#wiz i').forEach((bar,k)=>{bar.hidden=!set&&n>1&&k>1;bar.className=k<n?'on':''})
+ $('back').style.display=n>1?'':'none'
+}
+function browse(){browsing=true;drawPickers();if($('kind').value==='group')go(2)}
+$('back').onclick=()=>{
+ const set=$('kind').value==='group'
+ go(step===4&&!set?1:step-1)
+ if(set&&step===2)drawSetCategories()
+}
+$('next').onclick=()=>{
+ const form=$('form')
+ if(step===2){
+   if(!form.cats.size){$('notice').textContent='اختر تصنيفًا واحدًا على الأقل';return}
+   form.populate();$('notice').textContent='';go(3)
+ }else{
+   if(!form.chosen.size){$('notice').textContent='اختر ذكرًا واحدًا على الأقل';return}
+   $('notice').textContent='';nameSlots();go(4);schedule()
+ }
+}
+// a set can take from several categories: tap to add or remove each
+function toggleCategory(n){
+ const cats=$('form').cats
+ cats.has(n)?cats.delete(n):cats.add(n)
+ $('notice').textContent=''
+ drawSetCategories()
+}
+function drawSetCategories(){
+ const {cats,chosen}=$('form')
+ const card=(c,n)=>{
+   const count=[...chosen].filter(key=>key.startsWith(n+':')).length
+   return '<button type="button" aria-pressed="'+cats.has(n)+'" onclick="toggleCategory('+n+')">'+svg(CATEGORY_ICONS[c.title])+'<span>'+c.title+'</span>'+(count?'<small>'+count+' ✓</small>':'')+'</button>'
+ }
+ $('periodCards').innerHTML=['مختارة','حصن المسلم'].map((name,book)=>'<h4>'+name+'</h4><div class="cards">'+setCategories.map((c,n)=>c.book===!!book?card(c,n):'').join('')+'</div>').join('')
+}
+// what was picked, one entry for each category: each becomes its own goal with its own reminder
+function pickedSets(){
+ const {cats,chosen}=$('form')
+ return [...cats].sort((a,b)=>a-b).map(n=>({...setCategories[n],
+   members:[...chosen].filter(key=>key.startsWith(n+':')).map(key=>+key.split(':')[1])})).filter(set=>set.members.length)
+}
+const usualTime=title=>title.includes('الصباح')?'07:00':title.includes('المساء')?'18:00':title.includes('النوم')?'22:00':'12:00'
+// with several sets the reminders are one for each, named after it
+let slotNames=null
+function nameSlots(){
+ const sets=$('kind').value==='group'?pickedSets():[]
+ const kept=Object.fromEntries((slotNames||[]).map((name,i)=>[name,times[i]]))
+ if(sets.length>1){
+   slotNames=sets.map(set=>set.title)
+   times=slotNames.map(name=>kept[name]||usualTime(name))
+ }else if(slotNames){slotNames=null;times=times.slice(0,1)}
+}
+// several ready goals, ticked and added together
+function drawReady(){
+ const rows=starters.map(([name,,,ref],k)=>hasStarter(k)?'':'<div class="member"><label><input type="checkbox" value="'+k+'"><span>'+name+'</span></label>'+sourceInfo({ref})+'</div>').join('')
+ $('readyList').innerHTML=rows
+ $('addReady').disabled=true;$('addReady').textContent='إضافة المختارة'
+ return !!rows
+}
+$('readyList').onchange=()=>{
+ const n=$('readyList').querySelectorAll('input:checked').length
+ $('addReady').disabled=!n;$('addReady').textContent='إضافة المختارة'+(n?' ('+n+')':'')
+}
+$('addReady').onclick=()=>{
+ for(const box of $('readyList').querySelectorAll('input:checked'))pushStarter(+box.value)
+ modal.close();draw()
+}
+// the categories as small cards; after a tap only the chosen one stays, above its adhkar
+function drawCategories(id,list,body){
+ if(id==='period')return drawSetCategories()
+ const select=$(id),picked=$('form').chosen
+ const usable=new Set([...select.options].filter(o=>!o.disabled).map(o=>+o.value))
+ const card=(c,n)=>{
+   const count=id==='period'?c.ids.filter(k=>picked.has(k)).length:0
+   return '<button type="button" aria-pressed="'+(+select.value===n)+'" '+(usable.has(n)?'':'disabled')+' onclick="browsing=false;choose(\''+id+'\','+n+')">'+svg(CATEGORY_ICONS[c.title])+'<span>'+c.title+'</span>'+(count?'<small>'+count+' ✓</small>':'')+'</button>'
+ }
+ $(id+'Cards').innerHTML=browsing
+  ?['مختارة','حصن المسلم'].map((name,book)=>'<h4>'+name+'</h4><div class="cards">'+list.map((c,n)=>c.book===!!book?card(c,n):'').join('')+'</div>').join('')
+  :'<button type="button" class="chosenCat" onclick="browse()">'+svg(CATEGORY_ICONS[list[select.value].title])+'<span>'+list[select.value].title+'</span><small>تغيير</small></button>'
+ body.hidden=browsing
+}
+// the visible picker: one tap for the goal type, the dhikr and the usual numbers
+function drawPickers(){
+ const kind=$('kind').value
+ $('kinds').innerHTML=[...$('kind').options].filter(o=>o.value!=='dhikr'||goals[editing]?.id>=0&&goals[editing].id!==quran).map(o=>'<button type="button" aria-pressed="'+(o.value===kind)+'" '+(o.disabled?'disabled':'')+' onclick="choose(\'kind\',\''+o.value+'\')">'+svg({pages:'book',custom:'target'}[o.value]||'beads')+'<span>'+o.text+'</span></button>').join('')
+ let chapter
+ const top=$('picks').scrollTop
+ $('picks').innerHTML=[...$('pick').options].map(o=>{
+   const c=choices[o.value],heading=c.hisn&&c.occasion!==chapter?'<h4>'+(chapter=c.occasion)+'</h4>':''
+   const note=[c.hisn?'':c.occasion,c.total>1?'× '+c.total:'',o.disabled?'مضاف':''].filter(Boolean).join(' · ')
+   return heading+'<button type="button" aria-pressed="'+(o.value===$('pick').value)+'" '+(o.disabled?'disabled':'')+' onclick="choose(\'pick\',\''+o.value+'\')"><span>'+c.words+'</span>'+(note?'<small>'+note+'</small>':'')+'</button>'
+ }).join('')
+ $('picks').scrollTop=top
+ drawAmounts()
+ $('picks').parentElement.hidden=false
+ if(kind==='group')drawCategories('period',setCategories,$('setList'))
+ if(kind==='dhikr')drawCategories('cat',categories,$('picks').parentElement)
+}
+function drawAmounts(){
+ const counts={pages:[2,5,10,20],dhikr:[1,3,10,33,100]}[$('kind').value]||[]
+ $('amounts').innerHTML=counts.map(n=>'<button type="button" aria-label="'+n+' يوميًا" aria-pressed="'+(+$('amount').value===n)+'" onclick="$(\'amount\').value='+n+';drawAmounts()">'+n+'</button>').join('')
+}
 function edit(j){
  $('notice').textContent=''
  editing=j
@@ -862,16 +1042,58 @@ function edit(j){
  $('kind').options[1].disabled=first<0
  $('customName').value=g?.name||''
  $('customUnit').value=g?.unit||''
- $('period').value=g?.period||'الصباح'
- function populate(){
-   const excluded=$('period').value==='الصباح'?'في المساء':'في الصباح'
-   $('members').innerHTML=athkar[0].entries.map((c,k)=>c.occasion===excluded?'':`<label><input type="checkbox" value="${k}" ${g?.members?.includes(k)?'checked':''}><span>${c.words} <b>× ${c.total||1}</b></span></label>`).join('')
+ const chosen=new Set()
+ browsing=!g
+ const cats=new Set()
+ const first_=setCategories.findIndex(c=>g?.period&&c.period===g.period)
+ if(first_>=0)cats.add(first_)
+ for(const k of g?.members||[]){
+   const held=[...cats].find(n=>setCategories[n].ids.includes(k))
+   const n=held??setCategories.findIndex(c=>c.ids.includes(k))
+   if(n>=0){cats.add(n);chosen.add(n+':'+k)}
  }
- $('period').onchange=populate
+ function count(){
+   $('count').textContent=chosen.size?'· المختار '+chosen.size:''
+   for(const part of $('members').querySelectorAll('section'))
+     part.querySelector('.all').textContent=part.querySelector('input:not(:checked)')?'تحديد الكل':'إلغاء الكل'
+ }
+ function populate(){
+   // what belongs to a category that was taken off is dropped with it
+   for(const key of chosen)if(!cats.has(+key.split(':')[0]))chosen.delete(key)
+   $('members').innerHTML=[...cats].sort((a,b)=>a-b).map(n=>{
+     const set=setCategories[n]
+     let chapter
+     const rows=set.ids.map(k=>{
+       const c=choices[k],heading=c.hisn&&c.occasion!==chapter?'<h5>'+(chapter=c.occasion)+'</h5>':''
+       return heading+'<div class="member"><label><input type="checkbox" value="'+k+'" '+(chosen.has(n+':'+k)?'checked':'')+'><span>'+c.words+' <b>× '+(c.total||1)+'</b></span></label>'+sourceInfo(c)+'</div>'
+     }).join('')
+     return '<section data-n="'+n+'"><div class="catHead">'+svg(CATEGORY_ICONS[set.title])+'<h4>'+set.title+'</h4><button type="button" class="all"></button></div>'+rows+'</section>'
+   }).join('')
+   $('members').scrollTop=0
+   count()
+ }
+ const key=box=>box.closest('section').dataset.n+':'+box.value
+ $('members').onchange=e=>{if(e.target.type!=='checkbox')return;chosen[e.target.checked?'add':'delete'](key(e.target));count()}
+ $('members').onclick=e=>{
+   const all=e.target.closest('.all')
+   if(!all)return
+   const boxes=[...all.closest('section').querySelectorAll('input')],on=boxes.some(b=>!b.checked)
+   for(const b of boxes){b.checked=on;chosen[on?'add':'delete'](key(b))}
+   count()
+ }
+ Object.assign($('form'),{chosen,cats,populate})
  populate()
- $('kind').value=g?.members?'group':g?.id<0?'custom':(g?g.id===quran:available(quran))?'pages':first<0?'custom':'dhikr'
- $('pick').innerHTML=choices.slice(0,quran).map((c,k)=>!selectable(k)?'':'<option value="'+k+'" '+(available(k)?'':'disabled')+'>'+c.title+' · '+c.words.slice(0,42)+'</option>').join('')
- $('pick').value=g&&g.id>=0&&g.id!==quran?g.id:first
+ $('kind').value=g?.members?'group':g?.id<0?'custom':(g?g.id===quran:available(quran))?'pages':'group'
+ const picked=g&&g.id>=0&&g.id!==quran?g.id:first
+ const open=c=>c.ids.some(k=>selectable(k)&&available(k))
+ $('cat').innerHTML=['مختارة','حصن المسلم'].map((name,book)=>'<optgroup label="'+name+'">'+categories.map((c,n)=>c.book===!!book?'<option value="'+n+'" '+(open(c)||c.ids.includes(picked)?'':'disabled')+'>'+c.title+'</option>':'').join('')+'</optgroup>').join('')
+ function fill(){
+   $('pick').innerHTML=categories[$('cat').value].ids.filter(selectable).map(k=>'<option value="'+k+'" '+(available(k)?'':'disabled')+'>'+(choices[k].occasion?choices[k].occasion+' · ':'')+choices[k].words.slice(0,42)+'</option>').join('')
+ }
+ $('cat').value=Math.max(0,categories.findIndex(c=>c.ids.includes(picked)))
+ fill()
+ $('pick').value=picked
+ $('cat').onchange=()=>{browsing=false;fill();$('pick').value=categories[$('cat').value].ids.find(k=>selectable(k)&&available(k));refreshGoal()}
  function refreshGoal(){
    const group=$('kind').value==='group'
    $('bundle').hidden=!group
@@ -882,39 +1104,62 @@ function edit(j){
    $('personal').hidden=!custom
    $('personal').disabled=!custom
    $('quote').textContent=''
+   $('source').innerHTML=''
    $('customName').required=$('customUnit').required=custom
    $('quote').style.display=custom||group?'none':'block'
    $('choose').hidden=pages||custom
    $('choose').style.display=pages||custom||group?'none':'block'
-   if(group)return
+   $('catBox').style.display=$('choose').style.display
+   if(group)return drawPickers()
    if(custom){
      $('unit').textContent='الهدف اليومي'
      $('amount').max=9999
      $('amount').value=g?.id<0?g.target:1
-     return
+     return drawPickers()
    }
    const c=choices[pages?quran:$('pick').value]
-   $('quote').textContent=pages?'سجّل كل صفحة تقرؤها ضمن وِرد اليوم.':c.words
+   $('quote').textContent=pages?'سجّل كل صفحة تقرؤها ضمن وِرد اليوم.':''
+   $('quote').style.display=pages?'block':'none'
+   $('source').innerHTML=pages?'':sourceInfo(c)
    $('unit').textContent=pages?'عدد الصفحات يوميًا':'عدد التكرارات يوميًا'
    $('amount').max=pages?604:9999
    $('amount').value=c.total||1
+   drawPickers()
  }
- $('kind').onchange=$('pick').onchange=refreshGoal
+ $('amount').oninput=drawAmounts
+ $('pick').onchange=refreshGoal
+ $('kind').onchange=()=>{
+   const set=$('kind').value==='group'
+   if(set)browsing=true
+   refreshGoal();go(set?2:4)
+ }
  refreshGoal()
  if(g)$('amount').value=g.target
+ drawAmounts()
  times=g?.times.length?[...g.times]:['08:00']
+ wanted=false
+ slotNames=null
  $('enabled').checked=!!g?.notify&&!!g?.times.length
  $('skip').checked=g?.skip??true
  $('removeGoal').hidden=!g
  $('removeGoal').onclick=()=>{goals.splice(j,1);modal.close();draw()}
+ $('ready').hidden=!(!g&&drawReady())
+ $('ready').open=false
+ go(g?4:1)
  modal.showModal();schedule()
+ $('picks').scrollTop=0
+ const on=$('picks').querySelector('[aria-pressed=true]')
+ if(on)$('picks').scrollTop=on.offsetTop-$('picks').offsetTop
 }
 function adjust(d){if(d<0&&times.length>1)times.pop();if(d>0&&times.length<8)times.push(String(8+times.length).padStart(2,'0')+':00');schedule()}
 function schedule(){
- $('scheduleBox').hidden=!$('enabled').checked
+ $('scheduleBox').hidden=$('hint').hidden=!$('enabled').checked
  $('times').textContent=times.length
+ $('timesRow').hidden=!!slotNames
+ $('sync').hidden=!slotNames
  $('notice').textContent=$('enabled').checked?'يعمل التذكير أثناء فتح الصفحة فقط.':''
- $('slots').innerHTML=times.map((v,i)=>`<div class="row"><span>التذكير ${i+1}</span><div class="timePair" dir="ltr"></div></div>`).join('')
+ permissionHelp()
+ $('slots').innerHTML=times.map((v,i)=>`<div class="row"><span>${slotNames?slotNames[i]:'التذكير '+(i+1)}</span><div class="timePair" dir="ltr"></div></div>`).join('')
  if(!$('enabled').checked)return
  $('slots').querySelectorAll('.timePair').forEach((pair,i)=>{
    const parts=times[i].split(':')
@@ -952,6 +1197,30 @@ function schedule(){
  })
 
 }
+$('sync').onclick=()=>{times=times.map(()=>times[0]);schedule()}
+// ask as soon as the box is ticked; if the browser will not, say exactly what to do
+let wanted=false
+function permissionHelp(){
+ const state=!window.Notification||!window.isSecureContext?'unsupported':Notification.permission
+ if(state==='granted'&&wanted){wanted=false;$('enabled').checked=true;schedule();return}
+ $('allow').hidden=state==='granted'||!($('enabled').checked||wanted)
+ $('allow').querySelector('p').textContent={
+   denied:'المتصفح يمنع الإشعارات لهذا الموقع، ولا يمكن للصفحة طلبها مرة أخرى. اضغط الأيقونة بجانب عنوان الصفحة ثم اسمح بالإشعارات، وسيتفعّل التذكير تلقائيًا.',
+   unsupported:'هذا المتصفح لا يدعم الإشعارات. على الآيفون: أضف الموقع إلى الشاشة الرئيسية وافتحه منها.',
+   default:'اضغط «فعّل الإشعارات» ثم اختر السماح.'}[state]||''
+ $('allowButton').hidden=state!=='default'
+}
+$('enabled').onchange=async()=>{
+ wanted=false;schedule()
+ if($('enabled').checked){await allowReminder();permissionHelp()}
+}
+$('allowButton').onclick=async()=>{
+ try{await Notification.requestPermission()}catch{}
+ permissionHelp()
+}
+// allowed from the address bar or the settings: notice it without a reload
+window.addEventListener('focus',()=>{if(modal.open)permissionHelp()})
+navigator.permissions?.query({name:'notifications'}).then(status=>status.onchange=()=>{if(modal.open)permissionHelp()}).catch(()=>{})
 async function allowReminder(){
  if(!window.Notification||!window.isSecureContext)return false
  if(Notification.permission==='granted')return true
@@ -980,19 +1249,31 @@ setInterval(remind,15000)
 $('form').onsubmit=async e=>{
  e.preventDefault()
  const group=$('kind').value==='group'
- const members=Array.from(document.querySelectorAll('#members input:checked'),el=>+el.value)
- if(group&&!members.length){$('members').firstElementChild.querySelector('input').focus();$('notice').textContent='اختر ذكرًا واحدًا على الأقل';return}
+ const sets=group?pickedSets():[]
+ const members=sets[0]?.members||[]
+ if(group&&!members.length){$('members').querySelector('input').focus();$('notice').textContent='اختر ذكرًا واحدًا على الأقل';return}
  if($('enabled').checked&&!await allowReminder()){
-   $('enabled').checked=false;schedule()
-   $('notice').textContent='الإشعارات غير متاحة. فعّلها من إعدادات المتصفح أو احفظ بدون تذكير.'
+   $('enabled').checked=false;wanted=true;schedule()
+   $('notice').textContent='لم يُحفظ بعد. فعّل الإشعارات، أو اضغط حفظ مرة أخرى للمتابعة بدون تذكير.'
    return
  }
  const old=goals[editing],target=group?members.length:+$('amount').value
  const custom=$('kind').value==='custom'
- const period=$('period').value
- const same=group&&old?.period===period&&String(old.members)===String(members)
+ if(sets.length>1){
+   const made=sets.map((set,i)=>{
+     const kept=old?.name===set.title&&String(old.members)===String(set.members)
+     return {id:kept?old.id:nextCustom--,members:set.members,...(set.period?{period:set.period}:{}),name:set.title,unit:'أذكار',
+       counts:kept?old.counts:{},target:set.members.length,history:kept?old.history:Array(today).fill(null).concat(0),
+       notify:$('enabled').checked,times:$('enabled').checked?[times[i]]:[],skip:$('skip').checked}
+   })
+   goals.splice(editing<0?goals.length:editing,editing<0?0:1,...made)
+   modal.close();draw();remind()
+   return
+ }
+ const period=sets[0]?.period, name=sets[0]?.title
+ const same=group&&old?.name===name&&String(old.members)===String(members)
  const id=group?(same?old.id:nextCustom--):custom?(old?.id<0&&!old.members?old.id:nextCustom--):$('kind').value==='pages'?quran:+$('pick').value
- const fields=group?{members,period,name:'أذكار '+period,unit:'أذكار',counts:same?old.counts:{}}:custom?{name:$('customName').value.trim(),unit:$('customUnit').value.trim()}:{}
+ const fields=group?{members,...(period?{period}:{}),name,unit:'أذكار',counts:same?old.counts:{}}:custom?{name:$('customName').value.trim(),unit:$('customUnit').value.trim()}:{}
  if(old?.ref&&old.id===id&&old.name===fields.name)fields.ref=old.ref
  const history=old?.id===id?old.history:Array(today).fill(null).concat(0)
  if(old?.id===id&&!group)history[today]=Math.min(1,Math.round(history[today]*old.target)/target)

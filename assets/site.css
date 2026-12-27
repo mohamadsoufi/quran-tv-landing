@@ -348,3 +348,17 @@ html[lang="ar"] .specs dt{flex:0 0 7rem}
   .webbar-dot{display:none}
   .webbar-txt{flex:1 1 100%}
 }
+
+/* ---------- platform sections ---------- */
+.nav{flex-wrap:wrap}
+.platform,.hero{scroll-margin-top:5rem}
+.phone-shot{width:min(280px,100%);height:auto;margin:0 auto;display:block;border-radius:28px;border:1px solid var(--line)}
+.shot-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5rem}
+.shot-grid .shot{margin:0;width:auto}
+.platform-more{display:flex;flex-direction:column;align-items:center;gap:1rem;margin-top:1.5rem}
+@media (max-width:980px){
+  .nav-links.platforms{display:flex;order:3;width:100%;justify-content:center;flex-wrap:wrap;gap:1.1rem}
+  .platform,.hero{scroll-margin-top:8rem}
+}
+@media (max-width:620px){.shot-grid{grid-template-columns:1fr}}
+.platform .row-copy > .btn{margin-top:1rem}

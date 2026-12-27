@@ -4,9 +4,9 @@
 #prayerSetup::backdrop{background:rgba(0,0,0,.75)}
 #prayerSetup h2{font-size:22px;margin:0 0 16px}
 #prayerSetup p{margin:16px 0}
-#prayerSetup .prayer-consent{display:flex;align-items:flex-start;gap:8px}
-#prayerSetup .prayer-consent[hidden]{display:none}
-#prayerConsent{flex:none;width:24px;height:24px;margin:4px 0}
+#prayerSetup #prayerConsentNote{font-size:14px;opacity:.8}
+#prayerSetup #prayerWithdraw{background:none;border:0;padding:0;margin:0 0 12px;text-decoration:underline;font-size:14px}
+#prayerSetup #prayerWithdraw[hidden]{display:none}
 .prayer-buttons{display:flex;gap:8px;flex-wrap:wrap}
 #prayerSetup button{min-height:44px;min-width:44px;padding:8px 16px;
   border:1px solid var(--frame);background:var(--page2);color:var(--ink);border-radius:8px;font:inherit;cursor:pointer}
@@ -171,7 +171,6 @@ body:has(#judgeBar:not([hidden])) #ayahFeedback:not(:empty){bottom:calc(86px + e
 #prayerSetup::backdrop{background:var(--folio-shade)}
 #prayerSetup button{background:var(--folio-soft);color:var(--folio-ink);border-color:var(--folio-edge);border-radius:999px}
 #prayerSetup button:first-child{background:var(--folio-primary);border-color:var(--folio-primary);color:var(--folio-on-primary);font-weight:700}
-#prayerConsent{accent-color:var(--folio-primary)}
 #judgeBar,#tasmeeTop,#hearWord{background:var(--folio-card);color:var(--folio-ink);box-shadow:0 4px 16px var(--folio-shadow)}
 #judgeBar{bottom:calc(var(--tabbar,0px) + 8px)}
 #judgeBar,#hearWord{border-color:var(--folio-edge);border-radius:var(--folio-radius)}

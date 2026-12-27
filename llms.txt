@@ -14,6 +14,7 @@ On TV: an Android TV app, in closed testing on Google Play.
 ## Pages
 
 - [Read the mushaf](https://aldaffatain.com/): the web reader
-- [About, in Arabic](https://aldaffatain.com/about/): features and the TV app
-- [About, in English](https://aldaffatain.com/about/en.html): features and the TV app
+- [About, in Arabic](https://aldaffatain.com/about/): the web reader, web app and TV app
+- [About, in English](https://aldaffatain.com/about/en.html): the web reader, web app and TV app
+- [About, in Turkish](https://aldaffatain.com/about/tr.html): the web reader, web app and TV app
 - [Privacy](https://aldaffatain.com/privacy.html): what is counted and when consent is asked

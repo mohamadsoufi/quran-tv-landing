@@ -684,6 +684,12 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   .about b{color:var(--accent);font-weight:700}
   .about .ltr{direction:ltr;unicode-bidi:embed}
   .about a{color:var(--accent);text-decoration:underline}
+  .report label{display:block;margin-bottom:12px}
+  .report textarea,.report input{display:block;box-sizing:border-box;width:100%;margin-top:4px;padding:10px 12px;
+    border:1px solid var(--folio-edge);border-radius:12px;background:var(--folio-card);color:var(--folio-ink);font:16px/1.5 system-ui,sans-serif}
+  .report textarea{resize:vertical}
+  .about.report a{display:block;margin-bottom:12px;padding:12px;border-radius:12px;background:var(--folio-primary);
+    color:var(--folio-on-primary);text-align:center;text-decoration:none;font-weight:700}
   .about-credits{max-width:68ch;margin:0 auto}
   .about-credits > * + *{border-top:1px solid var(--folio-line);margin-top:16px;padding-top:16px}
   .about-credits h3{margin:0 0 8px;color:var(--accent);font-size:1.05em}
@@ -898,6 +904,8 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   #ov[data-mode="reciters"] .res .it .heart svg{width:22px;height:22px}
   #ov[data-mode="reciters"] .res .it .heart.on{color:var(--accent)}
   #ov[data-mode="reciters"] .res .it .heart.on svg{fill:currentColor}
+  /* Latin names are longer and taller than the Arabic ones at the same size */
+  html:not([lang="ar"]) #ov[data-mode="reciters"] .res .it{font-size:18px;line-height:1.4}
   html.listening #nudge,html.listening #upd{display:none}
   #player #reciter{display:none}
   #reciterBtn{flex:1;min-width:0;text-align:start;color:inherit;font:inherit;font-size:15px;
@@ -1022,10 +1030,10 @@ addEventListener('load', () => { document.documentElement.style.background = '';
     html footer #bSettings .ico{width:22px;height:22px;margin:0}
     html #ov:is([data-mode="menu"],[data-mode="index"],[data-mode="goto"],[data-mode="search"],
         [data-mode="marks"],[data-mode="visited"],[data-mode="playlist"],[data-mode="ayahs"],[data-mode="mistakes"],
-        [data-mode="tasmee"],[data-mode="lang"]){direction:ltr;justify-content:flex-end;align-items:stretch;background:rgba(0,0,0,.4)}
+        [data-mode="tasmee"],[data-mode="lang"],[data-mode="hadith-list"],[data-mode="mutashabih-list"]){direction:ltr;justify-content:flex-end;align-items:stretch;background:rgba(0,0,0,.4)}
     html #ov:is([data-mode="menu"],[data-mode="index"],[data-mode="goto"],[data-mode="search"],
         [data-mode="marks"],[data-mode="visited"],[data-mode="playlist"],[data-mode="ayahs"],[data-mode="mistakes"],
-        [data-mode="tasmee"],[data-mode="lang"]) .panel{direction:rtl;width:460px;max-width:100vw;height:100%;max-height:none;
+        [data-mode="tasmee"],[data-mode="lang"],[data-mode="hadith-list"],[data-mode="mutashabih-list"]) .panel{direction:rtl;width:460px;max-width:100vw;height:100%;max-height:none;
       border-width:0 0 0 1px;border-radius:18px 0 0 18px;animation:drawer-in .2s ease-out}
     html:not([lang="ar"]) #ov .panel{direction:ltr}
     #ov .panel .pbody{flex:1 1 auto;min-height:0}
@@ -1098,6 +1106,8 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   .menu.quickmenu .quick .it{position:relative;flex-direction:column;justify-content:center;gap:8px;min-height:82px;
     padding:8px 4px;border-radius:16px;background:#1a222b;font-size:13px;text-align:center;cursor:pointer}
   .menu.quickmenu .quick .it:hover{background:#222c37}
+  #ov .menu.quickmenu .quick.wird{grid-template-columns:1fr}
+  .menu.quickmenu .quick.wird .it[aria-pressed="true"]{background:var(--folio-soft);border-color:var(--accent)}
   .menu.quickmenu .quick .it.sel{background:var(--folio-soft);border-color:var(--accent)}
   .menu.quickmenu .quick .it .mi{width:24px;height:24px;margin:0}
   .menu.quickmenu .quick .it .lbl{flex:none;text-align:center}
@@ -1116,6 +1126,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   .dhikrInfo summary .mi{width:18px;height:18px;margin:0}
   .dhikrInfo[open] summary{bottom:44px}
   .dhikrSource{display:block;text-align:center;color:var(--accent);font:13px/44px system-ui;height:44px}
+  .dhikrInfo p{margin:0;padding:8px 12px 0 52px;font-size:13px;line-height:1.8;overflow-wrap:anywhere}
   #ov[data-mode="dhikr"] #ovFoot:empty{display:none}
   #ov .menu.quickmenu .quick .it .newFeature{background:#a5f4dd;color:#082523;font:700 13px/1.6 system-ui;border-radius:10px;padding:1px 8px;flex:none}
   #ov .menu.quickmenu .quick.big{grid-template-columns:1fr}
@@ -2516,18 +2527,32 @@ html[lang="ar"] #readerHome{font:400 30px/1.2 'Mushaf',serif}
   #folioHome .folio-tiles .lbl small{display:block;font-weight:700;font-size:var(--folio-label);color:var(--folio-muted)}
 }
 #folioHome .folio-tiles [hidden]{display:none}
+/* a phone's tab bar already has the index, listening and the saved places */
+@media (max-width:820px), (max-height:520px), (pointer:coarse) and (orientation:landscape) and (max-width:1024px){
+  #folioHome .folio-tiles :is([data-folio="index"],[data-folio="saved"]),
+  #folioHome .folio-actions [data-folio="listen"]{display:none}
+  #ov[data-mode^="adhan"] .adhan-ui .adhan-back{display:none}   /* «رجوع» is already in the title bar */
+}
+@media (min-width:600px) and (max-width:820px){
+  #folioHome .folio-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+#folioHome .folio-tiles .newFeature{background:var(--folio-primary);color:var(--folio-on-primary);font:700 12px/1.6 system-ui;border-radius:10px;padding:0 8px}
 /* a desktop has its links on top; this row holds what has no link there */
 @media (min-width:821px) and (min-height:521px){
   #folioHome .folio-tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;padding-top:var(--folio-gutter)}
   #folioHome .folio-tiles > :not([data-more]){display:none}
   #folioHome .folio-prayer{display:contents}
-  #folioHome .folio-tiles button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;font-weight:700;
+  #folioHome .folio-tiles button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;font-weight:700;
     background:var(--folio-card);border:1px solid var(--folio-line);border-radius:999px}
   #folioHome .folio-tiles svg{width:20px;height:20px;color:var(--folio-accent)}
 }
 @media (orientation:landscape) and (max-height:520px){
-  #folioHome .folio-hero{padding-block:var(--folio-space)}
-  #folioHome .folio-actions{flex-direction:row;justify-content:center}
+  #folioHome .folio-hero{padding-block:0}
+  #folioHome .folio-kicker{display:none}
+  #folioHome h1{font-size:26px;margin:0}
+  #folioHome .folio-place{margin-block:0 var(--folio-space)}
+  #folioHome .folio-actions{flex-direction:row;justify-content:center;margin-bottom:var(--folio-space)}
+  #folioHome .folio-tiles button{min-height:96px}
   #folioHome .folio-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
   #folioHome .folio-tiles svg{width:44px;height:44px;padding:9px}
 }
@@ -2562,6 +2587,13 @@ html[lang="ar"] #readerHome{font:400 30px/1.2 'Mushaf',serif}
   @media(max-width:540px){
     #ov #ovSeg button{flex-direction:column;gap:2px;min-height:56px;padding:4px 1px;font-size:13px}
   }
+
+#playerMore{min-height:var(--folio-touch);background:transparent;border:0;color:var(--folio-accent);font:700 15px system-ui,sans-serif;cursor:pointer}
+#player:not(.more) :is(#repeatCount,#sleepTimer,#downloadAudio){display:none}
+#player.compact #playerMore{display:none}
+@media (min-width:821px) and (min-height:521px){
+  #ayahActions button:not(.dismiss){align-self:stretch;width:100%;justify-content:flex-start}
+}
 </style>
 <!-- the web copy only: flag + anonymous counters with an opt-out -->
 <script>window.QTV_WEB = true; window.QTV_STATS_URL = 'https://eu.i.posthog.com/i/v0/e/';</script>
@@ -2867,7 +2899,7 @@ html[lang="ar"] #readerHome{font:400 30px/1.2 'Mushaf',serif}
     box.setAttribute('aria-labelledby', 'consentTitle');
     box.appendChild(heading);
     var text = document.createElement('span'), link = document.createElement('a');
-    text.textContent = t('بموافقتك، نعالج بيانات عن استخدامك للتطبيق: ما تقرأ وتبحث عنه، وتسجيلًا للشاشة، ومعرّفًا لجهازك، لتحسين التطبيق فقط. لا ترتبط هذه البيانات باسمك أو بريدك أو بحساب. يمكنك سحب موافقتك في أي وقت من القائمة.') + ' ';
+    text.textContent = t('لتحسين التطبيق فقط نعالج ما تقرأ وتبحث عنه، وتسجيلًا للشاشة، ومعرّفًا لجهازك. يمكنك التراجع من القائمة.') + ' ';
     link.href = '../privacy.html'; link.target = '_blank'; link.rel = 'noopener';
     link.textContent = t('سياسة الخصوصية');
     text.appendChild(link);
@@ -2996,7 +3028,7 @@ html[lang="ar"] #readerHome{font:400 30px/1.2 'Mushaf',serif}
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v287">
+<meta name="qtv-build" content="qtv-v291">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -3310,7 +3342,9 @@ if (!window.QTV_APP && 'serviceWorker' in navigator) addEventListener('load', fu
     </section>
     <div class="folio-wrap folio-tiles">
       <div class="folio-prayer" data-more></div>
-      <button type="button" data-folio="tasmee" aria-haspopup="dialog"><span>التسميع</span></button>
+      <button type="button" data-folio="tasmee" data-more aria-haspopup="dialog"><span>تسميع الحفظ</span></button>
+      <button type="button" data-folio="athkar" data-more aria-haspopup="dialog"><span>الأذكار</span></button>
+      <button type="button" data-folio="daily" data-more><span>الوِرد اليومي</span></button>
       <button type="button" data-folio="index" aria-haspopup="dialog"><span>الفهرس</span></button>
       <button type="button" data-folio="saved" aria-haspopup="dialog"><span>المحفوظات</span></button>
       <button type="button" data-folio="mutashabih" data-more aria-haspopup="dialog"><span>المتشابهات</span></button>
@@ -3352,6 +3386,7 @@ window.addEventListener('pageshow', event=>{
   url.searchParams.delete('returnMenu');
   const {returnMenu,...remaining} = history.state || {};
   history.replaceState(remaining,'',url);
+  if (action === 'backup') menuView = 'set';        // its row is in the settings
   if (!event.persisted || !ov.open) showMenu(action);
 });
 const startsInFolio = canOpenFolio() && !['p', 'ayah', 'reader'].some(key => folioQuery.has(key));
@@ -3388,6 +3423,16 @@ const UI_ROWS = [
 ['الدَّفَّتَان', 'Al-Daffatain', 'Al-Daffatain'],
 ['الرئيسية', 'Home', 'Ana sayfa'],
 ['تابع القراءة من حيث توقّفت', 'Pick up where you left off', 'Kaldığınız yerden devam edin'],
+['المصحف كاملًا', 'The complete Quran', 'Kur’ân’ın tamamı'],
+['ابدأ القراءة', 'Start reading', 'Okumaya başla'],
+['من أول المصحف', 'From the first page', 'İlk sayfadan'],
+['اسم سورة أو كلمة', 'Surah or word', 'Sûre veya kelime'],
+['اضغط على النتيجة للانتقال', 'Tap a result to open it', 'Açmak için sonuca dokunun'],
+['خيارات أكثر', 'More options', 'Diğer seçenekler'],
+['خيارات أقل', 'Fewer options', 'Daha az seçenek'],
+['أوافق وأبدأ', 'Agree and start', 'Onaylıyorum, başla'],
+['سحب موافقة الميكروفون', 'Withdraw microphone consent', 'Mikrofon onayını geri çek'],
+['بالضغط على «أوافق وأبدأ» توافق على استخدام الميكروفون. قد يرسل المتصفح الصوت إلى مزود خدمة التعرّف؛ لا يُرسل الصوت إلى خادم تطبيق القرآن.', 'By selecting “Agree and start” you agree to microphone use. The browser may send audio to its speech recognition provider; no audio is sent to the Quran app’s server.', '“Onaylıyorum, başla”ya basarak mikrofon kullanımını onaylarsınız. Tarayıcı sesi konuşma tanıma sağlayıcısına gönderebilir; Kur’ân uygulamasının sunucusuna ses gönderilmez.'],
 ['متابعة القراءة', 'Continue reading', 'Okumaya devam et'],
 ['مواقيت الصلاة', 'Prayer times', 'Namaz vakitleri'],
 ['البحث في السور', 'Filter surahs', 'Sûreleri filtrele'],
@@ -3586,6 +3631,16 @@ const UI_ROWS = [
 ['تثبيت التطبيق', 'Install the app', 'Uygulamayı yükle'],
 ['تحميل', 'Download', 'İndir'],
 ['معلومات وحقوق الاستخدام', 'About and credits', 'Hakkında ve lisanslar'],
+['الإبلاغ عن مشكلة', 'Report a problem', 'Sorun bildir'],
+['ماذا حدث؟', 'What happened?', 'Ne oldu?'],
+['مثال: ضغطت «الاستماع» ولم أسمع شيئًا', 'For example: I pressed “Listen” and heard nothing', 'Örneğin: «Dinle»ye bastım, ses gelmedi'],
+['في أي صفحة أو شاشة؟', 'On which page or screen?', 'Hangi sayfada veya ekranda?'],
+['مثال: مواقيت الصلاة', 'For example: prayer times', 'Örneğin: namaz vakitleri'],
+['كيف نتواصل معك؟ (اختياري)', 'How can we reach you? (optional)', 'Size nasıl ulaşalım? (isteğe bağlı)'],
+['افتح البريد', 'Open my email', 'E-postamı aç'],
+['تُفتح رسالة جاهزة في تطبيق البريد، فاضغط «إرسال» هناك.', 'A ready message opens in your email app. Press “Send” there.', 'E-posta uygulamanızda hazır bir ileti açılır. Orada «Gönder»e basın.'],
+['إن لم يفتح البريد فراسلنا على', 'If your email does not open, write to us at', 'E-posta açılmazsa bize şu adresten yazın:'],
+['مشكلة في تطبيق القرآن', 'A problem in the Quran app', 'Kur’an uygulamasında sorun'],
 ['المصدر', 'Source', 'Kaynak'],
 ['اللغة', 'Language', 'Dil'],
 ['أرقام لاتينية (123)', 'Latin numbers (123)', 'Latin rakamları (123)'],
@@ -3615,6 +3670,8 @@ const UI_ROWS = [
 ['القائمة', 'Menu', 'Menü'],
 ['تفسير', 'Tafsir', 'Tefsir'],
 ['ترتيل', 'Recitation', 'Tilâvet'],
+['أتممت وِرد اليوم', 'I’ve read today’s portion', 'Bugünkü virdimi okudum'],
+['تم وِرد اليوم ✓', 'Today’s portion is done ✓', 'Bugünkü vird tamam ✓'],
 ['بحث', 'Search', 'Ara'],
 ['صفحة', 'Page', 'Sayfa'],
 ['عرض', 'View', 'Görünüm'],
@@ -3871,7 +3928,7 @@ const UI_ROWS = [
   'Amerika Birleşik Devletleri’nde okuyucunun açılması anonim sayılır: açılış biçimi ve sürüm; ülke ve şehir istek adresinden çıkarılır ve adres hemen silinir. «Anonim kullanım istatistikleri» (Amerika Birleşik Devletleri’nde varsayılan olarak açık) kullanılan ekran ve düğmeleri, tilavet, indirme, kurulum ve güncelleme sonuçlarını, dinleme süresini, ezber testi sonuçlarını, arama sonucu sayısını, görünüm seçimlerini ve uygulama hatalarını ekler — ve yalnızca açık onaydan sonra: sayfa ve ayet, arama metni, ziyaret süresi, cihazınızda saklanan rastgele bir numara ve ekran kaydı — menüden kapatılabilir — '],
 ['خارج الولايات المتحدة لا يُحصى شيء قبل موافقتك. ويمر الاتصال بالموقع عبر Cloudflare الذي يتلقّى عنوان الشبكة ومعلومات المتصفح.', 'Outside the United States nothing is counted before you agree. Connections to the site pass through Cloudflare, which receives your network address and browser information.', 'Amerika Birleşik Devletleri dışında onayınız olmadan hiçbir şey sayılmaz. Siteye bağlantılar Cloudflare üzerinden geçer; Cloudflare ağ adresinizi ve tarayıcı bilginizi alır.'],
 ['خصوصيتك تهمّنا', 'We value your privacy', 'Gizliliğinize önem veriyoruz'],
-['بموافقتك، نعالج بيانات عن استخدامك للتطبيق: ما تقرأ وتبحث عنه، وتسجيلًا للشاشة، ومعرّفًا لجهازك، لتحسين التطبيق فقط. لا ترتبط هذه البيانات باسمك أو بريدك أو بحساب. يمكنك سحب موافقتك في أي وقت من القائمة.', 'With your consent, we process data about how you use the app: what you read and search for, a screen recording and a device identifier, only to improve the app. It is not linked to your name, email or an account. You can withdraw your consent at any time in the menu.', 'Onayınızla, uygulamayı nasıl kullandığınıza dair verileri işleriz: okuduklarınız ve aradıklarınız, ekran kaydı ve cihaz tanımlayıcısı; yalnızca uygulamayı iyileştirmek için. Bu veriler adınıza, e-postanıza veya bir hesaba bağlı değildir. Onayınızı istediğiniz zaman menüden geri çekebilirsiniz.'],
+['لتحسين التطبيق فقط نعالج ما تقرأ وتبحث عنه، وتسجيلًا للشاشة، ومعرّفًا لجهازك. يمكنك التراجع من القائمة.', 'Only to improve the app, we process what you read and search for, a screen recording and a device identifier. You can withdraw in the menu.', 'Yalnızca uygulamayı iyileştirmek için okuduklarınızı ve aradıklarınızı, ekran kaydını ve cihaz tanımlayıcısını işleriz. Onayı menüden geri çekebilirsiniz.'],
 ['قبول', 'Accept', 'Kabul et'],
 ['رفض', 'Reject', 'Reddet'],
 ['التفاصيل', 'Details', 'Ayrıntılar'],
@@ -3937,6 +3994,112 @@ const UI_ROWS_WEB = [
 ['«ضبط الدقائق» يطابق المواقيت مع مسجدك.', '“Adjust minutes” matches the times to your mosque.', '«Dakika ayarı» vakitleri caminizle eşleştirir.'],
 ['«عرض شاشة الصلاة» تبقي الصلاة القادمة على الشاشة.', '“Show prayer screen” keeps the next prayer on screen.', '«Namaz ekranını göster» sıradaki namazı ekranda tutar.'],
 ['يؤذّن ما دام التطبيق مفتوحًا، وفي تطبيقي أندرويد وLG حتى في الخلفية.', 'The adhan plays while the app is open, and in the Android and LG apps in the background too.', 'Ezan uygulama açıkken, Android ve LG uygulamalarında arka planda da okunur.'],
+// reciter names, spelled in the letters of the interface language (not translated)
+['إبراهيم الأخضر', 'Ibrahim Al-Akhdar', 'İbrahim el-Ahdar'],
+['إبراهيم الجرمي', 'Ibrahim Al-Jormy', 'İbrahim el-Cermi'],
+['إبراهيم العسيري', 'Ibrahim Al-Asiri', 'İbrahim el-Asiri'],
+['أحمد الحواشي', 'Ahmad Al-Hawashi', 'Ahmed el-Havaşi'],
+['أحمد السويلم', 'Ahmad Al-Suwailem', 'Ahmed es-Süveylim'],
+['أحمد الطرابلسي', 'Ahmad Al-Tarabulsi', 'Ahmed et-Trablusi'],
+['أحمد النفيس', 'Ahmad Al-Nufais', 'Ahmed en-Nüfeys'],
+['أحمد بن علي العجمي', 'Ahmad bin Ali Al-Ajmi', 'Ahmed bin Ali el-Acemi'],
+['أحمد خليل شاهين', 'Ahmad Khalil Shaheen', 'Ahmed Halil Şahin'],
+['أحمد ديبان', 'Ahmad Deeban', 'Ahmed Diban'],
+['أحمد صابر', 'Ahmad Saber', 'Ahmed Sabir'],
+['أحمد عامر', 'Ahmad Amer', 'Ahmed Amir'],
+['أحمد نعينع', 'Ahmad Nuaina', 'Ahmed Nuayna'],
+['إدريس أبكر', 'Idrees Abkar', 'İdris Ebkar'],
+['أكرم العلاقمي', 'Akram Al-Alaqmi', 'Ekrem el-Alakmi'],
+['بدر التركي', 'Badr Al-Turki', 'Bedr et-Türki'],
+['بندر بليله', 'Bandar Baleela', 'Bender Belile'],
+['بيشه وا قادر الكردي', 'Peshawa Qadir Al-Kurdi', 'Peşeva Kadir el-Kürdi'],
+['توفيق الصايغ', 'Tawfeeq Al-Sayegh', 'Tevfik es-Sayığ'],
+['جمال شاكر عبدالله', 'Jamal Shaker Abdullah', 'Cemal Şakir Abdullah'],
+['جمعان العصيمي', 'Jamaan Al-Osaimi', 'Cem\'an el-Usaymi'],
+['حاتم فريد الواعر', 'Hatem Farid Al-Waer', 'Hatim Ferid el-Vair'],
+['خالد الجليل', 'Khalid Al-Jalil', 'Halid el-Celil'],
+['خالد القحطاني', 'Khalid Al-Qahtani', 'Halid el-Kahtani'],
+['خالد المهنا', 'Khalid Al-Mohanna', 'Halid el-Muhenna'],
+['خالد عبدالكافي', 'Khalid Abdulkafi', 'Halid Abdülkafi'],
+['خليفة الطنيجي', 'Khalifa Al-Tunaiji', 'Halife et-Tuneyci'],
+['داود حمزة', 'Dawood Hamza', 'Davud Hamza'],
+['رامي الدعيس', 'Rami Al-Duais', 'Rami ed-Duays'],
+['رعد محمد الكردي', 'Raad Mohammad Al-Kurdi', 'Raad Muhammed el-Kürdi'],
+['زكي داغستاني', 'Zaki Daghistani', 'Zeki Dağıstani'],
+['الزين محمد أحمد', 'Al-Zain Mohammad Ahmad', 'ez-Zeyn Muhammed Ahmed'],
+['سعد الغامدي', 'Saad Al-Ghamdi', 'Sad el-Gamidi'],
+['سهل ياسين', 'Sahl Yassin', 'Sehl Yasin'],
+['شيخ أبو بكر الشاطري', 'Shaykh Abu Bakr Al-Shatri', 'Şeyh Ebu Bekir eş-Şatıri'],
+['شيرزاد عبدالرحمن طاهر', 'Shirzad Abdulrahman Taher', 'Şirzad Abdurrahman Tahir'],
+['صابر عبدالحكم', 'Saber Abdulhakam', 'Sabir Abdülhakem'],
+['صالح الصاهود', 'Saleh Al-Sahood', 'Salih es-Sahud'],
+['صالح الهبدان', 'Saleh Al-Habdan', 'Salih el-Hebdan'],
+['صلاح البدير', 'Salah Al-Budair', 'Salah el-Büdeyr'],
+['صلاح الهاشم', 'Salah Al-Hashim', 'Salah el-Haşim'],
+['صلاح بو خاطر', 'Salah Bukhatir', 'Salah Buhatır'],
+['عادل الكلباني', 'Adel Al-Kalbani', 'Adil el-Kelbani'],
+['عادل ريان', 'Adel Rayyan', 'Adil Reyyan'],
+['عبدالإله بن عون', 'Abdul-Ilah bin Aoun', 'Abdülilah bin Avn'],
+['عبدالبارئ الثبيتي', 'Abdul-Bari Al-Thubaiti', 'Abdülbari es-Sübeyti'],
+['عبدالبارئ محمد', 'Abdul-Bari Mohammad', 'Abdülbari Muhammed'],
+['عبدالباسط عبدالصمد (مجود)', 'Abdul-Basit Abdus-Samad (Mujawwad)', 'Abdülbasit Abdüssamed (Mücevved)'],
+['عبدالرحمن العوسي', 'Abdur-Rahman Al-Oosi', 'Abdurrahman el-Usi'],
+['عبدالرحمن الماجد', 'Abdur-Rahman Al-Majed', 'Abdurrahman el-Macid'],
+['عبدالعزيز الأحمد', 'Abdul-Aziz Al-Ahmad', 'Abdülaziz el-Ahmed'],
+['عبدالعزيز الزهراني', 'Abdul-Aziz Al-Zahrani', 'Abdülaziz ez-Zehrani'],
+['عبدالله البعيجان', 'Abdullah Al-Buaijan', 'Abdullah el-Buaycan'],
+['عبدالله الخلف', 'Abdullah Al-Khalaf', 'Abdullah el-Halef'],
+['عبدالله الكندري', 'Abdullah Al-Kandari', 'Abdullah el-Kenderi'],
+['عبدالله المطرود', 'Abdullah Al-Matrood', 'Abdullah el-Matrud'],
+['عبدالله الموسى', 'Abdullah Al-Mousa', 'Abdullah el-Musa'],
+['عبدالله بصفر', 'Abdullah Basfar', 'Abdullah Basfer'],
+['عبدالله خياط', 'Abdullah Khayyat', 'Abdullah Hayyat'],
+['عبدالله كامل', 'Abdullah Kamel', 'Abdullah Kamil'],
+['عبدالمحسن الحارثي', 'Abdul-Mohsen Al-Harthi', 'Abdülmuhsin el-Harisi'],
+['عبدالمحسن العبيكان', 'Abdul-Mohsen Al-Obaikan', 'Abdülmuhsin el-Ubeykan'],
+['عبدالهادي أحمد كناكري', 'Abdul-Hadi Ahmad Kanakeri', 'Abdülhadi Ahmed Kenakiri'],
+['عبدالودود حنيف', 'Abdul-Wadood Haneef', 'Abdülvedud Hanif'],
+['عبدالولي الأركاني', 'Abdul-Wali Al-Arkani', 'Abdülveli el-Erkani'],
+['علي جابر', 'Ali Jaber', 'Ali Cabir'],
+['علي حجاج السويسي', 'Ali Hajjaj Al-Souissi', 'Ali Haccac es-Süveysi'],
+['عماد زهير حافظ', 'Imad Zuhair Hafez', 'İmad Züheyr Hafız'],
+['عمر الدريويز', 'Omar Al-Duraiwiz', 'Ömer ed-Düreyviz'],
+['فارس عباد', 'Fares Abbad', 'Faris Abbad'],
+['ماجد الزامل', 'Majed Al-Zamil', 'Macid ez-Zamil'],
+['ماهر المعيقلي', 'Maher Al-Muaiqly', 'Mahir el-Muaykıli'],
+['ماهر شخاشيرو', 'Maher Shakhashiro', 'Mahir Şahaşiro'],
+['محمد البخيت', 'Mohammad Al-Bukhait', 'Muhammed el-Buhayt'],
+['محمد الطبلاوي', 'Mohammad Al-Tablawi', 'Muhammed et-Tablavi'],
+['محمد اللحيدان', 'Mohammad Al-Luhaidan', 'Muhammed el-Luhaydan'],
+['محمد المحيسني', 'Mohammad Al-Muhaisni', 'Muhammed el-Muhaysini'],
+['محمد أيوب', 'Mohammad Ayyub', 'Muhammed Eyyub'],
+['محمد جبريل', 'Mohammad Jibreel', 'Muhammed Cibril'],
+['محمد خليل القارئ', 'Mohammad Khalil Al-Qari', 'Muhammed Halil el-Kari'],
+['محمد رشاد الشريف', 'Mohammad Rashad Al-Sharif', 'Muhammed Reşad eş-Şerif'],
+['محمد صالح عالم شاه', 'Mohammad Saleh Alim Shah', 'Muhammed Salih Alim Şah'],
+['محمد عبدالكريم', 'Mohammad Abdulkareem', 'Muhammed Abdülkerim'],
+['محمد عثمان خان', 'Mohammad Othman Khan', 'Muhammed Osman Han'],
+['محمود الرفاعي', 'Mahmoud Al-Rifai', 'Mahmud er-Rifai'],
+['محمود عبدالحكم', 'Mahmoud Abdulhakam', 'Mahmud Abdülhakem'],
+['محمود علي البنا', 'Mahmoud Ali Al-Banna', 'Mahmud Ali el-Benna'],
+['مصطفى إسماعيل', 'Mustafa Ismail', 'Mustafa İsmail'],
+['مصطفى اللاهوني', 'Mustafa Al-Lahouni', 'Mustafa el-Lahuni'],
+['مصطفى رعد العزاوي', 'Mustafa Raad Al-Azzawi', 'Mustafa Raad el-Azzavi'],
+['معيض الحارثي', 'Moeedh Al-Harthi', 'Muayyız el-Harisi'],
+['منصور السالمي', 'Mansour Al-Salimi', 'Mansur es-Salimi'],
+['موسى بلال', 'Musa Bilal', 'Musa Bilal'],
+['ناصر العصفور', 'Nasser Al-Asfour', 'Nasır el-Usfur'],
+['نبيل الرفاعي', 'Nabil Al-Rifai', 'Nebil er-Rifai'],
+['نذير المالكي', 'Nadhir Al-Maliki', 'Nezir el-Maliki'],
+['نعمة الحسان', 'Neama Al-Hassan', 'Nime el-Hassan'],
+['هاني الرفاعي', 'Hani Al-Rifai', 'Hani er-Rifai'],
+['وديع اليمني', 'Wadee Al-Yamani', 'Vedi el-Yemeni'],
+['ياسر الدوسري', 'Yasser Al-Dosari', 'Yasir ed-Devseri'],
+['ياسر القرشي', 'Yasser Al-Qurashi', 'Yasir el-Kureşi'],
+['ياسر سلامة', 'Yasser Salama', 'Yasir Selame'],
+['يحيى حوا', 'Yahya Hawwa', 'Yahya Havva'],
+['يوسف الشويعي', 'Yousef Al-Shoaey', 'Yusuf eş-Şuveyi'],
+['يوسف بن نوح أحمد', 'Yousef bin Noah Ahmad', 'Yusuf bin Nuh Ahmed'],
 ['أعد الكلمة المعلَّمة', 'Read the marked word again', 'İşaretli kelimeyi tekrar okuyun'],
 ['حاول مرة أخرى', 'Try again', 'Tekrar dene'],
 ['قرأتها صحيحة', 'I read it correctly', 'Doğru okudum'],
@@ -3978,6 +4141,14 @@ const UI_ROWS_WEB = [
 ['النسخ الاحتياطي والاستعادة', 'Backup and restore', 'Yedekle ve geri yükle'],
 ['الوِرد اليومي', 'Daily goals', 'Günlük hedefler'],
 ['الأذكار', 'Athkar', 'Zikirler'],
+['النوم والاستيقاظ', 'Sleep and waking', 'Uyku ve uyanış'],
+['الصلاة والأذان', 'Prayer and adhan', 'Namaz ve ezan'],
+['المنزل والمسجد والخلاء', 'Home, mosque and restroom', 'Ev, mescit ve tuvalet'],
+['الهم والكرب', 'Worry and distress', 'Keder ve sıkıntı'],
+['المرض والجنائز', 'Illness and funerals', 'Hastalık ve cenaze'],
+['الطعام والصيام والمطر', 'Food, fasting and rain', 'Yemek, oruç ve yağmur'],
+['السفر والحج', 'Travel and pilgrimage', 'Yolculuk ve hac'],
+['أذكار وآداب متنوعة', 'Other adhkar and manners', 'Diğer zikirler ve adab'],
 ['الصباح والمساء', 'Morning and evening', 'Sabah ve akşam'],
 ['بعد الصلاة', 'After prayer', 'Namazdan sonra'],
 ['قبل النوم', 'Before sleep', 'Uyumadan önce'],
@@ -4080,7 +4251,7 @@ const UI_ROWS_WEB = [
 ['اضغط «تنزيل» بجوار اللغة لتبقى متاحة دون إنترنت.', 'Press “Download” beside a language to keep it offline.', 'Çevrimdışı kullanmak için dilin yanındaki «İndir»e basın.'],
 ['معاني الكلمات بالعربية والإنجليزية والأردية والإندونيسية والتركية.', 'Word meanings come in Arabic, English, Urdu, Indonesian and Turkish.', 'Kelime anlamları Arapça, İngilizce, Urduca, Endonezce ve Türkçedir.'],
 ['اقرأ من حفظك وراجع أخطاءك', 'Recite from memory and review your mistakes', 'Ezberden okuyun, hatalarınızı gözden geçirin'],
-['من القائمة اختر «التسميع»، ثم السورة والآيات.', 'Choose “Memorization test” in the menu, then the surah and ayahs.', 'Menüden «Ezber testi»ni, sonra sûreyi ve âyetleri seçin.'],
+['من القائمة اختر «التسميع»، ثم السورة والآيات.', 'Choose “Memorisation check” in the menu, then the surah and ayahs.', 'Menüden «Ezber testi»ni, sonra sûreyi ve âyetleri seçin.'],
 ['الآيات مخفية، وتظهر كل آية بعد أن تتمّها.', 'The ayahs are hidden; each one appears once you finish it.', 'Âyetler gizlidir; her biri tamamlayınca görünür.'],
 ['ما فاتك يُحفظ في «أخطائي في التسميع». التعرّف على الصوت قد يخطئ، فاحذف ما قرأته صحيحًا.', 'What you miss is kept in “My memorization mistakes”. Speech recognition can be wrong, so remove what you recited correctly.', 'Kaçırdıklarınız «Ezber hatalarım»da tutulur. Ses tanıma yanılabilir; doğru okuduklarınızı silin.'],
 ['الصفحة تتقلب مع قراءتك', 'The page follows your recitation', 'Sayfa okuyuşunuzu takip eder'],
@@ -4137,8 +4308,8 @@ const UI_ROWS_WEB = [
 ['أنت متجه إلى القبلة', 'You are facing the Qibla', 'Kıbleye dönüksünüz'],
 ['استدر يمينًا {x}°', 'Turn right {x}°', 'Sağa {x}° dönün'],
 ['استدر يسارًا {x}°', 'Turn left {x}°', 'Sola {x}° dönün'],
-['التسميع', 'Memorization test', 'Ezber testi'],
-['أخطائي في التسميع', 'My memorization mistakes', 'Ezber hatalarım'],
+['التسميع', 'Memorisation check', 'Ezber dinletme'],
+['أخطائي في التسميع', 'My memorisation mistakes', 'Ezber hatalarım'],
 ['قد لا تكون هذه القائمة دقيقة ١٠٠٪، فالتعرّف على الصوت قد يخطئ. احذف ما قرأته صحيحًا.', 'This list may not be 100% accurate: speech recognition can be wrong. Remove anything you recited correctly.', 'Bu liste %100 doğru olmayabilir: ses tanıma yanılabilir. Doğru okuduklarınızı silin.'],
 ['لا توجد أخطاء مسجّلة.', 'No mistakes recorded.', 'Kayıtlı hata yok.'],
 ['حذف هذا الخطأ', 'Remove this mistake', 'Bu hatayı sil'],
@@ -5786,6 +5957,7 @@ function overlayStep(k){
 /* each menu row carries the same line icon as the toolbar, so the row reads
    before the label is read */
 const MI = {
+  check: '<path d="M4 12.5l5 5L20 6.5"/>',
   beads: '<circle cx="12" cy="10" r="8" stroke-dasharray="1 3.19"/><path d="M12 18v4m-3 0 3-4 3 4"/>',
   sunrise: '<path d="M2 19h20M6 15a6 6 0 0 1 12 0M12 2v3M3 6l2 2m14 0 2-2M2 15h1m18 0h1"/>',
   crescent: '<path d="M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z"/>',
@@ -5890,65 +6062,9 @@ const AWAY = [['index','index','الفهرس — السور'], ['search','search
   ['ayahs','mark','الآيات المظللة']];
 // the compass needs a phone's sensors; the packaged Android app is left as it is
 const hasQibla = () => isPhone() && !window.QTV_APP;
-const praises = ['سُبْحَانَ اللَّهِ', 'الْحَمْدُ لِلَّهِ', 'اللَّهُ أَكْبَرُ'];
-const tawhid = 'لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ';
-const tasbih = 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ';
-// A null target leaves the counter open when the narration specifies no number.
-function dhikr(words, ref, total = null, occasion = ''){
-  return {words, ref, total, occasion};
-}
-const athkar = [
-  {title:'الصباح والمساء', icon:'sunrise', entries:[
-    dhikr(tasbih, 'muslim:2692', 100),
-    dhikr('اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ لَكَ بِذَنْبِي، فَاغْفِرْ لِي فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ', 'bukhari:6306'),
-    dhikr('سُبْحَانَ اللَّهِ وَبِحَمْدِهِ عَدَدَ خَلْقِهِ، وَرِضَا نَفْسِهِ، وَزِنَةَ عَرْشِهِ، وَمِدَادَ كَلِمَاتِهِ', 'muslim:2726a', 3, 'في الصباح'),
-    dhikr('أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ وَالْحَمْدُ لِلَّهِ، ' + tawhid + '، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَذِهِ اللَّيْلَةِ وَخَيْرَ مَا بَعْدَهَا، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَذِهِ اللَّيْلَةِ وَشَرِّ مَا بَعْدَهَا، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ', 'muslim:2723b', null, 'في المساء'),
-    dhikr('أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ', 'muslim:2709a', null, 'في المساء')
-  ]},
-  {title:'بعد الصلاة', icon:'prayer', entries:[
-    dhikr('أَسْتَغْفِرُ اللَّهَ', 'muslim:591', 3),
-    dhikr('اللَّهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ، تَبَارَكْتَ ذَا الْجَلَالِ وَالْإِكْرَامِ', 'muslim:591'),
-    dhikr(tawhid + '، اللَّهُمَّ لَا مَانِعَ لِمَا أَعْطَيْتَ وَلَا مُعْطِيَ لِمَا مَنَعْتَ وَلَا يَنْفَعُ ذَا الْجَدِّ مِنْكَ الْجَدُّ', 'muslim:593a'),
-    dhikr(tawhid + '، لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَلَا نَعْبُدُ إِلَّا إِيَّاهُ، لَهُ النِّعْمَةُ وَلَهُ الْفَضْلُ وَلَهُ الثَّنَاءُ الْحَسَنُ، لَا إِلَهَ إِلَّا اللَّهُ مُخْلِصِينَ لَهُ الدِّينَ وَلَوْ كَرِهَ الْكَافِرُونَ', 'muslim:594a'),
-    ...praises.map(words => dhikr(words, 'muslim:597a', 33)),
-    dhikr(tawhid, 'muslim:597a', 1, 'تمام المائة بعد التسبيح والتحميد والتكبير')
-  ]},
-  {title:'قبل النوم', icon:'crescent', entries:[
-    ...praises.map((words, i) => dhikr(words, 'bukhari:5362', i === 2 ? 34 : 33)),
-    dhikr('بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا', 'bukhari:6324'),
-    dhikr('الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنَا وَسَقَانَا وَكَفَانَا وَآوَانَا، فَكَمْ مِمَّنْ لَا كَافِيَ لَهُ وَلَا مُؤْوِيَ', 'muslim:2715'),
-    dhikr('بِاسْمِكَ رَبِّ وَضَعْتُ جَنْبِي وَبِكَ أَرْفَعُهُ، إِنْ أَمْسَكْتَ نَفْسِي فَارْحَمْهَا، وَإِنْ أَرْسَلْتَهَا فَاحْفَظْهَا بِمَا تَحْفَظُ بِهِ عِبَادَكَ الصَّالِحِينَ', 'bukhari:6320'),
-    dhikr('اللَّهُمَّ أَسْلَمْتُ وَجْهِي إِلَيْكَ، وَفَوَّضْتُ أَمْرِي إِلَيْكَ، وَأَلْجَأْتُ ظَهْرِي إِلَيْكَ، رَغْبَةً وَرَهْبَةً إِلَيْكَ، لَا مَلْجَأَ وَلَا مَنْجَا مِنْكَ إِلَّا إِلَيْكَ، آمَنْتُ بِكِتَابِكَ الَّذِي أَنْزَلْتَ وَبِنَبِيِّكَ الَّذِي أَرْسَلْتَ', 'bukhari:6311', null, 'آخر ما تقول قبل النوم')
-  ]},
-  {title:'الاستيقاظ من النوم', icon:'clock', entries:[
-    dhikr('الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ', 'bukhari:6324'),
-    dhikr(tawhid + '، الْحَمْدُ لِلَّهِ وَسُبْحَانَ اللَّهِ وَلَا إِلَهَ إِلَّا اللَّهُ وَاللَّهُ أَكْبَرُ وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ، اللَّهُمَّ اغْفِرْ لِي', 'bukhari:1154', null, 'عند الاستيقاظ ليلًا')
-  ]},
-  {title:'أذكار يومية', icon:'beads', entries:[
-    dhikr(tawhid, 'bukhari:6403', 100),
-    dhikr(tasbih, 'bukhari:6405', 100),
-    dhikr(praises[0], 'muslim:2698', 100),
-    dhikr('سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ', 'muslim:2694'),
-    dhikr('سُبْحَانَ اللَّهِ وَالْحَمْدُ لِلَّهِ وَلَا إِلَهَ إِلَّا اللَّهُ وَاللَّهُ أَكْبَرُ', 'muslim:2695'),
-    dhikr('أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ', 'bukhari:6307')
-  ]},
-  {title:'أذكار المسجد', icon:'home', entries:[
-    dhikr('اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ', 'muslim:713a', null, 'دخول المسجد'),
-    dhikr('اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِكَ', 'muslim:713a', null, 'الخروج من المسجد'),
-  ]},
-  {title:'أدعية نبوية', icon:'heart', entries:[
-    dhikr('اللَّهُمَّ إِنِّي أَسْأَلُكَ الْهُدَى وَالتُّقَى وَالْعَفَافَ وَالْغِنَى', 'muslim:2721a'),
-    dhikr('اللَّهُمَّ رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ', 'bukhari:6389'),
-    dhikr('اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ، وَالْعَجْزِ وَالْكَسَلِ، وَالْجُبْنِ وَالْبُخْلِ، وَضَلَعِ الدَّيْنِ وَغَلَبَةِ الرِّجَالِ', 'bukhari:6369'),
-    dhikr('لَا إِلَهَ إِلَّا اللَّهُ الْعَظِيمُ الْحَلِيمُ، لَا إِلَهَ إِلَّا اللَّهُ رَبُّ الْعَرْشِ الْعَظِيمِ، لَا إِلَهَ إِلَّا اللَّهُ رَبُّ السَّمَوَاتِ وَرَبُّ الْأَرْضِ وَرَبُّ الْعَرْشِ الْكَرِيمِ', 'bukhari:6346', null, 'عند الكرب'),
-    dhikr('اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ زَوَالِ نِعْمَتِكَ وَتَحَوُّلِ عَافِيَتِكَ وَفُجَاءَةِ نِقْمَتِكَ وَجَمِيعِ سَخَطِكَ', 'muslim:2739'),
-    dhikr('اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْعَجْزِ وَالْكَسَلِ وَالْجُبْنِ وَالْهَرَمِ، وَأَعُوذُ بِكَ مِنْ عَذَابِ الْقَبْرِ، وَأَعُوذُ بِكَ مِنْ فِتْنَةِ الْمَحْيَا وَالْمَمَاتِ', 'bukhari:6367'),
-    dhikr('اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْبُخْلِ، وَأَعُوذُ بِكَ مِنَ الْجُبْنِ، وَأَعُوذُ بِكَ مِنْ أَنْ نُرَدَّ إِلَى أَرْذَلِ الْعُمُرِ، وَأَعُوذُ بِكَ مِنْ فِتْنَةِ الدُّنْيَا وَعَذَابِ الْقَبْرِ', 'bukhari:6390'),
-    dhikr('اللَّهُمَّ إِنِّي ظَلَمْتُ نَفْسِي ظُلْمًا كَثِيرًا وَلَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ، فَاغْفِرْ لِي مَغْفِرَةً مِنْ عِنْدِكَ وَارْحَمْنِي إِنَّكَ أَنْتَ الْغَفُورُ الرَّحِيمُ', 'bukhari:834', null, 'في الصلاة')
-  ]}
-];
-
+// the adhkar come from athkar.js, built from حصن المسلم by build-athkar.py
 function showAthkar(){
+  const athkar = window.QTV_ATHKAR || [];   // its script comes after this one
   const rows = athkar.map(group => '<button class="it">' + mi(group.icon) +
     '<span class="lbl">' + t(group.title) + '</span></button>').join('');
   openOverlay('athkar', 'الأذكار', '<div class="menu quickmenu"><div class="quick big">' + rows + '</div></div>', '');
@@ -5957,17 +6073,19 @@ function showAthkar(){
 }
 
 function readAthkar(group){
-  const rows = group.entries.map(({words, total, ref, occasion}) => {
-    const book = ref.startsWith('muslim:') ? 'صحيح مسلم' : 'صحيح البخاري';
-    const target = total === null ? '' : ' / ' + total;
-    const heading = occasion ? '<div class="dhikrTime">' + t(occasion) + '</div>' : '';
-    const citation = t(book) + ' ' + ref.split(':')[1];
+  const rows = group.entries.map(({id, words, total, occasion, takhrij, also, page}, index) => {
+    const target = total === null ? '' : ' / ' + uiNum(total);
+    // one heading for each chapter of the book
+    const heading = occasion !== group.entries[index - 1]?.occasion ? '<div class="dhikrTime">' + occasion + '</div>' : '';
+    const citation = 'حصن المسلم ' + id;
     return '<div class="dhikrRow">' + heading +
     '<button class="it dhikrCount"><span dir="rtl" lang="ar">' + words +
-    '</span><b dir="ltr">0' + target + '</b></button>' +
+    '</span><b dir="ltr">' + uiNum(0) + target + '</b></button>' +
     '<details class="dhikrInfo"><summary aria-label="' + citation + '">' + mi('info') + '</summary>' +
-    '<a class="dhikrSource" target="_blank" rel="noopener noreferrer" href="https://sunnah.com/' +
-    ref + '">' + citation + '</a></details></div>';
+    '<p dir="rtl" lang="ar">' + takhrij + (also ? '<br>ورد أيضًا: ' + also : '') + '</p>' +
+    '<a class="dhikrSource" target="_blank" rel="noopener noreferrer" href="https://app.turath.io/book/31307?page=' +
+    page + '">' + citation + '</a> · <a class="dhikrSunnah" target="_blank" rel="noopener noreferrer" href="https://sunnah.com/hisn:' +
+    id + '">sunnah.com</a></details></div>';
   }).join('');
   openOverlay('dhikr', group.title, '<div class="menu quickmenu"><div class="quick big">' +
     rows + '</div></div>', '');
@@ -5977,7 +6095,7 @@ function readAthkar(group){
     let count = 0;
     button.onclick = () => {
       count++;
-      button.querySelector('b').textContent = total === null ? String(count) : count + ' / ' + total;
+      button.querySelector('b').textContent = total === null ? uiNum(count) : uiNum(count) + ' / ' + uiNum(total);
       button.disabled = count === total;
       if (buttons.every(item => item.disabled)) $('#ovFoot').textContent = t('اكتمل الذكر');
     };
@@ -5985,11 +6103,37 @@ function readAthkar(group){
 }
 
 // UTC publication dates are fixed per feature; unrelated releases do not extend them.
-const featureLaunches = {athkar:'2026-12-26', daily:'2026-12-26', backup:'2026-12-26'};
+const featureLaunches = {athkar:'2026-12-26', daily:'2026-12-26', backup:'2026-12-26', report:'2026-12-26'};
 function featureBadge(act){
   const start = Date.parse(featureLaunches[act] + 'T00:00:00Z');
   const elapsed = Date.now() - start;
   return elapsed >= 0 && elapsed < 10 * 86400000 ? '<span class="newFeature" lang="'+uiLang+'">'+(uiLang==='ar'?'جديد':uiLang==='tr'?'YENİ':'NEW')+'</span>' : '';
+}
+// today's Quran portion, ticked from the reader; only for someone who set one up in the tracker
+const WIRD_GOAL = 39;   // the tracker's id for Quran reading (daily.html)
+function wirdState(){
+  try{
+    const data = JSON.parse(localStorage.getItem('qtv.dailyGoals') || 'null');
+    const goal = data?.optIn && data.goals.find(g => g.id === WIRD_GOAL);
+    if (!goal) return null;
+    const d = new Date(), y = d.getFullYear();
+    const today = Math.round((Date.UTC(y, d.getMonth(), d.getDate()) - Date.UTC(y, 0, 1)) / 86400000);
+    return {data, goal, y, today, done: data.year === y && goal.history[today] >= 1};
+  }catch(e){ return null; }
+}
+function toggleWird(){
+  const wird = wirdState();
+  if (!wird) return;
+  const {data, goal, y, today, done} = wird;
+  if (data.year !== y){   // a new year: keep the old one, as the tracker does
+    data.years = Object.assign({}, data.years, {[data.year]: JSON.parse(JSON.stringify(data.goals))});
+    data.goals.forEach(g => { g.history = []; });
+    data.year = y;
+  }
+  while (goal.history.length <= today) goal.history.push(0);
+  goal.history[today] = done ? 0 : 1;
+  try{ localStorage.setItem('qtv.dailyGoals', JSON.stringify(data)); }catch(e){}
+  showMenu('wird');
 }
 function quickMenu(row, toggle, tile, swatches){
   if (menuView === 'set') return settingsMenu(row, toggle, tile, swatches);
@@ -5998,11 +6142,14 @@ function quickMenu(row, toggle, tile, swatches){
   const group = (name, inner) => inner ? '<div class="quick ' + name + '">' + inner + '</div>' : '';
   const practice = window.prayerMode;
   const tilawa = practice && window.QTV_TILAWA && (!window.QTV_NEEDS_KEY || window.QTV_QURANLAB_KEY);
+  const wird = wirdState();
   return '<div class="menu quickmenu">' +
+    group('wird', wird ? '<div class="it" data-act="wird" aria-pressed="' + wird.done + '">' + mi('check') +
+      '<span class="lbl">' + (wird.done ? 'تم وِرد اليوم ✓' : 'أتممت وِرد اليوم') + '</span></div>' : '') +
     group('go', (canOpenFolio() ? item('home', 'home', 'الرئيسية') : '') + item('setMenu', 'gear', 'الإعدادات')) +
     group('big', item('listen', 'listen', 'الاستماع') +
       (practice ? item('tasmee', 'mic', 'تسميع الحفظ', practice.tasmeeOn()) : '') +
-      (tilawa ? item('tilawa', 'word', 'ممارسة التلاوة') : '') + item('athkar', 'beads', 'الأذكار') + item('daily', 'clock', 'الوِرد اليومي') + item('backup', 'info', 'النسخ الاحتياطي والاستعادة')) +
+      (tilawa ? item('tilawa', 'word', 'ممارسة التلاوة') : '') + item('athkar', 'beads', 'الأذكار') + item('daily', 'clock', 'الوِرد اليومي')) +
     group('small', practice ? item('mistakes', 'mistake', 'أخطائي') +
       item('prayer', 'prayer', 'وضع الصلاة', practice.enabled()) : '') +
     '</div>';
@@ -6042,6 +6189,8 @@ function settingsMenu(row, toggle, tile, swatches){
       (installedReader && !window.QTV_APP ? row('update', 'update', 'تحديث التطبيق') : '') +
       (window.QTV_APP ? '' : toggle('stats', 'gear', 'إحصاءات استخدام مجهولة',
         !!(window.qtvStatsOn && window.qtvStatsOn()), sourceInfoButton('stats'))) +
+      row('backup', 'update', 'النسخ الاحتياطي والاستعادة', featureBadge('backup')) +
+      row('report', 'mistake', 'الإبلاغ عن مشكلة', featureBadge('report')) +
       row('about', 'about', 'معلومات وحقوق الاستخدام') +
       away +
     '</div></div>';
@@ -6288,6 +6437,7 @@ function showMenu(active){
   });
 }
 function pickMenu(act){
+  if (act === 'wird') return toggleWird();
   if (act === 'adhan') return qtvAdhan.open(undefined, () => showMenu('adhan'));
   if (act === 'qibla') return showQibla();
   if (act === 'listen') return $('#tabListen').onclick();
@@ -6377,6 +6527,7 @@ function pickMenu(act){
   if (act === 'tajweedKey') return showTajweedKey();
   if (act === 'about') return showAbout();
   if (act === 'help') return showHelp();
+  if (act === 'report') return showReport();
   if (act === 'bold' || act === 'pgnum' || act === 'bands'){
     if (act === 'bold') toggleBold();
     else { state[act] = !state[act]; render(); }
@@ -6854,6 +7005,42 @@ function showHelp(){
   $('#ovBody').querySelectorAll('details[data-help]').forEach(el => el.ontoggle = () =>
     helpOpen[el.open ? 'add' : 'delete'](el.dataset.help));
   $('#ovBody').querySelectorAll('[data-try]').forEach(el => el.onclick = () => HELP_TRY[el.dataset.try]());
+}
+/* a problem report is an ordinary email: the reader's own mail app opens with the message
+   written, and nothing leaves the device until they press send there */
+const REPORT_MAIL = 'qurantv.tv.app@gmail.com';
+function showReport(){
+  openOverlay('report', 'الإبلاغ عن مشكلة', '<form class="about report">' +
+    '<label>' + t('ماذا حدث؟') + '<textarea id="reportWhat" rows="4" maxlength="1000" dir="auto" placeholder="' +
+      t('مثال: ضغطت «الاستماع» ولم أسمع شيئًا') + '"></textarea></label>' +
+    '<label>' + t('في أي صفحة أو شاشة؟') + '<input id="reportWhere" type="text" maxlength="100" dir="auto" placeholder="' +
+      t('مثال: مواقيت الصلاة') + '"></label>' +
+    '<label>' + t('كيف نتواصل معك؟ (اختياري)') + '<input id="reportContact" type="text" maxlength="100" dir="auto"></label>' +
+    '<a id="reportSend">' + t('افتح البريد') + '</a>' +
+    '<p>' + t('تُفتح رسالة جاهزة في تطبيق البريد، فاضغط «إرسال» هناك.') + '</p>' +
+    '<p>' + t('إن لم يفتح البريد فراسلنا على') + ' <bdi class="ltr">' + REPORT_MAIL + '</bdi></p></form>',
+    '✕ للإغلاق');
+  const send = $('#reportSend');
+  const write = () => {
+    const build = document.querySelector('meta[name="qtv-build"]');
+    const field = id => $(id).value.trim();
+    const body = [
+      t('ماذا حدث؟'), field('#reportWhat'), '',
+      t('في أي صفحة أو شاشة؟'), field('#reportWhere'), '',
+      t('كيف نتواصل معك؟ (اختياري)'), field('#reportContact'), '',
+      '---',
+      'Version: ' + (build ? build.content : '-'),
+      'Page: ' + state.page,
+      'Language: ' + uiLang,
+      'Screen: ' + innerWidth + 'x' + innerHeight,
+      'Browser: ' + navigator.userAgent
+    ].join('\r\n');
+    send.href = 'mailto:' + REPORT_MAIL + '?subject=' + encodeURIComponent(t('مشكلة في تطبيق القرآن')) +
+      '&body=' + encodeURIComponent(body);
+  };
+  $('#ovBody .report').oninput = write;
+  $('#ovBody .report').onsubmit = e => e.preventDefault();
+  write();
 }
 function showAbout(fromSettings = false){
   const build = document.querySelector('meta[name="qtv-build"]');
@@ -7555,6 +7742,10 @@ function searchBox(placeholder){
 function showSearch(){
   openOverlay('search', 'بحث في القرآن', searchBox('اكتب اسم سورة أو كلمة (مثال: الكهف، الرحمن، الصلاة)'),
     hint('اكتب كلمة ثم Enter · اضغط على النتيجة للانتقال'));
+  if (isPhone()){
+    $('#srch').placeholder = t('اسم سورة أو كلمة');
+    $('#ovFoot').textContent = t('اضغط على النتيجة للانتقال');
+  }
   bindSearch();
   $('#srch').focus();
 }
@@ -7905,9 +8096,9 @@ document.addEventListener('keydown', e => {
   if (k !== 'back' && (ae?.id === 'tafsirEdition' || ae?.parentElement?.id === 'tafsirNav')) return;
   if (k === 'ok' && ae?.closest('.tafsir-font')) return;
   if (k === 'ok' && ae?.matches('.menu-share, .adhan-entry, .adhan-ui button, .menu summary, .app-share button, .app-share summary, .help summary, .help button, .help a')) return;
-  if (k === 'ok' && ae?.matches('.about-credits a')) return;
+  if (k === 'ok' && ae?.matches('.about-credits a, .report a')) return;
   if (k !== 'back' && ae?.id === 'appShareText') return;
-  if (ae && ae.tagName === 'INPUT'){
+  if (ae && ae.matches('input, #ov[data-mode="report"] textarea')){
     // typing goes to the field (the TV shows its on-screen keyboard)
     // a backspace belongs to the field at every length; Escape still closes
     if (k === 'back' && e.key !== 'Backspace'){
@@ -8336,6 +8527,28 @@ $('#bIndex').insertAdjacentHTML('afterbegin', mi('index'));
 $('#bSearch').insertAdjacentHTML('afterbegin', mi('search'));
 $('#bGoto').insertAdjacentHTML('afterbegin', mi('goto'));
 $('#bSettings').onclick = () => showMenu();
+$('#bSettings').innerHTML = mi('more');
+$('#bSettings').title = t('قائمة القرآن');
+$('#bSettings').setAttribute('aria-label', $('#bSettings').title);
+document.addEventListener('qtv-lang', () => {
+  $('#bSettings').title = t('قائمة القرآن');
+  $('#bSettings').setAttribute('aria-label', $('#bSettings').title);
+});
+/* repeat, sleep timer and download wait behind one button */
+{
+  const more = document.createElement('button');
+  more.id = 'playerMore';
+  more.type = 'button';
+  const paint = () => {
+    const open = $('#player').classList.contains('more');
+    more.textContent = t(open ? 'خيارات أقل' : 'خيارات أكثر');
+    more.setAttribute('aria-expanded', String(open));
+  };
+  more.onclick = () => { $('#player').classList.toggle('more'); paint(); };
+  $('#player .playerOptions').append(more);
+  paint();
+  document.addEventListener('qtv-lang', paint);
+}
 $('#bTheme').onclick = () => toggleTheme();
 // clicking a button keeps it focused (D-pad then walks the bar); clicking the page gives the arrows back
 document.addEventListener('mousedown', e => {
@@ -10237,7 +10450,11 @@ function paintFolioResume(){
   const next = quarterStarts.findIndex(start => start > flat);
   const juz = Math.ceil((next < 0 ? quarterStarts.length : next) / 8);
   $('#folioResume').textContent = surahLabel(surah);
-  $('.folio-place').innerHTML = [ayahLabel(ayah), t('الجزء ') + uiNum(juz), t('صفحة ') + uiNum(state.page)]
+  const fresh = state.page === 1 && !state.visited.length && !state.bookmarks.size;
+  $('.folio-kicker').textContent = t(fresh ? 'المصحف كاملًا' : 'تابع القراءة من حيث توقّفت');
+  $('.folio-primary').firstChild.textContent = t(fresh ? 'ابدأ القراءة' : 'متابعة القراءة') + ' ';
+  $('.folio-place').innerHTML = (fresh ? [t('من أول المصحف')]
+    : [ayahLabel(ayah), t('الجزء ') + uiNum(juz), t('صفحة ') + uiNum(state.page)])
     .map(label => '<bdi>' + escHTML(label) + '</bdi>').join('<span aria-hidden="true">·</span>');
 }
 function paintFolioDirectory(){
@@ -10272,6 +10489,11 @@ function showFolio(open, focus = false){
     if (!$('#player').hidden && !$('#player').classList.contains('compact')) $('#playerCollapse').click();
     paintFolioResume();
     paintFolioTheme();
+    for (const act of ['athkar', 'daily']){
+      const tile = $('.folio-tiles [data-folio="' + act + '"]');
+      tile.querySelector('.newFeature')?.remove();
+      tile.insertAdjacentHTML('beforeend', featureBadge(act));
+    }
     $('[data-folio="qibla"]').hidden = !hasQibla();
     $('.folio-prayer').innerHTML = window.qtvAdhan ? qtvAdhan.card('data-folio') : '';
     if (folioDirectoryLang !== uiLang) paintFolioDirectory();
@@ -10303,6 +10525,8 @@ folioHome.addEventListener('click', event => {
     case 'prayers': window.qtvAdhan.open(undefined, null); break;
     case 'index': showIndex(); break;
     case 'tasmee': goPage(state.page); showTasmeePick(); break;
+    case 'athkar': showAthkar(); break;
+    case 'daily': location.href = 'daily.html?from=home'; break;
     case 'more': showMenu(); break;
     case 'settings': menuView = 'set'; showMenu('setMenu'); break;
     case 'mutashabih': showMutashabihat(); break;
@@ -10318,7 +10542,7 @@ folioHome.addEventListener('click', event => {
 for (const [action, icon] of [['search', 'search'], ['settings', 'gear']])
   $('[data-folio="' + action + '"]').innerHTML = mi(icon);
 for (const [action, icon] of [['tasmee', 'mic'], ['index', 'index'], ['saved', 'marks'], ['mutashabih', 'mut'],
-    ['hadithList', 'hadith'], ['goto', 'goto'], ['qibla', 'qibla']])
+    ['hadithList', 'hadith'], ['goto', 'goto'], ['qibla', 'qibla'], ['athkar', 'beads'], ['daily', 'clock']])
   $('.folio-tiles [data-folio="' + action + '"]').insertAdjacentHTML('afterbegin', mi(icon));
 $('.folio-actions [data-folio="listen"]').insertAdjacentHTML('afterbegin', mi('listen'));
 $('#readerHome').addEventListener('click', event => {
@@ -10381,6 +10605,7 @@ addEventListener('popstate', () => {
 </script>
 <script src="recitation.js?v=843eb89fb11988b7"></script>
 <script src="adhan-lib.js?v=2cb95fb5505ad128"></script>
+<script src="athkar.js"></script>
 <script src="adhan-mosques.js?v=2cb95fb5505ad128"></script>
 <script src="adhan.js?v=2cb95fb5505ad128"></script>
 <script>
@@ -10832,8 +11057,8 @@ window.prayerReader = {
   }
 };
 </script>
-<link rel="stylesheet" href="prayer-mode.css?v=81693edc7d4fa608">
-<script type="module" src="prayer-mode.js?v=81693edc7d4fa608"></script>
+<link rel="stylesheet" href="prayer-mode.css?v=a67b48e8958d9bce">
+<script type="module" src="prayer-mode.js?v=a67b48e8958d9bce"></script>
 
 <!-- the web copy only: on a phone or tablet, a quiet offer to install the reader -->
 <style>

@@ -1,7 +1,7 @@
-import {normalizeWord, locateRecitation, missedWords} from './prayer-follow.js?v=81693edc7d4fa608';
-import {listenToQuran} from './quran-listener.js?v=81693edc7d4fa608';
-import {listenForTilawa, tasmeeMode} from './tilawa-tasmee.js?v=81693edc7d4fa608';
-import {listenForJudgement, judgeAvailable} from './quranlab-judge.js?v=81693edc7d4fa608';
+import {normalizeWord, locateRecitation, missedWords} from './prayer-follow.js?v=a67b48e8958d9bce';
+import {listenToQuran} from './quran-listener.js?v=a67b48e8958d9bce';
+import {listenForTilawa, tasmeeMode} from './tilawa-tasmee.js?v=a67b48e8958d9bce';
+import {listenForJudgement, judgeAvailable} from './quranlab-judge.js?v=a67b48e8958d9bce';
 
 const reader = window.prayerReader;
 if (reader){
@@ -13,8 +13,8 @@ if (reader){
   dialog.innerHTML = `<form method="dialog">
     <h2 id="prayerTitle">وضع الصلاة</h2>
     <p id="prayerAbout">يتابع قراءتك ويمرّر النص إلى الصفحة التالية عند تأكيد آخر كلماتها. قد يتأخر أو يخطئ؛ ليس لتصحيح التجويد.</p>
-    <label for="prayerConsent" class="prayer-consent"><input id="prayerConsent" type="checkbox" required>
-      <span>أوافق على استخدام الميكروفون. قد يرسل المتصفح الصوت إلى مزود خدمة التعرّف؛ لا يُرسل الصوت إلى خادم تطبيق القرآن.</span></label>
+    <p id="prayerConsentNote">بالضغط على «أوافق وأبدأ» توافق على استخدام الميكروفون. قد يرسل المتصفح الصوت إلى مزود خدمة التعرّف؛ لا يُرسل الصوت إلى خادم تطبيق القرآن.</p>
+    <button id="prayerWithdraw" type="button" hidden>سحب موافقة الميكروفون</button>
     <p id="prayerError" role="alert"></p>
     <div class="prayer-buttons"><button id="prayerStart" type="button">ابدأ الاستماع</button>
       <button value="cancel">إلغاء</button></div>
@@ -115,9 +115,14 @@ if (reader){
   const error = text => { $('#prayerError').textContent = tr(text); };
   const targets = page => reader.words(page).map(word => ({...word, normalized:normalizeWord(word.text)}));
 
-  const consent = $('#prayerConsent');
-  consent.onchange = () => { if (!consent.checked) reader.saveConsent(false); };
-  consent.disabled = $('#prayerStart').disabled = !browserAvailable;
+  // starting is the agreement; whoever agreed before can take it back here
+  function consentLine(){
+    const agreed = reader.savedConsent();
+    $('#prayerStart').textContent = tr(agreed ? 'ابدأ الاستماع' : 'أوافق وأبدأ');
+    $('#prayerWithdraw').hidden = !agreed;
+  }
+  $('#prayerWithdraw').onclick = () => { reader.saveConsent(false); consentLine(); };
+  $('#prayerStart').disabled = !browserAvailable;
 
   function show(tasmee = false){
     if (session) stop();
@@ -129,7 +134,7 @@ if (reader){
       ? 'اقرأ من حفظك، وتظهر كل آية بعد أن تتمّها. قد يتأخر أو يخطئ؛ ليس لتصحيح التجويد.'
       : 'يتابع قراءتك ويمرّر النص إلى الصفحة التالية عند تأكيد آخر كلماتها. قد يتأخر أو يخطئ؛ ليس لتصحيح التجويد.');
     error(browserAvailable ? '' : 'التعرّف على الصوت غير متاح. افتح القارئ عبر HTTPS في متصفح يدعم التعرّف على الكلام.');
-    consent.checked = reader.savedConsent();
+    consentLine();
     dialog.showModal();
   }
   function stop(message = ''){
@@ -1061,7 +1066,7 @@ if (reader){
     } catch { failBrowser('start'); }
   }
   function start(){
-    if (!browserAvailable || !dialog.querySelector('form').reportValidity()) return;
+    if (!browserAvailable) return;
     startBrowser(beginSession());
   }
   $('#prayerStart').onclick = start;

@@ -40,8 +40,9 @@
   // as in the reader: every clock asks first except a US one
   if (answer === '1' || /^(US[/]|Pacific[/]Honolulu$|America[/](New_York|Detroit|Chicago|Denver|Phoenix|Los_Angeles|Anchorage|Juneau|Sitka|Yakutat|Nome|Adak|Metlakatla|Boise|Menominee|Indianapolis|Louisville|Indiana[/]|Kentucky[/]|North_Dakota[/]))/.test(zone)) return count();
 
-  var ar = document.documentElement.lang !== 'en';
-  var words = ar ? ['هل نحصي زيارتك وضغطك على روابط الفتح والتنزيل بلا تعريف بك، لتحسين الموقع؟', 'سياسة الخصوصية', 'قبول', 'رفض']
+  var lang = document.documentElement.lang;
+  var words = lang === 'tr' ? ['Siteyi geliştirmek için ziyaretinizi ve bastığınız açma/indirme bağlantılarını anonim olarak sayabilir miyiz?', 'Gizlilik politikası', 'Kabul', 'Reddet']
+    : lang !== 'en' ? ['هل نحصي زيارتك وضغطك على روابط الفتح والتنزيل بلا تعريف بك، لتحسين الموقع؟', 'سياسة الخصوصية', 'قبول', 'رفض']
                  : ['May we count your visit and the open and download links you press, anonymously, to improve the site?', 'Privacy policy', 'Accept', 'Reject'];
   // Europe: neither answer may stand out, so both buttons look the same there
   var same = !zone || /^(Europe|Arctic)[/]|^Atlantic[/](Azores|Canary|Faroe|Madeira|Reykjavik)|^Africa[/]Ceuta|^Asia[/](Nicosia|Famagusta)/.test(zone);
