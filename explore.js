@@ -19,8 +19,9 @@ MI.explore = '<rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4
 featureLaunches.explore = '2026-12-27';
 
 const saved = () => { const list = store.get('tools', []); return Array.isArray(list) ? list : []; };
-const available = () => [...tools.values()].filter(tool => !tool.needs || tool.needs());
-const mine = () => saved().map(id => tools.get(id)).filter(tool => tool && (!tool.needs || tool.needs()));
+const shown = tool => !window.qtvFlags?.off('tool-' + tool.id) && (!tool.needs || tool.needs());
+const available = () => [...tools.values()].filter(shown);
+const mine = () => saved().map(id => tools.get(id)).filter(tool => tool && shown(tool));
 const has = id => saved().includes(id);
 function toggle(id){
   store.set('tools', has(id) ? saved().filter(other => other !== id) : saved().concat(id));

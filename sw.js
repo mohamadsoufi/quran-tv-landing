@@ -3,7 +3,7 @@
    it is drawn, so precaching all 48 faces (~36 MB) is not forced on anyone.
    Translation packs get their own cache, so a new build never wipes a pack the
    reader downloaded. Bump CACHE whenever index.html or data.js changes. */
-const CACHE = 'qtv-v302';
+const CACHE = 'qtv-v303';
 const PACKS = 'qtv-packs-v1';
 const PREVIOUS = 'qtv-previous-shell-v1';
 const PAGE_FACE = /\/fonts\/qcf\//;   // one per page of the mushaf, never changed under its name
@@ -12,7 +12,7 @@ const PAGE = new URL('./index.html', self.location).href;
 const DAILY = new URL('./daily.html', self.location).href;
 const CATALOGUE = new URL('./translations/index.json', self.location).pathname;
 const HADITH_CATALOGUE = new URL('./hadith/index.json', self.location).pathname;
-const SHELL = ['./index.html', './daily.html', './athkar.js?v=qtv-v302', './sync.js?v=qtv-v302', './qr-lib.js', './explore.js?v=f154b7d1834ae94a', './tools/ayah-card.js?v=f154b7d1834ae94a', './tools/catch-up-plan.js?v=f154b7d1834ae94a', './tools/fasting-calendar-data.js?v=f154b7d1834ae94a', './tools/fasting-calendar.js?v=f154b7d1834ae94a', './tools/friday-page.js?v=f154b7d1834ae94a', './tools/lock-screen-controls.js?v=f154b7d1834ae94a', './tools/night-prayer.js?v=f154b7d1834ae94a', './tools/tawaf-counter.js?v=f154b7d1834ae94a', './tools/zakat.js?v=f154b7d1834ae94a', './data.js?v=qtv-v302', './mutashabihat.js?v=qtv-v302', './recitation.js?v=11879d1f8c0a2fde', './NOTICE.txt',
+const SHELL = ['./index.html', './daily.html', './athkar.js?v=qtv-v303', './sync.js?v=qtv-v303', './qr-lib.js', './explore.js?v=b64fa5efa10b11ee', './tools/ayah-card.js?v=b64fa5efa10b11ee', './tools/catch-up-plan.js?v=b64fa5efa10b11ee', './tools/fasting-calendar-data.js?v=b64fa5efa10b11ee', './tools/fasting-calendar.js?v=b64fa5efa10b11ee', './tools/friday-page.js?v=b64fa5efa10b11ee', './tools/lock-screen-controls.js?v=b64fa5efa10b11ee', './tools/night-prayer.js?v=b64fa5efa10b11ee', './tools/tawaf-counter.js?v=b64fa5efa10b11ee', './tools/zakat.js?v=b64fa5efa10b11ee', './data.js?v=qtv-v303', './mutashabihat.js?v=qtv-v303', './recitation.js?v=11879d1f8c0a2fde', './NOTICE.txt',
                './prayer-mode.js?v=f9f17bcdfb54c9db', './prayer-follow.js?v=f9f17bcdfb54c9db',
                './prayer-mode.css?v=f9f17bcdfb54c9db', './quran-listener.js?v=f9f17bcdfb54c9db',
                './tilawa-tasmee.js?v=f9f17bcdfb54c9db', './quranlab-judge.js?v=f9f17bcdfb54c9db', './tajweed-engine.js?v=f9f17bcdfb54c9db',
@@ -87,7 +87,7 @@ self.addEventListener('fetch', e => {
   if (url.origin !== self.location.origin) return;      // visit counts stay online-only
   if (!url.pathname.startsWith(ROOT)) return;           // the reader only, never the site
   const path = url.pathname.slice(ROOT.length);
-  if (/^((app|about|assets)(\/|$)|privacy\.html|consent\.js|quranlab-key\.js)/.test(path)) return;  // the site shares the reader's folder
+  if (/^((app|about|assets)(\/|$)|privacy\.html|consent\.js|quranlab-key\.js|flags\.json)/.test(path)) return;  // the site shares the reader's folder
   if (req.mode !== 'navigate') e.respondWith(kept(req));
   else if (path === '' || path === 'index.html') e.respondWith(page(req, PAGE));
   else if (path === 'daily.html') e.respondWith(page(req, DAILY));

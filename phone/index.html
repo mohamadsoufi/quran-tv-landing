@@ -3018,6 +3018,36 @@ html[lang="ar"] #readerHome{font:400 30px/1.2 'Mushaf',serif}
   });
 })();
 </script>
+<script>
+/* The last switches read are applied at once, then refreshed. Never read: everything shows. */
+(function(){
+  var SELECTORS = {"index": "[data-act=\"index\"],[data-folio=\"index\"],[data-folio=\"directory\"],#surah-directory,#tabIndex,#bIndex", "search": "[data-act=\"search\"],[data-folio=\"search\"],#bSearch", "goto": "[data-act=\"goto\"],[data-folio=\"goto\"],#bGoto", "bookmarks": "[data-act=\"mark\"],[data-act=\"marks\"],[data-folio=\"saved\"],#headMark,#bPageMark,#bMark,#bList,#tabSaved", "highlights": "[data-act=\"ayahs\"],[data-ayah-action=\"save\"]", "history": "[data-act=\"visited\"],#bHistory", "tafsir": "[data-ayah-action=\"tafsir\"],#bTafsir", "meanings": "[data-ayah-action=\"words\"],.ayah-mhead,.ayah-mhead~*", "translation": "[data-act=\"trLang\"],[data-act=\"trShow\"]", "mutashabih": "[data-act=\"mutashabih\"],[data-folio=\"mutashabih\"],[data-ayah-action=\"mutashabih\"]", "hadith": "[data-act=\"hadithList\"],[data-folio=\"hadithList\"],[data-ayah-action=\"hadith\"]", "listen": "[data-act=\"listen\"],[data-folio=\"listen\"],[data-ayah-action=\"listen\"],#tabListen", "passage": "[data-ayah-action=\"select\"]", "playlist": "[data-act=\"playlist\"],#bPlaylist,#playlistOpen,#playlistSaveFull", "sleep-timer": "#sleepTimer", "tasmee": "[data-act=\"tasmee\"],[data-folio=\"tasmee\"],[data-ayah-action=\"tasmee\"]", "tilawa": "[data-act=\"tilawa\"]", "mistakes": "[data-act=\"mistakes\"]", "prayer-mode": "[data-act=\"prayer\"]", "adhan": "[data-act=\"adhan\"],[data-folio=\"adhan\"],[data-folio=\"prayers\"]", "qibla": "[data-act=\"qibla\"],[data-folio=\"qibla\"]", "athkar": "[data-act=\"athkar\"],[data-folio=\"athkar\"]", "daily": "[data-act=\"daily\"],[data-act=\"wird\"],[data-folio=\"daily\"]", "theme": "[data-act=\"theme\"],[data-folio=\"theme\"],#bTheme", "tajweed": ".tjrow", "two-pages": "[data-act=\"spread\"],#bView", "scroll": "[data-act=\"scrollView\"]", "page-flip": "[data-act=\"pageFlip\"]", "bold": "[data-act=\"bold\"]", "page-numbers": "[data-act=\"pgnum\"]", "share": "[data-act=\"share\"],[data-ayah-action=\"share\"]", "sync": "[data-act=\"sync\"]", "backup": "[data-act=\"backup\"]", "downloads": "[data-act=\"downloads\"]", "install": "[data-act=\"install\"]", "report": "[data-act=\"report\"]", "help": "[data-act=\"help\"],[data-folio=\"help\"]", "explore": "[data-act=\"explore\"],.folio-mytools .xpMore"}, KEY = 'qtv.flags', hidden = {}, style = document.createElement('style');
+  var place = window.QTV_APP ? 'phone' : navigator.standalone === true ||
+    matchMedia('(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui)').matches ? 'pwa' : 'web';
+  function off(id){ return Array.isArray(hidden[id]) && hidden[id].indexOf(place) >= 0; }
+  function apply(flags){
+    hidden = (flags && flags.hidden) || {};
+    var rules = Object.keys(SELECTORS).filter(off).map(function(id){ return SELECTORS[id]; });
+    style.textContent = rules.length ? rules.join(',') + '{display:none!important}' : '';
+  }
+  document.head.appendChild(style);
+  try{ apply(JSON.parse(localStorage.getItem(KEY))); }catch(e){}
+  window.qtvFlags = {off: off, covers: function(el){
+    return Object.keys(SELECTORS).some(function(id){ return off(id) && el.matches(SELECTORS[id]); }); }};
+  var url = window.QTV_FLAGS_URL || (window.QTV_APP || location.hostname === 'aldaffatain.com' ?
+    'https://aldaffatain.com/flags.json' : '');
+  if (url) fetch(url, {cache: 'no-store'}).then(function(res){
+    if (res.status === 404) return {hidden: {}};
+    if (!res.ok) throw new Error(res.status);
+    return res.json();
+  }).then(function(flags){
+    apply(flags);
+    try{ localStorage.setItem(KEY, JSON.stringify(flags)); }catch(e){}
+    dispatchEvent(new Event('qtv-tools'));
+    if (window.qtvTools) window.qtvTools.paintHome();
+  }).catch(function(){});
+})();
+</script>
 
 <meta name="description" content="اقرأ القرآن الكريم كاملًا في متصفحك: ٦٠٤ صفحات من مصحف المدينة، مع التلاوة والتفسير والترجمة والبحث. مجاني، بلا إعلانات ولا حساب.">
 <link rel="canonical" href="https://aldaffatain.com/">
@@ -3048,7 +3078,7 @@ html[lang="ar"] #readerHome{font:400 30px/1.2 'Mushaf',serif}
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
 <meta name="qtv-app-version" content="1.2.0">
-<meta name="qtv-build" content="qtv-v302">
+<meta name="qtv-build" content="qtv-v303">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -3468,13 +3498,13 @@ if (startsInFolio){
   loading.textContent = labels[0];
   document.documentElement.classList.add('folio-loading');
   addEventListener('error', event => {
-    if (event.target instanceof HTMLScriptElement && event.target.getAttribute('src') === 'data.js?v=qtv-v302')
+    if (event.target instanceof HTMLScriptElement && event.target.getAttribute('src') === 'data.js?v=qtv-v303')
       loading.textContent = labels[1];
   }, true);
 }
 </script>
-<script src="data.js?v=qtv-v302"></script>
-<script src="mutashabihat.js?v=qtv-v302"></script>
+<script src="data.js?v=qtv-v303"></script>
+<script src="mutashabihat.js?v=qtv-v303"></script>
 <script>
 'use strict';
 const $ = s => document.querySelector(s);
@@ -6024,6 +6054,7 @@ $('#ovClose').onclick = ovBack;
 $('#ov').addEventListener('click', e => { if (e.target.id === 'ov') closeOverlay(); });
 function collectItems(sel){
   ov.items = Array.from($('#ovBody').querySelectorAll(sel));
+  if (window.qtvFlags) ov.items = ov.items.filter(el => !window.qtvFlags.covers(el));   // arrows skip a switched-off row
   paint(ov.items);
 }
 function paint(items, scroll = true){
@@ -10976,20 +11007,20 @@ addEventListener('DOMContentLoaded', () => setTimeout(() => {
 </script>
 <script src="recitation.js?v=11879d1f8c0a2fde"></script>
 <script src="adhan-lib.js?v=298915ae799ae638"></script>
-<script src="sync.js?v=qtv-v302"></script>
-<script src="athkar.js?v=qtv-v302"></script>
+<script src="sync.js?v=qtv-v303"></script>
+<script src="athkar.js?v=qtv-v303"></script>
 <script src="adhan-mosques.js?v=298915ae799ae638"></script>
 <script src="adhan.js?v=298915ae799ae638"></script>
-<script src="explore.js?v=f154b7d1834ae94a"></script>
-<script src="tools/ayah-card.js?v=f154b7d1834ae94a"></script>
-<script src="tools/catch-up-plan.js?v=f154b7d1834ae94a"></script>
-<script src="tools/fasting-calendar-data.js?v=f154b7d1834ae94a"></script>
-<script src="tools/fasting-calendar.js?v=f154b7d1834ae94a"></script>
-<script src="tools/friday-page.js?v=f154b7d1834ae94a"></script>
-<script src="tools/lock-screen-controls.js?v=f154b7d1834ae94a"></script>
-<script src="tools/night-prayer.js?v=f154b7d1834ae94a"></script>
-<script src="tools/tawaf-counter.js?v=f154b7d1834ae94a"></script>
-<script src="tools/zakat.js?v=f154b7d1834ae94a"></script>
+<script src="explore.js?v=b64fa5efa10b11ee"></script>
+<script src="tools/ayah-card.js?v=b64fa5efa10b11ee"></script>
+<script src="tools/catch-up-plan.js?v=b64fa5efa10b11ee"></script>
+<script src="tools/fasting-calendar-data.js?v=b64fa5efa10b11ee"></script>
+<script src="tools/fasting-calendar.js?v=b64fa5efa10b11ee"></script>
+<script src="tools/friday-page.js?v=b64fa5efa10b11ee"></script>
+<script src="tools/lock-screen-controls.js?v=b64fa5efa10b11ee"></script>
+<script src="tools/night-prayer.js?v=b64fa5efa10b11ee"></script>
+<script src="tools/tawaf-counter.js?v=b64fa5efa10b11ee"></script>
+<script src="tools/zakat.js?v=b64fa5efa10b11ee"></script>
 <script>
 
 /* boot */
