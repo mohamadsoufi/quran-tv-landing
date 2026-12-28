@@ -140,6 +140,7 @@ melbourne|ملبورن|Melbourne|Melbourne|-37.8136|144.9631|Australia/Melbourne
     store.set('adhan', s);
     cache = {};
     sync();
+    document.dispatchEvent(new Event('qtv-adhan'));   // the home card says what was chosen
     return s;
   }
   function place(s){
@@ -356,17 +357,32 @@ melbourne|ملبورن|Melbourne|Melbourne|-37.8136|144.9631|Australia/Melbourne
   }
 
   /* ---------- the menu card ---------- */
-  function card(attribute){
+  // the next prayer and the time left to it, or what to do to get them
+  function line(){
     const s = load(), p = place(s), now = Date.now();
-    let line = esc(t('اختر مدينتك'));
-    if (p){
-      const next = around(s, p, now).next;
-      if (next) line = esc(t(NAMES[next.id])) + ' <bdi>' + hhmm(next.at, p.tz) + '</bdi> · ' + esc(t('بعد')) + ' <bdi>' + span(next.at, now) + '</bdi>';
-    }
+    const next = p && around(s, p, now).next;
+    if (!next) return esc(t('اختر مدينتك'));
+    return esc(t(NAMES[next.id])) + ' <bdi>' + hhmm(next.at, p.tz) + '</bdi> · ' + esc(t('بعد')) + ' <bdi>' + span(next.at, now) + '</bdi>';
+  }
+  // the home page's card: the time left in large figures, the adhan's time and how far the wait has got
+  function face(){
+    const s = load(), p = place(s), now = Date.now();
+    const times = p && around(s, p, now), next = times && times.next;
+    if (!next) return '<span class="adhan-arch" aria-hidden="true" data-notr>أذان</span>' +
+      '<span class="lbl">' + esc(t('الأذان ومواقيت الصلاة')) + '<small data-notr>' + line() + '</small></span>';
+    const from = times.current ? times.current.at : now;
+    const done = Math.max(0, Math.min(100, Math.round((now - from) / (next.at - from) * 100)));
+    return '<span class="adhan-face' + (next.at - now > 3600000 ? ' long' : '') + '">' +
+      '<span class="an-head">' + esc(t('باقي على')) + ' ' + esc(t(NAMES[next.id])) + '</span>' +
+      '<b class="an-left" data-notr>' + span(next.at, now) + '</b>' +
+      '<span class="an-at">' + esc(t('الأذان')) + ' <bdi data-notr>' + hhmm(next.at, p.tz) + '</bdi></span>' +
+      '<span class="an-bar" aria-hidden="true"><i style="width:' + done + '%"></i></span></span>';
+  }
+  function card(attribute){
     // data-key: the LG drawer remembers its rows by it
     return '<button type="button" class="it adhan-entry' + (phone() ? ' adhan-phone' : '') + '" data-key="adhan" ' + attribute + '="adhan">' +
-      '<span class="adhan-arch" aria-hidden="true" data-notr>أذان</span>' +
-      '<span class="lbl">' + esc(t('الأذان ومواقيت الصلاة')) + '<small data-notr>' + line + '</small></span></button>';
+      (attribute === 'data-folio' ? face() : '<span class="adhan-arch" aria-hidden="true" data-notr>أذان</span>' +
+        '<span class="lbl">' + esc(t('الأذان ومواقيت الصلاة')) + '<small data-notr>' + line() + '</small></span>') + '</button>';
   }
 
   /* ---------- the settings screens ---------- */
@@ -846,5 +862,5 @@ melbourne|ملبورن|Melbourne|Melbourne|-37.8136|144.9631|Australia/Melbourne
   // one day's times for the chosen place (offset in days from today), for the Explore tools
   const timesAt = (now, offset) => { const s = load(), p = place(s); return p ? {name: p.name, tz: p.tz, list: dayFrom(s, p, now, offset)} : null; };
 
-  return {card, open, stop, place: () => place(load()), times: timesAt};
+  return {card, face, open, stop, place: () => place(load()), times: timesAt};
 })();

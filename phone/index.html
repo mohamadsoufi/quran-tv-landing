@@ -1722,7 +1722,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   }
   button:not(:disabled),a[href],summary,[role="button"],[onclick]{cursor:pointer}
 </style>
-<link rel="stylesheet" href="adhan.css?v=d618c99a35c268a3">
+<link rel="stylesheet" href="adhan.css?v=5b9539edae94918f">
 <style>
 /* Prayer times and adhan. LG runs Chrome 68: grid gap only, no flex gap, clamp,
    min(), inset or :is(), and margin-inline-* only under its -webkit- name. */
@@ -2609,6 +2609,13 @@ html[lang="ar"] #readerHome{font:400 30px/1.2 'Mushaf',serif}
     border-radius:50%;background:var(--folio-soft);color:var(--folio-accent)}
   #folioHome .folio-tiles button{border-radius:23px;min-height:132px}
   #folioHome .folio-tiles .adhan-entry{background:linear-gradient(130deg,var(--folio-soft),var(--folio-mid))}
+  #folioHome .adhan-face{display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;align-self:stretch;gap:6px;min-width:0;text-align:center}
+  #folioHome .adhan-face .an-head{color:var(--accent);font-size:1.05em;font-weight:700}
+  #folioHome .adhan-face .an-left{font-size:52px;font-weight:800;line-height:1.15;white-space:nowrap}
+  #folioHome .adhan-face.long .an-left{font-size:34px}
+  #folioHome .adhan-face .an-at{font-size:1.05em;font-weight:700}
+  #folioHome .an-bar{display:block;width:85%;height:7px;border-radius:9px;background:var(--folio-edge);overflow:hidden}
+  #folioHome .an-bar i{display:block;height:100%;background:var(--folio-accent)}
   #folioHome .folio-tiles .adhan-arch{color:var(--folio-accent);font-size:var(--folio-label)}
   #folioHome .folio-tiles .lbl small{display:block;font-weight:700;font-size:var(--folio-label);color:var(--folio-muted)}
 }
@@ -3162,7 +3169,7 @@ html[lang="ar"] #readerHome{font:400 30px/1.2 'Mushaf',serif}
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
 <meta name="qtv-app-version" content="1.3.0">
-<meta name="qtv-build" content="qtv-v323">
+<meta name="qtv-build" content="qtv-v325">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -3745,8 +3752,8 @@ const startsInFolio = canOpenFolio() && !['p', 'ayah', 'reader'].some(key => fol
   }, true);
 }
 </script>
-<script src="data.js?v=qtv-v323"></script>
-<script src="mutashabihat.js?v=qtv-v323"></script>
+<script src="data.js?v=qtv-v325"></script>
+<script src="mutashabihat.js?v=qtv-v325"></script>
 <script>
 'use strict';
 const $ = s => document.querySelector(s);
@@ -3802,6 +3809,7 @@ const UI_ROWS = [
 ['طريقة الحساب', 'Calculation method', 'Hesaplama yöntemi'],
 ['المسجد', 'Mosque', 'Cami'],
 ['مسجد النور', 'Al-Nur Mosque', 'Nur Camii'],
+['باقي على', 'Time until', 'Kalan süre:'],
 ['باقي على خروج وقت', 'Time left for', 'Vaktin çıkmasına kalan'],
 ['ضبط الدقائق', 'Adjust minutes', 'Dakika ayarı'],
 ['طابِق مسجدك', 'Match your mosque', 'Caminizle eşleştirin'],
@@ -11339,6 +11347,14 @@ function showFolio(open, focus = false){
     if (focus) (folioReturnFocus?.isConnected ? folioReturnFocus : $('.folio-brand')).focus({preventScroll:true});
   }
 }
+// inside the button only: a new one would drop the keyboard's focus
+function paintHomePrayer(){
+  const button = folioOpen && window.qtvAdhan && $('.folio-prayer button');
+  if (button) button.innerHTML = qtvAdhan.face();
+}
+document.addEventListener('qtv-adhan', paintHomePrayer);
+document.addEventListener('visibilitychange', paintHomePrayer);
+setInterval(paintHomePrayer, 15000);
 function folioDirectoryFocus(){
   const heading = $('#folioDirectoryTitle');
   heading.focus({preventScroll:true});
@@ -11458,11 +11474,11 @@ addEventListener('DOMContentLoaded', () => setTimeout(() => {
 
 </script>
 <script src="recitation.js?v=3ec9d136b04bff16"></script>
-<script src="adhan-lib.js?v=d618c99a35c268a3"></script>
-<script src="sync.js?v=qtv-v323"></script>
-<script src="athkar.js?v=qtv-v323"></script>
-<script src="adhan-mosques.js?v=d618c99a35c268a3"></script>
-<script src="adhan.js?v=d618c99a35c268a3"></script>
+<script src="adhan-lib.js?v=5b9539edae94918f"></script>
+<script src="sync.js?v=qtv-v325"></script>
+<script src="athkar.js?v=qtv-v325"></script>
+<script src="adhan-mosques.js?v=5b9539edae94918f"></script>
+<script src="adhan.js?v=5b9539edae94918f"></script>
 <script src="explore.js?v=3f7807914552781a"></script>
 <script src="tools/ayah-card.js?v=3f7807914552781a"></script>
 <script src="tools/catch-up-plan.js?v=3f7807914552781a"></script>
