@@ -65,7 +65,8 @@ function clock(ms, tz){
   return uiNum(new Intl.DateTimeFormat('en-GB', options).format(new Date(ms)));
 }
 const left = ms => { const m = Math.max(0, Math.ceil(ms / 60000));
-  return uiNum(Math.floor(m / 60) + ':' + (m % 60 < 10 ? '0' : '') + m % 60); };
+  const h = Math.floor(m / 60), unit = uiLang === 'en' ? ['h', 'm'] : uiLang === 'tr' ? [' sa', ' dk'] : [' س', ' د'];
+  return (h ? uiNum(h) + unit[0] + ' ' : '') + uiNum(m % 60) + unit[1]; };
 
 function status(n, now){
   return now >= n.third && now < n.fajr

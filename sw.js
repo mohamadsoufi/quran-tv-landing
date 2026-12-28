@@ -3,7 +3,7 @@
    it is drawn, so precaching all 48 faces (~36 MB) is not forced on anyone.
    Translation packs get their own cache, so a new build never wipes a pack the
    reader downloaded. Bump CACHE whenever index.html or data.js changes. */
-const CACHE = 'qtv-v310';
+const CACHE = 'qtv-v323';
 const PACKS = 'qtv-packs-v1';
 const PREVIOUS = 'qtv-previous-shell-v1';
 const PAGE_FACE = /\/fonts\/qcf\//;   // one per page of the mushaf, never changed under its name
@@ -12,12 +12,12 @@ const PAGE = new URL('./index.html', self.location).href;
 const DAILY = new URL('./daily.html', self.location).href;
 const CATALOGUE = new URL('./translations/index.json', self.location).pathname;
 const HADITH_CATALOGUE = new URL('./hadith/index.json', self.location).pathname;
-const SHELL = ['./index.html', './daily.html', './athkar.js?v=qtv-v310', './sync.js?v=qtv-v310', './qr-lib.js', './explore.js?v=fcf9a9310bef48f2', './tools/ayah-card.js?v=fcf9a9310bef48f2', './tools/catch-up-plan.js?v=fcf9a9310bef48f2', './tools/fasting-calendar-data.js?v=fcf9a9310bef48f2', './tools/fasting-calendar.js?v=fcf9a9310bef48f2', './tools/friday-page.js?v=fcf9a9310bef48f2', './tools/lock-screen-controls.js?v=fcf9a9310bef48f2', './tools/night-prayer.js?v=fcf9a9310bef48f2', './tools/tawaf-counter.js?v=fcf9a9310bef48f2', './tools/zakat.js?v=fcf9a9310bef48f2', './data.js?v=qtv-v310', './mutashabihat.js?v=qtv-v310', './recitation.js?v=11879d1f8c0a2fde', './NOTICE.txt',
+const SHELL = ['./index.html', './daily.html', './athkar.js?v=qtv-v323', './sync.js?v=qtv-v323', './qr-lib.js', './explore.js?v=3f7807914552781a', './tools/ayah-card.js?v=3f7807914552781a', './tools/catch-up-plan.js?v=3f7807914552781a', './tools/fasting-calendar-data.js?v=3f7807914552781a', './tools/fasting-calendar.js?v=3f7807914552781a', './tools/friday-page.js?v=3f7807914552781a', './tools/lock-screen-controls.js?v=3f7807914552781a', './tools/night-prayer.js?v=3f7807914552781a', './tools/tawaf-counter.js?v=3f7807914552781a', './tools/zakat.js?v=3f7807914552781a', './data.js?v=qtv-v323', './mutashabihat.js?v=qtv-v323', './recitation.js?v=3ec9d136b04bff16', './NOTICE.txt',
                './prayer-mode.js?v=f9f17bcdfb54c9db', './prayer-follow.js?v=f9f17bcdfb54c9db',
                './prayer-mode.css?v=f9f17bcdfb54c9db', './quran-listener.js?v=f9f17bcdfb54c9db',
                './tilawa-tasmee.js?v=f9f17bcdfb54c9db', './quranlab-judge.js?v=f9f17bcdfb54c9db', './tajweed-engine.js?v=f9f17bcdfb54c9db',
-               './adhan-lib.js?v=298915ae799ae638', './adhan.js?v=298915ae799ae638', './adhan.css?v=298915ae799ae638', './adhan-makkah.mp3',
-               './adhan-plex-light.woff2', './adhan-plex-medium.woff2', './adhan-mosques.js?v=298915ae799ae638', './adhan-cities.js?v=298915ae799ae638',
+               './adhan-lib.js?v=d618c99a35c268a3', './adhan.js?v=d618c99a35c268a3', './adhan.css?v=d618c99a35c268a3', './adhan-makkah.mp3',
+               './adhan-plex-light.woff2', './adhan-plex-medium.woff2', './adhan-mosques.js?v=d618c99a35c268a3', './adhan-cities.js?v=d618c99a35c268a3',
                './manifest.json', './wake.webm', './wake.mp4', './translations/index.json', './hadith/index.json',
                './icons/lg-book-192.png', './icons/lg-book-512.png', './icons/lg-book-180.png',
                 './icons/lg-book-maskable-192.png', './icons/lg-book-maskable-512.png',
@@ -105,18 +105,69 @@ async function page(req, shell = PAGE) {
   try {
     return await fetch(req, { cache: 'no-store' });
   } catch (err) {
-    return new Response('offline', { status: 503, headers: { 'Content-Type': 'text/plain' } });
+    return new Response(OFFLINE_PAGE, { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
   }
+}
+
+const OFFLINE_PAGE = `<!doctype html>
+<html lang="ar" dir="rtl"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title></title>
+<style>
+body { margin:0; display:grid; min-height:100vh; place-items:center; background:#faf6ec; color:#183e35; font:1.2rem/1.6 system-ui }
+main { max-width:25em; padding:1.5em; text-align:center }
+button { font:inherit; background:#185a49; color:white; padding:.5em 1.4em; border:0; border-radius:.6em; cursor:pointer }
+</style>
+<main><p></p><button type="button"></button></main>
+<script>
+let lang;
+try { lang = localStorage.getItem('qtv.lang'); } catch (err) {}
+const index = Math.max(0, ['ar','en','tr'].indexOf(lang));
+document.documentElement.lang = ['ar','en','tr'][index];
+document.documentElement.dir = index ? 'ltr' : 'rtl';
+document.title = document.querySelector('p').textContent = ['هذه الصفحة غير محفوظة على جهازك. سنعيد المحاولة عند عودة الاتصال بالإنترنت.', 'This page isn’t saved on this device. We’ll try again when you’re back online.', 'Bu sayfa cihazınızda kayıtlı değil. İnternet bağlantınız geri geldiğinde yeniden deneyeceğiz.'][index];
+document.querySelector('button').textContent = ['حاول مرة أخرى', 'Try again', 'Tekrar dene'][index];
+function retry() { location.reload(); }
+document.querySelector('button').onclick = retry;
+// The browser may announce connectivity before the network can serve the page.
+// HEAD bypasses the worker's GET cache and keeps the retry button available.
+let reconnecting = false;
+window.addEventListener('online', async () => {
+  if (reconnecting) return;
+  reconnecting = true;
+  for (const delay of [300, 800, 2000]) {
+    await new Promise(resolve => setTimeout(resolve, delay));
+    if (!navigator.onLine) break;
+    try {
+      await fetch(location.href, { method: 'HEAD', cache: 'no-store' });
+      retry();
+      return;
+    } catch (err) { /* allow the connection to settle */ }
+  }
+  reconnecting = false;
+});
+</script></html>`;
+
+/* Storage can become unavailable after installation. Treat read failures as misses. */
+async function openCache(name) {
+  try { return await caches.open(name); }
+  catch (err) { return null; }
+}
+
+async function lookup(cache, key) {
+  if (!cache) return;
+  try { return await cache.match(key, { ignoreVary: true }); }
+  catch (err) { return; }
 }
 
 /* an adhan: kept whole the first time it is played, and handed out in the byte ranges
    a media element asks for (iPhones play nothing without a 206) */
 async function sound(req, c) {
-  let full = await c.match(req.url, { ignoreVary: true });
+  let full = await lookup(c, req.url);
   if (!full) {
     full = await fetch(req.url);
     if (full.status !== 200) return full;
-    await c.put(req.url, full.clone()).catch(() => {});
+    if (c) await c.put(req.url, full.clone()).catch(() => {});
   }
   const range = /^bytes=(\d*)-(\d*)$/i.exec(req.headers.get('range') || '');
   if (!range || !(range[1] || range[2])) return full;
@@ -132,15 +183,15 @@ async function sound(req, c) {
 /* The first lookup of commentary in each release checks the publisher's new
    copy. Prior offline commentary is the fallback, not an indefinite stale source. */
 async function commentary(req) {
-  const c = await caches.open(CACHE), packs = await caches.open(PACKS);
-  const recent = await c.match(req, { ignoreVary: true });
+  const c = await openCache(CACHE), packs = await openCache(PACKS);
+  const recent = await lookup(c, req);
   if (recent) return recent;
-  const saved = await packs.match(req, { ignoreVary: true });
+  const saved = await lookup(packs, req);
   try {
     const res = await fetch(req, { cache: 'no-cache' });
     if (res.status === 200) {
-      await c.put(req, res.clone()).catch(() => {});
-      await packs.put(req, res.clone()).catch(() => {});
+      if (c) await c.put(req, res.clone()).catch(() => {});
+      if (packs) await packs.put(req, res.clone()).catch(() => {});
       return res;
     }
     return saved || res;
@@ -154,15 +205,15 @@ async function commentary(req) {
 async function kept(req) {
   const url = new URL(req.url);
   if (/\/tafsir\//.test(url.pathname)) return commentary(req);
-  const c = await caches.open(isPack(url.pathname) || PAGE_FACE.test(url.pathname) ? PACKS : CACHE);
+  const c = await openCache(isPack(url.pathname) || PAGE_FACE.test(url.pathname) ? PACKS : CACHE);
   if (/\/adhan-[a-z]+\.mp3$/.test(url.pathname)) return sound(req, c);
-  const hit = await c.match(req, { ignoreVary: true });
+  const hit = await lookup(c, req);
   if (hit) return hit;
   if (versionedAsset(url)) {
-    const previous = await (await caches.open(PREVIOUS)).match(req, { ignoreVary: true });
+    const previous = await lookup(await openCache(PREVIOUS), req);
     if (previous) return previous;
   }
   const res = await fetch(req);
-  if (res.status === 200 && res.type === 'basic') await c.put(req, res.clone()).catch(() => {});
+  if (c && res.status === 200 && res.type === 'basic') await c.put(req, res.clone()).catch(() => {});
   return res;
 }

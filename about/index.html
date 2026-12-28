@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>القرآن الكريم — عن الموقع والتطبيقات</title>
 <meta name="description" content="مصحف المدينة مجانًا وبلا إعلانات: في المتصفح، وكتطبيق ويب على الهاتف، وعلى التلفاز. وتطبيقا Android وiOS لاحقًا.">
-<meta name="theme-color" content="#080B10">
+<meta name="theme-color" content="#071319">
 <link rel="canonical" href="https://aldaffatain.com/about/">
 <link rel="alternate" hreflang="ar" href="https://aldaffatain.com/about/">
 <link rel="alternate" hreflang="en" href="https://aldaffatain.com/about/en.html">
@@ -24,6 +24,7 @@
 <link rel="stylesheet" href="/assets/site.css">
 <!-- anonymous, cookieless visit counts (web pages only) -->
 <script defer src="/consent.js"></script>
+<script defer src="/assets/pictures.js" data-again="إعادة تحميل الصورة"></script>
 </head>
 <body>
 <a class="skip" href="#main">تجاوز إلى المحتوى</a>
@@ -31,7 +32,7 @@
 <header class="nav" id="nav">
   <a class="brand" href="#top">
     <img src="/assets/img/icon-96.png" width="40" height="40" alt="" aria-hidden="true">
-    <span class="brand-name">القرآن الكريم<small>مصحف المدينة</small></span>
+    <span class="brand-name">الدَّفَّتَان<small>مصحف المدينة</small></span>
   </a>
   <nav class="nav-links platforms" aria-label="المنصات">
     <a href="#web">الويب</a>
@@ -181,7 +182,7 @@
     <div class="footer-brand">
       <img src="/assets/img/icon-96.png" width="48" height="48" alt="" aria-hidden="true">
       <div>
-        <p class="footer-title">القرآن الكريم</p>
+        <p class="footer-title">الدَّفَّتَان</p>
         <p class="muted">مصحف المدينة</p>
       </div>
     </div>
@@ -190,7 +191,7 @@
       <a href="https://play.google.com/apps/testing/com.mohamad.qurantv" rel="noopener">انضم إلى التجربة</a>
       <a href="/privacy.html">الخصوصية</a>
       <a href="NOTICE.txt">الإشعارات</a>
-      <a href="mailto:qurantv.tv.app@gmail.com">qurantv.tv.app@gmail.com</a>
+      <!--email_off--><a href="mailto:qurantv.tv.app@gmail.com">qurantv.tv.app@gmail.com</a><!--/email_off-->
     </nav>
     <p class="muted small">هذا الموقع يعدّ زياراته وضغطات روابط الفتح والتنزيل عدًّا مجهولًا بلا ملفات تعريف ارتباط — <a href="/privacy.html">التفاصيل</a></p>
     <p class="muted small">© ٢٠٢٦ — تطوير <a href="https://github.com/mohamadsoufi" rel="noreferrer">محمد صوفي (<bdi>GitHub</bdi>)</a></p>
@@ -202,11 +203,18 @@
   // plays once and rests on the open pages; whoever asked for less motion keeps the still
   var film = document.getElementById('film');
   if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  if (navigator.connection && navigator.connection.saveData) return;
   var playing = film.play();
   if (playing) playing.catch(function(){});       // a phone saving power refuses: the still stays
 })();
 (function(){
   var nav = document.getElementById('nav');
+  function measureNav(){
+    document.documentElement.style.setProperty('--nav-height', nav.offsetHeight + 'px');
+  }
+  measureNav();
+  if (window.ResizeObserver) new ResizeObserver(measureNav).observe(nav);
+  else addEventListener('resize', measureNav);
   var onScroll = function(){ nav.classList.toggle('stuck', window.scrollY > 12); };
   onScroll();
   addEventListener('scroll', onScroll, { passive: true });

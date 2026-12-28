@@ -140,8 +140,13 @@ function apply(storage, data){
   for (const [key, value] of Object.entries(data)){
     let next = value;
     if (key === 'dailyGoals'){
-      const reminded = new Set((mine.goals || []).filter(g => g.notify).map(goalKey));
-      next = {...value, goals: value.goals.map(g => ({...g, notify: reminded.has(goalKey(g))}))};
+      const reminders = new Map((mine.goals || []).filter(g => g.notify).map(g => [goalKey(g), g.times]));
+      next = {...value, goals: value.goals.map(g => {
+        const key = goalKey(g);
+        // Turning reminders off elsewhere clears the schedule on that device.
+        const times = g.times?.length ? g.times : reminders.get(key) || [];
+        return {...g, notify: reminders.has(key), times};
+      })};
     }
     storage.setItem('qtv.' + key, RAW.includes(key) ? String(next) : JSON.stringify(next));
   }

@@ -399,6 +399,7 @@ function open(){
     result.innerHTML = fitr ? fitrResult(s) : moneyResult(s);
     if (fitr) return;
     box.querySelector('.zkLoad').hidden = !CURRENCIES.includes(s.currency);
+    for (const name of ['goldPrice', 'silverPrice']) form.elements[name].classList.toggle('sk', state === 'جارٍ تحميل الأسعار…');
     status.textContent = state ? say(state) : !s.priceDay ? '' :
       say(s.priceTyped ? 'أسعار كتبتها ليوم {d}.' : 'السعر العالمي يوم {d}. عدّله إن اختلف السعر في بلدك.').replace('{d}', showDay(s.priceDay));
   };

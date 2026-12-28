@@ -182,6 +182,12 @@ melbourne|ملبورن|Melbourne|Melbourne|-37.8136|144.9631|Australia/Melbourne
     }
     catch (e){ return ''; }
   }
+  function gregorian(ms, tz){
+    const options = {weekday:'long', day:'numeric', month:'long', year:'numeric'};
+    if (tz) options.timeZone = tz;
+    try { return uiNum(new Intl.DateTimeFormat(uiLang + '-u-ca-gregory-nu-latn', options).format(new Date(ms))); }
+    catch (e){ return ''; }
+  }
   let cache = {};
   // the six times of one calendar day at the place, as [{id, at}]
   function day(s, p, y, m, d){
@@ -225,6 +231,13 @@ melbourne|ملبورن|Melbourne|Melbourne|-37.8136|144.9631|Australia/Melbourne
     return {strip, next, current};
   }
   const until = (at, now) => { const m = Math.max(0, Math.ceil((at - now) / 60000)); return uiNum(Math.floor(m / 60) + ':' + two(m % 60)); };
+  // «بعد ٧:٠٣» reads as a clock time, so the web says the units; the TV keeps its own screens
+  const span = (at, now) => {
+    if (!onWeb) return until(at, now);
+    const m = Math.max(0, Math.ceil((at - now) / 60000)), h = Math.floor(m / 60);
+    const unit = uiLang === 'en' ? ['h', 'm'] : uiLang === 'tr' ? [' sa', ' dk'] : [' س', ' د'];
+    return (h ? uiNum(h) + unit[0] + ' ' : '') + uiNum(m % 60) + unit[1];
+  };
 
   /* ---------- the background adhan of the Android and LG apps ---------- */
   let bridge = null;      // held here: an unreferenced one may be collected before it answers
@@ -348,7 +361,7 @@ melbourne|ملبورن|Melbourne|Melbourne|-37.8136|144.9631|Australia/Melbourne
     let line = esc(t('اختر مدينتك'));
     if (p){
       const next = around(s, p, now).next;
-      if (next) line = esc(t(NAMES[next.id])) + ' <bdi>' + hhmm(next.at, p.tz) + '</bdi> · ' + esc(t('بعد')) + ' <bdi>' + until(next.at, now) + '</bdi>';
+      if (next) line = esc(t(NAMES[next.id])) + ' <bdi>' + hhmm(next.at, p.tz) + '</bdi> · ' + esc(t('بعد')) + ' <bdi>' + span(next.at, now) + '</bdi>';
     }
     // data-key: the LG drawer remembers its rows by it
     return '<button type="button" class="it adhan-entry' + (phone() ? ' adhan-phone' : '') + '" data-key="adhan" ' + attribute + '="adhan">' +
@@ -370,7 +383,7 @@ melbourne|ملبورن|Melbourne|Melbourne|-37.8136|144.9631|Australia/Melbourne
     ov.items.forEach(el => el.onclick = () => act(el.dataset.k));
   }
   const nextLine = (next, now) => next ? '<span>' + esc(t('الصلاة القادمة')) + '</span><b>' + esc(t(NAMES[next.id])) +
-    ' <bdi>' + hhmm(next.at, place(load()).tz) + '</bdi></b><span>' + esc(t('بعد')) + ' <bdi>' + until(next.at, now) + '</bdi></span>' : '';
+    ' <bdi>' + hhmm(next.at, place(load()).tz) + '</bdi></b><span>' + esc(t('بعد')) + ' <bdi>' + span(next.at, now) + '</bdi></span>' : '';
   // until when the prayer whose time it is may still be prayed: Fajr to sunrise, then each to the
   // next call, and Isha to the middle of the night (halfway from Maghrib to Fajr)
   function windowAt(s, p, now){
@@ -500,15 +513,16 @@ melbourne|ملبورن|Melbourne|Melbourne|-37.8136|144.9631|Australia/Melbourne
     .replace(/[\u0300-\u036f\u064b-\u065f\u0670\u0640\s.'’-]/g, '').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/ı/g, 'i');
   let extras = null, loading = null, keys = null;
   // thousands more places (adhan-cities.js), fetched when somebody first searches
+  // then(true) says the list could not be fetched
   function loadExtras(then){
     if (!window.QTV_CITIES){
       if (!loading){
         loading = document.createElement('script');
         loading.src = 'adhan-cities.js' + (version ? '?' + version : '');
-        loading.onerror = () => { loading.remove(); loading = null; };      // the next letter tries again
+        loading.onerror = () => { loading.remove(); loading = null; then(true); };      // the next letter tries again
         document.head.appendChild(loading);
       }
-      loading.addEventListener('load', then);
+      loading.addEventListener('load', () => then());
       return;
     }
     if (extras) return;
@@ -537,6 +551,8 @@ melbourne|ملبورن|Melbourne|Melbourne|-37.8136|144.9631|Australia/Melbourne
   }
   function searching(choose){
     const input = $('#adhanSearch'), found = $('#adhanFound');
+    let lost = false;
+    const more = () => loadExtras(failed => { lost = !!failed; if (!failed) loadExtras(); update(); });
     const update = () => {
       if (!input.isConnected) return;
       const typed = fold(input.value);
@@ -545,13 +561,17 @@ melbourne|ملبورن|Melbourne|Melbourne|-37.8136|144.9631|Australia/Melbourne
       found.hidden = !typed;
       found.innerHTML = list.map(c => '<button type="button" class="it" data-k="' + c.id + '" data-notr>' + esc(c.names[langAt()]) +
         (c.country ? '<small>' + esc(countryName(c.country)) + '</small>' : '') + '</button>').join('') +
-        (typed && !list.length ? '<p class="adhan-note">' + esc(t('لا توجد نتائج')) + '</p>' : '');
-      found.querySelectorAll('.it').forEach(el => el.onclick = () => choose(el.dataset.k));
+        (typed && !list.length && (!onWeb || window.QTV_CITIES) ? '<p class="adhan-note">' + esc(t('لا توجد نتائج')) + '</p>' : '');
+      if (typed && !window.QTV_CITIES && window.loadError){
+        if (lost) found.append(loadError('تعذّر تحميل قائمة المدن — تحقّق من الاتصال.', () => { lost = false; more(); update(); }));
+        else found.insertAdjacentHTML('beforeend', '<button type="button" class="it sk-row" disabled aria-hidden="true"><i></i><small><i></i></small></button>'.repeat(3));
+      }
+      found.querySelectorAll('.it:not(.sk-row)').forEach(el => el.onclick = () => choose(el.dataset.k));
       ov.items.forEach(el => el.classList.remove('sel'));
       ov.items = Array.from($('#ovBody').querySelectorAll('.it')).filter(el => !el.closest('[hidden]'));
       ov.sel = 0;
     };
-    input.oninput = () => { loadExtras(() => { loadExtras(); update(); }); update(); };
+    input.oninput = () => { lost = false; more(); update(); };
     input.onkeydown = e => {
       const first = found.querySelector('.it');
       if (e.key !== 'Enter' && e.key !== 'ArrowDown') return;
@@ -588,7 +608,11 @@ melbourne|ملبورن|Melbourne|Melbourne|-37.8136|144.9631|Australia/Melbourne
       open('city');
     };
     sub('adhan-city', 'المدينة', html, s.city || near.id, choose);
-    if (onWeb) searching(choose);
+    if (onWeb){
+      searching(choose);
+      // highlighting the chosen city scrolls down to it: open at the top, on the search box
+      $('#ovBody').scrollTop = 0;
+    }
   }
   function form(fields, submit){
     openOverlay('adhan-form', 'الأذان ومواقيت الصلاة', '<form class="adhan-ui adhan-form">' + fields +
@@ -715,11 +739,21 @@ melbourne|ملبورن|Melbourne|Melbourne|-37.8136|144.9631|Australia/Melbourne
     if (s.weather) fetchWeather(s, p);
     const sky = s.weather && weather && weather.line;
     const set = (id, html) => { const node = el.querySelector(id); if (node.innerHTML !== html) node.innerHTML = html; };
-    set('.adhan-place', '<b>' + esc(s.masjid ? s.masjid + ' · ' + p.name : mosqueOf(s) ? t(mosqueOf(s).name) + ' · ' + p.name : p.name) + '</b><span>' + esc(hijri(now, p.tz)) + '</span>');
-    set('.adhan-weather', sky ? '<b><bdi>' + uiNum(sky.temp) + '°</bdi></b><span>' + esc(t(SKY.filter(x => sky.code <= x[0])[0][1])) + '</span><small>Open-Meteo.com</small>' : '');
-    set('.adhan-now', '<b>' + hhmm(now, p.tz) + '</b><span>' + (current ? esc(t('الآن')) + ' · ' + esc(t(NAMES[current.id])) : '') + '</span>');
-    set('.adhan-next', next ? '<span>' + esc(t('الصلاة القادمة')) + '</span><b>' + esc(t(NAMES[next.id])) + '</b><strong>' + hhmm(next.at, p.tz) + '</strong>' : '');
-    set('.adhan-left', next ? '<span>' + esc(t('الأذان بعد')) + '</span><b dir="ltr">' + until(next.at, now) + '</b><span>' + esc(t('ساعة : دقيقة')) + '</span>' : '');
+    set('.adhan-place', '<b>' + esc(s.masjid ? s.masjid + ' · ' + p.name : mosqueOf(s) ? t(mosqueOf(s).name) + ' · ' + p.name : p.name) + '</b><span>' + esc(hijri(now, p.tz)) + '</span>' +
+      (onWeb ? '' : '<span>' + esc(gregorian(now, p.tz)) + '</span>'));
+    set('.adhan-weather', sky ? '<b><bdi>' + uiNum(sky.temp) + '°</bdi></b><span>' + esc(t(SKY.filter(x => sky.code <= x[0])[0][1])) + '</span>' + (onWeb ? '<small>Open-Meteo.com</small>' : '') : '');
+    if (onWeb){
+      set('.adhan-now', '<b>' + hhmm(now, p.tz) + '</b><span>' + (current ? esc(t('الآن')) + ' · ' + esc(t(NAMES[current.id])) : '') + '</span>');
+      set('.adhan-next', next ? '<span>' + esc(t('الصلاة القادمة')) + '</span><b>' + esc(t(NAMES[next.id])) + '</b><strong>' + hhmm(next.at, p.tz) + '</strong>' : '');
+      set('.adhan-left', next ? '<span>' + esc(t('الأذان بعد')) + '</span><b dir="ltr">' + until(next.at, now) + '</b><span>' + esc(t('ساعة : دقيقة')) + '</span>' : '');
+    } else {
+      // a TV: the prayer whose time it is takes the large side, the one to come sits under the clock
+      const open = windowAt(s, p, now);
+      set('.adhan-next', open ? '<span>' + esc(t('الآن')) + '</span><b>' + esc(t(NAMES[open.id])) + '</b><strong>' + hhmm(current.at, p.tz) + '</strong>' : '');
+      set('.adhan-left', endLine(open, now));
+      set('.adhan-now', '<b>' + hhmm(now, p.tz) + '</b>' + (next ? '<span>' + esc(t('الصلاة القادمة')) + ' · ' + esc(t(NAMES[next.id])) +
+        ' <bdi>' + hhmm(next.at, p.tz) + '</bdi></span><span>' + esc(t('الأذان بعد')) + ' <bdi>' + until(next.at, now) + '</bdi></span>' : ''));
+    }
     // gold fills the line up to the prayer whose time it is; by night that is all of it
     const at = times.strip.indexOf(current);
     set('.adhan-strip', times.strip.map((x, i) => '<div class="' + (i < at ? 'past' : i === at ? 'now' : '') + (x === next ? ' next' : '') + '">' +

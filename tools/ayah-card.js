@@ -119,7 +119,7 @@ function open(ref){
     '<div class="acPick"><label>' + t('السورة') + '<select class="acSurah">' +
       SURAH_NAMES.map((name, i) => option(i + 1, uiNum(i + 1) + ' · ' + surahName(i + 1), +state.ref.split(':')[0] === i + 1)).join('') +
     '</select></label><label>' + t('الآية') + '<select class="acAyah"></select></label></div>' +
-    '<div class="acView"><img class="acImg" alt="" hidden></div>' +
+    '<div class="acView"><div class="acFrame sk"><img class="acImg" alt="" hidden></div></div>' +
     '<div class="acRow" role="group" aria-label="' + t('الشكل') + '">' +
       Object.entries(SHAPES).map(([key, row]) => pick('shape', key, row[2])).join('') + '</div>' +
     '<div class="acRow" role="group" aria-label="' + t('اللون') + '">' +
@@ -139,20 +139,34 @@ function open(ref){
     share.disabled = true; if (save) save.disabled = true;
     note('');
     store.set(ID, state);
+    // the frame already has the picture's size; it greys while there is nothing of this shape to show
+    const frameBox = root.querySelector('.acFrame');
+    const [width, height] = SHAPES[state.shape];
+    frameBox.style.setProperty('--ac', width / height);
+    frameBox.querySelector('.load-error')?.remove();
+    if (img.dataset.shape !== state.shape){ img.hidden = true; frameBox.classList.add('sk'); }
     try {
       const blob = await draw(state);
       if (turn !== drawing || !root.isConnected) return;
       const name = 'ayah-' + state.ref.replace(':', '-') + '.png';
       file = new File([blob], name, {type:'image/png'});
-      if (url) URL.revokeObjectURL(url);
+      // the picture on show keeps its address until the next one has taken its place
+      const old = url;
+      if (old) img.addEventListener('load', () => URL.revokeObjectURL(old), {once:true});
       url = URL.createObjectURL(blob);
-      img.src = url; img.hidden = false; img.alt = TEXT[flatOf(state.ref)];
+      const arrived = new Promise((done, fail) => { img.onload = done; img.onerror = fail; });
+      img.src = url; img.alt = TEXT[flatOf(state.ref)];
+      await arrived;
+      if (turn !== drawing) return;
+      img.hidden = false; img.dataset.shape = state.shape; frameBox.classList.remove('sk');
       // a browser that cannot share files still saves them
       share.hidden = !native && !navigator.canShare?.({files:[file]});
       share.disabled = false; if (save) save.disabled = false;
     } catch (error) {
       console.warn('Ayah card could not be drawn', error);
-      if (turn === drawing) note('تعذّر إنشاء الصورة.');
+      if (turn !== drawing) return;
+      img.hidden = true; delete img.dataset.shape; frameBox.classList.remove('sk');
+      frameBox.append(loadError('تعذّر إنشاء الصورة.', paint));
     }
   }
   surahs.onchange = () => { state.ref = surahs.value + ':1'; listAyahs(); paint(); };
@@ -224,8 +238,12 @@ qtvTool({
     '.tool-ayah-card label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--folio-muted);flex:2;min-width:0}' +
     '.tool-ayah-card label+label{flex:1}' +
     '.tool-ayah-card select{min-height:44px;width:100%;border-radius:12px;border:1px solid var(--folio-edge);background:var(--folio-card);color:var(--folio-ink);font:inherit;font-size:16px;padding:0 10px}' +
-    '.tool-ayah-card .acView{display:flex;justify-content:center;align-items:center;min-height:200px}' +
-    '.tool-ayah-card img{max-width:100%;max-height:40vh;border-radius:10px;box-shadow:0 4px 18px var(--folio-shadow)}' +
+    '.tool-ayah-card .acView{display:flex;justify-content:center}' +
+    '.tool-ayah-card .acFrame{position:relative;width:min(100%,calc(40vh * var(--ac)));aspect-ratio:var(--ac);border-radius:10px;overflow:hidden}' +
+    '.tool-ayah-card img{display:block;width:100%;height:100%;border-radius:10px;box-shadow:0 4px 18px var(--folio-shadow)}' +
+    '.tool-ayah-card img[hidden]{display:none}' +
+    '.tool-ayah-card .acFrame .load-error{position:absolute;inset:0;justify-content:center}' +
+    '.tool-ayah-card .load-error button{flex:none;min-width:0;background:var(--folio-primary);border-color:var(--folio-primary);color:var(--folio-on-primary);font-weight:700;padding:0 22px}' +
     '.tool-ayah-card .acRow{display:flex;flex-wrap:wrap;gap:8px}' +
     '.tool-ayah-card button{flex:1;min-width:min-content;min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:22px;border:1px solid var(--folio-line);background:var(--folio-card);color:var(--folio-ink);font:inherit;font-size:14px;cursor:pointer;padding:0 10px}' +
     '.tool-ayah-card button[hidden]{display:none}' +

@@ -357,7 +357,7 @@ label:has(#enabled){display:none}
 <label>اسم الهدف<input id="customName" maxlength="64" placeholder="مثال: مراجعة المحفوظ" pattern=".*\S.*" style="width:100%"></label>
 <label>وحدة القياس<input id="customUnit" maxlength="20" placeholder="دقائق، آيات، مرات…" pattern=".*\S.*" style="width:100%"></label></fieldset><div id="bundle" hidden><div id="periodBox">اختر تصنيفًا أو أكثر<div id="periodCards"></div></div><div id="setList"><p>اختر ذكرًا أو أكثر <b id="count"></b></p><div id="members"></div></div></div><div id="catBox">التصنيف<select id="cat" class="proxy" tabindex="-1" aria-hidden="true"></select><div id="catCards"></div></div><div id="choose">الذكر<select id="pick" class="proxy" tabindex="-1" aria-hidden="true"></select><div id="picks" role="group" aria-label="الذكر"></div></div><p id="quote" class="sub"></p><div id="source"></div><label><span id="unit"></span> <input id="amount" type="number" min="1" max="9999" required></label><div id="amounts" class="chips" role="group" aria-label="أعداد سريعة"></div><label><input id="enabled" type="checkbox" onchange="schedule()"> تذكيرات لهذا الهدف</label><small id="notice" role="status"></small><div id="allow" role="status" hidden><p></p><button type="button" id="allowButton">فعّل الإشعارات</button></div><div id="scheduleBox"><div class="row" id="timesRow">عدد التذكيرات يوميًا<button type="button" onclick="adjust(-1)">−</button><b id="times"></b><button type="button" onclick="adjust(1)">＋</button></div><div id="slots"></div><button type="button" id="sync" hidden>نفس الوقت للكل</button><label><input type="checkbox" id="skip"> إخفاء المواعيد عند بلوغ الهدف</label></div><p class="sub" id="hint">يحتاج التنبيه إلى إذن الجهاز وبقاء صفحة المتابعة مفتوحة.</p><div class="row" id="nav"><button type="button" id="back"><span aria-hidden="true">→</span> رجوع</button><button type="button" id="next">التالي</button><button class="primary grow">حفظ الهدف</button><button type="button" class="danger" id="removeGoal">حذف الهدف</button></div></form></dialog>
 <dialog id="peek" aria-labelledby="peekTitle"><div class="row"><h2 id="peekTitle"></h2><button type="button" aria-label="إغلاق" onclick="$('peek').close()">✕</button></div><small id="peekCount"></small><ul id="peekList"></ul><button type="button" class="primary" onclick="$('peek').close()">تم</button></dialog>
-<dialog id="session"><div class="row"><h2>جلسة قصيرة</h2><button onclick="$('session').close()">✕</button></div><div id="part"></div><button class="primary" onclick="finishPart()">أتممت القراءة أو الذكر</button></dialog><script src="./athkar.js?v=qtv-v310"></script><script src="./data.js?v=qtv-v310"></script><script>
+<dialog id="session"><div class="row"><h2>جلسة قصيرة</h2><button onclick="$('session').close()">✕</button></div><div id="part"></div><button class="primary" onclick="finishPart()">أتممت القراءة أو الذكر</button></dialog><script src="./athkar.js?v=qtv-v323"></script><script src="./data.js?v=qtv-v323"></script><script>
 const praises = ['سُبْحَانَ اللَّهِ', 'الْحَمْدُ لِلَّهِ', 'اللَّهُ أَكْبَرُ'];
 const tawhid = 'لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ';
 const tasbih = 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ';
@@ -429,10 +429,11 @@ if(new URLSearchParams(location.search).get('from')==='menu'&&history.length>1&&
  }
 }
 const modal=document.querySelector('dialog')
-const now=new Date(), y=now.getFullYear(), day=86400000
+const day=86400000
+let now=new Date(), y=now.getFullYear()
 const date=i=>new Date(Date.UTC(y,0,i+1))
 const index=(m,d)=>Math.round((Date.UTC(y,m,d)-Date.UTC(y,0,1))/day)
-const today=index(now.getMonth(),now.getDate()), lengthYear=index(12,1)
+let today=index(now.getMonth(),now.getDate()), lengthYear=index(12,1)
 const label=i=>date(i).toLocaleDateString('ar-EG',{month:'long',day:'numeric',timeZone:'UTC'})
 let month=now.getMonth(), selected=today, view=1, editing, times
 const choices=athkar.flatMap(group=>group.entries.map(entry=>({...entry,title:entry.ref==='bukhari:142'?entry.occasion:group.title})))
@@ -530,9 +531,14 @@ function suggestionsPanel(){
  }).join('')
  return '<details class="presets"><summary>أهداف مقترحة</summary><small>اختر ما يناسبك بالضغط على ＋</small>'+rows+'</details>'
 }
+function startNewYear(goal){
+ goal.history=[]
+ delete goal.pastTargets
+ if(goal.members)goal.counts={}
+}
 for(const goal of goals){
  nextCustom=Math.min(nextCustom,goal.id-1)
- if(saved?.year!==y)goal.history=[]
+ if(saved?.year!==y)startNewYear(goal)
  while(goal.history.length<=today)goal.history.push(0)
 }
 const preferenceKeys='dailyGoals lang latinNums opening tasmeeMode theme lightTheme mode page pageFlip pgnum zoom zooms bands bm bold corrector favs mistakes playlist qibla recFavs reciter scrollView tafsirEdition tafsirFontOffset tajweed tasmeeMode tasmeeModel tilawaMistakes trLang trPacks trShow tvSingleZoom visited wordLang wordLangV ayahHighlights'.split(' ').map(k=>'qtv.'+k)
@@ -543,7 +549,9 @@ function checkBackup(file){
  if(file?.format!=='qtv-goals-1'||typeof file.data?.[storageKey]!=='string')throw Error()
  for(const [key,value] of Object.entries(file.data)){
    if(!preferenceKeys.includes(key)||typeof value!=='string')throw Error()
-   JSON.parse(value)
+   if(key==='qtv.lang'){
+     if(!['ar','en','tr'].includes(value))throw Error()
+   }else JSON.parse(value)
  }
  const {year,goals:items}=JSON.parse(file.data[storageKey])
  if(!Number.isInteger(year)||year>y||!Array.isArray(items))throw Error()
@@ -551,6 +559,8 @@ function checkBackup(file){
  for(const g of items){
    if(!Number.isSafeInteger(g.id)||g.id>=0&&!choices[g.id]||ids.has(g.id)||!Number.isInteger(g.target)||g.target<1||g.target>9999)throw Error()
    ids.add(g.id)
+   if(g.pastTargets!==undefined&&(!g.pastTargets||typeof g.pastTargets!=='object'||Array.isArray(g.pastTargets)||
+     Object.entries(g.pastTargets).some(([day,value])=>!Number.isInteger(+day)||+day<0||+day>=366||!Number.isInteger(value)||value<1||value>9999)))throw Error()
    if(!Array.isArray(g.history)||g.history.length>366||!g.history.every(v=>v===null||Number.isFinite(v)&&v>=0&&v<=1))throw Error()
    if(!Array.isArray(g.times)||g.times.length>8||!g.times.every(v=>typeof v==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(v)))throw Error()
    if(g.id<0&&(typeof g.name!=='string'||typeof g.unit!=='string'))throw Error()
@@ -617,10 +627,11 @@ function persist(){
  }
  catch{$('status').textContent='تعذّر حفظ التقدّم على الجهاز'}
 }
-setInterval(()=>{
- const d=new Date()
- if(d.toDateString()!==now.toDateString()&&!modal.open)location.reload()
-},30000)
+function refreshDay(){
+ if(new Date().toDateString()!==now.toDateString()&&!modal.open&&!$('session').open)location.reload()
+}
+setInterval(refreshDay,30000)
+$('session').addEventListener('close',refreshDay)
 const icon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 17h14l-1.5-3V9a5.5 5.5 0 0 0-11 0v5zM10 20q2 2 4 0M12 2v2"/></svg>'
 const styles=['خريطة السنة','ورد اليوم','تقويم الشهر']
 function level(i){
@@ -649,7 +660,11 @@ let continuous=true
 const prayerNames=['الفجر','الظهر','العصر','المغرب','العشاء']
 let cursor=today, playing, duration=5, slot=1, assigned=[0,0,0,0,0], planOn=false
 const reading=()=>goals.find(g=>g.id===quran)
-const amountAt=(g,i)=>Math.round((g.history[i]||0)*g.target)
+function targetAt(g,i){
+ const target=g.pastTargets?.[i]
+ return Number.isInteger(target)&&target>0&&target<=9999?target:g.target
+}
+const amountAt=(g,i)=>Math.round((g.history[i]||0)*targetAt(g,i))
 let filterMode=0
 function score(i){
  const active=goals.filter(g=>g.history[i]!=null&&(!filterMode||(filterMode===1?g.id===quran:g.id>=0&&g.id!==quran)))
@@ -737,10 +752,16 @@ function allot(){
  const g=reading(),left=g.target-amountAt(g,today),remaining=5-slot
  return prayerNames.map((name,j)=>j<slot?0:Math.floor(left/remaining)+(j-slot<left%remaining?1:0))
 }
+function adjustProgress(g,count,k){
+ if(g.id===quran&&g.nextPage)g.nextPage=(g.nextPage-1+k+604)%604+1
+ g.history[today]=(count+k)/g.target
+ draw()
+}
 function recordPages(k){
  const g=reading(),count=amountAt(g,today)
  if(k>0&&count<g.target||k<0&&assigned[slot]>0){
-  assigned[slot]+=k;g.history[today]=(count+k)/g.target;draw()
+  assigned[slot]+=k
+  adjustProgress(g,count,k)
  }
 }
 function prayerPlan(){
@@ -832,6 +853,19 @@ function readingRange(){
  $('session').querySelector('.primary').disabled=!pages.size
 }
 function finishPart(){
+ const completed=new Date()
+ if(completed.toDateString()!==now.toDateString()){
+   if(completed.getFullYear()!==y){
+     y=completed.getFullYear()
+     lengthYear=index(12,1)
+     goals.forEach(startNewYear)
+   }
+   now=completed
+   month=now.getMonth()
+   cursor=selected=today=index(month,now.getDate())
+   for(const goal of goals)while(goal.history.length<=today)goal.history.push(0)
+   assigned=[0,0,0,0,0]
+ }
  const {g,take,nextPage}=queue.shift()
  if(g.id===quran)g.nextPage=nextPage
  if(g.id===quran)assigned[slot]+=take
@@ -895,10 +929,10 @@ function toggleGoal(button,id){
 function cards(mode,i){
  return '<div class="row"><h3>'+(i===today?'أهداف اليوم':label(i))+'</h3><button onclick="edit(-1)">＋ هدف</button></div>'+goals.map((g,j)=>{
  if(g.history[i]==null)return ''
- const item=g.id<0?{title:g.members?"مجموعة أذكار":g.ref?"من السنة":"حدد هدفك بنفسك",words:safeText(g.name)}:choices[g.id],done=g.history[i]>=1,count=Math.round(g.history[i]*g.target)
+ const item=g.id<0?{title:g.members?"مجموعة أذكار":g.ref?"من السنة":"حدد هدفك بنفسك",words:safeText(g.name)}:choices[g.id],done=g.history[i]>=1,count=amountAt(g,i),target=targetAt(g,i)
  return '<div class="card"><div class="goal"><button class="tick '+(done?'done':'')+'" aria-label="تسجيل الإنجاز" aria-pressed="'+done+'" onclick="toggle('+j+','+i+')">✓</button><button class="grow goalName" aria-expanded="'+openGoals.has(g.id)+'" onclick="toggleGoal(this,'+g.id+')"><small>'+item.title+'</small><strong>'+(g.id<0?item.words:item.words.split(' ').slice(0,5).join(' ')+(item.words.split(' ').length>5?'…':''))+'</strong></button><button aria-label="تعديل الهدف والتذكيرات" onclick="edit('+j+')">'+icon+'</button></div><div class="goalBody"'+(openGoals.has(g.id)?'':' hidden')+'>'+
  sourceInfo(g.ref?g:g.id>=0?choices[g.id]:null)+
- (mode===1?'<progress max="1" value="'+g.history[i]+'"></progress>':'')+'<div class="row"><small dir="ltr">'+(done&&g.skip?'تمّ':g.notify&&g.times.length?g.times.join(' · '):'بدون تذكير')+'</small><b dir="ltr">'+count+' / '+g.target+'</b><small>'+(g.id<0?safeText(g.unit):g.id===quran?'صفحات':'مرات')+'</small>'+(g.members?'':'<button '+(i===today&&!done?'':'disabled style="visibility:hidden" ')+'onclick="goals['+j+'].history[today]=('+count+'+1)/'+g.target+';draw()"><bdi>+1</bdi></button>')+'</div>'+(g.members?groupRows(g,j,i):'')+'</div></div>'
+ (mode===1?'<progress max="1" value="'+g.history[i]+'"></progress>':'')+'<div class="row"><small dir="ltr">'+(done&&g.skip?'تمّ':g.notify&&g.times.length?g.times.join(' · '):'بدون تذكير')+'</small><b dir="ltr">'+count+' / '+target+'</b><small>'+(g.id<0?safeText(g.unit):g.id===quran?'صفحات':'مرات')+'</small>'+(g.members?'':'<button '+(i===today&&!done?'':'disabled style="visibility:hidden" ')+'onclick="adjustProgress(goals['+j+'],'+count+',1)"><bdi>+1</bdi></button>')+'</div>'+(g.members?groupRows(g,j,i):'')+'</div></div>'
  }).join('')
 }
 function draw(){
@@ -1319,7 +1353,14 @@ $('form').onsubmit=async e=>{
  const fields=group?{members,...(period?{period}:{}),name,unit:'أذكار',counts:same?old.counts:{}}:custom?{name:$('customName').value.trim(),unit:$('customUnit').value.trim()}:{}
  if(old?.ref&&old.id===id&&old.name===fields.name)fields.ref=old.ref
  const history=old?.id===id?old.history:Array(today).fill(null).concat(0)
- if(old?.id===id&&!group)history[today]=Math.min(1,Math.round(history[today]*old.target)/target)
+ if(old?.id===id&&!group){
+   const pastTargets=old.pastTargets||{}
+   if(old.target!==target){
+     for(let i=0;i<today;i++)if(history[i]!=null)pastTargets[i]??=old.target
+   }
+   if(Object.keys(pastTargets).length)fields.pastTargets=pastTargets
+   history[today]=Math.min(1,amountAt(old,today)/target)
+ }
  goals[editing<0?goals.length:editing]={id,...fields,...(id===quran&&old?.nextPage?{nextPage:old.nextPage}:{}),target,history,notify:$('enabled').checked,times:$('enabled').checked?times:[],skip:$('skip').checked}
  modal.close();draw();remind()
 }
