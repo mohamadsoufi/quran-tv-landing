@@ -53,3 +53,8 @@ Al-Mokhtasar seventh edition. Publisher Dar Al-Mokhtasar.
 Package al-mokhtasar 7.1.0. CC-BY-NC-ND 4.0.
 https://cms.itqan.dev/gallery/asset/183
 https://creativecommons.org/licenses/by-nc-nd/4.0/
+
+Al-Mukhtasar in English — Tafsir Center for Quranic Studies (https://tafsir.net), CC BY 4.0.
+Source: https://huggingface.co/datasets/tafsircenter/tafsir-mcp-data (quran.db, revision dbbfa77,
+May 13, 2026), column Mukhtasaren. Repackaged per surah without changing the commentary.
+Regenerate with: python3 build-tafsir.py --mukhtasar-en /path/to/quran.db

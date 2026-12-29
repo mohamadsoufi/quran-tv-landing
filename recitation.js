@@ -727,7 +727,7 @@ const {openRecitation, selectPassage, restorePlace, keepsPlayer} = (() => {
    for the state every second or so while its sheet is up, and keeps nothing but the pairing. */
 (() => {
   const relay = String(window.QTV_REMOTE_URL || 'wss://aldaffatain.com/relay/remote/');
-  if (!window.QTV_APP || !/^wss?:/.test(relay)) return;
+  if (!/^wss?:/.test(relay)) return;
   const base = relay.replace(/^ws/, 'http');
   const KEY = 'tvRemote';
   let timer = null, playing = false;
@@ -807,11 +807,7 @@ const {openRecitation, selectPassage, restorePlace, keepsPlayer} = (() => {
     box.querySelector('#elapsed').textContent = mmss(state.pos);
     box.querySelector('#duration').textContent = mmss(state.len);
   }
-  function draw(){
-    clearTimeout(timer);
-    last = null;
-    const body = saved()
-      ? '<div class="tv-top"><p id="tvSay" role="status"></p>' + button('ask', '', 'التلفاز', 'chip') + '</div>' +
+  const padHTML = () =>
         '<div id="tvPad" hidden><div class="tv-info"><div id="tvNow"><p id="tvOver"></p><p id="tvBig"></p></div>' +
           '<p id="tvSub"></p></div>' +
         // laid out as on the TV's own remote, whatever the language; it never moves between modes
@@ -830,15 +826,43 @@ const {openRecitation, selectPassage, restorePlace, keepsPlayer} = (() => {
             button('next', 'next', 'الآية التالية', 'round turn') + button('reciters', 'reciter', 'القارئ', 'round side') +
           '</div></div></div>' +
         '<div class="tv-modes">' + button('open:mushaf', 'mushaf', 'المصحف') + button('open:listen', 'listen', 'الاستماع') +
-          button('open:athkar', 'athkar', 'الأذكار') + button('open:prayer', 'prayer', 'الصلاة') + '</div></div>' +
+          button('open:athkar', 'athkar', 'الأذكار') + button('open:prayer', 'prayer', 'الصلاة') + '</div></div>';
+  // the remote as it looks once paired: a picture to look at, so nothing in it can be pressed
+  function peek(withAthkar){
+    const box = document.createElement('div');
+    box.innerHTML = padHTML();
+    box.firstChild.removeAttribute('hidden');
+    for (const b of box.querySelectorAll('button')){ b.removeAttribute('data-tv'); b.tabIndex = -1; }
+    if (!withAthkar) box.querySelector('.tv-modes').children[2].remove();
+    box.querySelector('#tvOver').textContent = surahName(2);
+    box.querySelector('#tvBig').textContent = t('صفحة') + ' ' + uiNum(5);
+    // the live remote finds its parts by id, so the picture must not carry the same ones
+    for (const part of box.querySelectorAll('[id]')){ part.dataset.shot = part.id; part.removeAttribute('id'); }
+    return '<div class="tv-peek" aria-hidden="true"><div class="menu tv-remote-sheet tv-shot">' + box.innerHTML + '</div></div>';
+  }
+  const step = (n, title, sub, art) => '<div class="tv-step"><b>' + uiNum(n) + '</b><p><strong>' + t(title) + '</strong><span>' +
+    t(sub) + '</span></p>' + (art || '') + '</div>';
+  window.qtvRemoteGuide = {peek, step};
+  if (!window.QTV_APP) return;
+  function draw(){
+    clearTimeout(timer);
+    last = null;
+    const body = saved()
+      ? '<div class="tv-top"><p id="tvSay" role="status"></p>' + button('ask', '', 'التلفاز', 'chip') + '</div>' +
+        padHTML() +
         '<div class="tv-ask" role="dialog" aria-label="' + t('فصل التلفاز؟') + '" hidden><div><p>' + t('فصل التلفاز؟') + '</p>' +
           row(button('keep', '', 'إلغاء') + button('forget', '', 'فصل', 'main')) + '</div></div>' +
         '<div class="tv-ask tv-pick" role="dialog" aria-label="' + t('القارئ') + '" hidden><div><p>' + t('القارئ') + '</p>' +
           '<div class="tv-list"></div>' + button('unpick', '', 'إلغاء') + '</div></div>'
-      : '<p>' + t('افتح على التلفاز «ريموت الساعة والهاتف» واكتب الرمز الظاهر.') + '</p>' +
+      : '<div class="tv-intro"><h3>' + t('اجعل هاتفك ريموتًا') + '</h3>' +
+        '<p>' + t('للقارئ على التلفاز أو الموقع، من أي شبكة.') + '</p>' +
+        step(1, 'على التلفاز أو الموقع', 'القائمة ← «ريموت الساعة والهاتف» ← «اعرض رمزًا»', '<i class="tv-screen" dir="ltr">482 715</i>') +
+        step(2, 'اكتب الرمز هنا', 'ينتهي بعد ٥ دقائق') +
+        step(3, 'اضغط «نعم» على الشاشة', 'مرة واحدة فقط، ثم يظهر الريموت') +
+        peek(true) + '<p class="tv-after">' + t('الريموت بعد الاقتران') + '</p>' +
         '<input id="tvCode" inputmode="numeric" autocomplete="off" dir="ltr" aria-label="' + t('رمز التلفاز') + '">' +
-        button('join', '', 'اتصال') + '<p id="tvSay" role="status"></p>';
-    openOverlay('tvremote', t('ريموت التلفاز'), '<div class="about menu tv-remote-sheet">' + body + '</div>', '');
+        button('join', '', 'اتصال', 'main') + '<p id="tvSay" role="status"></p></div>';
+    openOverlay('tvremote', t('ريموت التلفاز'), '<div class="about menu tv-remote-sheet' + (saved() ? '' : ' intro') + '">' + body + '</div>', '');
     if (saved()) $('#tvPad').appendChild(appPlayer());
     for (const b of $('#ovBody').querySelectorAll('[data-tv]')) b.onclick = () => press(b.dataset.tv);
     if (saved()){ paint(); poll(); }
@@ -1037,6 +1061,17 @@ const {openRecitation, selectPassage, restorePlace, keepsPlayer} = (() => {
   }
   const button = (act, label) => '<button type="button" class="it" data-watch="' + act + '">' +
     '<span class="lbl">' + t(label) + '</span></button>';
+  // before anything is paired: the three steps, and what the phone will show
+  function guide(){
+    const {peek, step} = window.qtvRemoteGuide;
+    return '<div class="watch-guide"><p>' + t('اجعل هاتفك أو ساعتك ريموتًا لهذه الشاشة.') + '</p><div class="tv-steps">' +
+      step(1, 'اضغط «اعرض رمزًا»', 'يظهر هنا رمز من ٦ أرقام') +
+      step(2, 'اكتبه في هاتفك', 'تطبيق القرآن ← «ريموت التلفاز»، أو تطبيق الساعة') +
+      step(3, 'اضغط «نعم» هنا', 'مرة واحدة، ثم يتصل مباشرة') + '</div>' +
+      '<div class="tv-get">' + peek(!!window.QTV_WEB) + '<p><strong>' + t('ما ستجده في هاتفك') + '</strong><span>' +
+        t('تقليب الصفحات، والتشغيل والإيقاف، واختيار القارئ، والصوت، وحجم الخط، والتنقّل في القوائم.') + '</span></p></div>' +
+      button('new', 'اعرض رمزًا') + '</div>';
+  }
   function show(next, open){
     view = next;
     if (!open && !(ov.open && ov.mode === 'watch')) return;
@@ -1047,6 +1082,7 @@ const {openRecitation, selectPassage, restorePlace, keepsPlayer} = (() => {
       : view.step === 'ask' ? '<p>' + t(view.phone ? 'السماح لهاتف بالتحكم؟' : 'السماح لساعة بالتحكم؟') + '</p>' + button('yes', 'نعم') + button('no', 'لا')
       : view.step === 'wait' ? '<p>' + t('جارٍ التحضير…') + '</p>'
       : view.step === 'fail' ? '<p>' + t('تعذّر الاتصال. حاول مجددًا.') + '</p>' + button('new', 'رمز جديد')
+      : view.step === 'off' && !paired ? guide()
       : (view.step === 'done' ? '<p>✓ ' + t(view.phone ? 'الهاتف متصل' : 'الساعة متصلة') + '</p>' : '') +
         button('new', paired ? 'إضافة جهاز آخر' : 'اعرض رمزًا') + (paired ? button('forget', 'إلغاء الاقتران') : '');
     openOverlay('watch', t('ريموت الساعة والهاتف'), '<div class="about menu watch-sheet">' + body + '</div>', '');
