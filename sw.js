@@ -3,7 +3,7 @@
    it is drawn, so precaching all 48 faces (~36 MB) is not forced on anyone.
    Translation packs get their own cache, so a new build never wipes a pack the
    reader downloaded. Bump CACHE whenever index.html or data.js changes. */
-const CACHE = 'qtv-v332';
+const CACHE = 'qtv-v339';
 const PACKS = 'qtv-packs-v1';
 const PREVIOUS = 'qtv-previous-shell-v1';
 const PAGE_FACE = /\/fonts\/qcf\//;   // one per page of the mushaf, never changed under its name
@@ -12,12 +12,12 @@ const PAGE = new URL('./index.html', self.location).href;
 const DAILY = new URL('./daily.html', self.location).href;
 const CATALOGUE = new URL('./translations/index.json', self.location).pathname;
 const HADITH_CATALOGUE = new URL('./hadith/index.json', self.location).pathname;
-const SHELL = ['./index.html', './daily.html', './athkar.js?v=qtv-v332', './sync.js?v=qtv-v332', './qr-lib.js', './explore.js?v=3f7807914552781a', './tools/ayah-card.js?v=3f7807914552781a', './tools/catch-up-plan.js?v=3f7807914552781a', './tools/fasting-calendar-data.js?v=3f7807914552781a', './tools/fasting-calendar.js?v=3f7807914552781a', './tools/friday-page.js?v=3f7807914552781a', './tools/lock-screen-controls.js?v=3f7807914552781a', './tools/night-prayer.js?v=3f7807914552781a', './tools/tawaf-counter.js?v=3f7807914552781a', './tools/zakat.js?v=3f7807914552781a', './data.js?v=qtv-v332', './search.js?v=qtv-v332', './mutashabihat.js?v=qtv-v332', './recitation.js?v=389d2c14edcfe573', './NOTICE.txt',
-               './prayer-mode.js?v=f9f17bcdfb54c9db', './prayer-follow.js?v=f9f17bcdfb54c9db',
-               './prayer-mode.css?v=f9f17bcdfb54c9db', './quran-listener.js?v=f9f17bcdfb54c9db',
-               './tilawa-tasmee.js?v=f9f17bcdfb54c9db', './quranlab-judge.js?v=f9f17bcdfb54c9db', './tajweed-engine.js?v=f9f17bcdfb54c9db',
-               './adhan-lib.js?v=5b9539edae94918f', './adhan.js?v=5b9539edae94918f', './adhan.css?v=5b9539edae94918f', './adhan-makkah.mp3',
-               './adhan-plex-light.woff2', './adhan-plex-medium.woff2', './adhan-mosques.js?v=5b9539edae94918f', './adhan-cities.js?v=5b9539edae94918f',
+const SHELL = ['./index.html', './daily.html', './athkar.js?v=qtv-v339', './sync.js?v=qtv-v339', './qr-lib.js', './explore.js?v=de3c04c434c63a71', './tools/ayah-card.js?v=de3c04c434c63a71', './tools/catch-up-plan.js?v=de3c04c434c63a71', './tools/fasting-calendar-data.js?v=de3c04c434c63a71', './tools/fasting-calendar.js?v=de3c04c434c63a71', './tools/friday-page.js?v=de3c04c434c63a71', './tools/lock-screen-controls.js?v=de3c04c434c63a71', './tools/night-prayer.js?v=de3c04c434c63a71', './tools/tawaf-counter.js?v=de3c04c434c63a71', './tools/zakat.js?v=de3c04c434c63a71', './data.js?v=qtv-v339', './search.js?v=qtv-v339', './mutashabihat.js?v=qtv-v339', './recitation.js?v=389d2c14edcfe573', './NOTICE.txt',
+               './prayer-mode.js?v=c0ebe853362bdb6f', './prayer-follow.js?v=c0ebe853362bdb6f',
+               './prayer-mode.css?v=c0ebe853362bdb6f', './quran-listener.js?v=c0ebe853362bdb6f',
+               './tilawa-tasmee.js?v=c0ebe853362bdb6f', './quranlab-judge.js?v=c0ebe853362bdb6f', './tajweed-engine.js?v=c0ebe853362bdb6f',
+               './adhan-lib.js?v=a568680eea4dc155', './adhan.js?v=a568680eea4dc155', './adhan.css?v=a568680eea4dc155', './adhan-makkah.mp3',
+               './adhan-plex-light.woff2', './adhan-plex-medium.woff2', './adhan-mosques.js?v=a568680eea4dc155', './adhan-cities.js?v=a568680eea4dc155',
                './manifest.json', './wake.webm', './wake.mp4', './translations/index.json', './hadith/index.json',
                './icons/lg-book-192.png', './icons/lg-book-512.png', './icons/lg-book-180.png',
                 './icons/lg-book-maskable-192.png', './icons/lg-book-maskable-512.png',

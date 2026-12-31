@@ -51,6 +51,16 @@
 .adhan-grid[hidden]{display:none}
 .adhan-grid small{display:block;font-size:.75em;opacity:.7}
 .adhan-grid .adhan-note{grid-column:1/-1}
+/* web and phone: countries beside the cities of one of them, each list scrolling by itself */
+.adhan-mine{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.adhan-places{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr);grid-gap:12px;height:56vh;min-height:260px}
+.adhan-places[hidden]{display:none}
+.adhan-places>*{overflow-y:auto;overscroll-behavior:contain;min-height:0;display:grid;grid-gap:6px;grid-auto-rows:max-content;align-content:start;padding-inline-end:4px}
+.adhan-places #adhanAll{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+.adhan-places h3{grid-column:1/-1;margin:0 4px}
+.adhan-ui .adhan-places button{height:auto;min-height:40px;line-height:1.5;padding:6px 10px;font-size:.85em;border-width:1px;overflow-wrap:anywhere}
+.adhan-ui .adhan-places nav button{text-align:start;border-color:transparent;background:none}
+.adhan-ui .adhan-places nav button.adhan-chosen,.adhan-ui .adhan-places nav button.sel{border-color:var(--accent)}
 .adhan-step{display:flex;align-items:center}
 .adhan-step .lbl{flex:1}
 .adhan-step .adhan-time{width:80px;color:#c7ba9f}
@@ -61,6 +71,10 @@
 @media (max-width:820px){.adhan-cols{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:620px){
   .adhan-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+@media (max-width:620px){
+  .adhan-places{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}
 }
 
 /* the phone's list of the day */

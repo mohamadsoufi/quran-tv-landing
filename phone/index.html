@@ -10,6 +10,7 @@
   if (window.top === window){
     window.QTV_TILAWA = 'https://cdn.jsdelivr.net/npm/@tilawa/core@3.0.0/dist/web.js';
     window.QTV_NEEDS_KEY = true;
+    window.QTV_HISN = true;          // «أدق» (hisn.js), the web reader only
     var key = document.createElement('script');
     // the query skips a copy an older service worker kept: it saved this file while the key was empty
     key.src = '/quranlab-key.js?v=2';
@@ -1229,6 +1230,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
     width:100%;height:auto;flex-direction:column;justify-content:center;gap:6px;
     white-space:normal;text-align:center;padding:14px 12px 10px;font:22px/1.95 serif}
   .dhikrCount span{width:100%;overflow-wrap:anywhere}
+  .dhikrCount .dhikrEn{font:16px/1.55 system-ui;opacity:.85}
   .dhikrCount b{white-space:nowrap;color:var(--accent);font:16px system-ui}
   .dhikrTime{text-align:center;padding:8px;color:var(--accent);font-size:15px}
   .dhikrInfo summary{position:absolute;bottom:0;left:0;width:44px;height:44px;display:grid;
@@ -1751,7 +1753,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   }
   button:not(:disabled),a[href],summary,[role="button"],[onclick]{cursor:pointer}
 </style>
-<link rel="stylesheet" href="adhan.css?v=5b9539edae94918f">
+<link rel="stylesheet" href="adhan.css?v=a568680eea4dc155">
 <style>
 /* Prayer times and adhan. LG runs Chrome 68: grid gap only, no flex gap, clamp,
    min(), inset or :is(), and margin-inline-* only under its -webkit- name. */
@@ -1806,6 +1808,16 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 .adhan-grid[hidden]{display:none}
 .adhan-grid small{display:block;font-size:.75em;opacity:.7}
 .adhan-grid .adhan-note{grid-column:1/-1}
+/* web and phone: countries beside the cities of one of them, each list scrolling by itself */
+.adhan-mine{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.adhan-places{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr);grid-gap:12px;height:56vh;min-height:260px}
+.adhan-places[hidden]{display:none}
+.adhan-places>*{overflow-y:auto;overscroll-behavior:contain;min-height:0;display:grid;grid-gap:6px;grid-auto-rows:max-content;align-content:start;padding-inline-end:4px}
+.adhan-places #adhanAll{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+.adhan-places h3{grid-column:1/-1;margin:0 4px}
+.adhan-ui .adhan-places button{height:auto;min-height:40px;line-height:1.5;padding:6px 10px;font-size:.85em;border-width:1px;overflow-wrap:anywhere}
+.adhan-ui .adhan-places nav button{text-align:start;border-color:transparent;background:none}
+.adhan-ui .adhan-places nav button.adhan-chosen,.adhan-ui .adhan-places nav button.sel{border-color:var(--accent)}
 .adhan-step{display:flex;align-items:center}
 .adhan-step .lbl{flex:1}
 .adhan-step .adhan-time{width:80px;color:var(--folio-muted)}
@@ -1816,6 +1828,10 @@ addEventListener('load', () => { document.documentElement.style.background = '';
 @media (max-width:820px){.adhan-cols{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:620px){
   .adhan-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+@media (max-width:620px){
+  .adhan-places{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}
 }
 
 /* the phone's list of the day */
@@ -3127,7 +3143,7 @@ html[lang="ar"] #readerHome{font:400 30px/1.2 'Mushaf',serif}
 <script>
 /* The last switches read are applied at once, then refreshed. Never read: everything shows. */
 (function(){
-  var SELECTORS = {"index": "[data-act=\"index\"],[data-folio=\"index\"],[data-folio=\"directory\"],#surah-directory,#tabIndex,#bIndex", "search": "[data-act=\"search\"],[data-folio=\"search\"],#bSearch", "translation-search": "section[data-rank=\"tr\"]", "goto": "[data-act=\"goto\"],[data-folio=\"goto\"],#bGoto", "bookmarks": "[data-act=\"mark\"],[data-act=\"marks\"],[data-folio=\"saved\"],#headMark,#bPageMark,#bMark,#bList,#tabSaved", "highlights": "[data-act=\"ayahs\"],[data-ayah-action=\"save\"]", "history": "[data-act=\"visited\"],#bHistory", "tafsir": "[data-ayah-action=\"tafsir\"],#bTafsir", "tafsir-en": "#tafsirEdition option[value=\"mokhtasar_en\"]", "meanings": "[data-ayah-action=\"words\"],.ayah-mhead,.ayah-mhead~*", "translation": "[data-act=\"trLang\"],[data-act=\"trShow\"]", "mutashabih": "[data-act=\"mutashabih\"],[data-folio=\"mutashabih\"],[data-ayah-action=\"mutashabih\"]", "hadith": "[data-act=\"hadithList\"],[data-folio=\"hadithList\"],[data-ayah-action=\"hadith\"]", "listen": "[data-act=\"listen\"],[data-folio=\"listen\"],[data-ayah-action=\"listen\"],#tabListen", "passage": "[data-ayah-action=\"select\"]", "playlist": "[data-act=\"playlist\"],#bPlaylist,#playlistOpen,#playlistSaveFull", "sleep-timer": "#sleepTimer", "tasmee": "[data-act=\"tasmee\"],[data-folio=\"tasmee\"],[data-ayah-action=\"tasmee\"]", "tilawa": "[data-act=\"tilawa\"]", "mistakes": "[data-act=\"mistakes\"]", "prayer-mode": "[data-act=\"prayer\"]", "adhan": "[data-act=\"adhan\"],[data-folio=\"adhan\"],[data-folio=\"prayers\"]", "qibla": "[data-act=\"qibla\"],[data-folio=\"qibla\"]", "athkar": "[data-act=\"athkar\"],[data-folio=\"athkar\"]", "daily": "[data-act=\"daily\"],[data-act=\"wird\"],[data-folio=\"daily\"]", "theme": "[data-act=\"theme\"],[data-folio=\"theme\"],#bTheme", "tajweed": ".tjrow", "two-pages": "[data-act=\"spread\"],#bView", "scroll": "[data-act=\"scrollView\"]", "page-flip": "[data-act=\"pageFlip\"]", "bold": "[data-act=\"bold\"]", "page-numbers": "[data-act=\"pgnum\"]", "share": "[data-act=\"share\"],[data-ayah-action=\"share\"]", "sync": "[data-act=\"sync\"]", "backup": "[data-act=\"backup\"]", "downloads": "[data-act=\"downloads\"]", "install": "[data-act=\"install\"]", "report": "[data-act=\"report\"]", "help": "[data-act=\"help\"],[data-folio=\"help\"]", "explore": "[data-act=\"explore\"],.folio-mytools .xpMore"}, KEY = 'qtv.flags', hidden = {}, style = document.createElement('style');
+  var SELECTORS = {"index": "[data-act=\"index\"],[data-folio=\"index\"],[data-folio=\"directory\"],#surah-directory,#tabIndex,#bIndex", "search": "[data-act=\"search\"],[data-folio=\"search\"],#bSearch", "translation-search": "section[data-rank=\"tr\"]", "goto": "[data-act=\"goto\"],[data-folio=\"goto\"],#bGoto", "bookmarks": "[data-act=\"mark\"],[data-act=\"marks\"],[data-folio=\"saved\"],#headMark,#bPageMark,#bMark,#bList,#tabSaved", "highlights": "[data-act=\"ayahs\"],[data-ayah-action=\"save\"]", "history": "[data-act=\"visited\"],#bHistory", "tafsir": "[data-ayah-action=\"tafsir\"],#bTafsir", "tafsir-en": "#tafsirEdition option[value=\"mokhtasar_en\"]", "meanings": "[data-ayah-action=\"words\"],.ayah-mhead,.ayah-mhead~*", "translation": "[data-act=\"trLang\"],[data-act=\"trShow\"]", "mutashabih": "[data-act=\"mutashabih\"],[data-folio=\"mutashabih\"],[data-ayah-action=\"mutashabih\"]", "hadith": "[data-act=\"hadithList\"],[data-folio=\"hadithList\"],[data-ayah-action=\"hadith\"]", "listen": "[data-act=\"listen\"],[data-folio=\"listen\"],[data-ayah-action=\"listen\"],#tabListen", "passage": "[data-ayah-action=\"select\"]", "playlist": "[data-act=\"playlist\"],#bPlaylist,#playlistOpen,#playlistSaveFull", "sleep-timer": "#sleepTimer", "tasmee": "[data-act=\"tasmee\"],[data-folio=\"tasmee\"],[data-ayah-action=\"tasmee\"]", "tilawa": "[data-act=\"tilawa\"],[data-folio=\"tilawa\"]", "tajweed-strict": "#strictPick", "mistakes": "[data-act=\"mistakes\"]", "prayer-mode": "[data-act=\"prayer\"],[data-folio=\"prayer\"]", "adhan": "[data-act=\"adhan\"],[data-folio=\"adhan\"],[data-folio=\"prayers\"]", "qibla": "[data-act=\"qibla\"],[data-folio=\"qibla\"]", "athkar": "[data-act=\"athkar\"],[data-folio=\"athkar\"]", "athkar-en": ".dhikrEn", "daily": "[data-act=\"daily\"],[data-act=\"wird\"],[data-folio=\"daily\"]", "theme": "[data-act=\"theme\"],[data-folio=\"theme\"],#bTheme", "tajweed": ".tjrow", "two-pages": "[data-act=\"spread\"],#bView", "scroll": "[data-act=\"scrollView\"]", "page-flip": "[data-act=\"pageFlip\"]", "bold": "[data-act=\"bold\"]", "page-numbers": "[data-act=\"pgnum\"]", "share": "[data-act=\"share\"],[data-ayah-action=\"share\"]", "sync": "[data-act=\"sync\"]", "backup": "[data-act=\"backup\"]", "downloads": "[data-act=\"downloads\"]", "install": "[data-act=\"install\"]", "report": "[data-act=\"report\"]", "help": "[data-act=\"help\"],[data-folio=\"help\"]", "explore": "[data-act=\"explore\"],.folio-mytools .xpMore"}, KEY = 'qtv.flags', hidden = {}, style = document.createElement('style');
   var place = window.QTV_APP ? 'phone' : navigator.standalone === true ||
     matchMedia('(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui)').matches ? 'pwa' : 'web';
   function off(id){ return Array.isArray(hidden[id]) && hidden[id].indexOf(place) >= 0; }
@@ -3197,8 +3213,8 @@ html[lang="ar"] #readerHome{font:400 30px/1.2 'Mushaf',serif}
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-app-version" content="1.3.0">
-<meta name="qtv-build" content="qtv-v332">
+<meta name="qtv-app-version" content="1.4.0">
+<meta name="qtv-build" content="qtv-v339">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -3333,6 +3349,7 @@ html.folio-failed #folioLoading{z-index:30;gap:16px;justify-items:center}
 #folioHome .folio-mytools h2{font-size:18px;margin:0}
 #folioHome .folio-mytools button.xpEdit{grid-column:1/-1;flex:0 0 100%;justify-content:center;align-items:center;min-height:44px;border:0;background:none;color:var(--folio-accent);font-weight:700}
 #folioHome .folio-tiles .xpOff{display:none}
+#folioHome button.xpTop{display:block;margin:12px auto 0;min-height:44px;padding:0 24px;border:0;background:none;color:var(--folio-accent);font:inherit;font-weight:700}
 /* edit mode: every tile that can come off wears a minus */
 #folioHome.xpEditing :is(.folio-tiles:not(.folio-mytools) > button,.folio-prayer button,button.xpTile){position:relative;border-style:dashed}
 #folioHome.xpEditing :is(.folio-tiles:not(.folio-mytools) > button,.folio-prayer button,button.xpTile)::after{content:"−";position:absolute;top:-6px;inset-inline-end:-6px;width:28px;height:28px;border-radius:50%;display:grid;place-content:center;background:var(--folio-primary);color:var(--folio-on-primary);font:700 22px/1 system-ui}
@@ -3640,6 +3657,8 @@ html.folio-failed #folioLoading{z-index:30;gap:16px;justify-items:center}
     <div class="folio-wrap folio-tiles">
       <div class="folio-prayer" data-more></div>
       <button type="button" data-folio="tasmee" data-more aria-haspopup="dialog"><span>تسميع الحفظ</span></button>
+      <button type="button" data-folio="tilawa" data-more aria-haspopup="dialog" hidden><span>ممارسة التلاوة</span></button>
+      <button type="button" data-folio="prayer" data-more aria-haspopup="dialog" hidden><span>وضع الصلاة</span></button>
       <button type="button" data-folio="athkar" data-more aria-haspopup="dialog"><span>الأذكار</span></button>
       <button type="button" data-folio="daily" data-more><span>الوِرد اليومي</span></button>
       <button type="button" data-folio="index" aria-haspopup="dialog"><span>الفهرس</span></button>
@@ -3746,6 +3765,8 @@ const startsInFolio = canOpenFolio() && !['p', 'ayah', 'reader'].some(key => fol
       more.className = 'folio-wrap folio-tiles folio-mytools';
       grid.querySelector('[data-folio="qibla"]').hidden = !isPhone();
       grid.querySelector('[data-folio="tasmee"]').hidden = !!window.QTV_APP;
+      grid.querySelector('[data-folio="prayer"]').hidden = !!window.QTV_APP;
+      grid.querySelector('[data-folio="tilawa"]').hidden = !window.QTV_TILAWA;   // the website only
       const age = Date.now() - Date.parse('2026-12-27T00:00:00Z');
       more.innerHTML = '<button type="button" class="xpMore" data-more><svg class="mi"></svg><span>استكشف الأدوات</span>' +
         (age >= 0 && age < 10 * 86400000 ? '<span class="newFeature">جديد</span>' : '') + '</button>' +
@@ -3781,8 +3802,8 @@ const startsInFolio = canOpenFolio() && !['p', 'ayah', 'reader'].some(key => fol
   }, true);
 }
 </script>
-<script src="data.js?v=qtv-v332"></script>
-<script src="mutashabihat.js?v=qtv-v332"></script>
+<script src="data.js?v=qtv-v339"></script>
+<script src="mutashabihat.js?v=qtv-v339"></script>
 <script>
 'use strict';
 const $ = s => document.querySelector(s);
@@ -3796,6 +3817,7 @@ const AR = '٠١٢٣٤٥٦٧٨٩';
    switching back to Arabic restores the original wording. */
 const UI_LOCALES = [['ar', 'العربية'], ['en', 'English'], ['tr', 'Türkçe']];
 const UI_ROWS = [
+['صفحتان', 'Two pages', 'İki sayfa'],
 ['الدَّفَّتَان', 'Al-Daffatain', 'Al-Daffatain'],
 ['الرئيسية', 'Home', 'Ana sayfa'],
 ['تابع القراءة من حيث توقّفت', 'Pick up where you left off', 'Kaldığınız yerden devam edin'],
@@ -4846,6 +4868,13 @@ const UI_ROWS_WEB = [
 ['ابدأ الاستماع', 'Start listening', 'Dinlemeyi başlat'],
 ['التدقيق الأدق في التسميع (اختياري) يُنزّل نموذجًا من Hugging Face وjsDelivr؛ ويتلقّيان عنوان الشبكة ومعلومات المتصفح ضمن الطلب. النموذج يعمل على جهازك ولا يرسل الصوت.', 'Stricter checking in the memory test (optional) downloads a model from Hugging Face and jsDelivr, which receive your network address and browser information with the request. The model runs on your device and sends no audio.', 'Ezber testindeki daha dikkatli kontrol (isteğe bağlı) Hugging Face ve jsDelivr’dan bir model indirir; bunlar istekle birlikte ağ adresinizi ve tarayıcı bilginizi alır. Model cihazınızda çalışır ve ses göndermez.'],
 ['يتم تنزيل نموذج القرآن', 'Downloading the Quran model', 'Kur’ân modeli indiriliyor'],
+['دقة التجويد', 'Tajweed strictness', 'Tecvid hassasiyeti'],
+['الكلمات والحروف والحركات', 'Words, letters and vowels', 'Kelimeler, harfler ve harekeler'],
+['أدق', 'Stricter', 'Daha dikkatli'],
+['ويتابع الغنّة والقلقلة، وقد يخطئ. تنزيل ٢٣ م.ب مرة واحدة', 'Also listens for ghunnah and qalqalah, and can be wrong. A one-time 23 MB download', 'Gunne ve kalkaleyi de dinler, yanılabilir. Bir kez 23 MB indirilir'],
+['يتم تنزيل التدقيق الأدق', 'Downloading stricter checking', 'Daha dikkatli kontrol indiriliyor'],
+['تعذّر تشغيل التدقيق الأدق؛ يستمر التسميع دونه', 'Stricter checking could not start; the test goes on without it', 'Daha dikkatli kontrol başlatılamadı; sınama onsuz sürüyor'],
+['«أدق» يعمل على جهازك أيضًا، ويُنزَّل من Hugging Face وjsDelivr أول مرة.', '“Stricter” also runs on your device, and is downloaded from Hugging Face and jsDelivr the first time.', '“Daha dikkatli” de cihazınızda çalışır ve ilk seferde Hugging Face ile jsDelivr’den indirilir.'],
 ['التدقيق الأدق يعمل الآن', 'Stricter checking is now on', 'Daha dikkatli kontrol şimdi açık'],
 ['تعذّر تشغيل نموذج القرآن؛ يستمر التسميع بمتصفحك', 'The Quran model could not run; the memory test continues with your browser', 'Kur’ân modeli çalıştırılamadı; ezber testi tarayıcınızla sürüyor'],
 ['إلغاء', 'Cancel', 'İptal'],
@@ -6672,21 +6701,25 @@ const hasQibla = () => isPhone();
 function showAthkar(){
   const athkar = window.QTV_ATHKAR || [];   // its script comes after this one
   const rows = athkar.map(group => '<button class="it">' + mi(group.icon) +
-    '<span class="lbl">' + t(group.title) + '</span></button>').join('');
+    '<span class="lbl">' + t(group.title) + '</span>' +
+    (uiLang === 'en' && !window.qtvFlags?.off('athkar-en') ? featureBadge('athkaren') : '') + '</button>').join('');
   openOverlay('athkar', 'الأذكار', '<div class="menu quickmenu"><div class="quick big">' + rows + '</div></div>', '');
   collectItems('.it');
   ov.items.forEach((button, i) => button.onclick = () => readAthkar(athkar[i]));
 }
 
 function readAthkar(group){
-  const rows = group.entries.map(({id, words, total, occasion, takhrij, also, page}, index) => {
+  const rows = group.entries.map(({id, words, total, occasion, takhrij, also, page, en, occasionEn}, index) => {
     const target = total === null ? '' : ' / ' + uiNum(total);
     // one heading for each chapter of the book
-    const heading = occasion !== group.entries[index - 1]?.occasion ? '<div class="dhikrTime">' + occasion + '</div>' : '';
+    const heading = occasion !== group.entries[index - 1]?.occasion ? '<div class="dhikrTime">' + (uiLang === 'en' && !window.qtvFlags?.off('athkar-en') ?
+      '<span lang="en" dir="ltr">' + occasionEn + '</span>' : occasion) + '</div>' : '';
+    // the Arabic is what is said; English readers also get what it means
+    const meaning = uiLang === 'en' ? '<span class="dhikrEn" lang="en" dir="ltr">' + en.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</span>' : '';
     const citation = 'حصن المسلم ' + id;
     return '<div class="dhikrRow">' + heading +
     '<button class="it dhikrCount"><span dir="rtl" lang="ar">' + words +
-    '</span><b dir="ltr">' + uiNum(0) + target + '</b></button>' +
+    '</span>' + meaning + '<b dir="ltr">' + uiNum(0) + target + '</b></button>' +
     '<details class="dhikrInfo"><summary aria-label="' + citation + '">' + mi('info') + '</summary>' +
     '<p dir="rtl" lang="ar">' + takhrij + (also ? '<br>ورد أيضًا: ' + also : '') + '</p>' +
     '<a class="dhikrSource" target="_blank" rel="noopener noreferrer" href="https://app.turath.io/book/31307?page=' +
@@ -6712,7 +6745,9 @@ function readAthkar(group){
 const featureLaunches = {athkar:'2026-12-26', daily:'2026-12-26', backup:'2026-12-26', report:'2026-12-26', version:'2026-12-27', downloads:'2026-12-27', sync:'2026-12-27', trsearch:'2026-12-27',
   watch:'2026-12-28',             // the day the watch remote is published
   tvremote:'2026-12-28',          // and the phone release that has the TV remote
-  tafsiren:'2026-12-29'};         // English al-Mukhtasar: set to the day it is published
+  tafsiren:'2026-12-29',          // English al-Mukhtasar: set to the day it is published
+  athkaren:'2026-12-28',          // and the English meanings of the adhkar
+  strict:'2026-12-30'};           // «أدق» in تلاوة: set to the day it is published
 function featureBadge(act){
   const start = Date.parse(featureLaunches[act] + 'T00:00:00Z');
   const elapsed = Date.now() - start;
@@ -6804,6 +6839,8 @@ function settingsMenu(row, toggle, tile, swatches){
       (window.QTV_APP ? '' : row('backup', 'update', 'النسخ الاحتياطي والاستعادة', featureBadge('backup'))) +
       (window.QTV_SYNC_URL ? row('sync', 'update', syncTitle(), featureBadge('sync')) : '') +
       (window.QtvDownloadsNative ? row('downloads', 'update', 'التنزيلات', featureBadge('downloads')) : '') +
+      (window.qtvWidgets && !window.qtvFlags?.off('widgets') ? row('widgetText', 'view', 'حجم خط الودجات',
+        '<em>' + t(window.qtvWidgets.sizeName()) + '</em>') : '') +
       (window.QTV_REMOTE_URL ? row('watch', 'listen', 'ريموت الساعة والهاتف', featureBadge('watch')) : '') +
       (window.qtvTvRemote ? row('tvremote', 'listen', 'ريموت التلفاز', featureBadge('tvremote')) : '') +
       row('report', 'mistake', 'الإبلاغ عن مشكلة', featureBadge('report')) +
@@ -7382,6 +7419,7 @@ function downloadMistakes(kind, shown){
 }
 const TILAWA_ABOUT = 'يعمل على جهازك ولا يُرسل صوتك. يلزم تنزيل ملفات أول مرة.';
 const QURANLAB_ABOUT = 'وفي التلاوة تُفحص كل آية بعد أن تقف. تُرسل إلى خدمة الفحص أعداد يومية مجهولة تشمل الآيات المقروءة وساعتها، وقد تُسأل هل تشارك تسجيلاتك.';
+const STRICT_ABOUT = '«أدق» يعمل على جهازك أيضًا، ويُنزَّل من Hugging Face وjsDelivr أول مرة.';
 // who says the correction: Quran.com's recitations that carry word timings, al-Husary first
 const CORRECTORS = [[6, 'محمود خليل الحصري'], [12, 'الحصري (المصحف المعلّم)'], [9, 'محمد صديق المنشاوي'], [2, 'عبد الباسط عبد الصمد'], [7, 'مشاري العفاسي'], [3, 'عبدالرحمن السديس']];
 const TASMEE_MODES = [                       // name, what it is for, what is corrected, beta
@@ -7402,6 +7440,11 @@ function showTasmeePick(flat){
       '</fieldset>' : '') +
     (window.QTV_TILAWA ? '<label class="stack">' + t('من يصحّح لك') + '<select id="tasmeeReciter">' + CORRECTORS.map(([id, name]) =>
       '<option value="' + id + '"' + (id === store.get('corrector', 6) ? ' selected' : '') + '>' + t(name) + '</option>').join('') + '</select></label>' : '') +
+    // «أدق» adds a second listener to the judged modes (quranlab-judge.js)
+    (window.QTV_HISN && window.QTV_QURANLAB_KEY ? '<fieldset id="strictPick"><legend>' + t('دقة التجويد') + featureBadge('strict') + '</legend>' +
+      [['', 'عادي', 'الكلمات والحروف والحركات'], ['1', 'أدق', 'ويتابع الغنّة والقلقلة، وقد يخطئ. تنزيل ٢٣ م.ب مرة واحدة']].map(([value, name, about]) =>
+        '<label class="mode"><input type="radio" name="strict" value="' + value + '"' + ((localStorage.getItem('qtv.strict') || '') === value ? ' checked' : '') +
+        '><span>' + t(name) + '<small>' + t(about) + '</small></span></label>').join('') + '</fieldset>' : '') +
     // the passage is one line until it needs changing
     '<details class="range-pick"><summary><span></span><b>' + t('تغيير') + '</b></summary>' +
     '<label class="stack">' + t('السورة') + '<select id="tasmeeSurah">' + options(114, s => uiNum(s) + ' · ' + surahName(s)) + '</select></label>' +
@@ -7419,11 +7462,18 @@ function showTasmeePick(flat){
   });
   const reciter = $('#tasmeeReciter');
   if (reciter) reciter.onchange = () => store.set('corrector', +reciter.value);
+  $('#ovBody').querySelectorAll('[name=strict]').forEach(radio => radio.onchange = () => {
+    localStorage.setItem('qtv.strict', radio.value);
+    about();
+  });
   // one line on what runs for the picked mode
   function about(){
     if (!window.QTV_TILAWA) return;
+    const strict = $('#strictPick');
+    if (strict) strict.hidden = store.get('tasmeeMode', 'hifz') === 'hifz';      // memorising checks words only
     const judged = window.QTV_QURANLAB_KEY && store.get('tasmeeMode', 'hifz') !== 'hifz';
-    $('#tilawaAbout').textContent = t(TILAWA_ABOUT) + (judged ? ' ' + t(QURANLAB_ABOUT) : '');
+    $('#tilawaAbout').textContent = t(TILAWA_ABOUT) + (judged ? ' ' + t(QURANLAB_ABOUT) : '') +
+      (judged && window.QTV_HISN && localStorage.getItem('qtv.strict') === '1' ? ' ' + t(STRICT_ABOUT) : '');
   }
   about();
   const pick = $('#tasmeeSurah'), from = $('#tasmeeFrom'), to = $('#tasmeeTo');
@@ -8458,7 +8508,7 @@ function loadSearchIndex(){
   if (!searchLoad) searchLoad = new Promise((resolve, reject) => {
     const s = document.createElement('script');
     const fail = () => { s.remove(); searchLoad = null; reject(new Error('search.js')); };
-    s.src = 'search.js?v=qtv-v332';
+    s.src = 'search.js?v=qtv-v339';
     s.onerror = fail;
     s.onload = () => typeof QURAN_SEARCH === 'undefined' ? fail() : resolve();
     document.head.appendChild(s);
@@ -11419,6 +11469,14 @@ function paintFolioDirectory(){
   }).join('');
   $('#folioEmpty').hidden = surahs.length > 0;
 }
+// وضع الصلاة and ممارسة التلاوة are there only where the reader's menu has them
+function paintFolioPractice(){
+  $('.folio-tiles [data-folio="prayer"]').hidden = !window.prayerMode;
+  $('.folio-tiles [data-folio="tilawa"]').hidden = !(window.prayerMode && window.QTV_TILAWA &&
+    (!window.QTV_NEEDS_KEY || window.QTV_QURANLAB_KEY));
+}
+// their scripts may arrive after the home screen is first painted
+addEventListener('load', () => { paintFolioPractice(); window.qtvTools?.paintHome(); });
 function showFolio(open, focus = false){
   if (!open && folioOpen){
     folioScrollTop = folioHome.scrollTop;
@@ -11443,6 +11501,7 @@ function showFolio(open, focus = false){
     $('[data-folio="qibla"]').hidden = !hasQibla();
     // Android's web view has no speech service to listen with
     $('.folio-tiles [data-folio="tasmee"]').hidden = !!window.QTV_APP;
+    paintFolioPractice();
     $('.folio-prayer').innerHTML = window.qtvAdhan ? qtvAdhan.card('data-folio') : '';
     window.qtvTools?.paintHome();
     if (folioDirectoryLang !== uiLang) paintFolioDirectory();
@@ -11481,7 +11540,15 @@ folioHome.addEventListener('click', event => {
     case 'adhan':
     case 'prayers': window.qtvAdhan.open(undefined, null); break;
     case 'index': showIndex(); break;
-    case 'tasmee': goPage(state.page); showTasmeePick(); break;
+    case 'tasmee':
+      if (store.get('tasmeeMode', 'hifz') === 'tilawa') store.set('tasmeeMode', 'hifz');   // تلاوة has its own tile
+      goPage(state.page); showTasmeePick(); break;
+    case 'tilawa': store.set('tasmeeMode', 'tilawa'); goPage(state.page); showTasmeePick(); break;
+    case 'prayer':
+      window.prayerMode.setEnabled(true);
+      goPage(state.page);
+      window.prayerMode.startListening();
+      break;
     case 'athkar': showAthkar(); break;
     case 'daily': location.href = 'daily.html?from=home'; break;
     case 'more': showMenu(); break;
@@ -11498,7 +11565,7 @@ folioHome.addEventListener('click', event => {
 });
 for (const [action, icon] of [['search', 'search'], ['settings', 'gear']])
   $('[data-folio="' + action + '"]').innerHTML = mi(icon);
-for (const [action, icon] of [['tasmee', 'mic'], ['index', 'index'], ['saved', 'marks'], ['mutashabih', 'mut'],
+for (const [action, icon] of [['tasmee', 'mic'], ['tilawa', 'word'], ['prayer', 'prayer'], ['index', 'index'], ['saved', 'marks'], ['mutashabih', 'mut'],
     ['hadithList', 'hadith'], ['goto', 'goto'], ['qibla', 'qibla'], ['athkar', 'beads'], ['daily', 'clock']])
   $('.folio-tiles [data-folio="' + action + '"]').insertAdjacentHTML('afterbegin', mi(icon));
 $('.folio-actions [data-folio="listen"]').insertAdjacentHTML('afterbegin', mi('listen'));
@@ -11577,21 +11644,21 @@ addEventListener('DOMContentLoaded', () => setTimeout(() => {
 
 </script>
 <script src="recitation.js?v=389d2c14edcfe573"></script>
-<script src="adhan-lib.js?v=5b9539edae94918f"></script>
-<script src="sync.js?v=qtv-v332"></script>
-<script src="athkar.js?v=qtv-v332"></script>
-<script src="adhan-mosques.js?v=5b9539edae94918f"></script>
-<script src="adhan.js?v=5b9539edae94918f"></script>
-<script src="explore.js?v=3f7807914552781a"></script>
-<script src="tools/ayah-card.js?v=3f7807914552781a"></script>
-<script src="tools/catch-up-plan.js?v=3f7807914552781a"></script>
-<script src="tools/fasting-calendar-data.js?v=3f7807914552781a"></script>
-<script src="tools/fasting-calendar.js?v=3f7807914552781a"></script>
-<script src="tools/friday-page.js?v=3f7807914552781a"></script>
-<script src="tools/lock-screen-controls.js?v=3f7807914552781a"></script>
-<script src="tools/night-prayer.js?v=3f7807914552781a"></script>
-<script src="tools/tawaf-counter.js?v=3f7807914552781a"></script>
-<script src="tools/zakat.js?v=3f7807914552781a"></script>
+<script src="adhan-lib.js?v=a568680eea4dc155"></script>
+<script src="sync.js?v=qtv-v339"></script>
+<script src="athkar.js?v=qtv-v339"></script>
+<script src="adhan-mosques.js?v=a568680eea4dc155"></script>
+<script src="adhan.js?v=a568680eea4dc155"></script>
+<script src="explore.js?v=de3c04c434c63a71"></script>
+<script src="tools/ayah-card.js?v=de3c04c434c63a71"></script>
+<script src="tools/catch-up-plan.js?v=de3c04c434c63a71"></script>
+<script src="tools/fasting-calendar-data.js?v=de3c04c434c63a71"></script>
+<script src="tools/fasting-calendar.js?v=de3c04c434c63a71"></script>
+<script src="tools/friday-page.js?v=de3c04c434c63a71"></script>
+<script src="tools/lock-screen-controls.js?v=de3c04c434c63a71"></script>
+<script src="tools/night-prayer.js?v=de3c04c434c63a71"></script>
+<script src="tools/tawaf-counter.js?v=de3c04c434c63a71"></script>
+<script src="tools/zakat.js?v=de3c04c434c63a71"></script>
 <script>
 
 /* boot */
@@ -12376,6 +12443,118 @@ window.prayerReader = {
     window.qtvUpdate();
   };
   document.getElementById('updX').onclick = function(){ b.classList.remove('on'); };
+})();
+</script>
+<script>
+'use strict';
+/* The phone app's home screen widgets (Widgets.java). The page hands Android what they
+   show: it already has the chosen city's times, the reader's place and the texts.
+   webapp.py packs this inside the phone app's page only. */
+(() => {
+  const native = window.QtvWidgetNative;
+  if (!native) return;
+  // ayat that stand whole on their own, one a day; their words come from data.js
+  const AYAT = ['2:152', '2:153', '2:186', '2:201', '3:8', '13:28', '14:7', '14:40', '16:90', '20:114',
+    '29:69', '33:41', '39:53', '40:60', '49:13', '50:16', '93:5', '94:5', '2:45', '3:139',
+    '17:24', '18:10', '25:74', '57:4', '64:11'];
+  const L = [
+    ['open', 'افتح التطبيق', 'Open the app', 'Uygulamayı açın'],
+    ['city', 'اختر مدينتك في التطبيق', 'Choose your city in the app', 'Uygulamada şehrinizi seçin'],
+    ['after', 'بعد', 'in', 'kalan'],
+    ['sunrise', 'الشروق', 'Sunrise', 'Güneş'],
+    ['cont', 'تابع القراءة', 'Continue reading', 'Okumaya devam'],
+    ['go', 'تابع', 'Open', 'Aç'],
+    ['wirdDone', 'تم وِرد اليوم ✓', 'Today’s wird done ✓', 'Günün virdi tamam ✓'],
+    ['wirdTodo', 'وِرد اليوم لم يتم بعد', 'Today’s wird not done yet', 'Günün virdi henüz yapılmadı'],
+    ['dhikr', 'أذكار الصباح والمساء', 'Morning and evening adhkar', 'Sabah ve akşam zikirleri'],
+    ['of', 'من', 'of', '/'],
+    ['ayah', 'آية اليوم', 'Ayah of the day', 'Günün ayeti'],
+    ['listen', 'التلاوة', 'Recitation', 'Tilavet']];
+  // the app's own setting for how large the widgets write: a widget has no control of its own
+  const SIZES = [[1.35, 'عادي'], [1.6, 'كبير'], [1.9, 'أكبر']];
+  [['حجم خط الودجات', 'Widget text size', 'Widget yazı boyutu'], ['عادي', 'Normal', 'Normal'],
+    ['كبير', 'Large', 'Büyük'], ['أكبر', 'Larger', 'Daha büyük']].forEach(row => {
+    if (!UI_LOOKUP.has(row[0])) UI_LOOKUP.set(row[0], row);
+  });
+  const size = () => { const n = store.get('widgetText', 0); return SIZES[n] ? n : 0; };
+  const at = () => uiLang === 'en' ? 1 : uiLang === 'tr' ? 2 : 0;
+  const surah = n => uiLang === 'ar' ? 'سورة ' + SURAH_NAMES[n - 1]
+    : (uiLang === 'tr' ? SURAH_NAME_TR : SURAH_NAME_EN)[n - 1];
+
+  function prayer(now){
+    if (!window.qtvAdhan || !qtvAdhan.times(now, 0)) return null;
+    const names = ['الفجر', 'الشروق', 'الظهر', 'العصر', 'المغرب', 'العشاء'].map(name => t(name));
+    const days = [];
+    let city = '';
+    // enough for two months without the app being opened
+    for (let offset = 0; offset < 62; offset++){
+      const day = qtvAdhan.times(now, offset);
+      city = day.name;
+      const clock = new Intl.DateTimeFormat('en-GB', Object.assign({hour: '2-digit', minute: '2-digit', hourCycle: 'h23'},
+        day.tz ? {timeZone: day.tz} : {}));
+      const hijri = new Intl.DateTimeFormat(uiLang + '-u-ca-islamic-umalqura-nu-latn',
+        Object.assign({day: 'numeric', month: 'long'}, day.tz ? {timeZone: day.tz} : {}));
+      if (day.list.some(x => isNaN(x.at))) continue;
+      days.push({at: day.list.map(x => x.at), hm: day.list.map(x => uiNum(clock.format(x.at))),
+        hijri: uiNum(hijri.format(day.list[2].at))});
+    }
+    return {city, names, days};
+  }
+  function ayat(now){
+    const list = [];
+    for (let offset = 0; offset < 62; offset++){
+      const d = new Date(now), from = new Date(d.getFullYear(), d.getMonth(), d.getDate() + offset);
+      const number = Math.round(Date.UTC(from.getFullYear(), from.getMonth(), from.getDate()) / 86400000);
+      const [s, a] = AYAT[number % AYAT.length].split(':').map(Number);
+      const flat = AYAH_REF.findIndex(r => r[0] === s && r[1] === a);
+      list.push({from: from.getTime(), flat, text: TEXT[flat], ref: surah(s) + ' · ' + uiNum(a)});
+    }
+    return list;
+  }
+  function read(){
+    const flat = PAGE_START[state.page - 1];
+    const wird = wirdState();
+    return {surah: surah(AYAH_REF[flat][0]), page: t('صفحة') + ' ' + uiNum(state.page),
+      wird: wird ? (wird.done ? 'done' : 'todo') : ''};
+  }
+  // whole adhkar only, short enough for a small square: nothing is cut off
+  function dhikr(){
+    const group = (window.QTV_ATHKAR || [])[0];
+    return group ? group.entries.filter(e => e.total && e.words.length <= 110)
+      .map(e => ({words: e.words, total: e.total, totalText: uiNum(e.total)})) : [];
+  }
+  let sent = '';
+  function push(){
+    if (window.qtvFlags?.off('widgets')) return send({off: true});
+    const now = Date.now(), labels = {};
+    L.forEach(row => { labels[row[0]] = row[1 + at()]; });
+    send({lang: uiLang, textScale: SIZES[size()][0], digits: uiNum('0123456789'), labels, prayer: prayer(now), read: read(), dhikr: dhikr(), ayat: ayat(now)});
+  }
+  function send(data){
+    const text = JSON.stringify(data);
+    if (text !== sent) native.update(sent = text);
+  }
+  // a widget was tapped
+  window.qtvWidgetOpen = (what, flat) => {
+    if (ov.open) closeOverlay();
+    if (what === 'prayer') return window.qtvAdhan && qtvAdhan.open();
+    if (what === 'athkar') return showAthkar();
+    showFolio(false);
+    if (what === 'ayah' && flat >= 0) return jumpAyah(flat);
+    if (what === 'listen') return $('#tabListen').onclick();
+    goPage(state.page);
+  };
+  window.qtvWidgets = {push, sizeName: () => SIZES[size()][1]};
+  document.addEventListener('click', event => {
+    if (!event.target.closest('[data-act="widgetText"]')) return;
+    event.stopPropagation();
+    store.set('widgetText', (size() + 1) % SIZES.length);
+    push();
+    showMenu('widgetText');
+  }, true);
+  document.addEventListener('qtv-adhan', push);
+  document.addEventListener('visibilitychange', push);
+  addEventListener('load', () => setTimeout(push, 1500));
 })();
 </script>
 </body>

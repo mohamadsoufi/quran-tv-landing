@@ -6819,7 +6819,7 @@ n1159121771|با آن|Hpa-An|Hpa-An|16.8500|97.6167|Asia/Yangon|MM|Pa-an
 n1159132403|بوزي|Puzi|Puzi|23.4611|120.2419|Asia/Taipei|TW|
 n1159135697|كوروغوي|Korogwe|Korogwe|-5.0896|38.5400|Africa/Dar_es_Salaam|TZ|
 n1159141123|بايرن زووكي|Baarin Left Banner|Bairin Zuoqi|43.9837|119.1834|Asia/Shanghai|CN|Bairin Zuoqi
-n1159141343|كاهيمبا|Kahemba|Kahemba|-7.2829|19.0000|Africa/Lubumbashi|CD|
+n1159141343|كاهيمبا|Kahemba|Kahemba|-7.2829|19.0000|Africa/Kinshasa|CD|
 n1159148437|مدينة الخارجة|el-Kharga Town|Harga|25.4400|30.5500|Africa/Cairo|EG|El Kharga
 n1159135601|تشاك-تشاك|Chake-Chake|Chake Chake|-5.2395|39.7700|Africa/Dar_es_Salaam|TZ|Chake Chake
 n1159145193|ماون|Maun|Maun|-19.9896|23.4200|Africa/Gaborone|BW|
@@ -7486,7 +7486,7 @@ n1159143797|أورنجفيل|Orangeville|Orangeville|43.9171|-80.0833|America/To
 n1159145331|كوينبيان|Queanbeyan|Quenbeyan|-35.3546|149.2113|Australia/Sydney|AU|
 n1159143195|ماويس|Maués|Maués|-3.3896|-57.7200|America/Manaus|BR|
 n1159146021|كريستيانستيد|Christiansted|Christiansted|17.7504|-64.7500|America/St_Thomas|VI|
-n1159146841|التاي|Altai|Altai|46.3961|95.8450|Asia/Hovd|MN|
+n1159146841|التاي|Altai|Altai|46.3961|95.8450|Asia/Ulaanbaatar|MN|
 n1159148677|بينو|Beyneu|Beyneu|45.1834|55.1000|Asia/Atyrau|KZ|
 n1159133415|كاربوندال|Carbondale|Carbondale|37.7268|-89.2202|America/Chicago|US|
 n1159139105|كوديمكار|Kudymkar|Kudımkar|59.0162|54.6330|Asia/Yekaterinburg|RU|
@@ -8104,7 +8104,7 @@ n1159138201|بيكين|Bikin|Bikin|46.8203|134.2649|Asia/Vladivostok|RU|
 n1159141127|يوتشيلي هاي|Yitulihe|Yitulihe|50.6516|121.5167|Asia/Shanghai|CN|
 n1159121333|ماكامبا|Makamba|Makamba|-4.1333|29.8000|Africa/Bujumbura|BI|
 n1159144133|سان بورخا|San Borja|San Borja|-14.8196|-66.8500|America/La_Paz|BO|
-n1159129127|الليندي|Allende|Allende|28.3300|-100.8500|America/Monterrey|MX|
+n1159129127|الليندي|Allende|Allende|28.3300|-100.8500|America/Matamoros|MX|
 n1159142501|أتاسو|Atasu|Atasu|48.6903|71.6499|Asia/Qyzylorda|KZ|
 n1159151637|ليفين|Levin|Levin|-40.6124|175.2772|Pacific/Auckland|NZ|
 n1159131263|بلدية سانتا كروز كابراليا|Santa Cruz Cabrália|Santa Cruz Cabrália|-16.2800|-39.0300|America/Bahia|BR|
@@ -8289,7 +8289,7 @@ n1159148779|سانتيسيما ترينداد|Vila Bela da Santíssima Trindade|
 n1159141921|كولاموتو|Koulamoutou|Koulamoutou|-1.1329|12.4833|Africa/Libreville|GA|
 n1159139135|سايذيبولي|Sainyabuli|Sainyabuli|19.2505|101.7501|Asia/Vientiane|LA|Xaignabouri
 n1159142187|أسبرطة|Sparti|Sparta|37.0737|22.4297|Europe/Athens|GR|
-n1159126035|آيرون ماونتن|Iron Mountain|Iron Mountain|45.8225|-88.0641|America/Detroit|US|
+n1159126035|آيرون ماونتن|Iron Mountain|Iron Mountain|45.8225|-88.0641|America/Menominee|US|
 n1159135927|هوارمي|Huarmey|Huarmey|-10.0696|-78.1600|America/Lima|PE|
 n1159136059|هوركيتا|Horqueta|Horqueta|-23.3396|-57.0500|America/Asuncion|PY|
 n1159138481|كومبوستيلا|Compostela|Compostela|21.2304|-104.9000|America/Mazatlan|MX|
@@ -8557,7 +8557,7 @@ n1159148647|دولوباي|Dolo|Dolo Bay|4.1833|42.0833|Africa/Addis_Ababa|ET|Do
 n1159150397|بورتلاند|Portland|Portland|-38.3400|141.5900|Australia/Melbourne|AU|
 n1159118197|هابسالو|Haapsalu|Haapsalu|58.9431|23.5414|Europe/Tallinn|EE|
 n1159144309|كافياتي|Cafayate|Cafayate|-26.0829|-65.9666|America/Argentina/Salta|AR|
-n1159129147|بلدية أسكينسيون|Ascensión|Ascensión|31.1000|-107.9800|America/Chihuahua|MX|
+n1159129147|بلدية أسكينسيون|Ascensión|Ascensión|31.1000|-107.9800|America/Denver|MX|
 n1159143735|نيلسون|Nelson|Nelson|49.4837|-117.2833|America/Vancouver|CA|
 n1159148643|نيجيل بوران|Negele Boran|Negele Boran|5.3166|39.5833|Africa/Addis_Ababa|ET|
 n1159151077|نديلي|N'Délé|Ndélé|8.4091|20.6530|Africa/Bangui|CF|
@@ -8603,7 +8603,7 @@ n1159136875|لاس تابلاس|Las Tablas|Las Tablas|7.7604|-80.2800|America/Pa
 n1159143005|ماكوا|Makoua|Makoua|-0.0096|15.6400|Africa/Brazzaville|CG|
 n1159114441|دوليمو|Delémont|Delémont|47.3700|7.3450|Europe/Zurich|CH|
 n1159136341|ستاينشار|Steinkjer|Steinkjer|64.0171|11.5000|Europe/Oslo|NO|
-n1159149831|سانتا كروز|Santa Cruz|Santa Cruz|-0.5333|-90.3500|America/Guayaquil|EC|
+n1159149831|سانتا كروز|Santa Cruz|Santa Cruz|-0.5333|-90.3500|Pacific/Galapagos|EC|
 n1159142567|أوتار|Otar|Otar|43.5346|75.2139|Asia/Almaty|KZ|
 n1159136585|بريشكا|Prieska|Prieska|-29.6595|22.7300|Africa/Johannesburg|ZA|
 n1159129111|بلدية لوريتو|Loreto|Loreto|26.0133|-111.3517|America/Mazatlan|MX|
@@ -8759,7 +8759,7 @@ n1159149017|سان خوسيه دي تشيكيتوس|San José de Chiquitos|San J
 n1159129455|خالاشو|Halachó|Halachó|20.4800|-90.0800|America/Merida|MX|
 n1159147383|كودي|Cody|Cody|44.5232|-109.0571|America/Denver|US|
 n1159132727|ترينيداد|Trinidad|Trinidad|37.1713|-104.5064|America/Denver|US|
-n1159149639|بلدية أوستنيرا|Ust-Nera|Ust-Nera|64.5666|143.2000|Asia/Magadan|RU|
+n1159149639|بلدية أوستنيرا|Ust-Nera|Ust-Nera|64.5666|143.2000|Asia/Ust-Nera|RU|
 n1159139249|أوساكوس|Usakos|Usakos|-21.9995|15.5800|Africa/Windhoek|NA|
 n1159147591|بورتو ناسيونال|Porto Nacional|Porto Nacional|-10.7000|-48.4199|America/Araguaina|BR|
 n1159144829|تشالاباتا|Challapata|Challapata|-18.8996|-66.7800|America/La_Paz|BO|
@@ -8777,7 +8777,7 @@ n1159148737|بلدية نوفو إيراو|Novo Airão|Novo Airão|-2.6208|-60.9
 n1159146447|نامسوس|Namsos|Namsos|64.4833|11.5000|Europe/Oslo|NO|
 n1159119175|بعبدا|Baabda|Baabda|33.8333|35.5333|Asia/Beirut|LB|B'abda
 n1159138265|أجلهوكي|Aguelhok|Aguelhok|19.4549|0.8564|Africa/Bamako|ML|
-n1159135647|خليج مبامبا|Mbamba Bay|Mbamba Bay|-11.2829|34.7666|Africa/Dar_es_Salaam|TZ|
+n1159135647|خليج مبامبا|Mbamba Bay|Mbamba Bay|-11.2829|34.7666|Africa/Blantyre|TZ|
 n1159144301|تشاميكال|Chamical|Chamical|-30.3496|-66.3167|America/Argentina/La_Rioja|AR|
 n1159148785|سينوب|Sinop|Sinop|-11.8500|-55.4600|America/Cuiaba|BR|
 n1159142379|سودانكيلا|Sodankylä|Sodankylä|67.4171|26.6000|Europe/Helsinki|FI|
@@ -8843,7 +8843,7 @@ n1159127931|بوتينا|Putina|Putina|-15.4700|-69.4300|America/Lima|PE|
 n1159128469|ألميرانتي|Almirante|Almirante|9.3000|-82.4000|America/Panama|PA|
 n1159149499|رابول|Rabaul|Rabaul|-4.2055|152.1434|Pacific/Port_Moresby|PG|
 n1159147231|بويرتو آيسن|Puerto Aisén|Puerto Aisen|-45.3999|-72.7000|America/Coyhaique|CL|
-n1159146839|ألياستاي|Uliastai|Uliastay|47.7500|96.8167|Asia/Hovd|MN|Uliastay
+n1159146839|ألياستاي|Uliastai|Uliastay|47.7500|96.8167|Asia/Ulaanbaatar|MN|Uliastay
 n1159142433|قوسمورين|Qusmuryn|Qusmuryn|52.4580|64.6000|Asia/Aqtobe|KZ|
 n1159145359|دينيليكوين|Deniliquin|Deniliquin|-35.5296|144.9500|Australia/Melbourne|AU|
 n1159144529|كونتشا|Kontcha|Kontcha|7.9670|12.2333|Africa/Douala|CM|
@@ -8929,7 +8929,7 @@ n1159142151|كويلون|Quellón|Quellón|-43.0996|-73.6000|America/Santiago|CL
 n1159149073|ميلكيوك|Melekeok|Melekeok|7.4874|134.6265|Pacific/Palau|PW|
 n1159145605|ستاويل|Stawell|Stawell|-37.0596|142.7600|Australia/Melbourne|AU|
 n1159132431|لاسكانو|Lascano|Lascano|-33.6696|-54.2000|America/Montevideo|UY|
-n1159132679|نيدليس|Needles|Needles|34.8484|-114.6134|America/Phoenix|US|
+n1159132679|نيدليس|Needles|Needles|34.8484|-114.6134|America/Los_Angeles|US|
 n1159145821|أثرتون|Atherton|Atherton|-17.2703|145.4694|Australia/Brisbane|AU|
 n1159136837|كيتا|Kieta|Kieta|-6.2163|155.6333|Pacific/Bougainville|PG|
 n1159136971|نيكوادالا|Nicuadala|Nicuadala|-17.6077|36.8197|Africa/Maputo|MZ|
@@ -8940,7 +8940,7 @@ n1159120515|أوغوز|Oğuz|Oğuz|41.0708|47.4583|Asia/Baku|AZ|
 n1159142483|زوليمبيت|Zholymbet|Zholymbet|51.7502|71.7099|Asia/Almaty|KZ|
 n1159123767|لاندر|Lander|Lander|42.8330|-108.7326|America/Denver|US|
 n1159130899|روساريو|Rosário|Rosário|-2.9400|-44.2600|America/Fortaleza|BR|
-n1159146717|كانديجا|Khandyga|Khandyga|62.6660|135.6000|Asia/Vladivostok|RU|
+n1159146717|كانديجا|Khandyga|Khandyga|62.6660|135.6000|Asia/Khandyga|RU|
 n1159145395|كورا|Cowra|Cowra|-33.8296|148.6800|Australia/Sydney|AU|
 n1159117087|فاريم|Farim|Farim|12.4930|-15.2270|Africa/Bissau|GW|
 n1159142505|كيشكينكول|Kishkenekol|Kishkenekol|53.6368|72.3414|Asia/Qyzylorda|KZ|
@@ -8975,7 +8975,7 @@ n1159132987|سيدني|Sidney|Sidney|41.1398|-102.9783|America/Denver|US|
 n1159144145|سان رامون|San Ramón|San Ramón|-13.2896|-64.7100|America/La_Paz|BO|
 n1159131935|إنجينيرو جيليرمو ن. خواريز|asentamiento|Ingeniero Juárez|-23.9000|-61.8500|America/Argentina/Salta|AR|Ingeniero Guillermo N. Juarez
 n1159134961|ميلوت|Melut|Melut|10.4337|32.2000|Africa/Juba|SS|
-n1159148831|فلين فلون|Flin Flon|Flin Flon|54.7666|-101.8833|America/Regina|CA|
+n1159148831|فلين فلون|Flin Flon|Flin Flon|54.7666|-101.8833|America/Winnipeg|CA|
 n1159145349|ميريمبولا|Merimbula|Merimbula|-36.8996|149.9000|Australia/Sydney|AU|
 n1159132261|سانت تشارلز|San Carlos|San Carlos|-17.4000|-63.7300|America/La_Paz|BO|
 n1159137939|سان كارلوس|San Carlos|San Carlos|10.5504|123.3800|Asia/Manila|PH|
@@ -9005,7 +9005,7 @@ n1159145615|أرارات|Ararat|Ararat|-37.2795|142.9100|Australia/Melbourne|AU|
 n1159133705|بار هربور|Bar Harbor|Bar Harbor|44.3879|-68.2044|America/New_York|US|
 n1159121359|كيروندو|Kirundo|Kirundo|-2.5847|30.0972|Africa/Bujumbura|BI|
 n1159119755|دنجواياري|Dinguiraye|Dinguiraye|11.2990|-10.7260|Africa/Conakry|GN|
-n1159148837|ذا باس|The Pas|The Pas|53.8166|-101.2333|America/Regina|CA|
+n1159148837|ذا باس|The Pas|The Pas|53.8166|-101.2333|America/Winnipeg|CA|
 n1159139217|كارازبورغ|Karasburg|Karasburg|-28.0196|18.7400|Africa/Windhoek|NA|
 n1159129821|بويرتو بكويريزو مورينو|Puerto Baquerizo Moreno|Puerto Baquerizo Moreno|-0.9000|-89.6000|Pacific/Galapagos|EC|
 n1159131893|شيبس|Chepes|Chepes|-31.3500|-66.6000|America/Argentina/Cordoba|AR|
@@ -9013,7 +9013,7 @@ n1159119411|فونغسالي|Phongsali|Phongsali|21.6833|102.1000|Asia/Vientiane
 n1159137871|فيرفير|Ferfer|Ferfer|5.0854|45.1650|Africa/Mogadishu|SO|
 n1159142447|تشاباييف|Chapaev|Chapaev|50.1915|51.1449|Asia/Oral|KZ|
 n1159148543|تساليت|Tessalit|Tessalit|20.2014|1.0888|Africa/Bamako|ML|
-n1159148829|نورواي هاوس|Norway House|Norway House|53.9666|-97.8333|America/Regina|CA|
+n1159148829|نورواي هاوس|Norway House|Norway House|53.9666|-97.8333|America/Winnipeg|CA|
 n1159145637|وونذاغي|Wonthaggi|Wonthaggi|-38.6095|145.5900|Australia/Melbourne|AU|
 n1159146541|مقاطعة تازوفزكي|Tazovsky|Tazovsky|67.4667|78.7000|Asia/Yekaterinburg|RU|
 n1159137023|ميناء سانت جونز|Port St Johns|Port St. Johns|-31.6279|29.5283|Africa/Johannesburg|ZA|Port St. Johns
@@ -9101,7 +9101,7 @@ n1159145401|فوربس|Forbes|Forbes|-33.3896|148.0200|Australia/Sydney|AU|
 n1159144737|كوبال|Cubal|Cubal|-13.0396|14.2400|Africa/Luanda|AO|
 n1159146497|بيفيك|Pevek|Pevek|69.7008|170.3133|Asia/Anadyr|RU|
 n1159132683|بيشوب|Bishop|Bishop|37.3640|-118.3941|America/Los_Angeles|US|
-n1159131409|كريستون|Creston|Creston|49.1000|-116.5167|America/Edmonton|CA|
+n1159131409|كريستون|Creston|Creston|49.1000|-116.5167|America/Creston|CA|
 n1159145203|ناتا|Nata|Nata|-20.2095|26.1900|Africa/Gaborone|BW|
 n1159146647|ريف توروخانسك|Turukhansk|Turukhansk|65.8382|87.9550|Asia/Krasnoyarsk|RU|
 n1159149071|فونافوتي|Funafuti|Funafuti|-8.5167|179.2166|Pacific/Funafuti|TV|
@@ -9204,8 +9204,8 @@ n1159148911|غاسبيه|Gaspé|Gaspé|48.8373|-64.4934|America/Montreal|CA|
 n1159148093|ميزين|Mezen|Mezen|65.8522|44.2400|Europe/Moscow|RU|
 n1159150793|بالانا|Palana|Palana|59.0840|159.9500|Asia/Kamchatka|RU|
 n1159146709|زيريانكا|Zyryanka|Zyryanka|65.7360|150.8900|Asia/Magadan|RU|
-n1159143877|أتيكوكان|Atikokan|Atikokan|48.7504|-91.6166|America/Toronto|CA|
-n1159146755|دي كاستري|De-Kastri|De Kastri|51.4666|140.7833|Asia/Sakhalin|RU|
+n1159143877|أتيكوكان|Atikokan|Atikokan|48.7504|-91.6166|America/Atikokan|CA|
+n1159146755|دي كاستري|De-Kastri|De Kastri|51.4666|140.7833|Asia/Vladivostok|RU|
 n1159143089|يومو|Yomou|Yomou|7.5704|-9.2700|Africa/Conakry|GN|
 n1159132529|سالمون|Salmon|Salmon|45.1757|-113.8950|America/Boise|US|
 n1159118935|جورج تاون|Janjanbureh|Janjanbureh|13.5510|-14.7670|Africa/Banjul|GM|Georgetown
@@ -9254,7 +9254,7 @@ n1159134899|آنا ريجينا|Anna Regina|Anna Regina|7.2704|-58.5001|America/
 n1159138255|بور جابو|Buur Gaabo|Buur Gaabo|-1.2009|41.8520|Africa/Mogadishu|SO|
 n1159151655|هوكيتيكا|Hokitika|Hokitika|-42.7072|171.0100|Pacific/Auckland|NZ|
 n1159136625|نهر لوانغوا|Luangwa|Luangwa|-15.6196|30.4100|Africa/Lusaka|MZ|
-n1159146719|ضاحية أوست مايا|Ust-Maya|Ust Maya|60.4566|134.5433|Asia/Vladivostok|RU|
+n1159146719|ضاحية أوست مايا|Ust-Maya|Ust Maya|60.4566|134.5433|Asia/Khandyga|RU|
 n1159145519|كلير|Clare|Clare|-33.8329|138.6000|Australia/Adelaide|AU|
 n1159128033|محافظة أرويوس إي إستروس|Arroyos y Esteros|Arroyos y Esteros|-25.0500|-57.0900|America/Asuncion|PY|
 n1159144975|عين أمقل|In Amguel|In Amguel|23.6939|5.1647|Africa/Algiers|DZ|
@@ -9288,7 +9288,7 @@ n1159140497|مونغبوالو|Mongbwalu|Mongbwalu|1.9504|30.0333|Africa/Lubumba
 n1159136097|يغاتيمي|Ygatimí|Ygatimí|-24.0796|-55.5000|America/Asuncion|PY|
 n1159141117|كايلو|Kailu|Kailu|43.5837|121.2000|Asia/Shanghai|CN|
 n1159145515|والارو|Wallaroo|Wallaroo|-33.9329|137.6333|Australia/Adelaide|AU|
-n1159148941|بورت بورويل|Port Burwell|Port Burwell|60.2665|-64.7411|America/Toronto|CA|
+n1159148941|بورت بورويل|Port Burwell|Port Burwell|60.2665|-64.7411|America/Goose_Bay|CA|
 n1159118969|كريوان|Kerewan|Kerewan|13.4940|-16.0950|Africa/Banjul|GM|
 n1159115561|هلاتيكولو|Hlatikulu|Hlatikulu|-27.0000|31.4167|Africa/Mbabane|SZ|
 n1159139387|سان جورج|Saint-Georges|Saint-Georges|3.9105|-51.8100|America/Cayenne|GF|
@@ -9321,7 +9321,7 @@ n1159149637|شوكورداخ|Chokurdakh|Chokurdakh|70.6183|147.8946|Asia/Magadan
 n1159122179|ماريسكال استيغاريبيا|Mariscal Estigarribia|Mariscal Estigarribia|-22.0300|-60.6100|America/Asuncion|PY|
 n1159127971|ناوتا|Nauta|Nauta|-4.5700|-73.7800|America/Lima|PE|
 n1159139019|مرادة|Marada|Maradah|29.2337|19.2166|Africa/Tripoli|LY|Maradah
-n1159143635|نيلسون هاوس|Nelson House|Nelson House|55.8005|-98.8500|America/Regina|CA|
+n1159143635|نيلسون هاوس|Nelson House|Nelson House|55.8005|-98.8500|America/Winnipeg|CA|
 n1159146019|كابيتول هيل|Capitol Hill|Capitol Hill|15.2113|145.7506|Pacific/Saipan|MP|
 n1159146955|مدينة ناغتشو|Nagchu Town|Nagchu Town|31.4800|92.0500|Asia/Shanghai|CN|Nagchu
 n1159147237|بويرتو ويليامز|Puerto Williams|Puerto Williams|-54.9333|-67.6167|America/Punta_Arenas|CL|
@@ -9329,7 +9329,7 @@ n1159150559|خليج برودهو|Prudhoe Bay|Prudhoe Bay|70.2922|-148.6694|Amer
 n1159126373|ديلينجهام|Dillingham|Dillingham|59.0566|-158.4803|America/Anchorage|US|
 n1159132357|بورك|Bourke|Bourke|-30.1000|145.9333|Australia/Sydney|AU|
 n1159136045|فويرتي اوليمبو|Fuerte Olimpo|Fuete Olimpo|-21.0696|-57.9000|America/Asuncion|PY|
-n1159148881|رانكين إنليت|Rankin Inlet|Rankin Inlet|62.8167|-92.0953|America/Iqaluit|CA|
+n1159148881|رانكين إنليت|Rankin Inlet|Rankin Inlet|62.8167|-92.0953|America/Rankin_Inlet|CA|
 n1159145835|سكوتسديل|Scottsdale|Scottsdale|-41.1495|147.5167|Australia/Hobart|AU|
 n1159139895|بالوبو|Palopo|Palopo|-3.0999|120.2363|Asia/Makassar|ID|
 n1159123015|خوسيه باتل أوردونيز|José Batlle y Ordóñez|José Batlle y Ordóñez|-33.4700|-55.1200|America/Montevideo|UY|
@@ -9353,7 +9353,7 @@ n1159148231|مالتاهو|Maltahöhe|Maltahöhe|-24.8400|16.9400|Africa/Windhoe
 n1159144691|موكوندا|Muconda|Muconda|-10.5996|21.3200|Africa/Luanda|AO|
 n1159143709|بورت هاردي|Port Hardy|Port Hardy|50.7171|-127.5000|America/Vancouver|CA|
 n1159130597|تولتن|Nueva Toltén|Toltén|-39.2166|-73.2123|America/Santiago|CL|Toltén
-n1159133285|أبالاتشيكولا|Apalachicola|Apalachicola|29.7256|-84.9925|America/Chicago|US|
+n1159133285|أبالاتشيكولا|Apalachicola|Apalachicola|29.7256|-84.9925|America/New_York|US|
 n1159134905|إيلاشتير|Egilsstaðir|Egilsstaðir|65.2674|-14.3950|Atlantic/Reykjavik|IS|
 n1159147513|كوردوفا|Cordova|Cordova|60.5428|-145.7575|America/Juneau|US|
 n1159137107|إجفيكينوت|Egvekinot|Egvekinot|66.3221|-179.1837|Asia/Anadyr|RU|
@@ -9361,7 +9361,7 @@ n1159130415|رورا|Roura|Roura|4.7300|-52.3300|America/Cayenne|GF|
 n1159141433|موينغا|Mwenga|Mwenga|-3.0382|28.4325|Africa/Lubumbashi|CD|
 n1159133651|المانتيكو|El Manteco|El Manteco|7.3504|-62.5333|America/Caracas|VE|
 n1159151183|ستانلي|Stanley|Stanley|-51.7000|-57.8500|Atlantic/Stanley|FK|
-n1159129817|بويرتو فيلاميل|Puerto Villamil|Puerto Villamil|-0.9333|-91.0167|America/Guayaquil|EC|
+n1159129817|بويرتو فيلاميل|Puerto Villamil|Puerto Villamil|-0.9333|-91.0167|Pacific/Galapagos|EC|
 n1159143657|بيغار|Biggar|Biggar|52.0504|-107.9833|America/Regina|CA|
 n1159132205|سوراتا|Sorata|Sorata|-15.7900|-68.6601|America/La_Paz|BO|
 n1159134891|كوماكا|Kumaka|Kumaka|3.9004|-58.3800|America/Guyana|GY|
@@ -9390,7 +9390,7 @@ n1159146735|ساسكلاك|Saskylakh|Saskylakh|71.9166|114.0833|Asia/Yakutsk|RU|
 n1159147805|تشارليفيل|Charleville|Charleville|-26.4000|146.2500|Australia/Brisbane|AU|
 n1159139199|تايدونغ|Taedong|Taedong|40.6171|125.4501|Asia/Pyongyang|KP|
 n1159144819|كورو كورو|Coro Coro|Coro Coro|-17.1696|-68.4500|America/La_Paz|BO|
-n1159150249|آرفيات|Arviat|Arviat|61.1086|-94.0586|America/Edmonton|CA|
+n1159150249|آرفيات|Arviat|Arviat|61.1086|-94.0586|America/Rankin_Inlet|CA|
 n1159132843|مونتايسلو|Monticello|Monticello|37.8718|-109.3422|America/Denver|US|
 n1159147243|باميوت|Paamiut|Paamiut|62.0041|-49.6351|America/Godthab|GL|
 n1159137093|بيرينغوفسكيي|Beringovsky|Beringovskiy|63.0655|179.3067|Asia/Anadyr|RU|Beringovskiy
@@ -9421,18 +9421,18 @@ n1159141909|أومبواه|Omboué|Omboué|-1.5662|9.2500|Africa/Libreville|GA|
 n1159145949|لابوتا|Labutta|Labutta|16.1619|94.7014|Asia/Yangon|MM|
 n1159132361|توفينو|Tofino|Tofino|49.0986|-125.8621|America/Vancouver|CA|
 n1159116519|حودر|Hudur|Hudur|4.1833|43.8667|Africa/Mogadishu|SO|
-n1159150253|إيجلوليك|Igloolik|İglulik|69.2565|-81.7936|America/Edmonton|CA|
+n1159150253|إيجلوليك|Igloolik|İglulik|69.2565|-81.7936|America/Iqaluit|CA|
 n1159131917|بلدية ترانكاس|Trancas|Trancas|-26.2167|-65.2833|America/Argentina/Salta|AR|
 n1159145255|واغن|Wagin|Wagin|-33.2996|117.3500|Australia/Perth|AU|
 n1159148921|إنوكوجواك|Inukjuak|Inukjuak|58.4700|-78.1360|America/Toronto|CA|
 n1159143801|ليتيل كارنت|Northeastern Manitoulin and the Islands|Little Current|45.9670|-81.9333|America/Toronto|CA|Little Current
 n1159147787|مقاطعة كيندونا|Ceduna|Ceduna|-32.0991|133.6623|Australia/Adelaide|AU|
-n1159143767|بيكر لايك|Baker Lake|Baker Lake|64.3170|-96.0167|America/Edmonton|CA|
+n1159143767|بيكر لايك|Baker Lake|Baker Lake|64.3170|-96.0167|America/Rankin_Inlet|CA|
 n1159118337|شيرادزولو|Chiradzulu|Chiradzulu|-15.7000|35.1833|Africa/Blantyre|MW|
 n1159132807|جون دي|John Day|John Day|44.4165|-118.9520|America/Los_Angeles|US|
 n1159132583|تومبستون|Tombstone|Tombstone|31.7131|-110.0669|America/Phoenix|US|
 n1159132601|غراند كانيون|Grand Canyon Village|Büyük Kanyon|36.0548|-112.1386|America/Phoenix|US|Grand Canyon
-n1159148865|خليج بوند|Pond Inlet|Pond Inlet|72.6850|-78.0001|America/Edmonton|CA|
+n1159148865|خليج بوند|Pond Inlet|Pond Inlet|72.6850|-78.0001|America/Iqaluit|CA|
 n1159131649|بلدية ألتو ريو سنجور|Alto Río Senguer|Alto Río Senguer|-45.0333|-70.8333|America/Argentina/Rio_Gallegos|AR|Alto Rio Sanguer
 n1159145273|كالباري|Kalbarri|Kalbarri|-27.6662|114.1667|Australia/Perth|AU|
 n1159135507|غيتا|Geita|Geita|-2.8662|32.1666|Africa/Dar_es_Salaam|TZ|
@@ -9451,7 +9451,7 @@ n1159140127|سان فيسينت ديل كاغوان|San Vicente del Caguán|San 
 n1159148009|أليكساندر باي|Alexander Bay|Alexander Bay|-28.6083|16.5033|Africa/Johannesburg|ZA|
 n1159116563|بوالي|Bu'ale|Bu'ale|1.0833|42.5833|Africa/Mogadishu|SO|Bu'aale
 n1159131529|كاب شا|Cap-Chat|Cap-Chat|49.1000|-66.6833|America/Montreal|CA|
-n1159150243|خليج كامبردج|Cambridge Bay|Cambridge Bay|69.1170|-105.0333|America/Edmonton|CA|
+n1159150243|خليج كامبردج|Cambridge Bay|Cambridge Bay|69.1170|-105.0333|America/Cambridge_Bay|CA|
 n1159145165|لوكهوابي|Lokgwabe|Lokhwabe|-24.1696|21.8300|Africa/Gaborone|BW|Lokhwabe
 n1159131459|ثيسالون|Thessalon|Thessalon|46.2500|-83.5500|America/Toronto|CA|
 n1159145309|غينغين|Gingin|Gingin|-31.3496|115.9000|Australia/Perth|AU|
@@ -9474,11 +9474,11 @@ n1159141447|لوبوتو|Lubutu|Lubutu|-0.7329|26.5833|Africa/Lubumbashi|CD|
 n1159117095|فولاكوندا|Fulacunda|Fulacunda|11.7730|-15.1950|Africa/Bissau|GW|
 n1159144781|كانغامبا|Cangombe|Cangamba|-13.6996|19.8600|Africa/Luanda|AO|Cangamba
 n1159139323|تاروتونج|Tarutung|Tarutung|2.0171|98.9667|Asia/Jakarta|ID|
-n1159146757|حي تشوميكان|Chumikan|Chumikan|54.7114|135.3145|Asia/Sakhalin|RU|
-n1159150245|كوغلوكتوك|Kugluktuk|Kugluktuk|67.7987|-115.1253|America/Resolute|CA|
+n1159146757|حي تشوميكان|Chumikan|Chumikan|54.7114|135.3145|Asia/Vladivostok|RU|
+n1159150245|كوغلوكتوك|Kugluktuk|Kugluktuk|67.7987|-115.1253|America/Cambridge_Bay|CA|
 n1159149095|أوماناق|Uummannaq|Uummannaq|70.6750|-52.1229|America/Nuuk|GL|
 n1159131463|جيرالدتون|Greenstone|Geraldton|49.7166|-86.9666|America/Toronto|CA|Geraldton
-n1159146761|أيان|Ayan|Ayan|56.4542|138.1673|Asia/Sakhalin|RU|
+n1159146761|أيان|Ayan|Ayan|56.4542|138.1673|Asia/Vladivostok|RU|
 n1159147635|غيليام|Gillam|Gillam|56.3500|-94.7000|America/Winnipeg|CA|
 n1159150265|كوجواك|Kuujjuaq|Kuujjuaq|58.1000|-68.4000|America/Toronto|CA|
 n1159131863|فيلا روميبال|Villa Rumipal|Villa Rumipal|-32.1833|-64.4833|America/Argentina/Cordoba|AR|
@@ -9500,14 +9500,14 @@ n1159118229|بولوكو|Buluko|Buluko|-0.7570|28.5280|Africa/Lubumbashi|CD|
 n1159145695|وينتون|Winton|Winton|-22.3996|143.0333|Australia/Brisbane|AU|
 n1159145845|قرية أوتلاندز|Oatlands|Oatlands|-42.2996|147.3666|Australia/Hobart|AU|
 n1159121905|بلدية سانتو أنطونيو|Santo António|Santo António|1.6450|7.4120|Africa/Sao_Tome|ST|
-n1159151073|ناين|Nain|Nain|56.5474|-61.6860|America/Toronto|CA|
+n1159151073|ناين|Nain|Nain|56.5474|-61.6860|America/Goose_Bay|CA|
 n1159144305|لوس بلانكوس|Los Blancos|Los Blancos|-23.5996|-62.6000|America/Argentina/Salta|AR|
 n1159135435|كابونج|Kaabong|Kaabong|3.5204|34.1200|Africa/Kampala|UG|
 n1159150061|آبرناويك|Upernavik|Upernavik|72.7094|-56.1417|America/Godthab|GL|
 n1159144807|بويرتو أكوستا|Puerto Acosta|Puerto Acosta|-15.4996|-69.1667|America/La_Paz|BO|
 n1159137881|ولاية مرباط|Mirbat|Marbat|16.9924|54.6918|Asia/Muscat|OM|
 n1159150735|ديكسون|Dikson|Dikson|73.5070|80.5451|Asia/Krasnoyarsk|RU|
-n1159148873|قرية غوا هافن|Gjoa Haven|Gjoa Haven|68.6333|-95.9167|America/Resolute|CA|
+n1159148873|قرية غوا هافن|Gjoa Haven|Gjoa Haven|68.6333|-95.9167|America/Cambridge_Bay|CA|
 n1159145249|رافينسثورب|Ravensthorpe|Ravensthorpe|-33.5829|120.0333|Australia/Perth|AU|
 n1159131889|بلدية سوزكويس|Susques|Susques|-23.4167|-66.4833|America/Argentina/Jujuy|AR|
 n1159146865|كليوتشي|Klyuchi|Klyuchi|56.3000|160.8500|Asia/Kamchatka|RU|
@@ -9530,8 +9530,8 @@ n1159134025|كوتليك|Kotlik|Kotlit|63.0346|-163.5533|America/Anchorage|US|Ko
 n1159129171|ألتاتا|Altata|Altata|24.6360|-107.9162|America/Mazatlan|MX|
 n1159135787|محافظة سان خوان دي نيكاراغوا|San Juan de Nicaragua|San Juan de Nicaragua|10.9204|-83.7000|America/Managua|NI|
 n1159146103|قاعدة ماك موردو|McMurdo Station|McMurdo Üssü|-77.7323|166.8694|Pacific/Auckland|AQ|
-n1159151027|تشرشل|Churchill|Churchill|58.7660|-94.1660|America/Regina|CA|
-n1159151045|نوجات|Naujaat|Naujaat|66.5295|-86.2829|America/Edmonton|CA|
+n1159151027|تشرشل|Churchill|Churchill|58.7660|-94.1660|America/Winnipeg|CA|
+n1159151045|نوجات|Naujaat|Naujaat|66.5295|-86.2829|America/Rankin_Inlet|CA|
 n1159138705|ييليماني|Yélimané|Yélimané|15.1337|-10.5666|Africa/Bamako|ML|
 n1159144693|كاكولو|Cacolo|Cacolo|-10.1496|19.2600|Africa/Luanda|AO|
 n1159143383|جوينا|Juína|Juina|-11.3996|-59.5000|America/Cuiaba|BR|Juina
@@ -9543,30 +9543,30 @@ n1159146737|جوفوروفو|Govorovo|Govorovo|70.2114|125.9933|Asia/Yakutsk|RU|
 n1159146411|تارابوتو|Tarapoto|Tarapoto|-6.5100|-76.4800|America/Lima|PE|
 n1159138945|ديرج|Dirj|Dirj|30.1679|10.4567|Africa/Tripoli|LY|
 n1159147727|بولارا|Yulara|Yulara|-25.2405|130.9889|Australia/Darwin|AU|
-n1159148891|توكتوياكتوك|Tuktoyaktuk|Tuktoyaktuk|69.4548|-133.0492|America/Whitehorse|CA|
+n1159148891|توكتوياكتوك|Tuktoyaktuk|Tuktoyaktuk|69.4548|-133.0492|America/Inuvik|CA|
 n1159131341|نهر بيرينز|Berens River|Berens River|52.3666|-97.0333|America/Winnipeg|CA|
 n1159138091|تشيليوسكين|Chelyuskin|Chelyuskin|77.7170|104.2500|Asia/Krasnoyarsk|RU|
 n1159136867|هوسكينز|Hoskins|Hoskins|-5.4746|150.4100|Pacific/Port_Moresby|PG|
 n1159143639|شاماتاوا|Shamattawa|Shamattawa|55.8504|-92.0833|America/Winnipeg|CA|
 n1159141487|لوانزا|Luanza|Luanza|-8.6996|28.7000|Africa/Lubumbashi|CD|
 n1159131595|بيديك|Baddeck|Baddeck|46.1000|-60.7540|America/Glace_Bay|CA|
-n1159143763|كورال هاربور|Coral Harbour|Coral Harbour|64.1538|-83.1766|America/Edmonton|CA|
+n1159143763|كورال هاربور|Coral Harbour|Coral Harbour|64.1538|-83.1766|America/Atikokan|CA|
 n1159147517|فورت يوكون|Fort Yukon|Fort Yukon|66.5647|-145.2738|America/Anchorage|US|
 n1159126507|سيلاويك|Selawik|Selawik|66.6039|-160.0094|America/Anchorage|US|
 n1159147817|جورج تاون|Georgetown|Georgetown|-18.3000|143.5333|Australia/Brisbane|AU|
 n1159131603|لا سي|La Scie|La Scie|49.9670|-55.5830|America/St_Johns|CA|
 n1159148893|بحيرة واتسون|Watson Lake|Watson Lake|60.1166|-128.8000|America/Whitehorse|CA|
-n1159147765|ويندهام|Wyndham|Wyndham|-15.3740|128.3601|Australia/Darwin|AU|
+n1159147765|ويندهام|Wyndham|Wyndham|-15.3740|128.3601|Australia/Perth|AU|
 n1159141585|بافارو|Bávaro|Bávaro|18.7170|-68.4500|America/Santo_Domingo|DO|
 n1159144705|كالولو|Calulo|Calulo|-9.9996|14.9000|Africa/Luanda|AO|
-n1159148083|أولين|Uelen|Uelen|66.1541|-169.8106|Europe/Moscow|RU|
-n1159150251|تالويواك|Taloyoak|Taloyoak|69.5333|-93.5333|America/Edmonton|CA|
+n1159148083|أولين|Uelen|Uelen|66.1541|-169.8106|Asia/Anadyr|RU|
+n1159150251|تالويواك|Taloyoak|Taloyoak|69.5333|-93.5333|America/Cambridge_Bay|CA|
 n1159145189|موهمبو|Mohembo West|Mohembo|-18.2996|21.8000|Africa/Gaborone|BW|Mohembo
 n1159126429|مونتين فيليج|Mountain Village|Mountain Village|62.0855|-163.7290|America/Anchorage|US|
-n1159146613|يريما|Yerema|Yerema|60.3808|107.7794|Asia/Yakutsk|RU|
+n1159146613|يريما|Yerema|Yerema|60.3808|107.7794|Asia/Irkutsk|RU|
 n1159131827|كومالو|Comallo|Comallo|-41.0333|-70.2666|America/Argentina/Salta|AR|
 n1159134029|أونالاكليت|Unalakleet|Unalakleet|63.8734|-160.7881|America/Anchorage|US|
-n1159131539|ناتاشكان|Natashquan|Natashquan|50.1913|-61.8107|America/St_Johns|CA|
+n1159131539|ناتاشكان|Natashquan|Natashquan|50.1913|-61.8107|America/Blanc-Sablon|CA|
 n1159138699|ساتادوغو|Satadougou|Satadougou|12.6170|-11.4066|Africa/Bamako|ML|
 n1159129569|سيريبرايانسك|Serebryansk|Serebryansk|49.6999|83.4249|Asia/Almaty|KZ|
 n1159144073|روديو|Rodeo|Rodeo|-30.2156|-69.1400|America/Argentina/San_Juan|AR|
@@ -9578,29 +9578,29 @@ n1159141115|لينيكس|Linxi Town|Linxi|43.5171|118.0333|Asia/Shanghai|CN|Linx
 n1159126289|ساند بوينت|Sand Point|Sand Point|55.3397|-160.4972|America/Anchorage|US|
 n1159144967|جانت|Djanet|Djanet|24.5529|9.4823|Africa/Algiers|DZ|
 n1159145231|بين كريك|Pine Creek|Pine Creek|-13.8162|131.8167|Australia/Darwin|AU|
-n1159131427|هول بيتش|Sanirajak|Hall Beach|68.7675|-81.2361|America/Edmonton|CA|Hall Beach
+n1159131427|هول بيتش|Sanirajak|Hall Beach|68.7675|-81.2361|America/Iqaluit|CA|Hall Beach
 n1159147749|ميكاثارا|Meekatharra|Meekatharra|-26.6000|118.4833|Australia/Perth|AU|
 n1159136713|ماسانجينا|Massangena|Massangena|-21.5373|32.9564|Africa/Maputo|MZ|
 n1159145547|كيمبا|Kimba|Kimba|-33.1496|136.4334|Australia/Adelaide|AU|
 n1159140317|كالاترافا|Calatrava|Calatrava|1.1164|9.4186|Africa/Malabo|GQ|
 n1159150063|كاناك|Qaanaaq|Qaanaaq|77.4835|-69.3322|America/Thule|GL|
 n1159144077|لاس بلومز|Las Plumas|Las Plumas|-43.4163|-67.2500|America/Argentina/Catamarca|AR|
-n1159151041|خليج أركتيك|Arctic Bay|Arctic Bay|73.0333|-85.1666|America/Edmonton|CA|
+n1159151041|خليج أركتيك|Arctic Bay|Arctic Bay|73.0333|-85.1666|America/Rankin_Inlet|CA|
 n1159141387|دباية|Dibaya|Dibaya|-6.5095|22.8700|Africa/Lubumbashi|CD|
 n1159136989|باندا|Panda|Panda|-24.0629|34.7303|Africa/Maputo|MZ|
 n1159128119|يوبي جو|Ypehú|Ype Jhu|-23.9100|-55.4600|America/Asuncion|PY|Ype Jhu
 n1159135643|توندورو|Tunduru|Tunduru|-11.0896|37.3700|Africa/Dar_es_Salaam|TZ|
 n1159145777|بوليا|Boulia|Boulia|-22.8996|139.9000|Australia/Brisbane|AU|
-n1159151051|فورت جود هوب|Fort Good Hope|Fort Good Hope|66.2666|-128.6333|America/Whitehorse|CA|
+n1159151051|فورت جود هوب|Fort Good Hope|Fort Good Hope|66.2666|-128.6333|America/Inuvik|CA|
 n1159126629|بيغ دلتا|Big Delta|Big Delta|64.1525|-145.8422|America/Anchorage|US|
 n1159148913|مينغان|Mingan|Mingan|50.3018|-64.0173|America/Toronto|CA|
 n1159131875|تينوغاستا|Tinogasta|Tinogasta|-28.0666|-67.5666|America/Argentina/Catamarca|AR|
 n1159151741|الوفي|Alofi|Alofi|-19.0660|-169.9136|Pacific/Pago_Pago|NZ|
 n1159144825|سابايا|Sabaya|Sabaya|-19.0163|-68.3833|America/La_Paz|BO|
 n1159147741|مقاطعة أونسلو|Onslow|Onslow|-21.6576|115.0963|Australia/Perth|AU|
-n1159128517|ميكهوكينو|Mikhalkino|Mikhalkino|69.4244|161.4811|Asia/Anadyr|RU|
+n1159128517|ميكهوكينو|Mikhalkino|Mikhalkino|69.4244|161.4811|Asia/Srednekolymsk|RU|
 n1159136779|أوبومبا|Ubombo|Ubomba|-27.5661|32.0833|Africa/Johannesburg|ZA|Ubomba
-n1159147803|كويلبي|Quilpie|Quilpie|-26.6166|144.2500|Australia/Broken_Hill|AU|
+n1159147803|كويلبي|Quilpie|Quilpie|-26.6166|144.2500|Australia/Brisbane|AU|
 n1159144081|قرية غاستر|Gastre|Gastre|-42.2830|-69.2333|America/Argentina/Catamarca|AR|
 n1159136963|شيرامبا|Chiramba|Chiramba|-16.8921|34.6559|Africa/Maputo|MZ|
 n1159147253|كانجرلوسواك|Kangerlussuaq|Kangerlussuaq|67.0141|-50.7099|America/Nuuk|GL|
@@ -9619,11 +9619,11 @@ n1159151739|أتافو|Atafu|Atafu|-8.5486|-172.4977|Pacific/Enderbury|NZ|
 n1159150231|حصن سميث|Fort Smith|Fort Smith|60.0000|-111.8833|America/Edmonton|CA|
 n1159137895|علولة|Aluula|Caluula|11.9670|50.7500|Africa/Mogadishu|SO|Caluula
 n1159127941|تورنافيستا|Tournavista|Tournavista|-8.9322|-74.7052|America/Lima|PE|
-n1159148937|كارترايت|Cartwright|Cartwright|53.7014|-57.0121|America/St_Johns|CA|
+n1159148937|كارترايت|Cartwright|Cartwright|53.7014|-57.0121|America/Goose_Bay|CA|
 n1159134019|أنياك|Aniak|Aniak|61.5787|-159.5222|America/Anchorage|US|
 n1159128053|بويرتو بيناسكو|Puerto Pinasco|Puerto Pinasco|-22.6400|-57.7900|America/Asuncion|PY|
-n1159132375|أويمياكون|Oymyakon|Oymyakon|63.4214|142.7698|Asia/Magadan|RU|
-n1159139267|سونجار|Cuangar|Cuangar|-17.6095|18.6200|Africa/Windhoek|NA|
+n1159132375|أويمياكون|Oymyakon|Oymyakon|63.4214|142.7698|Asia/Ust-Nera|RU|
+n1159139267|سونجار|Cuangar|Cuangar|-17.6095|18.6200|Africa/Luanda|NA|
 n1159139577|ياكوسي|Yakossi|Yakossi|5.6170|23.3167|Africa/Bangui|CF|
 n1159144087|تلسن|Telsen|Telsen|-42.3996|-66.9500|America/Argentina/Catamarca|AR|
 n1159144759|شيتادو|Chitado|Chitado|-17.3196|13.9200|Africa/Luanda|AO|
@@ -9631,8 +9631,8 @@ n1159147507|غالينا|Galena|Galena|64.7333|-156.9270|America/Anchorage|US|
 n1159147649|هولمان|Ulukhaktok|Ulukhaktok|70.7334|-117.7500|America/Edmonton|CA|Holman
 n1159149075|بئر لحلو|Bir Lehlou|Bir Lehlu|26.1192|-9.6525|Africa/El_Aaiun|EH|
 n1159150079|تمسة|Tmassa|Tmassah|26.3666|15.8000|Africa/Tripoli|LY|
-n1159137103|ميس شميدتا|Mys Shmidta|Mys Shmidta|68.9337|-179.5000|Europe/Moscow|RU|
-n1159147633|لين ليك|Lynn Lake|Lynn Lake|56.8500|-101.0500|America/Regina|CA|
+n1159137103|ميس شميدتا|Mys Shmidta|Mys Shmidta|68.9337|-179.5000|Asia/Anadyr|RU|
+n1159147633|لين ليك|Lynn Lake|Lynn Lake|56.8500|-101.0500|America/Winnipeg|CA|
 n1159131547|شيفيرفيل|Schefferville|Schefferville|54.8000|-66.8167|America/Toronto|CA|
 n1159147245|إيتوكورتيرمايت|Ittoqqortoormiit|Ittoqqortoormiit|70.4834|-21.9667|America/Nuuk|GL|
 n1159150547|بوينت هوب|Point Hope|Point Hope|68.3477|-166.8080|America/Anchorage|US|
@@ -9646,16 +9646,16 @@ n1159148415|فادا|Fada|Fada|17.1847|21.5902|Africa/Ndjamena|TD|
 n1159148883|فورت ريزيلوشن|Fort Resolution|Fort Resolution|61.1666|-113.6830|America/Edmonton|CA|
 n1159116581|طوس مريب|Dusmareb|Dusamareb|5.7420|46.5080|Africa/Addis_Ababa|SO|Dhuusa Mareeb
 n1159149007|زانغونغو|Xangongo|Xangongo|-16.7400|14.9700|Africa/Luanda|AO|
-n1159131607|هوبديل|Hopedale|Hopedale|55.4500|-60.2167|America/Toronto|CA|
-n1159145345|ويلكانيا|Wilcannia|Wilcannia|-31.5662|143.3833|Australia/Broken_Hill|AU|
-n1159131347|بوكاتاواغان|Pukatawagan|Pukatawagan|55.7333|-101.3166|America/Regina|CA|
+n1159131607|هوبديل|Hopedale|Hopedale|55.4500|-60.2167|America/Goose_Bay|CA|
+n1159145345|ويلكانيا|Wilcannia|Wilcannia|-31.5662|143.3833|Australia/Sydney|AU|
+n1159131347|بوكاتاواغان|Pukatawagan|Pukatawagan|55.7333|-101.3166|America/Winnipeg|CA|
 n1159145277|ماونت ماغنيت|Mount Magnet|Mount Magnet|-28.0662|117.8167|Australia/Perth|AU|
 n1159147807|هيغيندين|Hughenden|Hughenden|-20.8500|144.2000|Australia/Brisbane|AU|
 n1159136641|تسافو|Tsavo|Tsavo|-2.9828|38.4666|Africa/Nairobi|KE|
 n1159128959|شيرلوفايا جورا|Sherlovaya Gora|Sherlovaya Gora|50.5306|116.3006|Asia/Chita|RU|
 n1159131639|كوماندانتى لويس پيدرابوينا|Comandante Luis Piedrabuena|Comondante Luis Piedrabuena|-49.9745|-68.9035|America/Argentina/Rio_Gallegos|AR|Comondante Luis Piedrabuena
 n1159139305|كورف|Korf|Korf|60.3321|165.8183|Asia/Anadyr|RU|
-n1159150741|نيجنيانسك|Nizhneyansk|Nizhneyansk|71.4333|136.0666|Asia/Yakutsk|RU|
+n1159150741|نيجنيانسك|Nizhneyansk|Nizhneyansk|71.4333|136.0666|Asia/Vladivostok|RU|
 n1159146073|تريباسي|Trepassey|Trepassey|46.7370|-53.3633|America/St_Johns|CA|
 n1159136635|إسبونغابيرا|Espungabera|Espungabera|-20.4501|32.7700|Africa/Maputo|MZ|
 n1159148869|كيميروت|Kimmirut|Kimmirut|62.8500|-69.8833|America/Toronto|CA|
@@ -9663,12 +9663,12 @@ n1159126305|هيدابورغ|Hydaburg|Hydaburg|55.2140|-132.8006|America/Juneau|
 n1159130669|شونشي|Chonchi|Chonchi|-42.6100|-73.8100|America/Santiago|CL|
 n1159142083|توكوناو|Toconao|Toconao|-23.1829|-68.0166|America/Santiago|CL|
 n1159133995|كيفالينا|Kivalina|Kivalina|67.7315|-164.4859|America/Anchorage|US|
-n1159150247|تشيسترفيلد إنليت|Chesterfield Inlet|Chesterfield Inlet|63.3383|-90.7001|America/Edmonton|CA|
+n1159150247|تشيسترفيلد إنليت|Chesterfield Inlet|Chesterfield Inlet|63.3383|-90.7001|America/Rankin_Inlet|CA|
 n1159135439|موروتو|Moroto Town|Moroto|2.5403|34.6400|Africa/Kampala|UG|Moroto
 n1159122507|أكجوجت|Akjoujt|Akjoujt|19.7470|-14.3910|Africa/Nouakchott|MR|
 n1159133971|هووناه|Hoonah|Hoonah|58.1154|-135.4386|America/Juneau|US|
 n1159130535|ريو فيردي|Río Verde|Río Verde|-52.6500|-71.4666|America/Punta_Arenas|CL|
-n1159145327|كالتوكاتجارا|Kaltukatjara|Kaltukatjara|-25.7884|128.9973|Australia/Darwin|AU|
+n1159145327|كالتوكاتجارا|Kaltukatjara|Kaltukatjara|-25.7884|128.9973|Australia/Perth|AU|
 n1159126413|تونوناك|Tununak|Tununak|60.5855|-165.2558|America/Anchorage|US|
 n1159127203|ليثيم|Lethem|Lethem|3.3900|-59.8000|America/Guyana|GY|
 n1159131543|قرية إيستماين|Eastmain|Eastmain|52.2333|-78.5167|America/Toronto|CA|
@@ -9681,21 +9681,21 @@ n1159143757|بحيرة دياس|Dease Lake|Dease Lake|58.4503|-130.0333|America/
 n1159137523|بوجرينو|Bugrino|Bugrino|68.8079|49.3042|Europe/Moscow|RU|
 n1159138975|أم العبيد|Umm al Ahrar|Umm al Abid|27.5170|15.0333|Africa/Tripoli|LY|Umm al Abid
 n1159146533|شوينا|Shoyna|Shoyna|67.8666|44.1334|Europe/Moscow|RU|
-n1159151737|وايتانجي|Waitangi|Waitangi|-44.0263|-176.3696|Pacific/Auckland|NZ|
+n1159151737|وايتانجي|Waitangi|Waitangi|-44.0263|-176.3696|Pacific/Chatham|NZ|
 n1159129063|بوت لينينا|Put’ Lenina|Put Lenina|68.5166|107.8000|Asia/Yakutsk|RU|Put Lenina
 n1159144793|كازومبو|Cazombo|Cazombo|-11.8896|22.9000|Africa/Luanda|AO|
-n1159128503|إنورمينو|Enurmino|Enurmino|66.9500|-171.8166|Europe/Moscow|RU|
+n1159128503|إنورمينو|Enurmino|Enurmino|66.9500|-171.8166|Asia/Anadyr|RU|
 n1159145781|ريتشموند|Richmond|Richmond|-20.7163|143.1333|Australia/Brisbane|AU|
 n1159131449|بولاتوك|Paulatuk|Paulatuk|69.3833|-123.9833|America/Edmonton|CA|
 n1159139953|ياوبي|Yaupi|Yaupi|-2.8543|-77.9363|America/Guayaquil|EC|
 n1159134011|كينج سلمون|King Salmon|King Salmon|58.6887|-156.6614|America/Anchorage|US|
-n1159140275|إكيلا|Ikela|Ikela|-1.1829|23.2666|Africa/Lubumbashi|CD|
+n1159140275|إكيلا|Ikela|Ikela|-1.1829|23.2666|Africa/Kinshasa|CD|
 n1159147241|كولوسوك|Kulusuk|Kulusuk|65.5666|-37.1833|America/Nuuk|GL|
-n1159143895|شيفري|Chevery|Chevery|50.4813|-59.6098|America/St_Johns|CA|
+n1159143895|شيفري|Chevery|Chevery|50.4813|-59.6098|America/Blanc-Sablon|CA|
 n1159145767|بيردزفيل|Birdsville|Birdsville|-25.8996|139.3666|Australia/Brisbane|AU|
 n1159148885|فورت سيمبسون|Fort Simpson|Fort Simpson|61.8500|-121.3333|America/Edmonton|CA|
 n1159148127|أمديرما|Amderma|Amderma|69.7630|61.6677|Europe/Moscow|RU|
-n1159147631|بروشيه|Brochet|Brochet|57.8832|-101.6666|America/Regina|CA|
+n1159147631|بروشيه|Brochet|Brochet|57.8832|-101.6666|America/Winnipeg|CA|
 n1159143837|دير ليك|Cat Lake|Cat Lake|51.7170|-91.8000|America/Winnipeg|CA|
 n1159128719|غوبكين|Gubkin|Gubkin|51.2743|37.3843|Europe/Moscow|RU|
 n1159143927|راديسون|Radisson|Radisson|53.7836|-77.6166|America/Toronto|CA|
@@ -9709,7 +9709,7 @@ n1159134015|كوينهاغاك|Quinhagak|Quinhagak|59.7492|-161.9158|America/Anc
 n1159144069|فيلا أوهيغينز|Villa O'Higgins|Villa O'Higgins|-48.4669|-72.5930|America/Coyhaique|CL|
 n1159146151|قاعدة ايسبيرانزا|Esperanza Base|Esperanza Üssü|-63.3753|-57.0259|America/Argentina/Ushuaia|AQ|
 n1159146161|تاسيوسك|Tasiusaq|Tasiusaq|73.3690|-56.0598|America/Nuuk|GL|
-n1159151043|قرية ريزولوت|Resolute|Resolute|74.6833|-94.9000|America/Edmonton|CA|
+n1159151043|قرية ريزولوت|Resolute|Resolute|74.6833|-94.9000|America/Resolute|CA|
 n1159145681|ثيودور|Theodore|Theodore|-24.9495|150.0833|Australia/Brisbane|AU|
 n1159138727|تمبدغة|Timbedra|Timbedra|16.2504|-8.1666|Africa/Nouakchott|MR|
 n1159147995|نمولي|Nimule|Nimule|3.6000|32.0500|Africa/Juba|SS|
@@ -9727,12 +9727,12 @@ n1159144971|إن أميناس|In Amenas|İn Amenas|28.0503|9.5500|Africa/Algiers
 n1159145529|كينغستون ساوث إيست|Kingston SE|Kingston|-36.8328|139.8501|Australia/Adelaide|AU|Kingston South East
 n1159140309|زوار|Zouar|Zouar|20.4587|16.5278|Africa/Ndjamena|TD|
 n1159147259|نوسواك|Nuussuaq|Nuussuaq|74.1210|-57.0674|America/Nuuk|GL|
-n1159147819|ثارغوميندا|Thargomindah|Thargomindah|-28.0000|143.8167|Australia/Broken_Hill|AU|
+n1159147819|ثارغوميندا|Thargomindah|Thargomindah|-28.0000|143.8167|Australia/Brisbane|AU|
 n1159126327|أتكيوسوك|Atqasuk|Atqasuk|70.4694|-157.3958|America/Anchorage|US|
 n1159136717|مابي|Mapai|Mapai|-22.8427|31.9631|Africa/Maputo|MZ|
-n1159131405|نهر ميندر|Meander River|Meander River|59.0333|-117.6830|America/Dawson_Creek|CA|
+n1159131405|نهر ميندر|Meander River|Meander River|59.0333|-117.6830|America/Edmonton|CA|
 n1159145785|بوركتاون|Burketown|Burketown|-17.7161|139.5666|Australia/Brisbane|AU|
-n1159146121|محطة كاسي|Casey Station|Casey İstasyonu|-66.2861|110.5362|Indian/Kerguelen|AQ|
+n1159146121|محطة كاسي|Casey Station|Casey İstasyonu|-66.2861|110.5362|Antarctica/Casey|AQ|
 n1159146123|محطة أمندسن سكوت|Amundsen–Scott South Pole Station|Amundsen-Scott Güney Kutbu İstasyonu|-90.0000|176.9945|Pacific/Auckland|AQ|
 n1159149093|كانجرسواتسيك|Kangersuatsiaq|Kangersuatsiaq|72.3796|-55.5491|America/Nuuk|GL|
 n1159150541|كولد باي|Cold Bay|Cold Bay|55.2000|-162.7151|America/Anchorage|US|
@@ -9751,7 +9751,7 @@ n1159136999|فيلانكولوس|Vilankulo|Vilanculos|-21.9995|35.3166|Africa/Ma
 n1159141369|لوزانغا|Lusanga|Lusanga|-5.5829|16.5167|Africa/Kinshasa|CD|
 n1159145839|بيتشينو|Bicheno|Bicheno|-41.8784|148.2886|Australia/Hobart|AU|
 n1159137885|هورديو|Hurdiyo|Hurdiyo|10.5820|51.1233|Africa/Mogadishu|SO|
-n1159131451|تسيجيهتشيك|Tsiigehtchic|Tsiigehtchic|67.4333|-133.7500|America/Whitehorse|CA|
+n1159131451|تسيجيهتشيك|Tsiigehtchic|Tsiigehtchic|67.4333|-133.7500|America/Inuvik|CA|
 n1159147505|وينرايت|Wainwright|Wainwright|70.6369|-160.0383|America/Anchorage|US|
 n1159148369|أندروكا|Androka|Androka|-25.0219|44.0749|Indian/Antananarivo|MG|
 n1159147823|كارومبا|Karumba|Karumba|-17.4833|140.8334|Australia/Brisbane|AU|
@@ -9777,11 +9777,11 @@ n1159134041|ماكغراث|McGrath|McGrath|62.9568|-155.5958|America/Anchorage|U
 n1159134085|تاناكروس|Tanacross|Tanacross|63.3857|-143.3464|America/Anchorage|US|
 n1159141895|بيفاون|Bifoun|Bifoum|-0.3329|10.3832|Africa/Libreville|GA|Bifoum
 n1159146083|قاعدة روثيرا للابحاث|Rothera Research Station|Rothera|-67.5648|-68.1235|America/Argentina/Ushuaia|AQ|Rothera Station
-n1159148877|ألرت|Alert|Alert|82.4833|-62.2500|America/Edmonton|CA|
-n1159151061|فورت سيفيرن|Fort Severn|Fort Severn|55.9833|-87.6500|America/Winnipeg|CA|
-n1159148939|ريجوليت|Rigolet|Rigolet|54.1766|-58.4473|America/St_Johns|CA|
+n1159148877|ألرت|Alert|Alert|82.4833|-62.2500|America/Iqaluit|CA|
+n1159151061|فورت سيفيرن|Fort Severn|Fort Severn|55.9833|-87.6500|America/Toronto|CA|
+n1159148939|ريجوليت|Rigolet|Rigolet|54.1766|-58.4473|America/Goose_Bay|CA|
 n1159146031|فوكس باي|Fox Bay|Fox Bay|-51.9506|-60.0870|Atlantic/Stanley|FK|
-n1159146165|محطة دومون دو أورفيل|Dumont d'Urville Station|Dumont d'Urville İstasyonu|-66.7751|139.9637|Australia/Hobart|AQ|
+n1159146165|محطة دومون دو أورفيل|Dumont d'Urville Station|Dumont d'Urville İstasyonu|-66.7751|139.9637|Antarctica/DumontDUrville|AQ|
 n1159148901|منزل لانسداون|Neskantaga First Nation|Lansdowne House|52.2166|-87.8833|America/Toronto|CA|Lansdowne House
 n1159126591|جولكانا|Gulkana|Gulkana|62.2714|-145.3822|America/Anchorage|US|
 n1159134007|تشيغنيك|Chignik|Chignik|56.2957|-158.4022|America/Anchorage|US|
@@ -9803,8 +9803,8 @@ n1159139015|العقيلة|El Agheila|El Agheila|30.2570|19.2000|Africa/Tripoli|
 n1159139275|موكوسو|Mucusso|Mucusso|-18.0195|21.4300|Africa/Luanda|AO|
 n1159139283|لمسيد|Lamssid|Lemsid|26.5482|-13.8482|Africa/Casablanca|MA|Lemsid
 n1159142771|بوريالبايتال|Burubaytal|Burylbaytal|44.9387|74.0303|Asia/Almaty|KZ|Burylbaytal
-n1159143983|شلالات تشرشل|Churchill Falls|Churchill Falls|53.5264|-63.9807|America/Toronto|CA|
-n1159146141|محطة الجنرال بلغرانو 2|Belgrano II Base|Belgrano II Üssü|-77.8663|-34.6167|Atlantic/South_Georgia|AQ|
+n1159143983|شلالات تشرشل|Churchill Falls|Churchill Falls|53.5264|-63.9807|America/Goose_Bay|CA|
+n1159146141|محطة الجنرال بلغرانو 2|Belgrano II Base|Belgrano II Üssü|-77.8663|-34.6167|Antarctica/Rothera|AQ|
 n1159146649|فورونتسوفو|Vorontsovo|Vorontsovo|71.6983|83.5642|Asia/Krasnoyarsk|RU|
 n1159146957|نينغتشى|Nyingchi|Nyingchi|29.5333|94.4167|Asia/Shanghai|CN|
 n1159149777|دولان|Dulan|Dulan|36.1666|98.2666|Asia/Shanghai|CN|
@@ -9822,44 +9822,44 @@ n1159134045|هيوز|Hughes|Hughes|66.0492|-154.2550|America/Anchorage|US|
 n1159126613|نينانا|Nenana|Nenana|64.5638|-149.0930|America/Anchorage|US|
 n1159143781|برواش لاندنج|Burwash Landing|Burwash Landing|61.3504|-139.0000|America/Whitehorse|CA|
 n1159144859|بيزو فيرمي|Piso Firme|Piso Firme|-13.6830|-61.8666|America/La_Paz|BO|
-n1159146115|محطة ديفيس|Davis Station|Davis İstasyonu|-68.7777|78.1407|Indian/Kerguelen|AQ|
-n1159146131|محطة نوفولازاريفسكايا|Novolazarevskaya Station|Novolazarevskaya İstasyonu|-71.3012|-11.8502|Atlantic/South_Georgia|AQ|
-n1159146139|محطة هالي|Halley Research Station|Halley Araştırma İstasyonu|-76.0923|-26.4742|Atlantic/South_Georgia|AQ|Halley Station
+n1159146115|محطة ديفيس|Davis Station|Davis İstasyonu|-68.7777|78.1407|Antarctica/Davis|AQ|
+n1159146131|محطة نوفولازاريفسكايا|Novolazarevskaya Station|Novolazarevskaya İstasyonu|-71.3012|-11.8502|Etc/UTC|AQ|
+n1159146139|محطة هالي|Halley Research Station|Halley Araştırma İstasyonu|-76.0923|-26.4742|Antarctica/Rothera|AQ|Halley Station
 n1159134005|بايلوت بوينت|Pilot Point|Pilot Point|57.5646|-157.5691|America/Anchorage|US|
-n1159149091|سافيسيفيك|Savissivik|Savissivik|76.0195|-65.1125|America/Nuuk|GL|
-n1159146137|محطة مايتري|Maitri|Maitri İstasyonu|-70.7822|11.7305|Atlantic/South_Georgia|AQ|Maitri Station
-n1159133975|أتكا|Atka|Atka|52.1965|-174.2005|America/Anchorage|US|
+n1159149091|سافيسيفيك|Savissivik|Savissivik|76.0195|-65.1125|America/Thule|GL|
+n1159146137|محطة مايتري|Maitri|Maitri İstasyonu|-70.7822|11.7305|Antarctica/Troll|AQ|Maitri Station
+n1159133975|أتكا|Atka|Atka|52.1965|-174.2005|America/Adak|US|
 n1159146089|قاعدة كارليني|Carlini Station|Carlini Üssü|-62.2241|-58.6505|America/Argentina/Ushuaia|AQ|Carlini Base
 n1159146105|محطة زهونغشان|Zhongshan Station|Zhongshan İstasyonu|-69.4341|76.3393|Indian/Kerguelen|AQ|
 n1159146113|محطة موسون|Mawson Station|Mawson İstasyonu|-67.6145|62.8750|Indian/Kerguelen|AQ|
-n1159146167|محطة شوا|Showa Station|Shōwa İstasyonu|-69.0304|39.7461|Indian/Kerguelen|AQ|
+n1159146167|محطة شوا|Showa Station|Shōwa İstasyonu|-69.0304|39.7461|Antarctica/Syowa|AQ|
 n1159139029|ميناء السدرة النفطي|Sidra|As Sidr|30.6704|18.2666|Africa/Tripoli|LY|As Sidr
 n1159145543|كينجونيا|Kingoonya|Kingoonya|-30.8996|135.3000|Australia/Adelaide|AU|
 n1159146085|محطة_بالمر|Palmer Station|Palmer İstasyonu|-64.7624|-64.0469|America/Argentina/Ushuaia|AQ|
-n1159146155|محطة أوركني|Orcadas Station|Orcadas Üssü|-60.7329|-44.7333|Atlantic/South_Georgia|AQ|
-n1159146127|محطة ترول|Troll|Troll İstasyonu|-72.0163|2.5333|Atlantic/South_Georgia|AQ|Troll Station
+n1159146155|محطة أوركني|Orcadas Station|Orcadas Üssü|-60.7329|-44.7333|America/Argentina/Ushuaia|AQ|
+n1159146127|محطة ترول|Troll|Troll İstasyonu|-72.0163|2.5333|Antarctica/Troll|AQ|Troll Station
 n1159146149|قاعدة الجنرال برناردو أوهيغينز ريكيلم|Base General Bernardo O'Higgins Riquelme|General Bernardo O'Higgins Üssü|-63.3284|-57.8896|America/Argentina/Ushuaia|AQ|Gen. O'Higgins Base
 n1159146075|محطة الكابتن أرتورو برات|Captain Arturo Prat Base|Kaptan Arturo Prat Üssü|-62.4995|-59.6833|America/Argentina/Ushuaia|AQ|Capitan Arturo Prat Station
 n1159135991|نويفو روكافويرت|New Rocafuerte|Nuevo Rocafuerte|-0.9329|-75.4000|America/Lima|PE|Nuevo Rocafuerte
 n1159146093|محطة السور العظيم|Great Wall Station|Çin Seddi İstasyonu|-62.2163|-58.9667|America/Argentina/Ushuaia|AQ|
-n1159146133|محطة نويماير الثالثة|Neumayer-Station III|Neumayer İstasyonu III|-70.8904|-7.8384|Atlantic/South_Georgia|AQ|Neumayer Station III
-n1159146143|قاعدة سوبرال|Sobral Base|Sobral Üssü|-81.1791|-40.5015|Atlantic/South_Georgia|AQ|
+n1159146133|محطة نويماير الثالثة|Neumayer-Station III|Neumayer İstasyonu III|-70.8904|-7.8384|Etc/UTC|AQ|Neumayer Station III
+n1159146143|قاعدة سوبرال|Sobral Base|Sobral Üssü|-81.1791|-40.5015|America/Argentina/Ushuaia|AQ|
 n1159133991|فولس باس|False Pass|False Pass|54.8512|-163.4150|America/Anchorage|US|
 n1159126565|بحيرة مينشومينا|Lake Minchumina|Lake Minchumina|63.8828|-152.3122|America/Anchorage|US|
-n1159146119|محطة كونكورديا|Concordia Station|Concordia İstasyonu|-74.6663|124.1670|Australia/Hobart|AQ|Concordia Research Station
+n1159146119|محطة كونكورديا|Concordia Station|Concordia İstasyonu|-74.6663|124.1670|Australia/Perth|AQ|Concordia Research Station
 n1159144789|لومبالا نغويمبو|Lumbala-Ngimbo|Lumbala Nguimbo|-14.0996|21.4400|Africa/Luanda|AO|Lumbala Nguimbo
 n1159146107|محطة فوستوك|Vostok Station|Vostok İstasyonu|-78.4663|106.8000|Indian/Kerguelen|AQ|
 n1159147499|ريد ديفيل|Red Devil|Red Devil|61.7610|-157.3125|America/Anchorage|US|
-n1159148875|غريسس فيورد|Grise Fiord|Grise Fiord|76.4417|-82.9500|America/Edmonton|CA|
+n1159148875|غريسس فيورد|Grise Fiord|Grise Fiord|76.4417|-82.9500|America/Iqaluit|CA|
 n1159130541|كويا|Cuya|Cuya|-19.1167|-70.1333|America/Santiago|CL|
 n1159146147|قاعدة سانت مارتن|San Martín Base|San Martín Üssü|-68.1163|-67.1000|America/Argentina/Ushuaia|AQ|
 n1159146501|كوفدا|Kovda|Kovda|66.6903|32.8702|Europe/Moscow|RU|
 n1159133979|نيكولسكي|Nikolski|Nikolski|52.9384|-168.8677|America/Anchorage|US|
-n1159146145|محطة أبوا|Aboa Station|Aboa İstasyonu|-75.0496|-13.4167|Atlantic/South_Georgia|AQ|
+n1159146145|محطة أبوا|Aboa Station|Aboa İstasyonu|-75.0496|-13.4167|Etc/UTC|AQ|
 n1159134089|وايز مان|Wiseman|Wiseman|67.4105|-150.1075|America/Anchorage|US|
 n1159122289|إل بورفينير|El Porvenir|El Porvenir|9.5417|-78.9720|America/Panama|PA|
 n1159126553|مونتانا|Montana|Montana|62.0797|-150.0728|America/Anchorage|US|
-n1159128511|زيفازدني|Zvëzdnyj|Zvëzdnyj|70.9566|-179.5900|Europe/Moscow|RU|
+n1159128511|زيفازدني|Zvëzdnyj|Zvëzdnyj|70.9566|-179.5900|Asia/Anadyr|RU|
 n1159129049|زميلا بانش|Bunge Land|Zemlya Bunge|74.8983|142.1050|Asia/Yakutsk|RU|Zemlya Bunge
 n1159129057|خورجه|Khorgo|Khorgo|73.4833|113.6300|Asia/Yakutsk|RU|
 n1159129085|أومشاك|Omtschak|Omchak|61.6333|147.9167|Asia/Magadan|RU|Omchak
@@ -9872,8 +9872,8 @@ n1159135981|أندواس|Andoas|Andoas|-2.9021|-76.4025|America/Lima|PE|
 n1159135987|سولدادو بارترا|Soldado Bartra|Soldado Bartra|-2.5161|-75.7666|America/Lima|PE|
 n1159137519|فارنيك|Varnek|Varnek|69.7301|60.0636|Europe/Moscow|RU|
 n1159137725|بريجنيبرنواي|Peregrebnoye|Peregrebnoye|62.9670|65.0859|Asia/Yekaterinburg|RU|
-n1159137739|لارياك|Laryak|Laryak|61.1012|80.2514|Asia/Tomsk|RU|
-n1159138007|ييسي|Yessey|Yessey|68.4837|102.1666|Asia/Yakutsk|RU|
+n1159137739|لارياك|Laryak|Laryak|61.1012|80.2514|Asia/Yekaterinburg|RU|
+n1159138007|ييسي|Yessey|Yessey|68.4837|102.1666|Asia/Krasnoyarsk|RU|
 n1159138011|أولكان|Ulkan|Ulkan|55.9004|107.7833|Asia/Irkutsk|RU|
 n1159138067|بودكامينايا تونجوسكا|Podkamennaya Tunguska|Podkamennaya Tunguska|61.5995|90.1236|Asia/Krasnoyarsk|RU|
 n1159138077|أجابا|Agapa|Agapa|71.4504|89.2500|Asia/Krasnoyarsk|RU|
@@ -9883,30 +9883,30 @@ n1159138171|تونغوسكايا|Tunguskhaya|Tunguskhaya|64.9004|125.2500|Asia/Y
 n1159138175|ناتارا|Natara|Natara|68.4106|123.9255|Asia/Yakutsk|RU|
 n1159138181|زيليندا|Zhilinda|Zhilinda|70.1337|114.0000|Asia/Yakutsk|RU|
 n1159138187|تروفيموفسك|Trofimovskaya|Trofimovsk|72.5997|127.0337|Asia/Yakutsk|RU|Trofimovsk
-n1159138191|توكشي|Tukchi|Tukchi|57.3670|139.5000|Asia/Sakhalin|RU|
+n1159138191|توكشي|Tukchi|Tukchi|57.3670|139.5000|Asia/Vladivostok|RU|
 n1159138213|سيجلان|Siglan|Siglan|59.0337|152.4166|Asia/Magadan|RU|
 n1159138219|كارامكين|Karamken|Karamken|60.2004|151.1666|Asia/Magadan|RU|
 n1159138223|ستريلكا|Strelka|Strelka|61.8670|152.2502|Asia/Magadan|RU|
-n1159138297|سييرا موجادا|Sierra Mojada|Sierra Mojada|27.2876|-103.2872|America/Chihuahua|MX|
+n1159138297|سييرا موجادا|Sierra Mojada|Sierra Mojada|27.2876|-103.2872|America/Matamoros|MX|
 n1159138653|الشقة|Chegga|Chegga|25.3804|-5.7800|Africa/Nouakchott|MR|
 n1159138657|مقطع الحجار|Magta-Lahjar|Magta Lajar|17.0004|-13.5000|Africa/Nouakchott|MR|Magta Lajar
 n1159138961|زلة|Zella|Zillah|28.5504|17.5834|Africa/Tripoli|LY|Zillah
-n1159139211|هودروغو|Hodrogo|Hodrogo|48.9664|96.7833|Asia/Hovd|MN|
+n1159139211|هودروغو|Hodrogo|Hodrogo|48.9664|96.7833|Asia/Ulaanbaatar|MN|
 n1159139279|دورة|Daoura|Dawra|27.4629|-12.9922|Africa/Casablanca|MA|Dawra
-n1159139291|أوتكولوك|Utkholok|Utkholok|57.5504|157.2333|Asia/Magadan|RU|
+n1159139291|أوتكولوك|Utkholok|Utkholok|57.5504|157.2333|Asia/Kamchatka|RU|
 n1159139297|بولشيريتسك|Bol’sheretsk|Bol'sheretsk|52.4390|156.3594|Asia/Kamchatka|RU|Bol'sheretsk
-n1159139301|إيلبيركي|Ilpyrskoye|Il'pyrskiy|59.9674|164.1720|Asia/Magadan|RU|Il'pyrskiy
+n1159139301|إيلبيركي|Ilpyrskoye|Il'pyrskiy|59.9674|164.1720|Asia/Kamchatka|RU|Il'pyrskiy
 n1159140473|برنيس|Berenice Troglodytica|Berenice|23.9460|35.4842|Africa/Cairo|EG|Berenice
 n1159142075|لاجونا|Lagunas|Lagunas|-20.9829|-69.6833|America/Santiago|CL|
 n1159143271|أوروارا|Uruará|Uruara|-3.8296|-54.0300|America/Santarem|BR|
-n1159144797|بويرتو هيث|Puerto Heath|Puerto Heath|-12.4996|-68.6666|America/La_Paz|BO|
+n1159144797|بويرتو هيث|Puerto Heath|Puerto Heath|-12.4996|-68.6666|America/Lima|BO|
 n1159145245|نيوكاسل ووترز|Newcastle Waters|Newcastle Waters|-17.5528|133.4672|Australia/Darwin|AU|
-n1159146125|محطة واسا|Wasa Research Station|Wasa İstasyonu|-73.0496|-13.4167|Atlantic/South_Georgia|AQ|Wasa Station
-n1159146129|محطة سفيا|Svea|Svea İstasyonu|-74.5829|-11.2167|Atlantic/South_Georgia|AQ|Svea Station
+n1159146125|محطة واسا|Wasa Research Station|Wasa İstasyonu|-73.0496|-13.4167|Etc/UTC|AQ|Wasa Station
+n1159146129|محطة سفيا|Svea|Svea İstasyonu|-74.5829|-11.2167|Etc/UTC|AQ|Svea Station
 n1159146511|كراسينو|Krasino|Krasino|70.7314|54.4208|Europe/Kirov|RU|
 n1159146515|ماتوشكين شار|Matočkin Šar|Matočkin Šar|73.2700|56.4497|Europe/Kirov|RU|
 n1159146529|إنديجا|Indiga|Indiga|67.6898|49.0166|Europe/Moscow|RU|
-n1159146539|جيدا|Gyda|Gyda|70.8814|78.4661|Asia/Krasnoyarsk|RU|
+n1159146539|جيدا|Gyda|Gyda|70.8814|78.4661|Asia/Yekaterinburg|RU|
 n1159146573|نومتو|Numto|Numto|63.6667|71.3333|Asia/Yekaterinburg|RU|
 n1159146635|كومسا|Komsa|Komsa|61.8680|89.2577|Asia/Krasnoyarsk|RU|
 n1159146651|ستراروري بينوي|Starorybnoye|Starorybnoye|72.7666|104.8000|Asia/Krasnoyarsk|RU|
@@ -9917,7 +9917,7 @@ n1159146733|مينكير|Menkere|Menkere|67.9886|123.3505|Asia/Yakutsk|RU|
 n1159146739|ساغاستير|Sagastyr|Sagastyr|73.3779|126.5924|Asia/Yakutsk|RU|
 n1159146741|أوست أولنسك|Ust-Olenyok|Ust Olensk|72.9978|119.7729|Asia/Yakutsk|RU|
 n1159146745|أولينك|Olenyok|Olenek|68.5250|112.4500|Asia/Yakutsk|RU|
-n1159146753|خاكخار|Khakhar|Khakhar|57.6666|135.4300|Asia/Yakutsk|RU|
+n1159146753|خاكخار|Khakhar|Khakhar|57.6666|135.4300|Asia/Vladivostok|RU|
 n1159146861|مانلي|Manily|Manily|62.5500|165.3000|Asia/Anadyr|RU|
 n1159147247|يتمميرات|Timmiarmiut|Timmiarmiut|62.5333|-42.2167|America/Nuuk|GL|
 n1159147255|نورد|Nord|Nord|81.7166|-17.8000|America/Nuuk|GL|
@@ -9927,16 +9927,16 @@ n1159147927|جيبي|Gueppi|Gueppi|-0.1166|-75.2300|America/Lima|PE|
 n1159147955|دجاي|Djado|Djado|21.0150|12.3075|Africa/Niamey|NE|
 n1159148091|الروسية|Rusanovo|Rusanovo|70.5981|56.3723|Europe/Kirov|RU|
 n1159148577|بير مغرين|Bir Moghrein|Bir Mogrein|25.2333|-11.5833|Africa/Nouakchott|MR|Bir Mogrein
-n1159146157|محطة سايني ريسيرش|Signy Research Station|Signy Araştırma İstasyonu|-60.6313|-45.6007|Atlantic/South_Georgia|AQ|
+n1159146157|محطة سايني ريسيرش|Signy Research Station|Signy Araştırma İstasyonu|-60.6313|-45.6007|America/Argentina/Ushuaia|AQ|
 n1159146097|جزيرة الفيل|Elephant Island|Fil Adası|-61.9996|-58.0000|America/Argentina/Ushuaia|AQ|
-n1159146109|جزيرة بطرس الأول|Peter I Island|Peter I Adası|-68.7952|-90.5842|America/Argentina/Ushuaia|AQ|
+n1159146109|جزيرة بطرس الأول|Peter I Island|Peter I Adası|-68.7952|-90.5842|Etc/GMT+6|AQ|
 n1159120479|آغدام|Ağdam|Ağdam|40.9053|45.5564|Asia/Baku|AZ|Agdam
 n1159130545|تشاك وي كاماتا|Chuquicamata|Chuquicamata|-22.3200|-68.9300|America/Santiago|CL|
-n1159138085|نوردفيك|Nordvik|Nordvik|74.0165|111.5100|Asia/Yakutsk|RU|
-n1159138141|لوغاشكينو|Logashkino|Logashkino|70.8504|153.9000|Asia/Anadyr|RU|
+n1159138085|نوردفيك|Nordvik|Nordvik|74.0165|111.5100|Asia/Krasnoyarsk|RU|
+n1159138141|لوغاشكينو|Logashkino|Logashkino|70.8504|153.9000|Asia/Srednekolymsk|RU|
 n1159147523|تشيرنوبل|Chernobyl|Çernobil|51.3894|30.0989|Europe/Kyiv|UA|
-n1159148879|إيندا|Ennadai|Ennadai|61.1333|-100.8833|America/Edmonton|CA|
-n1159149633|أمبارشيك|Ambarchik|Ambarchik|69.6510|162.3336|Asia/Anadyr|RU|
+n1159148879|إيندا|Ennadai|Ennadai|61.1333|-100.8833|America/Rankin_Inlet|CA|
+n1159149633|أمبارشيك|Ambarchik|Ambarchik|69.6510|162.3336|Asia/Srednekolymsk|RU|
 n1159151743|محطة راول آيلاند|Raoul Island Station|Raoul Island Station|-29.2465|-177.9264|Pacific/Auckland|NZ|
 n1159128047|فورتين فالكون|Fortin Falcon|Fortin Falcon|-23.0503|-59.8499|America/Asuncion|PY|
-n1159146701|كافاش|Kazachye|Kavache|70.7333|136.2166|Asia/Yakutsk|RU|`};
+n1159146701|كافاش|Kazachye|Kavache|70.7333|136.2166|Asia/Vladivostok|RU|`};

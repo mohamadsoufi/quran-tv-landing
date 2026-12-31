@@ -161,12 +161,23 @@ function paintHome(){
   box.hidden = !available().length && !off.length;
   $('#folioHome').classList.toggle('xpEditing', editing);
   const label = name => editing ? ' aria-label="' + t('إزالة') + ' ' + name + '"' : '';
+  // while editing, Done sits above the tiles, in view without scrolling to the bottom
+  const edit = '<button type="button" class="xpEdit" data-more aria-pressed="false">' + t('تعديل الصفحة الرئيسية') + '</button>';
+  let top = $('#folioHome .xpTop');
+  if (editing && !top){
+    top = document.createElement('button');
+    top.type = 'button';
+    top.className = 'xpTop xpEdit';
+    top.onclick = () => { editing = false; paintHome(); };
+    tiles.before(top);
+  } else if (!editing && top) top.remove();
+  if (top) top.textContent = t('تم');
   box.innerHTML = (list.length ? '<div class="xpHead" data-more><h2>' + t('أدواتي') + '</h2></div>' : '') +
     list.map(tool => '<button type="button" class="xpTile" data-tool="' + tool.id + '" data-more' + label(t(tool.name[0])) + '>' +
       mi('tool-' + tool.id) + '<span>' + t(tool.name[0]) + '</span></button>').join('') +
     '<button type="button" class="xpMore" data-more>' + mi('explore') + '<span>' + t('استكشف الأدوات') + '</span>' +
       featureBadge('explore') + '</button>' +
-    '<button type="button" class="xpEdit" data-more aria-pressed="' + editing + '">' + t(editing ? 'تم' : 'تعديل الصفحة الرئيسية') + '</button>';
+    (editing ? '' : edit);
 }
 
 window.qtvTool = register;

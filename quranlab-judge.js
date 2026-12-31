@@ -1,6 +1,6 @@
 // Quran Lab's TajweedFormer judges تلاوة: one take of one ayah, read after the reader pauses.
 // Nothing of Quran Lab loads unless a judged mode is started (and only where a key is set: the local trial).
-import {judgeTake, expectedMarks, flagsAt} from './tajweed-engine.js?v=f9f17bcdfb54c9db';
+import {judgeTake, expectedMarks, flagsAt} from './tajweed-engine.js?v=c0ebe853362bdb6f';
 
 const HEADS = ['log_probs', 'inter1_log_probs', 'timing_log_probs', 'attr_qalqalah', 'gem'];
 // the engine's checks, in the words of the تلاوة mistakes list
@@ -135,6 +135,35 @@ async function read({model, context}, samples, surah, ayah, only, last = only){
   }};
 }
 
+// «أدق», when the reader chose it: a second listener on this device (hisn.js) adds remarks on the ghunnah and the
+// qalqalah. It is only there on the web; without it, or if it fails or is slow, the judge's own verdict stands.
+export const stricter = () => window.QTV_HISN && !window.qtvFlags?.off('tajweed-strict') && localStorage.getItem('qtv.strict') === '1';
+let hisn;
+const hisnModule = () => hisn ??= import('./hisn.js?v=c0ebe853362bdb6f').catch(error => { hisn = undefined; throw error; });
+
+export async function withHisn(take, samples, surah, ayah, only, last = only){
+  if (!stricter()) return take;
+  let extra;
+  try {
+    extra = await Promise.race([hisnModule().then(module => module.check(samples, surah, ayah, only, last)),
+      new Promise((_, reject) => setTimeout(() => reject(new Error('too slow')), 8000))]);
+  } catch (error){ log('strict failed', error.message); return take; }
+  const {KINDS:kinds} = await hisnModule();
+  return {...take, judge(joined, ...rest){
+    const verdict = take.judge(joined, ...rest);
+    if (extra.count !== verdict.words) return verdict;          // the two count this ayah's words differently
+    const flags = [...verdict.flags], end = last ?? verdict.words - 1;
+    for (const note of extra.notes){
+      const word = (only ?? 0) + note.i, pair = note.pair === undefined ? undefined : (only ?? 0) + note.pair;
+      // a reading that ran on did not stop on the last word, which was judged in its stopping form
+      if (joined && word === end) continue;
+      if (!flags.some(flag => flag.word === word))
+        flags.push({word, kind:kinds[note.rule], ...pair !== undefined && {with:pair, opening:pair < word, closing:pair > word}});
+    }
+    return {...verdict, flags};
+  }};
+}
+
 const loudness = chunk => {
   let power = 0;
   for (const sample of chunk) power += sample * sample;
@@ -190,7 +219,7 @@ export function takes({read, target, onVerdict, onState = () => {}, onLimit}){
       for (const part of kept){ so.set(part, filled); filled += part.length; }
       probing = true;
       busy = busy.then(async () => {
-        const take = await read(trim(so, threshold()), now.surah, now.ayah, 0, upto - 1);
+        const take = await read(trim(so, threshold()), now.surah, now.ayah, 0, upto - 1, true);
         if (take.covered < .6 || take.covered > 1.3 || ayah !== now.flat) return;
         const {words, flags} = take.judge();
         const sure = flags.filter(flag => flag.word < upto - 1);
@@ -296,7 +325,10 @@ export function listenForJudgement({stream, target, onVerdict, onState, onReady,
       URL.revokeObjectURL(url);
     }
     if (stopped) return;
-    const cut = takes({read:(...take) => read(quranlab, ...take), target, onState:state => { if (!stopped) onState?.(state); },
+    const cut = takes({read:async (samples, surah, ayah, only, last, early) => {
+        const take = await read(quranlab, samples, surah, ayah, only, last);
+        return early ? take : withHisn(take, samples, surah, ayah, only, last);   // the glance mid-ayah stays light
+      }, target, onState:state => { if (!stopped) onState?.(state); },
       onVerdict:(flat, verdict) => { if (!stopped) onVerdict(flat, verdict); },
       onLimit:() => {                              // word checking carries on without it
         if (stopped) return;
@@ -326,6 +358,12 @@ export function listenForJudgement({stream, target, onVerdict, onState, onReady,
     notice(tr('تعذّر تشغيل ملاحظات التجويد'));
     onFail();
   });
+  // the second listener is fetched and started while the first ayah is being read
+  if (stricter()) hisnModule().then(module => {
+    let shown = false;
+    return module.load(percent => { shown = true; if (!stopped) notice(tr('يتم تنزيل التدقيق الأدق') + ' ' + percent + '%'); })
+      .then(() => { if (shown && !stopped) notice(tr('التدقيق الأدق يعمل الآن')); });
+  }).catch(error => { log('strict failed', error.message); if (!stopped) notice(tr('تعذّر تشغيل التدقيق الأدق؛ يستمر التسميع دونه')); });
   function stop(){
     stopped = true;
     context?.close().catch(() => {});
