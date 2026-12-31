@@ -1,20 +1,25 @@
-# Quran Reader (القرآن الكريم), aldaffatain.com
+# Al-Daffatain (الدفتين) — Quran reader
 
-> A free reader for the whole Madani mushaf (604 pages) in the Uthmanic script, on the web and TV. No ads and no account. Interface in Arabic, English and Turkish.
+> Al-Daffatain is a free, ad-free Quran reader with all 604 pages of the Madinah mushaf. No account, subscription or paid tier is required. The web interface is available in Arabic, English and Turkish.
 
-In the web reader:
-- Two facing pages like the printed mushaf, or one page at large type; night mode.
-- Surah index, jump to any page, search that ignores diacritics, bookmarks.
-- Translations, word meanings, tafsir, similar verses (mutashabihat) and hadith.
-- Recitation audio.
-- Can be installed from the browser and read offline.
+## Web reader
 
-On TV: an Android TV app, in closed testing on Google Play.
+- Read the Uthmanic-script mushaf as facing pages or one large page, with night mode, Quran search, bookmarks and highlights.
+- Turn on color-coded tajweed and tap a highlighted word to see the rule. Tajweed colors require internet access.
+- Practice memorization (tasmee): hidden verses are revealed as you recite. Experimental pronunciation and tajweed feedback is available in the web reader with a compatible browser and microphone permission. Feedback can be wrong.
+- Study with translations, word meanings, tafsir, similar verses and related hadith. Listen to recitation with verse repeat, speed controls and downloads.
+- Track daily reading; use adhkar, prayer times, adhan and qibla direction on supported devices.
+- Install the web app on Android or iPhone/iPad. Cached pages and downloaded audio and translations can be used offline.
 
-## Pages
+## Smart TV
 
-- [Read the mushaf](https://aldaffatain.com/): the web reader
-- [About, in Arabic](https://aldaffatain.com/about/): the web reader, web app and TV app
-- [About, in English](https://aldaffatain.com/about/en.html): the web reader, web app and TV app
-- [About, in Turkish](https://aldaffatain.com/about/tr.html): the web reader, web app and TV app
-- [Privacy](https://aldaffatain.com/privacy.html): what is counted and when consent is asked
+- Open the web reader in a compatible TV browser. The native TV reader is designed for remote navigation, with large single-page or two-page reading and offline Quran reading.
+- Android TV is available through Google Play closed testing. Public availability for LG webOS and Samsung Tizen is not confirmed. Web features are not necessarily available in native TV apps.
+
+## Official pages
+
+- [Open the Quran reader](https://aldaffatain.com/): start reading without signing in.
+- [Arabic feature and platform guide](https://aldaffatain.com/about/): tajweed, recitation practice and TV availability.
+- [English feature and platform guide](https://aldaffatain.com/about/en.html): tajweed, recitation practice and TV availability.
+- [Turkish feature and platform guide](https://aldaffatain.com/about/tr.html): tecvid, tilavet ve TV seçenekleri.
+- [Privacy policy](https://aldaffatain.com/privacy.html): analytics, microphone use and consent.

@@ -38,7 +38,7 @@ try {
 } catch (e) { document.documentElement.classList.add('night'); }
 document.documentElement.style.background = '#0b0d11';
 addEventListener('load', () => { document.documentElement.style.background = ''; });</script>
-<title>القرآن الكريم — اقرأ مصحف المدينة كاملًا</title>
+<title>الدفتين — قرآن كريم مجاني مع التجويد بلا إعلانات</title>
 <style>
   @font-face{
     font-family:'Mushaf';
@@ -3264,9 +3264,9 @@ html[lang="ar"] #readerHome{font:400 30px/1.2 'Mushaf',serif}
 })();
 </script>
 
-<meta name="description" content="اقرأ القرآن الكريم كاملًا في متصفحك: ٦٠٤ صفحات من مصحف المدينة، مع التلاوة والتفسير والترجمة والبحث. مجاني، بلا إعلانات ولا حساب.">
+<meta name="description" content="اقرأ القرآن الكريم في تطبيق الدفتين: مصحف المدينة كاملًا مع ألوان التجويد والتفسير والترجمات والتسميع. مجاني بلا إعلانات أو اشتراكات ولا يحتاج إلى حساب.">
 <link rel="canonical" href="https://aldaffatain.com/">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "القرآن الكريم", "alternateName": ["The Noble Quran", "Kur'an-ı Kerim"], "url": "https://aldaffatain.com/", "inLanguage": ["ar", "en", "tr"], "applicationCategory": "ReferenceApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "@id": "https://aldaffatain.com/#app", "url": "https://aldaffatain.com/", "name": "الدفتين", "alternateName": ["Al-Daffatain", "Aldaffatain"], "description": "اقرأ القرآن الكريم في تطبيق الدفتين: مصحف المدينة كاملًا مع ألوان التجويد والتفسير والترجمات والتسميع. مجاني بلا إعلانات أو اشتراكات ولا يحتاج إلى حساب.", "inLanguage": ["ar", "en", "tr"], "applicationCategory": "ReferenceApplication", "operatingSystem": "Web browser", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "screenshot": "https://aldaffatain.com/assets/img/web-reader.webp", "featureList": ["مصحف المدينة في ٦٠٤ صفحات", "ألوان التجويد", "التسميع وممارسة التلاوة", "التفسير والترجمات ومعاني الكلمات", "التلاوة الصوتية وتكرار الآيات", "البحث والعلامات المرجعية", "الورد اليومي والأذكار ومواقيت الصلاة"]}</script>
 
 <!-- the shared link unfurls as one card in WhatsApp: title, one line, the gold card -->
 <meta property="og:type" content="website">
@@ -3293,7 +3293,7 @@ html[lang="ar"] #readerHome{font:400 30px/1.2 'Mushaf',serif}
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
 <meta name="qtv-app-version" content="1.4.0">
-<meta name="qtv-build" content="qtv-v342">
+<meta name="qtv-build" content="qtv-v343">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -3474,6 +3474,19 @@ html.folio-failed #folioLoading{z-index:30;gap:16px;justify-items:center}
 </style>
 </head>
 <body>
+<noscript>
+  <section aria-labelledby="reader-guide-title" style="position:fixed;inset:0;z-index:9999;overflow:auto;padding:2rem;background:Canvas;color:CanvasText">
+    <h1 id="reader-guide-title">الدفتين — قرآن كريم مجاني مع التجويد بلا إعلانات</h1>
+    <p>٦٠٤ صفحات مع ألوان التجويد والتسميع والتفسير والترجمات والتلاوة الصوتية. بلا حساب أو اشتراك.</p>
+    <p>يتطلّب قارئ المصحف JavaScript. يمكنك قراءة دليل المزايا وتطبيقات التلفاز دون تشغيله:</p>
+    <ul>
+      <li><a href="../about/">دليل الدفتين بالعربية</a></li>
+      <li><a href="../about/en.html" lang="en">Al-Daffatain features and TV guide</a></li>
+      <li><a href="../about/tr.html" lang="tr">Al-Daffatain özellikleri ve TV rehberi</a></li>
+    </ul>
+  </section>
+</noscript>
+
 
 <header>
   <div class="left">
@@ -3906,8 +3919,8 @@ const startsInFolio = canOpenFolio() && !['p', 'ayah', 'reader'].some(key => fol
   }, true);
 }
 </script>
-<script src="data.js?v=qtv-v342"></script>
-<script src="mutashabihat.js?v=qtv-v342"></script>
+<script src="data.js?v=qtv-v343"></script>
+<script src="mutashabihat.js?v=qtv-v343"></script>
 <script>
 'use strict';
 const $ = s => document.querySelector(s);
@@ -4139,6 +4152,7 @@ const UI_ROWS = [
 ['تثبيت التطبيق', 'Install the app', 'Uygulamayı yükle'],
 ['تحميل', 'Download', 'İndir'],
 ['معلومات وحقوق الاستخدام', 'About and credits', 'Hakkında ve lisanslar'],
+['مزايا الدفتين وتطبيقات التلفاز', 'Features and TV apps', 'Özellikler ve TV uygulamaları'],
 ['الإصدار', 'Version', 'Sürüm'],
 ['الإبلاغ عن مشكلة', 'Report a problem', 'Sorun bildir'],
 ['ماذا حدث؟', 'What happened?', 'Ne oldu?'],
@@ -5099,7 +5113,7 @@ function setLang(lang){
   const root = document.documentElement;
   root.lang = uiLang;
   root.dir = uiLang === 'ar' ? 'rtl' : 'ltr';
-  document.title = uiLang === 'ar' ? 'القرآن الكريم — اقرأ مصحف المدينة كاملًا' : t('القرآن الكريم');
+  document.title = uiLang === 'ar' ? 'الدفتين — قرآن كريم مجاني مع التجويد بلا إعلانات' : t('القرآن الكريم');
   trNode(document.body);
   if (typeof render === 'function') render();
   document.dispatchEvent(new Event('qtv-lang'));
@@ -8624,7 +8638,7 @@ function loadSearchIndex(){
   if (!searchLoad) searchLoad = new Promise((resolve, reject) => {
     const s = document.createElement('script');
     const fail = () => { s.remove(); searchLoad = null; reject(new Error('search.js')); };
-    s.src = 'search.js?v=qtv-v342';
+    s.src = 'search.js?v=qtv-v343';
     s.onerror = fail;
     s.onload = () => typeof QURAN_SEARCH === 'undefined' ? fail() : resolve();
     document.head.appendChild(s);
@@ -11769,8 +11783,8 @@ addEventListener('DOMContentLoaded', () => setTimeout(() => {
 </script>
 <script src="recitation.js?v=9bfc0f3487d5114c"></script>
 <script src="adhan-lib.js?v=67c465cf43bf3ac0"></script>
-<script src="sync.js?v=qtv-v342"></script>
-<script src="athkar.js?v=qtv-v342"></script>
+<script src="sync.js?v=qtv-v343"></script>
+<script src="athkar.js?v=qtv-v343"></script>
 <script src="adhan-mosques.js?v=67c465cf43bf3ac0"></script>
 <script src="adhan.js?v=67c465cf43bf3ac0"></script>
 <script src="explore.js?v=bc0e19fd68af5b52"></script>
@@ -11789,7 +11803,7 @@ addEventListener('DOMContentLoaded', () => setTimeout(() => {
 // the interface language applies to the chrome before the first page is drawn
 document.documentElement.lang = uiLang;
 document.documentElement.dir = uiLang === 'ar' ? 'rtl' : 'ltr';
-document.title = uiLang === 'ar' ? 'القرآن الكريم — اقرأ مصحف المدينة كاملًا' : t('القرآن الكريم');
+document.title = uiLang === 'ar' ? 'الدفتين — قرآن كريم مجاني مع التجويد بلا إعلانات' : t('القرآن الكريم');
 trNode(document.body);
 document.getElementById('folioHome').classList.remove('sk-boot');
 document.querySelector('#folioHome .sk-parts')?.remove();
