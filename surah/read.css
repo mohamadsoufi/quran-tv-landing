@@ -16,3 +16,6 @@ ol{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,
 li a{display:block;border:1px solid var(--line);border-radius:.7rem;padding:.9em;text-decoration:none}
 strong{font-size:1.25rem}
 footer{padding:2rem 0;font-size:.9rem}
+summary{cursor:pointer;color:var(--green);padding:.6rem}
+.pages{display:grid;grid-template-columns:repeat(auto-fit,minmax(3rem,1fr));max-height:45vh;overflow:auto;direction:ltr}
+.pages a{padding:.65rem 0}

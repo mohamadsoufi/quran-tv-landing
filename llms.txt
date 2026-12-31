@@ -18,6 +18,7 @@
 
 ## Official pages
 
+- [English surah and page index](https://aldaffatain.com/surah/en/) · [Türkçe sure ve sayfa dizini](https://aldaffatain.com/surah/tr/) — Arabic text by chapter or Madinah page.
 - [All 114 surahs](https://aldaffatain.com/surah/): complete Arabic text with verse links to the reader. The chapter list with verse counts and page numbers is also available in /llms-full.txt.
 
 - [Open the Quran reader](https://aldaffatain.com/): start reading without signing in.
