@@ -3148,7 +3148,7 @@ html[lang="ar"] #readerHome{font:400 30px/1.2 'Mushaf',serif}
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
 <meta name="qtv-app-version" content="1.4.0">
-<meta name="qtv-build" content="qtv-v346">
+<meta name="qtv-build" content="qtv-v347">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -3335,6 +3335,7 @@ html.folio-failed #folioLoading{z-index:30;gap:16px;justify-items:center}
     <p>٦٠٤ صفحات مع ألوان التجويد والتسميع والتفسير والترجمات والتلاوة الصوتية. بلا حساب أو اشتراك.</p>
     <p>يتطلّب قارئ المصحف JavaScript. يمكنك قراءة دليل المزايا وتطبيقات التلفاز دون تشغيله:</p>
     <ul>
+      <li><a href="../surah/">فهرس سور القرآن الكريم</a></li>
       <li><a href="../about/">دليل الدفتين بالعربية</a></li>
       <li><a href="../about/en.html" lang="en">Al-Daffatain features and TV guide</a></li>
       <li><a href="../about/tr.html" lang="tr">Al-Daffatain özellikleri ve TV rehberi</a></li>
@@ -3774,8 +3775,8 @@ const startsInFolio = canOpenFolio() && !['p', 'ayah', 'reader'].some(key => fol
   }, true);
 }
 </script>
-<script src="data.js?v=qtv-v346"></script>
-<script src="mutashabihat.js?v=qtv-v346"></script>
+<script src="data.js?v=qtv-v347"></script>
+<script src="mutashabihat.js?v=qtv-v347"></script>
 <script>
 'use strict';
 const $ = s => document.querySelector(s);
@@ -8507,7 +8508,7 @@ function loadSearchIndex(){
   if (!searchLoad) searchLoad = new Promise((resolve, reject) => {
     const s = document.createElement('script');
     const fail = () => { s.remove(); searchLoad = null; reject(new Error('search.js')); };
-    s.src = 'search.js?v=qtv-v346';
+    s.src = 'search.js?v=qtv-v347';
     s.onerror = fail;
     s.onload = () => typeof QURAN_SEARCH === 'undefined' ? fail() : resolve();
     document.head.appendChild(s);
@@ -11483,8 +11484,16 @@ function paintFolioDirectory(){
 }
 // وضع الصلاة and ممارسة التلاوة are there only where the reader's menu has them
 function paintFolioPractice(){
-  $('.folio-tiles [data-folio="prayer"]').hidden = !window.prayerMode;
-  $('.folio-tiles [data-folio="tilawa"]').hidden = !(window.prayerMode && window.QTV_TILAWA &&
+  // Keep the skeleton's tile positions while the deferred practice module loads.
+  // Invisible buttons occupy space but cannot be focused or clicked.
+  const pending = !window.prayerMode && document.readyState !== 'complete';
+  const tile = (key, expected, enabled) => {
+    const button = $('.folio-tiles [data-folio="' + key + '"]');
+    button.hidden = !(pending ? expected : enabled);
+    button.style.visibility = pending ? 'hidden' : '';
+  };
+  tile('prayer', !window.QTV_APP, window.prayerMode);
+  tile('tilawa', window.QTV_TILAWA, window.prayerMode && window.QTV_TILAWA &&
     (!window.QTV_NEEDS_KEY || window.QTV_QURANLAB_KEY));
 }
 // their scripts may arrive after the home screen is first painted
@@ -11657,8 +11666,8 @@ addEventListener('DOMContentLoaded', () => setTimeout(() => {
 </script>
 <script src="recitation.js?v=9bfc0f3487d5114c"></script>
 <script src="adhan-lib.js?v=ea611b7901cfa4ce"></script>
-<script src="sync.js?v=qtv-v346"></script>
-<script src="athkar.js?v=qtv-v346"></script>
+<script src="sync.js?v=qtv-v347"></script>
+<script src="athkar.js?v=qtv-v347"></script>
 <script src="adhan-mosques.js?v=ea611b7901cfa4ce"></script>
 <script src="adhan.js?v=ea611b7901cfa4ce"></script>
 <script src="explore.js?v=bc0e19fd68af5b52"></script>

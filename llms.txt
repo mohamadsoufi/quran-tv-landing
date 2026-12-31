@@ -18,6 +18,8 @@
 
 ## Official pages
 
+- [All 114 surahs](https://aldaffatain.com/surah/): complete Arabic text with verse links to the reader. The chapter list with verse counts and page numbers is also available in /llms-full.txt.
+
 - [Open the Quran reader](https://aldaffatain.com/): start reading without signing in.
 - [Arabic feature and platform guide](https://aldaffatain.com/about/): tajweed, recitation practice and TV availability.
 - [English feature and platform guide](https://aldaffatain.com/about/en.html): tajweed, recitation practice and TV availability.

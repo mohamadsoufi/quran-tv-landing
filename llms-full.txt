@@ -1,0 +1,147 @@
+# Al-Daffatain (الدفتين) — Quran reader
+
+> Al-Daffatain is a free, ad-free Quran reader with all 604 pages of the Madinah mushaf. No account, subscription or paid tier is required. The web interface is available in Arabic, English and Turkish.
+
+## Web reader
+
+- Read the Uthmanic-script mushaf as facing pages or one large page, with night mode, Quran search, bookmarks and highlights.
+- Turn on color-coded tajweed and tap a highlighted word to see the rule. Tajweed colors require internet access.
+- Practice memorization (tasmee): hidden verses are revealed as you recite. Experimental pronunciation and tajweed feedback is available in the web reader with a compatible browser and microphone permission. Feedback can be wrong.
+- Study with translations, word meanings, tafsir, similar verses and related hadith. Listen to recitation with verse repeat, speed controls and downloads.
+- Track daily reading; use adhkar, prayer times, adhan and qibla direction on supported devices.
+- Install the web app on Android or iPhone/iPad. Cached pages and downloaded audio and translations can be used offline.
+
+## Smart TV
+
+- Open the web reader in a compatible TV browser. The native TV reader is designed for remote navigation, with large single-page or two-page reading and offline Quran reading.
+- Android TV is available through Google Play closed testing. Public availability for LG webOS and Samsung Tizen is not confirmed. Web features are not necessarily available in native TV apps.
+
+## Official pages
+
+- [All 114 surahs](https://aldaffatain.com/surah/): complete Arabic text with verse links to the reader. The chapter list with verse counts and page numbers is also available in /llms-full.txt.
+
+- [Open the Quran reader](https://aldaffatain.com/): start reading without signing in.
+- [Arabic feature and platform guide](https://aldaffatain.com/about/): tajweed, recitation practice and TV availability.
+- [English feature and platform guide](https://aldaffatain.com/about/en.html): tajweed, recitation practice and TV availability.
+- [Turkish feature and platform guide](https://aldaffatain.com/about/tr.html): tecvid, tilavet ve TV seçenekleri.
+- [Privacy policy](https://aldaffatain.com/privacy.html): analytics, microphone use and consent.
+
+## Quran chapters in mushaf order
+
+Each link opens the complete Arabic text. Append #ayah-5 for verse 5, where present.
+Source: King Fahd Glorious Quran Printing Complex, Madinah Mushaf 3.16 (Hafs).
+
+- [1. سورة الفاتحة — Al-Fatihah / Fâtiha](https://aldaffatain.com/surah/1/) — 7 verses, page 1.
+- [2. سورة البقرة — Al-Baqarah / Bakara](https://aldaffatain.com/surah/2/) — 286 verses, page 2.
+- [3. سورة آل عمران — Ali 'Imran / Âl-i İmrân](https://aldaffatain.com/surah/3/) — 200 verses, page 50.
+- [4. سورة النساء — An-Nisa / Nisâ](https://aldaffatain.com/surah/4/) — 176 verses, page 77.
+- [5. سورة المائدة — Al-Ma'idah / Mâide](https://aldaffatain.com/surah/5/) — 120 verses, page 106.
+- [6. سورة الأنعام — Al-An'am / En'âm](https://aldaffatain.com/surah/6/) — 165 verses, page 128.
+- [7. سورة الأعراف — Al-A'raf / A'râf](https://aldaffatain.com/surah/7/) — 206 verses, page 151.
+- [8. سورة الأنفال — Al-Anfal / Enfâl](https://aldaffatain.com/surah/8/) — 75 verses, page 177.
+- [9. سورة التوبة — At-Tawbah / Tevbe](https://aldaffatain.com/surah/9/) — 129 verses, page 187.
+- [10. سورة يونس — Yunus / Yûnus](https://aldaffatain.com/surah/10/) — 109 verses, page 208.
+- [11. سورة هود — Hud / Hûd](https://aldaffatain.com/surah/11/) — 123 verses, page 221.
+- [12. سورة يوسف — Yusuf / Yûsuf](https://aldaffatain.com/surah/12/) — 111 verses, page 235.
+- [13. سورة الرعد — Ar-Ra'd / Ra'd](https://aldaffatain.com/surah/13/) — 43 verses, page 249.
+- [14. سورة ابراهيم — Ibrahim / İbrâhîm](https://aldaffatain.com/surah/14/) — 52 verses, page 255.
+- [15. سورة الحجر — Al-Hijr / Hicr](https://aldaffatain.com/surah/15/) — 99 verses, page 262.
+- [16. سورة النحل — An-Nahl / Nahl](https://aldaffatain.com/surah/16/) — 128 verses, page 267.
+- [17. سورة الإسراء — Al-Isra / İsrâ](https://aldaffatain.com/surah/17/) — 111 verses, page 282.
+- [18. سورة الكهف — Al-Kahf / Kehf](https://aldaffatain.com/surah/18/) — 110 verses, page 293.
+- [19. سورة مريم — Maryam / Meryem](https://aldaffatain.com/surah/19/) — 98 verses, page 305.
+- [20. سورة طه — Taha / Tâhâ](https://aldaffatain.com/surah/20/) — 135 verses, page 312.
+- [21. سورة الأنبياء — Al-Anbiya / Enbiyâ](https://aldaffatain.com/surah/21/) — 112 verses, page 322.
+- [22. سورة الحج — Al-Hajj / Hac](https://aldaffatain.com/surah/22/) — 78 verses, page 332.
+- [23. سورة المؤمنون — Al-Mu'minun / Mü'minûn](https://aldaffatain.com/surah/23/) — 118 verses, page 342.
+- [24. سورة النور — An-Nur / Nûr](https://aldaffatain.com/surah/24/) — 64 verses, page 350.
+- [25. سورة الفرقان — Al-Furqan / Furkân](https://aldaffatain.com/surah/25/) — 77 verses, page 359.
+- [26. سورة الشعراء — Ash-Shu'ara / Şuarâ](https://aldaffatain.com/surah/26/) — 227 verses, page 367.
+- [27. سورة النمل — An-Naml / Neml](https://aldaffatain.com/surah/27/) — 93 verses, page 377.
+- [28. سورة القصص — Al-Qasas / Kasas](https://aldaffatain.com/surah/28/) — 88 verses, page 385.
+- [29. سورة العنكبوت — Al-Ankabut / Ankebût](https://aldaffatain.com/surah/29/) — 69 verses, page 396.
+- [30. سورة الروم — Ar-Rum / Rûm](https://aldaffatain.com/surah/30/) — 60 verses, page 404.
+- [31. سورة لقمان — Luqman / Lokmân](https://aldaffatain.com/surah/31/) — 34 verses, page 411.
+- [32. سورة السجدة — As-Sajdah / Secde](https://aldaffatain.com/surah/32/) — 30 verses, page 415.
+- [33. سورة الأحزاب — Al-Ahzab / Ahzâb](https://aldaffatain.com/surah/33/) — 73 verses, page 418.
+- [34. سورة سبأ — Saba / Sebe'](https://aldaffatain.com/surah/34/) — 54 verses, page 428.
+- [35. سورة فاطر — Fatir / Fâtır](https://aldaffatain.com/surah/35/) — 45 verses, page 434.
+- [36. سورة يس — Ya-Sin / Yâsîn](https://aldaffatain.com/surah/36/) — 83 verses, page 440.
+- [37. سورة الصافات — As-Saffat / Sâffât](https://aldaffatain.com/surah/37/) — 182 verses, page 446.
+- [38. سورة ص — Sad / Sâd](https://aldaffatain.com/surah/38/) — 88 verses, page 453.
+- [39. سورة الزمر — Az-Zumar / Zümer](https://aldaffatain.com/surah/39/) — 75 verses, page 458.
+- [40. سورة غافر — Ghafir / Gâfir](https://aldaffatain.com/surah/40/) — 85 verses, page 467.
+- [41. سورة فصلت — Fussilat / Fussilet](https://aldaffatain.com/surah/41/) — 54 verses, page 477.
+- [42. سورة الشورى — Ash-Shuraa / Şûrâ](https://aldaffatain.com/surah/42/) — 53 verses, page 483.
+- [43. سورة الزخرف — Az-Zukhruf / Zuhruf](https://aldaffatain.com/surah/43/) — 89 verses, page 489.
+- [44. سورة الدخان — Ad-Dukhan / Duhân](https://aldaffatain.com/surah/44/) — 59 verses, page 496.
+- [45. سورة الجاثية — Al-Jathiyah / Câsiye](https://aldaffatain.com/surah/45/) — 37 verses, page 499.
+- [46. سورة الأحقاف — Al-Ahqaf / Ahkâf](https://aldaffatain.com/surah/46/) — 35 verses, page 502.
+- [47. سورة محمد — Muhammad / Muhammed](https://aldaffatain.com/surah/47/) — 38 verses, page 507.
+- [48. سورة الفتح — Al-Fath / Fetih](https://aldaffatain.com/surah/48/) — 29 verses, page 511.
+- [49. سورة الحجرات — Al-Hujurat / Hucurât](https://aldaffatain.com/surah/49/) — 18 verses, page 515.
+- [50. سورة ق — Qaf / Kâf](https://aldaffatain.com/surah/50/) — 45 verses, page 518.
+- [51. سورة الذاريات — Adh-Dhariyat / Zâriyât](https://aldaffatain.com/surah/51/) — 60 verses, page 520.
+- [52. سورة الطور — At-Tur / Tûr](https://aldaffatain.com/surah/52/) — 49 verses, page 523.
+- [53. سورة النجم — An-Najm / Necm](https://aldaffatain.com/surah/53/) — 62 verses, page 526.
+- [54. سورة القمر — Al-Qamar / Kamer](https://aldaffatain.com/surah/54/) — 55 verses, page 528.
+- [55. سورة الرحمن — Ar-Rahman / Rahmân](https://aldaffatain.com/surah/55/) — 78 verses, page 531.
+- [56. سورة الواقعة — Al-Waqi'ah / Vâkıa](https://aldaffatain.com/surah/56/) — 96 verses, page 534.
+- [57. سورة الحديد — Al-Hadid / Hadîd](https://aldaffatain.com/surah/57/) — 29 verses, page 537.
+- [58. سورة المجادلة — Al-Mujadila / Mücâdele](https://aldaffatain.com/surah/58/) — 22 verses, page 542.
+- [59. سورة الحشر — Al-Hashr / Haşr](https://aldaffatain.com/surah/59/) — 24 verses, page 545.
+- [60. سورة الممتحنة — Al-Mumtahanah / Mümtehine](https://aldaffatain.com/surah/60/) — 13 verses, page 549.
+- [61. سورة الصف — As-Saff / Saf](https://aldaffatain.com/surah/61/) — 14 verses, page 551.
+- [62. سورة الجمعة — Al-Jumu'ah / Cum'a](https://aldaffatain.com/surah/62/) — 11 verses, page 553.
+- [63. سورة المنافقون — Al-Munafiqun / Münâfikûn](https://aldaffatain.com/surah/63/) — 11 verses, page 554.
+- [64. سورة التغابن — At-Taghabun / Teğâbün](https://aldaffatain.com/surah/64/) — 18 verses, page 556.
+- [65. سورة الطلاق — At-Talaq / Talâk](https://aldaffatain.com/surah/65/) — 12 verses, page 558.
+- [66. سورة التحريم — At-Tahrim / Tahrîm](https://aldaffatain.com/surah/66/) — 12 verses, page 560.
+- [67. سورة الملك — Al-Mulk / Mülk](https://aldaffatain.com/surah/67/) — 30 verses, page 562.
+- [68. سورة القلم — Al-Qalam / Kalem](https://aldaffatain.com/surah/68/) — 52 verses, page 564.
+- [69. سورة الحاقة — Al-Haqqah / Hâkka](https://aldaffatain.com/surah/69/) — 52 verses, page 566.
+- [70. سورة المعارج — Al-Ma'arij / Meâric](https://aldaffatain.com/surah/70/) — 44 verses, page 568.
+- [71. سورة نوح — Nuh / Nûh](https://aldaffatain.com/surah/71/) — 28 verses, page 570.
+- [72. سورة الجن — Al-Jinn / Cin](https://aldaffatain.com/surah/72/) — 28 verses, page 572.
+- [73. سورة المزمل — Al-Muzzammil / Müzzemmil](https://aldaffatain.com/surah/73/) — 20 verses, page 574.
+- [74. سورة المدثر — Al-Muddaththir / Müddessir](https://aldaffatain.com/surah/74/) — 56 verses, page 575.
+- [75. سورة القيامة — Al-Qiyamah / Kıyâme](https://aldaffatain.com/surah/75/) — 40 verses, page 577.
+- [76. سورة الإنسان — Al-Insan / İnsân](https://aldaffatain.com/surah/76/) — 31 verses, page 578.
+- [77. سورة المرسلات — Al-Mursalat / Mürselât](https://aldaffatain.com/surah/77/) — 50 verses, page 580.
+- [78. سورة النبأ — An-Naba / Nebe'](https://aldaffatain.com/surah/78/) — 40 verses, page 582.
+- [79. سورة النازعات — An-Nazi'at / Nâziât](https://aldaffatain.com/surah/79/) — 46 verses, page 583.
+- [80. سورة عبس — Abasa / Abese](https://aldaffatain.com/surah/80/) — 42 verses, page 585.
+- [81. سورة التكوير — At-Takwir / Tekvîr](https://aldaffatain.com/surah/81/) — 29 verses, page 586.
+- [82. سورة الإنفطار — Al-Infitar / İnfitâr](https://aldaffatain.com/surah/82/) — 19 verses, page 587.
+- [83. سورة المطففين — Al-Mutaffifin / Mutaffifîn](https://aldaffatain.com/surah/83/) — 36 verses, page 587.
+- [84. سورة الانشقاق — Al-Inshiqaq / İnşikâk](https://aldaffatain.com/surah/84/) — 25 verses, page 589.
+- [85. سورة البروج — Al-Buruj / Burûc](https://aldaffatain.com/surah/85/) — 22 verses, page 590.
+- [86. سورة الطارق — At-Tariq / Târık](https://aldaffatain.com/surah/86/) — 17 verses, page 591.
+- [87. سورة الأعلى — Al-A'la / A'lâ](https://aldaffatain.com/surah/87/) — 19 verses, page 591.
+- [88. سورة الغاشية — Al-Ghashiyah / Gâşiye](https://aldaffatain.com/surah/88/) — 26 verses, page 592.
+- [89. سورة الفجر — Al-Fajr / Fecr](https://aldaffatain.com/surah/89/) — 30 verses, page 593.
+- [90. سورة البلد — Al-Balad / Beled](https://aldaffatain.com/surah/90/) — 20 verses, page 594.
+- [91. سورة الشمس — Ash-Shams / Şems](https://aldaffatain.com/surah/91/) — 15 verses, page 595.
+- [92. سورة الليل — Al-Layl / Leyl](https://aldaffatain.com/surah/92/) — 21 verses, page 595.
+- [93. سورة الضحى — Ad-Duha / Duhâ](https://aldaffatain.com/surah/93/) — 11 verses, page 596.
+- [94. سورة الشرح — Ash-Sharh / İnşirâh](https://aldaffatain.com/surah/94/) — 8 verses, page 596.
+- [95. سورة التين — At-Tin / Tîn](https://aldaffatain.com/surah/95/) — 8 verses, page 597.
+- [96. سورة العلق — Al-Alaq / Alak](https://aldaffatain.com/surah/96/) — 19 verses, page 597.
+- [97. سورة القدر — Al-Qadr / Kadir](https://aldaffatain.com/surah/97/) — 5 verses, page 598.
+- [98. سورة البينة — Al-Bayyinah / Beyyine](https://aldaffatain.com/surah/98/) — 8 verses, page 598.
+- [99. سورة الزلزلة — Az-Zalzalah / Zelzele](https://aldaffatain.com/surah/99/) — 8 verses, page 599.
+- [100. سورة العاديات — Al-Adiyat / Âdiyât](https://aldaffatain.com/surah/100/) — 11 verses, page 599.
+- [101. سورة القارعة — Al-Qari'ah / Kâria](https://aldaffatain.com/surah/101/) — 11 verses, page 600.
+- [102. سورة التكاثر — At-Takathur / Tekâsür](https://aldaffatain.com/surah/102/) — 8 verses, page 600.
+- [103. سورة العصر — Al-Asr / Asr](https://aldaffatain.com/surah/103/) — 3 verses, page 601.
+- [104. سورة الهمزة — Al-Humazah / Hümeze](https://aldaffatain.com/surah/104/) — 9 verses, page 601.
+- [105. سورة الفيل — Al-Fil / Fîl](https://aldaffatain.com/surah/105/) — 5 verses, page 601.
+- [106. سورة قريش — Quraysh / Kureyş](https://aldaffatain.com/surah/106/) — 4 verses, page 602.
+- [107. سورة الماعون — Al-Ma'un / Mâûn](https://aldaffatain.com/surah/107/) — 7 verses, page 602.
+- [108. سورة الكوثر — Al-Kawthar / Kevser](https://aldaffatain.com/surah/108/) — 3 verses, page 602.
+- [109. سورة الكافرون — Al-Kafirun / Kâfirûn](https://aldaffatain.com/surah/109/) — 6 verses, page 603.
+- [110. سورة النصر — An-Nasr / Nasr](https://aldaffatain.com/surah/110/) — 3 verses, page 603.
+- [111. سورة المسد — Al-Masad / Tebbet](https://aldaffatain.com/surah/111/) — 5 verses, page 603.
+- [112. سورة الإخلاص — Al-Ikhlas / İhlâs](https://aldaffatain.com/surah/112/) — 4 verses, page 604.
+- [113. سورة الفلق — Al-Falaq / Felak](https://aldaffatain.com/surah/113/) — 5 verses, page 604.
+- [114. سورة الناس — An-Nas / Nâs](https://aldaffatain.com/surah/114/) — 6 verses, page 604.
