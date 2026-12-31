@@ -2814,284 +2814,17 @@ html[lang="ar"] #readerHome{font:400 30px/1.2 'Mushaf',serif}
   #ayahActions .dismiss{position:static;order:-1;align-self:flex-start;width:36px;height:36px;min-width:36px;min-height:36px;padding:0;margin:0 0 2px;border:1px solid var(--folio-line);border-radius:50%;background:var(--folio-card);color:var(--folio-muted)}
 }
 </style>
-<!-- the web copy only: flag + anonymous counters with an opt-out -->
 <script>window.QTV_WEB = true; window.QTV_APP = true;</script>
 <script>window.QTV_SYNC_URL = window.QTV_SYNC_URL || '';</script>
 <script>
-/* Without an explicit yes: fixed labels only, nothing about what is read, no
-   identifier that outlives the load. The reader being opened is counted for
-   everyone, anonymously: which door (installed app or browser tab), the build and
-   the time it took to become ready. Outcome counters are on by default and stop
-   the moment the reader turns off «إحصاءات استخدام مجهولة» in the menu. Only after
-   a yes to the question that names them: the page and ayah read, how long each page
-   was read, search text, a random returning-visitor number and a screen recording.
-   Page, listening and practice lengths are sent anonymously; Do Not Track silences
-   it all. */
 (function(){
-  if (window.QTV_APP) return;          // the Android app counts nothing
-  // v157 resets the old preference once; future releases keep this key.
-  var KEY = 'qtv.stats.v2', url = window.QTV_STATS_URL;
-  // Cloudflare counts pages, referrers and speed; PostHog gets only what happens inside the reader.
-  // A UUIDv7 groups one visit's events and lasts as long as the page
-  function uuid7(){
-    var t = ('000000000000' + Date.now().toString(16)).slice(-12), r = '';
-    while (r.length < 18) r += Math.floor(Math.random() * 16).toString(16);
-    return t.slice(0, 8) + '-' + t.slice(8) + '-7' + r.slice(0, 3) + '-' +
-      '89ab'.charAt(Math.random() * 4 | 0) + r.slice(3, 6) + '-' + r.slice(6, 18);
-  }
-  var session = uuid7();
-  // coarse device facts for every event; never the query or the hash, which can name an ayah
-  function page(){
-    var ua = navigator.userAgent;
-    return {
-      $lib: 'web', $session_id: session,
-      $current_url: location.origin + location.pathname, $host: location.host,
-      $pathname: location.pathname,
-      $browser: /Edg/.test(ua) ? 'Microsoft Edge' : /SamsungBrowser/.test(ua) ? 'Samsung Internet' :
-        /Firefox|FxiOS/.test(ua) ? 'Firefox' : /Chrome|CriOS/.test(ua) ? 'Chrome' :
-        /Safari/.test(ua) ? 'Safari' : 'Other',
-      $os: /Android/.test(ua) ? 'Android' : /iPhone|iPad|iPod/.test(ua) ? 'iOS' : /Windows/.test(ua) ? 'Windows' :
-        /Mac OS/.test(ua) ? 'Mac OS X' : /Linux/.test(ua) ? 'Linux' : 'Other',
-      $device_type: /iPad|Tablet/.test(ua) ? 'Tablet' : /Mobi|iPhone|Android/.test(ua) ? 'Mobile' : 'Desktop'
-    };
-  }
-  // PostHog needs an id: a fresh one for every load, never stored, so visits are not linked
-  var visit = 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2);
-  // Reading a Quran app can reveal religion, which most privacy laws protect with a prior yes.
-  // So every clock asks first except a US one, where an off switch is enough. An unknown zone asks.
-  // Read from the clock, so nothing is requested to find out
-  var CONSENT = 'qtv.consent';
-  function needsConsent(){
-    var zone = '';
-    try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e){}
-    return !/^(US[/]|Pacific[/]Honolulu$|America[/](New_York|Detroit|Chicago|Denver|Phoenix|Los_Angeles|Anchorage|Juneau|Sitka|Yakutat|Nome|Adak|Metlakatla|Boise|Menominee|Indianapolis|Louisville|Indiana[/]|Kentucky[/]|North_Dakota[/]))/.test(zone);
-  }
-  // Europe: neither answer may stand out, so both buttons look the same there
-  function europe(){
-    var zone = '';
-    try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e){}
-    return !zone || /^(Europe|Arctic)[/]|^Atlantic[/](Azores|Canary|Faroe|Madeira|Reykjavik)|^Africa[/]Ceuta|^Asia[/](Nicosia|Famagusta)/.test(zone);
-  }
-  function answer(){
-    try { return localStorage.getItem(CONSENT); } catch (e){ return null; }
-  }
-  function allowed(){ return !needsConsent() || answer() === '1'; }
-  function on(){
-    // where the question comes first, the yes is the switch: turning it off in the menu records a no
-    if (needsConsent()) return answer() === '1';
-    // elsewhere on unless the reader turned it off: an absent key is the default
-    try { return localStorage.getItem(KEY) !== '0'; } catch (e){ return true; }
-  }
-  function mode(){
-    var standalone = false;
-    ['standalone', 'fullscreen', 'minimal-ui', 'window-controls-overlay'].forEach(function (m){
-      try { if (matchMedia('(display-mode:' + m + ')').matches) standalone = true; } catch (e){}
-    });
-    if (navigator.standalone === true) standalone = true;    // iOS home-screen app
-    return standalone ? 'pwa' : 'browser';
-  }
-  function dnt(){
-    return navigator.doNotTrack === '1' || window.doNotTrack === '1' ||
-      navigator.msDoNotTrack === '1';
-  }
-  function localHost(){
-    // a local copy or a test harness must never pollute the real counters
-    return /^(localhost|127\.|\[::1\])/.test(location.hostname) ||
-      location.hostname.endsWith('.local') || location.pathname.indexOf('/tests/') === 0;
-  }
-  // the detailed set: only after an explicit yes to the question that names it, in every country
-  var FULL = 'qtv.insights', VISITOR = 'qtv.visitor';
-  function stored(key){ try { return localStorage.getItem(key); } catch (e){ return null; } }
-  function detailed(){
-    return stored(FULL) === '1' && on() && !dnt() && !(localHost() && !window.QTV_STATS_FORCE);
-  }
-  function visitor(){
-    try {
-      var id = localStorage.getItem(VISITOR);
-      if (!id) localStorage.setItem(VISITOR, id = 'r' + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2));
-      return id;
-    } catch (e){ return visit; }
-  }
-  var readTimer, searchTimer, lastRead;
-  window.qtvRead = function (number){
-    clearTimeout(readTimer);                 // only a page that is stayed on counts as read
-    readTimer = setTimeout(function (){
-      if (number === lastRead || !detailed()) return;
-      lastRead = number;
-      send('read', { p: number });
-    }, 3000);
-  };
-  // time spent on each page: only with the detailed yes, sent with the fresh per-load
-  // number (never the stored visitor id). Counts while the page is shown and the tab is
-  // visible; flushes on a page turn, leaving the reading view and hiding the tab.
-  var reading = { p: 0, at: 0, s: 0 };
-  function pagePause(){
-    if (reading.at){ reading.s += (Date.now() - reading.at) / 1000; reading.at = 0; }
-  }
-  function pageFlush(){
-    pagePause();
-    if (reading.p && reading.s >= 1 && detailed()) send('page_time', { p: reading.p, s: Math.round(reading.s) });
-    reading.s = 0;
-  }
-  window.qtvPage = function (number){
-    if (!(number > 0)){                      // 0 leaves the reading view, negative withdraws
-      if (number === 0) pageFlush(); else { reading.at = 0; reading.s = 0; }
-      reading.p = 0;
-      return;
-    }
-    if (number !== reading.p){ pageFlush(); reading.p = number; }
-    if (document.visibilityState !== 'hidden' && !reading.at) reading.at = Date.now();
-  };
-  window.qtvSearch = function (text, count){
-    clearTimeout(searchTimer);               // the finished query, not every letter
-    searchTimer = setTimeout(function (){
-      var q = String(text).trim().slice(0, 100);
-      if (!q) return;
-      var n = count ? count() : 0;
-      if (n === null) return;                // too short to have searched at all
-      send('search_results', { n: n, none: n === 0 });
-      send('search', { q: q, n: n });
-    }, 1500);
-  };
-  // PostHog's own recorder, fetched only after the yes; every field is masked in the recording
-  var recording = false;
-  function record(){
-    if (!detailed()) return;
-    var ph = window.posthog;
-    if (recording){ if (ph && ph.startSessionRecording) ph.startSessionRecording(); return; }
-    recording = true;
-    var stub = [];
-    stub._i = [['phc_kW9992Xv2BJNp8FfmkvVKd99uYmYdV4NmTZeeMLwrrHn', { // gitleaks:allow
-      api_host: 'https://eu.i.posthog.com', persistence: 'memory', person_profiles: 'identified_only',
-      autocapture: false, capture_pageview: false, capture_pageleave: false, capture_performance: false,
-      capture_exceptions: false, capture_heatmaps: false, capture_dead_clicks: false, disable_surveys: true, disable_session_recording: true,
-      bootstrap: { distinctID: visitor(), sessionID: session },
-      session_recording: { maskAllInputs: true, maskTextSelector: '.searchContent, .searchContent *, .adhan-ui, .adhan-ui *, .qibla-ui, .qibla-ui *, .adhan-entry small, #adhanScreen *' },
-      loaded: function (made){ if (detailed()) made.startSessionRecording(); }
-    }]];
-    stub.__SV = 1;
-    window.posthog = stub;
-    var script = document.createElement('script');
-    script.src = 'https://eu-assets.i.posthog.com/static/array.js';
-    document.head.appendChild(script);
-  }
-  function forget(){
-    try { localStorage.setItem(FULL, '0'); localStorage.removeItem(VISITOR); localStorage.removeItem(LAST); } catch (e){}
-    clearTimeout(readTimer); clearTimeout(searchTimer);
-    lastRead = null;
-    reading.at = 0; reading.s = 0; reading.p = 0;
-    if (window.posthog && window.posthog.stopSessionRecording) window.posthog.stopSessionRecording();
-  }
-  // the reader's saved choices, as fixed ids: which languages, reciters and views are popular
-  var PREFS = { lang: 'lang', theme: 'theme', view: 'mode', tr: 'trLang', trShow: 'trShow',
-    reciter: 'reciter', tafsir: 'tafsirEdition', tajweed: 'tajweed', bold: 'bold' };
-  var LAST = 'qtv.lastVisit';
-  function saved(key){
-    var raw = stored('qtv.' + key);
-    try { return JSON.parse(raw); } catch (e){ return raw; }     // the language is stored bare
-  }
-  function prefs(){
-    var out = {}, k, value, zooms = saved('zooms');
-    for (k in PREFS){
-      value = saved(PREFS[k]);
-      if (value !== null && /^[\w.-]{1,40}$/.test(String(value))) out[k] = value;
-    }
-    if (zooms && typeof zooms[saved('mode')] === 'number') out.zoom = zooms[saved('mode')];
-    if (detailed()) try {                        // days since the last visit
-      var today = Math.floor(Date.now() / 864e5), last = +localStorage.getItem(LAST);
-      if (last) out.d = today - last;
-      localStorage.setItem(LAST, today);
-    } catch (e){}
-    return out;
-  }
-  // time listened: one event for each stretch of playing
-  var listening = null;
-  function player(state){
-    if (state.m === 'playing'){
-      if (!listening) listening = { at: Date.now(), sc: state.sc, n: state.n };
-      return;
-    }
-    if (!listening) return;
-    var s = Math.round((Date.now() - listening.at) / 1000), was = listening;
-    listening = null;
-    if (s) send('listen', { s: s, r: state.done ? 'done' : state.m === 'paused' ? 'paused' : 'stopped', sc: was.sc, n: was.n });
-  }
-  function send(e, extra){
-    if (e === 'player') return player(extra);
-    if (!url || dnt() || !allowed()) return;
-    if (/^(read|search|visit|page_time)$/.test(e) && !detailed()) return;
-    if (e === 'read' && !(extra.p || extra.v)) return;
-    if (e === 'page_time' && !(extra.p >= 1 && extra.p <= 604 && extra.s >= 1)) return;
-    if (localHost() && !window.QTV_STATS_FORCE) return;
-    if (e !== 'start' && !on()) return;      // an open counts for everyone
-
-    var build = document.querySelector('meta[name="qtv-build"]');
-    var body = { e: e, m: mode(), b: build ? build.content : '' };
-    var facts = page(), k;
-    for (k in facts) body[k] = facts[k];
-    if (extra) for (k in extra) body[k] = extra[k];
-    try {
-      fetch(url, {
-        method: 'POST', keepalive: true, credentials: 'omit', referrerPolicy: 'no-referrer',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ api_key: 'phc_kW9992Xv2BJNp8FfmkvVKd99uYmYdV4NmTZeeMLwrrHn', event: e, // gitleaks:allow
-          distinct_id: /^(page_time|listen|practice)$/.test(e) ? visit : (detailed() ? visitor() : visit),
-          properties: Object.assign(body, { $process_person_profile: false }) })
-      })
-        .catch(function(){});
-    } catch (e){}
-  }
-  window.qtvStats = send;
-  window.qtvStatsOn = on;
-  window.qtvStatsSet = function (yes){
-    try {
-      localStorage.setItem(KEY, yes ? '1' : '0');
-      if (needsConsent()) localStorage.setItem(CONSENT, yes ? '1' : '0');
-      // turning it back on is not a yes to the detailed set: that is asked again
-      if (yes && stored(FULL) === '0') localStorage.removeItem(FULL);
-    } catch (e){}
-    if (!yes) forget();
-  };
-  var counted = false;
-  function count(ms){
-    if (counted || !allowed()) return;          // a no in Europe: no counter and no Cloudflare beacon
-    counted = true;
-    send('start', { ms: ms });
-    send('prefs', prefs());
-    // the Cloudflare beacon reports the address, so never from a link that names a page or ayah
-    if (dnt() || location.search || location.hash) return;
-    if (localHost() && !window.QTV_STATS_FORCE) return;
-    var beacon = document.createElement('script');
-    beacon.src = 'https://static.cloudflareinsights.com/beacon.min.js';
-    beacon.setAttribute('data-cf-beacon', '{"token":"4bd926f1348244c99c99ca079d851b28","spa":false}'); // gitleaks:allow
-    document.head.appendChild(beacon);
-  }
-  // the whole answer to «what am I agreeing to», folded under the short question
-  var DETAILS = [
-    ['البيانات التي نعالجها',
-      'نشاط القراءة: الصفحة التي تتوقف عندها ومدة بقائك فيها، والآيات التي تستمع إليها أو تفتح تفسيرها.',
-      'عمليات البحث: ما تكتبه في بحث القرآن، وعدد النتائج، ونوع النتيجة التي تفتحها.',
-      'تسجيل الجلسة (الشاشة): ما يعرضه هذا التطبيق ولمساتك وتمريرك داخله فقط. حقول الكتابة ونتائج البحث مخفية فيه، ولا يشمل الصوت أو الكاميرا أو التطبيقات الأخرى.',
-      'معرّف الجهاز والزيارات: رقم عشوائي يُحفظ على جهازك، والأيام منذ زيارتك السابقة، ومدة الزيارة، وعدد العلامات والآيات المظللة.',
-      'بيانات الاستخدام: الشاشات والأزرار المستعملة، والاستماع ومدته، ومدد التلاوة والصلاة والتجويد، والتنزيل والتثبيت والتحديث، ونتائج التسميع ووضع الصلاة دون الصوت أو الكلمات، واختيارات العرض، والأخطاء.',
-      'بيانات الجهاز والموقع التقريبي: نوع الجهاز والمتصفح ونظام التشغيل وإصدار التطبيق، والبلد والمدينة من عنوان الشبكة (IP) الذي يُهمل بعد ذلك.'],
-    ['هل هذه البيانات مجهولة الهوية؟',
-      'إحصاءات الاستخدام الأساسية مجهولة: رقم عشوائي جديد لكل فتح لا يُحفظ على جهازك، دون ما تقرأ أو تبحث عنه. ومدد القراءة والاستماع والتلاوة والصلاة والتجويد مجهولة أيضًا: لا تُربط بمعرّف يُحفظ على جهازك.',
-      'أما البيانات التي نعالجها بموافقتك فهي مستعارة الهوية لا مجهولة: لا تحمل اسمك أو بريدك أو حسابًا، لكن معرّف الجهاز يربط زياراتك بعضها ببعض.'],
-    ['الغرض من المعالجة',
-      'التحليلات وتحسين التطبيق والموقع فقط. لا نستخدم بياناتك للإعلانات ولا نبيعها.'],
-    ['الأساس القانوني والبيانات الحساسة',
-      'الأساس القانوني هو موافقتك الصريحة. قد تكشف قراءتك وبحثك عن معتقدك الديني، وهو من الفئات الخاصة من البيانات الشخصية. بالضغط على «قبول» توافق صراحةً على معالجتها لهذا الغرض، وتؤكد أن عمرك 18 سنة فأكثر.'],
-    ['المسؤول عن البيانات والجهات المتلقية',
-      'المتحكم في البيانات هو محمد صوفي. تعالجها PostHog نيابةً عنا على خوادم في الاتحاد الأوروبي. وتحصي Cloudflare، وهي شركة أمريكية، فتح الصفحات. وتتلقّى الشركتان عنوان الشبكة ومعلومات المتصفح، وقد تُنقل إلى خارج بلدك، ومنه الولايات المتحدة.'],
-    ['مدة الاحتفاظ',
-      'نحتفظ بالبيانات ما دامت لازمة لتحسين التطبيق، ثم نحذفها.'],
-    ['إذا اخترت «رفض»',
-      'يعمل التطبيق كاملًا كما هو، ولا تُعالج أي من بيانات القراءة أو البحث، ولا تسجيل للجلسة ولا معرّف للجهاز. خارج الولايات المتحدة لا يُحصى شيء، وداخلها تبقى الإحصاءات الأساسية المجهولة حتى توقفها من القائمة، إلا عدًّا مجهولًا لكل فتح.'],
-    ['سحب الموافقة',
-      'يمكنك سحب موافقتك في أي وقت بإيقاف «إحصاءات استخدام مجهولة» من القائمة: يتوقف الإرسال ويُحذف المعرّف من جهازك. وفي الولايات المتحدة يبقى عدّ مجهول لكل فتح. لا يؤثر السحب في مشروعية المعالجة التي سبقته. ولحذف ما جُمع من قبل راسلنا.'],
-    ['حقوقك',
-      'لك الحق في الوصول إلى بياناتك وتصحيحها وحذفها وتقييد معالجتها ونقلها، وفي تقديم شكوى إلى هيئة حماية البيانات في بلدك. للتواصل: ']
+  if (location.origin !== 'https://appassets.androidplatform.net' || window.top !== window) return;
+  const DETAILS = [
+    ['البيانات التي نعالجها','نحصي فتح القارئ وإصداره وزمن تحميله وفتح بعض الأدوات ونتائج التشغيل والتنزيل.','يجمَع الهاتف عدد الصفحات المعروضة ومدة عرضها ومدة الاستماع وعدد عمليات البحث والبحث بلا نتائج والنتائج المفتوحة. ويرسل المجاميع فقط.'],
+    ['هل هذه البيانات مجهولة الهوية؟','لا نرسل معرّفًا دائمًا أو سجلًا لقراءتك. يتلقّى PostHog في الاتحاد الأوروبي عنوان الشبكة ومعلومات المتصفّح، لذا لا نضمن إخفاء الهوية تمامًا. قد يكشف استخدام التطبيق عن معتقدك الديني.'],
+    ['سحب الموافقة','التطبيق يعمل بالكامل إذا رفضت. يمكنك تغيير اختيارك من «إحصاءات الاستخدام» في الإعدادات. إيقافها يمنع الإرسال ويحذف المجاميع غير المرسلة.'],
+    ['مدة الاحتفاظ','نحتفظ بالبيانات ما دامت لازمة لتحسين التطبيق، ثم نحذفها.'],
+    ['حقوقك','لك الحق في الوصول إلى بياناتك وتصحيحها وحذفها وتقييد معالجتها ونقلها، وفي تقديم شكوى إلى هيئة حماية البيانات في بلدك. للتواصل: ']
   ];
   function details(){
     var fold = document.createElement('details'), title = document.createElement('summary'), body = document.createElement('div');
@@ -3102,22 +2835,30 @@ html[lang="ar"] #readerHome{font:400 30px/1.2 'Mushaf',serif}
     DETAILS.forEach(function (group){
       var head = document.createElement('h3'), many = group.length > 3, list = many ? document.createElement('ul') : body;
       head.textContent = t(group[0]);
-      body.appendChild(head);
+      var section = body;
+      if (window.QTV_APP){
+        section = document.createElement('details');
+        var label = document.createElement('summary');
+        label.textContent = head.textContent;
+        section.appendChild(label);
+        body.appendChild(section);
+        if (!many) list = section;
+      } else body.appendChild(head);
       group.slice(1).forEach(function (line){
         var item = document.createElement(many ? 'li' : 'p');
         item.textContent = t(line);
         list.appendChild(item);
       });
-      if (many) body.appendChild(list);
+      if (many) section.appendChild(list);
     });
     var mail = document.createElement('bdi');
     mail.textContent = 'qurantv.tv.app@gmail.com';
-    body.lastChild.appendChild(mail);
+    (window.QTV_APP ? body.lastChild.lastChild : body.lastChild).appendChild(mail);
     fold.appendChild(title);
     fold.appendChild(body);
     return fold;
   }
-  function ask(ms){
+  function consentPanel(summary, policy, equal, answerChoice){
     var box = document.createElement('div'), style = document.createElement('style');
     style.textContent = '#consent{position:fixed;z-index:2147483647;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));' +
       'max-width:520px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:14px;' +
@@ -3136,6 +2877,7 @@ html[lang="ar"] #readerHome{font:400 30px/1.2 'Mushaf',serif}
       '@media (max-height:740px){#consent details div{max-height:30vh}}' +
       '@media (max-height:600px){#consent{font-size:13px;gap:4px 8px;padding:8px 12px}#consent h2{font-size:15px}#consent details div{max-height:24vh}}' +
       '@media (max-height:520px){#consent{bottom:8px;max-width:680px}}';
+    if (window.QTV_APP) style.textContent += '#consent{max-height:calc(100vh - 110px);overflow:auto}#consent details details{border-bottom:1px solid var(--folio-line)}';
     box.id = 'consent';
     box.setAttribute('role', 'region');
     var heading = document.createElement('h2');
@@ -3144,8 +2886,8 @@ html[lang="ar"] #readerHome{font:400 30px/1.2 'Mushaf',serif}
     box.setAttribute('aria-labelledby', 'consentTitle');
     box.appendChild(heading);
     var text = document.createElement('span'), link = document.createElement('a');
-    text.textContent = t('لتحسين التطبيق فقط نعالج ما تقرأ وتبحث عنه، ومدد القراءة، وتسجيلًا للشاشة، ومعرّفًا لجهازك. يمكنك التراجع من القائمة.') + ' ';
-    link.href = '../privacy.html'; link.target = '_blank'; link.rel = 'noopener';
+    text.textContent = t(summary) + ' ';
+    link.href = policy; link.target = '_blank'; link.rel = 'noopener';
     link.textContent = t('سياسة الخصوصية');
     text.appendChild(link);
     box.appendChild(text);
@@ -3154,20 +2896,11 @@ html[lang="ar"] #readerHome{font:400 30px/1.2 'Mushaf',serif}
       var button = document.createElement('button');
       button.type = 'button';
       button.textContent = choice[1];
-      if (choice[0] === '1' || europe()) button.setAttribute('data-gold', '');
+      if (choice[0] === '1' || equal) button.setAttribute('data-gold', '');
       button.onclick = function (){
         var yes = choice[0] !== '0';
-        try {
-          localStorage.setItem(FULL, yes ? '1' : '0');
-          if (yes){ localStorage.setItem(CONSENT, '1'); localStorage.setItem(KEY, '1'); }
-          else if (needsConsent()) localStorage.setItem(CONSENT, '0');
-        } catch (e){}
         box.remove(); style.remove();
-        if (!yes) return forget();
-        count(ms);
-        record();
-        window.qtvRead(typeof state === 'object' ? state.page : 0);
-        if (window.qtvPage) window.qtvPage(typeof state === 'object' ? state.page : 0);
+        answerChoice(yes);
       };
       box.appendChild(button);
     });
@@ -3180,69 +2913,136 @@ html[lang="ar"] #readerHome{font:400 30px/1.2 'Mushaf',serif}
     document.head.appendChild(style);
     document.body.appendChild(box);
   }
-  // script errors, a few per load. Text in quotes and in other alphabets is cut: it could be
-  // something the reader typed or was reading
-  var errors = 0;
-  function scrub(text){
-    return String(text).replace(/[?#][^\s:)]*/g, '').replace(/(["'`]).*?\1/g, '$1…$1')
-      .replace(/[^\x20-\x7e]+/g, '…').slice(0, 200);
+
+  let allowed = false, started = false, loadMs, timer, searchTimer, pendingSearch;
+  let totals, page, readingAt, playingAt;
+  const key = 'android.metrics.v1';
+  const blocked = () => navigator.doNotTrack === '1' || window.doNotTrack === '1' ||
+    navigator.msDoNotTrack === '1' || navigator.globalPrivacyControl === true;
+  function enabled(){ return allowed && !blocked(); }
+  window.qtvStatsOn = enabled;
+  function send(event, fields){
+    if (!enabled()) return;
+    try {
+      // A new identifier per event. No SDK, persistent visitor, session, URL or retry queue.
+      const id = Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
+      const properties = Object.assign({e:event, m:'android', $geoip_disable:true,
+        $process_person_profile:false, b:document.querySelector('meta[name="qtv-build"]').content}, fields);
+      fetch('https://eu.i.posthog.com/i/v0/e/', {method:'POST', credentials:'omit', referrerPolicy:'no-referrer', redirect:'error',
+        keepalive:true, headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({api_key:'phc_kW9992Xv2BJNp8FfmkvVKd99uYmYdV4NmTZeeMLwrrHn', distinct_id:id, event, properties})}).catch(() => {}); // gitleaks:allow (public write-only key)
+    } catch (e){} // The offline reader must work even when metrics fail.
   }
-  function report(error, message, file, line, column){
-    if (errors >= 5) return;
-    errors++;
-    send('$exception', { $exception_level: 'error', $exception_list: [{
-      type: scrub(error && error.name || 'Error'),
-      value: scrub(error && error.message || message),
-      mechanism: { handled: false, synthetic: false },
-      stacktrace: { type: 'raw', frames: [{ platform: 'web:javascript', function: '?',
-        filename: scrub(file || '').split('/').pop(), lineno: line || 0, colno: column || 0 }] }
-    }] });
+
+  function empty(){
+    return {views:0, reading_s:0, listening_s:0, searches:0, empty_searches:0, selections:0};
   }
-  addEventListener('error', function (e){
-    if (e.message) report(e.error, e.message, e.filename, e.lineno, e.colno);
-  });
-  addEventListener('unhandledrejection', function (e){ report(e.reason, e.reason); });
-  // every failure the reader handles itself already warns: count the warning's fixed words, and
-  // a bare code like the microphone's 'not-allowed', never the object or key beside them
-  var failures = 0, warn = console.warn;
-  console.warn = function (what, detail){
-    warn.apply(console, arguments);
-    if (failures >= 10 || typeof what !== 'string' || /posthog/i.test(what)) return;
-    failures++;
-    send('fail', { w: scrub(what), off: navigator.onLine === false,
-      c: typeof detail === 'string' && /^[a-z-]{1,30}$/.test(detail) ? detail : '' });
+  function view(){
+    if (!enabled()) return;
+    const next = document.hidden || folioOpen || ov.open ? 0 : state.page;
+    if (page === next) return;
+    const now = performance.now();
+    if (readingAt != null) totals.reading_s += (now - readingAt) / 1000;
+    readingAt = next ? now : null;
+    if (next) totals.views++;
+    page = next;
+  }
+  function finishSearch(){
+    clearTimeout(searchTimer);
+    const count = pendingSearch;
+    pendingSearch = null;
+    if (!enabled() || !count) return;
+    const n = count();
+    if (n == null) return;
+    totals.searches++;
+    if (n === 0) totals.empty_searches++;
+  }
+  function selection(){
+    if (!enabled()) return;
+    finishSearch();
+    totals.selections++;
+  }
+  function flush(){
+    if (!enabled()) return;
+    const now = performance.now();
+    for (const [field, since] of [['reading_s', readingAt], ['listening_s', playingAt]]){
+      if (since != null) totals[field] += (now - since) / 1000;
+      totals[field] = Math.round(totals[field]);
+    }
+    if (readingAt != null) readingAt = now;
+    if (playingAt != null) playingAt = now;
+    if (Object.values(totals).some(Boolean)) send('usage_summary', totals);
+    totals = empty();
+  }
+  function activate(yes){
+    allowed = yes && !blocked();
+    clearInterval(timer);
+    clearTimeout(searchTimer);
+    pendingSearch = readingAt = playingAt = page = null;
+    totals = empty();
+    if (!allowed) return;
+    if (!started && loadMs != null){
+      started = true;
+      send('start', {ms:loadMs});
+    }
+    view();
+    timer = setInterval(flush, 300000);
+  }
+  function choose(yes){
+    try { localStorage.setItem(key, yes ? '1' : '0'); } catch (e){ yes = false; }
+    activate(yes);
+    const row = document.querySelector('#ovBody [data-act="stats"]');
+    if (row){
+      row.setAttribute('aria-checked', String(enabled()));
+      row.querySelector('.sw').classList.toggle('on', enabled());
+    }
+  }
+  function ask(){
+    if (blocked() || document.getElementById('consent')) return;
+    consentPanel('هل تسمح بمشاركة إحصاءات الأداء والقراءة والاستماع والبحث مع PostHog لتحسين التطبيق؟ لا نرسل كلمات البحث أو موضع القراءة أو أي تسجيل.', 'https://aldaffatain.com/privacy.html', true, choose);
+  }
+  window.phoneMetrics = {ask, view, selection, info:() => DETAILS.slice(0,3).flatMap(group => group.slice(1).map(line => t(line))).join('\n')};
+  window.qtvStatsSet = yes => yes ? ask() : choose(false);
+  window.qtvPage = view;
+  window.qtvSearch = (text, count) => {
+    if (!enabled()) return;
+    clearTimeout(searchTimer);
+    pendingSearch = text.trim() ? count : null;
+    if (pendingSearch) searchTimer = setTimeout(finishSearch, 1500);
   };
-  // how long the reader was on screen, and how much is saved in it
-  var shownAt = Date.now();
-  function size(key){ var list = saved(key); return list && list.length || 0; }
-  function left(){
-    if (shownAt === null) return;
-    var s = Math.round((Date.now() - shownAt) / 1000);
-    shownAt = null;
-    if (s >= 5) send('visit', { s: s, bm: size('bm'), hl: size('ayahHighlights') });
-  }
-  document.addEventListener('visibilitychange', function (){
-    if (document.visibilityState === 'hidden'){ left(); pageFlush(); }
-    else { shownAt = Date.now(); if (reading.p && !reading.at) reading.at = Date.now(); }
+  window.qtvStats = function(event, fields){
+    if (!enabled()) return;
+    // Never forward caller objects. Shared hooks can contain ayahs and other private data.
+    if (event === 'screen'){
+      queueMicrotask(view);
+      if (['index','search','downloads','athkar','tajweed-key'].includes(fields.s))
+        send('screen', {s:fields.s});
+    }
+    if (event === 'result') selection();
+    if (event === 'player'){
+      const now = performance.now();
+      if (fields.m === 'playing') playingAt ??= now;
+      else if (playingAt != null){
+        totals.listening_s += (now - playingAt) / 1000;
+        playingAt = null;
+      }
+    }
+    if (['audio','download'].includes(event) && ['ok','fail','blocked','removed'].includes(fields.r))
+      send(event, {r:fields.r});
+  };
+  document.addEventListener('visibilitychange', () => {
+    view();
+    if (document.hidden) flush();
   });
-  addEventListener('pagehide', function (){ player({ m: 'idle' }); left(); pageFlush(); });
-  // which controls are used: fixed ids from the page, never the text on them
-  var CONTROLS = /^(tabRead|tabIndex|tabListen|tabSaved|bPageMark|bTheme|bView|bPlus|bMinus|playRange|stopAudio|listenSelection|downloadAudio|appShareGo|appShareCopy|mutReveal)$/;
-  addEventListener('click', function (e){
-    var el = e.target && e.target.closest && e.target.closest('[id],[data-act]');
-    if (!el) return;
-    var act = el.getAttribute('data-act') || '';
-    var name = /^[a-zA-Z-]+$/.test(act) ? act : CONTROLS.test(el.id) ? el.id : '';
-    if (name) send('feature', { f: name });
-  }, true);
-  addEventListener('load', function (){
-    var ms = Math.round(performance.now());
-    if (dnt() || (localHost() && !window.QTV_STATS_FORCE)) return;
-    if (!(needsConsent() && answer() === null)) count(ms);
-    // asked even of those who answered the older, narrower question
-    if (stored(FULL) === null) ask(ms);
-    else record();
-  });
+  addEventListener('pagehide', flush);
+  addEventListener('load', () => {
+    loadMs = Math.round(performance.now());
+    if (blocked()) return;
+    let answer;
+    try { answer = localStorage.getItem(key); } catch (e){ return; }
+    if (answer === '1') activate(true);
+    else if (answer !== '0') ask();
+  }, {once:true});
 })();
 </script>
 <script>
@@ -3319,7 +3119,7 @@ html[lang="ar"] #readerHome{font:400 30px/1.2 'Mushaf',serif}
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
 <meta name="qtv-app-version" content="1.4.0">
-<meta name="qtv-build" content="qtv-v344">
+<meta name="qtv-build" content="qtv-v345">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -3945,8 +3745,8 @@ const startsInFolio = canOpenFolio() && !['p', 'ayah', 'reader'].some(key => fol
   }, true);
 }
 </script>
-<script src="data.js?v=qtv-v344"></script>
-<script src="mutashabihat.js?v=qtv-v344"></script>
+<script src="data.js?v=qtv-v345"></script>
+<script src="mutashabihat.js?v=qtv-v345"></script>
 <script>
 'use strict';
 const $ = s => document.querySelector(s);
@@ -4825,6 +4625,13 @@ const UI_ROWS_WEB = [
 ['اضغط على المقطع لتشغيله · زر الحذف يزيله', 'Tap a passage to play it · the delete button removes it', 'Bölüme dokunarak oynatın · sil düğmesi kaldırır'],
 ['اكتب كلمة ثم Enter · اضغط على النتيجة للانتقال', 'Type a word, press Enter · tap a result', 'Kelime yazıp Enter’a basın · sonuca dokunun'],
 ['اضغط على القارئ لاختياره · على القلب لتفضيله', 'Tap a reciter to choose it · the heart favourites it', 'Seçmek için okuyucuya, favorilemek için kalbe dokunun'],
+["إحصاءات الاستخدام", "Usage statistics", "Kullanım istatistikleri"],
+["هل تسمح بمشاركة إحصاءات الأداء والقراءة والاستماع والبحث مع PostHog لتحسين التطبيق؟ لا نرسل كلمات البحث أو موضع القراءة أو أي تسجيل.", "Share performance, reading, listening and search statistics with PostHog to improve the app? We exclude search text, reading position and recordings.", "Uygulamayı geliştirmek için performans, okuma, dinleme ve arama istatistiklerini PostHog ile paylaşmak ister misiniz? Arama metni, okuma konumu ve kayıtlar gönderilmez."],
+["نحصي فتح القارئ وإصداره وزمن تحميله وفتح بعض الأدوات ونتائج التشغيل والتنزيل.", "We count reader opens, reader build, load time, selected tool opens and playback and download outcomes.", "Okuyucunun açılışlarını, sürümünü, yükleme süresini, bazı araçların açılışlarını, oynatma ve indirme sonuçlarını ölçeriz."],
+["يجمَع الهاتف عدد الصفحات المعروضة ومدة عرضها ومدة الاستماع وعدد عمليات البحث والبحث بلا نتائج والنتائج المفتوحة. ويرسل المجاميع فقط.", "Your phone totals page views, time displaying pages, listening time, searches, searches with no results and results opened. Only totals are sent.", "Telefonunuz görüntülenen sayfaları, görüntüleme ve dinleme sürelerini, aramaları, sonuçsuz aramaları ve açılan sonuçları sayar. Yalnızca toplamlar gönderilir."],
+["لا نرسل معرّفًا دائمًا أو سجلًا لقراءتك. يتلقّى PostHog في الاتحاد الأوروبي عنوان الشبكة ومعلومات المتصفّح، لذا لا نضمن إخفاء الهوية تمامًا. قد يكشف استخدام التطبيق عن معتقدك الديني.", "We send no lasting ID or reading history. PostHog in the EU receives your IP address and browser information, so anonymity cannot be guaranteed. App usage may reveal religious beliefs.", "Kalıcı kimlik veya okuma geçmişi göndermeyiz. AB’deki PostHog IP adresinizi ve tarayıcı bilgilerinizi alır. Tam anonimlik garanti edilemez. Uygulama kullanımı dinî inancınızı açığa çıkarabilir."],
+["التطبيق يعمل بالكامل إذا رفضت. يمكنك تغيير اختيارك من «إحصاءات الاستخدام» في الإعدادات. إيقافها يمنع الإرسال ويحذف المجاميع غير المرسلة.", "All features work if you decline. Change Usage statistics in Settings at any time. Turning it off stops reporting and discards unsent totals.", "Reddetseniz de tüm özellikler çalışır. Ayarlardaki Kullanım istatistikleri seçeneğini istediğiniz zaman değiştirebilirsiniz. Kapatmak gönderimi durdurur ve gönderilmemiş toplamları siler."],
+["التطبيق بلا إعلانات أو حساب. لا نرسل إحصاءات الأداء وملخّصات القراءة والاستماع والبحث إلى PostHog إلا بموافقتك. يمكنك إيقاف «إحصاءات الاستخدام» من الإعدادات.", "No ads or account. We send performance statistics and reading, listening and search summaries to PostHog only with your permission. Turn off Usage statistics in Settings at any time.", "Reklam ve hesap yoktur. Performans istatistikleri ile okuma, dinleme ve arama özetleri yalnızca izninizle PostHog’a gönderilir. Ayarlardan Kullanım istatistiklerini kapatabilirsiniz."],
 ['إحصاءات استخدام مجهولة', 'Anonymous usage statistics', 'Anonim kullanım istatistikleri'],
 ['حجم الخط', 'Text size', 'Yazı boyutu'],
 ['مشاركة التطبيق', 'Share the app', 'Uygulamayı paylaş'],
@@ -6559,6 +6366,7 @@ function openOverlay(mode, title, html, foot){
 function closeOverlay(fromBack){
   if (!ov.open) return;
   ov.open = false;
+  window.phoneMetrics?.view();
   window.prayerMode?.hush?.();
   const returnToWord = ov.mode === 'word-langs' ? wordPickerReturn : null;
   wordPickerReturn = null;
@@ -6904,6 +6712,7 @@ const featureLaunches = {athkar:'2026-12-26', daily:'2026-12-26', backup:'2026-1
   tvremote:'2026-12-28',          // and the phone release that has the TV remote
   tafsiren:'2026-12-29',          // English al-Mukhtasar: set to the day it is published
   athkaren:'2026-12-28',          // and the English meanings of the adhkar
+  phoneMetrics:'2026-12-31',
   strict:'2026-12-30'};           // «أدق» in تلاوة: set to the day it is published
 function featureBadge(act){
   const start = Date.parse(featureLaunches[act] + 'T00:00:00Z');
@@ -6990,7 +6799,8 @@ function settingsMenu(row, toggle, tile, swatches){
       (uiLang === 'ar' ? toggle('latinNums', 'goto', 'أرقام لاتينية (123)', latinNums) : '') +
       row('help', 'info', 'طريقة الاستخدام والأسئلة') +
       (installedReader && !window.QTV_APP ? row('update', 'update', 'تحديث التطبيق') : '') +
-      (window.QTV_APP ? '' : toggle('stats', 'gear', 'إحصاءات استخدام مجهولة',
+      (window.QTV_APP ? toggle('stats', 'gear', 'إحصاءات الاستخدام',
+        !!window.qtvStatsOn?.(), featureBadge('phoneMetrics') + sourceInfoButton('stats')) : toggle('stats', 'gear', 'إحصاءات استخدام مجهولة',
         !!(window.qtvStatsOn && window.qtvStatsOn()), sourceInfoButton('stats'))) +
       (window.QTV_APP ? '' : row('backup', 'update', 'النسخ الاحتياطي والاستعادة', featureBadge('backup'))) +
       (window.QTV_SYNC_URL ? row('sync', 'update', syncTitle(), featureBadge('sync')) : '') +
@@ -7350,6 +7160,7 @@ function pickMenu(act){
   if (act === 'update'){ qtvUpdate(); return; }
   if (act === 'stats'){
     const on = !(window.qtvStatsOn && window.qtvStatsOn());
+    if (window.QTV_APP && on) return window.phoneMetrics?.ask();
     if (window.qtvStatsSet) window.qtvStatsSet(on);
     const row = ov.items.find(el => el.dataset.act === 'stats');
     row.setAttribute('aria-checked', String(on));
@@ -7819,7 +7630,7 @@ const HELP_QUESTIONS = [
   ["لماذا لا أرى صفحتين على هاتفي؟", ["الشاشة الرأسية لا تتسع لصفحتين جنبًا إلى جنب. أدر الهاتف أفقيًا."], "", ""],
   ["لماذا لا يعمل الميكروفون؟", ["التسميع ووضع الصلاة يحتاجان إلى متصفح يدعم التعرّف على الكلام، وإلى إذنك باستخدام الميكروفون. تأكد من الإذن في إعدادات المتصفح."], "", "tasmee"],
   ["هل يُرسل صوتي إلى أحد؟", ["قد يرسل المتصفح الصوت إلى مزود خدمة التعرّف على الكلام. لا يُرسل الصوت إلى خادم التطبيق."], "", "tasmee"],
-  ["ماذا يُحصى عن استخدامي؟", ["تفصّل سياسة الخصوصية ما يُحصى وما يحتاج إلى موافقتك. ويمكنك إيقاف «إحصاءات استخدام مجهولة» من القائمة."], "privacy", "web"],
+  ["ماذا يُحصى عن استخدامي؟", [window.QTV_APP ? "التطبيق بلا إعلانات أو حساب. لا نرسل إحصاءات الأداء وملخّصات القراءة والاستماع والبحث إلى PostHog إلا بموافقتك. يمكنك إيقاف «إحصاءات الاستخدام» من الإعدادات." : "تفصّل سياسة الخصوصية ما يُحصى وما يحتاج إلى موافقتك. ويمكنك إيقاف «إحصاءات استخدام مجهولة» من القائمة."], "privacy", "web"],
   ["ما مصدر نص المصحف؟", ["من «مصحف المدينة النبوية للنشر الحاسوبي» لمجمع الملك فهد. بقية المصادر في «معلومات وحقوق الاستخدام»."], "", ""],
   ["هل توجد اختصارات لوحة مفاتيح؟", ["← → للصفحات، I للفهرس، S للبحث، G للانتقال، B للعلامة، L للعلامات، N للوضع الليلي، V للعرض، M للقائمة."], "", "desktop"],
   ["وجدت خطأ أو لدي اقتراح", ["راسلنا على البريد التالي."], "mail", ""]
@@ -7915,7 +7726,7 @@ function showAbout(fromSettings = false){
       t('، ويُكمّل ما لم يشرحه كتاب «معاني كلمات القرآن الكريم كلمة كلمة» — دار النفائس (CC BY-NC-ND) عبر Itqan.') +
       ' <a class="ltr" href="translations/NOTICE.txt" target="_blank" rel="noopener">translations/NOTICE.txt</a></p>' +
     '</section><section><h3>' + t('الخصوصية والاتصال') + '</h3>' +
-    '<p>' + t(window.QTV_APP ? 'التطبيق يعمل دون إنترنت، بلا إعلانات، بلا حساب، ولا يجمع أي بيانات.' : 'التطبيق يعمل دون إنترنت، بلا إعلانات، بلا حساب، ولا يجمع تفاصيل قراءتك إلا بموافقتك.') + '</p>' +
+    '<p>' + t(window.QTV_APP ? 'التطبيق بلا إعلانات أو حساب. لا نرسل إحصاءات الأداء وملخّصات القراءة والاستماع والبحث إلى PostHog إلا بموافقتك. يمكنك إيقاف «إحصاءات الاستخدام» من الإعدادات.' : 'التطبيق يعمل دون إنترنت، بلا إعلانات، بلا حساب، ولا يجمع تفاصيل قراءتك إلا بموافقتك.') + '</p>' +
     '<p>' + t('تنزّل حاسبة الزكاة أسعار الذهب والفضة والعملات من cdn.jsdelivr.net، ولا يُرسل إليه أي مبلغ ولا العملة التي اخترتها.') + '</p>' +
     (window.qtvTvRemote ? '<p>' + t('ريموت التلفاز، حين تقرنه، يمرّر أوامره عبر خادمنا ولا يحفظها.') + '</p>' : '') +
     (window.QTV_APP ? '<p><a class="ltr" href="https://aldaffatain.com/privacy.html">' + t('سياسة الخصوصية') + '</a></p>' :
@@ -8665,7 +8476,7 @@ function loadSearchIndex(){
   if (!searchLoad) searchLoad = new Promise((resolve, reject) => {
     const s = document.createElement('script');
     const fail = () => { s.remove(); searchLoad = null; reject(new Error('search.js')); };
-    s.src = 'search.js?v=qtv-v344';
+    s.src = 'search.js?v=qtv-v345';
     s.onerror = fail;
     s.onload = () => typeof QURAN_SEARCH === 'undefined' ? fail() : resolve();
     document.head.appendChild(s);
@@ -8877,6 +8688,7 @@ function bindSearch(browse){
       el.onfocus = () => { ov.sel = ov.items.indexOf(el); paint(ov.items); };
       el.onclick = e => {
         const {i, s, ti, why, kind, value, more} = el.dataset;
+        if (ti != null) window.phoneMetrics?.selection();
         // which kind of match gets opened: a surah name, or the rank of an ayah match
         if (window.qtvStats && (s != null || i != null)) window.qtvStats('result', {k: s != null ? 'surah' : state.hits.get(+i).rank});
         if (ti != null){
@@ -10172,6 +9984,9 @@ function showSourceInfo(kind, key){
   let message, links = [];
   if (kind === 'mutashabih'){
     message = t('تشابه الآيات يساعدك على إيجاد الآيات المشابهة في السور لإحكام الحفظ، ويختبر حفظك: اكشف الكلمات المخفية وقارنها بالمرجعية.');
+  } else if (kind === 'stats' && window.phoneMetrics){
+    message = window.phoneMetrics.info();
+    links = [[t('سياسة الخصوصية'), 'https://aldaffatain.com/privacy.html']];
   } else if (kind === 'stats'){
     message = t('عدّادات مجهولة لمعرفة ما ينجح وما يتعثر: فتح القارئ (تطبيق مثبّت أو نافذة متصفح، الإصدار، زمن الإقلاع)، ونتيجة تشغيل التلاوة، وتنزيل حزمة الترجمة، والتثبيت، والتحديث، والصفحات والأزرار المستعملة، ومدة الاستماع، ومدد التلاوة والصلاة والتجويد، ونتائج التسميع، وعدد نتائج البحث، واختيارات العرض، وما يتعذر تحميله، وأخطاء التطبيق، ونوع الجهاز والمتصفح. الصفحة والآية ومدة بقائك في كل صفحة (مجهولة، بلا معرّف محفوظ) ونص البحث ورقم الزائر العائد ومدة الزيارة وتسجيل الشاشة لا تُجمع إلا بعد موافقتك الصريحة على سؤال يسمّيها. يُستنتج البلد والمدينة من عنوان الطلب ثم يُهمل العنوان. «عدم التعقب» يوقف كل شيء، ويمكن إيقاف العدّادات من هذا المفتاح في أي وقت. خارج الولايات المتحدة لا يُجمع شيء قبل موافقتك.');
   } else {
@@ -11649,6 +11464,7 @@ function showFolio(open, focus = false){
     if (folioHome.contains(document.activeElement)) folioReturnFocus = document.activeElement;
   }
   folioOpen = open;
+  window.phoneMetrics?.view();
   folioHome.hidden = !open;
   document.documentElement.classList.toggle('folio-open', open);
   for (const selector of ['body > header', '#spread']) $(selector).inert = open;
@@ -11810,8 +11626,8 @@ addEventListener('DOMContentLoaded', () => setTimeout(() => {
 </script>
 <script src="recitation.js?v=9bfc0f3487d5114c"></script>
 <script src="adhan-lib.js?v=67c465cf43bf3ac0"></script>
-<script src="sync.js?v=qtv-v344"></script>
-<script src="athkar.js?v=qtv-v344"></script>
+<script src="sync.js?v=qtv-v345"></script>
+<script src="athkar.js?v=qtv-v345"></script>
 <script src="adhan-mosques.js?v=67c465cf43bf3ac0"></script>
 <script src="adhan.js?v=67c465cf43bf3ac0"></script>
 <script src="explore.js?v=bc0e19fd68af5b52"></script>

@@ -3102,22 +3102,30 @@ html[lang="ar"] #readerHome{font:400 30px/1.2 'Mushaf',serif}
     DETAILS.forEach(function (group){
       var head = document.createElement('h3'), many = group.length > 3, list = many ? document.createElement('ul') : body;
       head.textContent = t(group[0]);
-      body.appendChild(head);
+      var section = body;
+      if (window.QTV_APP){
+        section = document.createElement('details');
+        var label = document.createElement('summary');
+        label.textContent = head.textContent;
+        section.appendChild(label);
+        body.appendChild(section);
+        if (!many) list = section;
+      } else body.appendChild(head);
       group.slice(1).forEach(function (line){
         var item = document.createElement(many ? 'li' : 'p');
         item.textContent = t(line);
         list.appendChild(item);
       });
-      if (many) body.appendChild(list);
+      if (many) section.appendChild(list);
     });
     var mail = document.createElement('bdi');
     mail.textContent = 'qurantv.tv.app@gmail.com';
-    body.lastChild.appendChild(mail);
+    (window.QTV_APP ? body.lastChild.lastChild : body.lastChild).appendChild(mail);
     fold.appendChild(title);
     fold.appendChild(body);
     return fold;
   }
-  function ask(ms){
+  function consentPanel(summary, policy, equal, answerChoice){
     var box = document.createElement('div'), style = document.createElement('style');
     style.textContent = '#consent{position:fixed;z-index:2147483647;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));' +
       'max-width:520px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:14px;' +
@@ -3136,6 +3144,7 @@ html[lang="ar"] #readerHome{font:400 30px/1.2 'Mushaf',serif}
       '@media (max-height:740px){#consent details div{max-height:30vh}}' +
       '@media (max-height:600px){#consent{font-size:13px;gap:4px 8px;padding:8px 12px}#consent h2{font-size:15px}#consent details div{max-height:24vh}}' +
       '@media (max-height:520px){#consent{bottom:8px;max-width:680px}}';
+    if (window.QTV_APP) style.textContent += '#consent{max-height:calc(100vh - 110px);overflow:auto}#consent details details{border-bottom:1px solid var(--folio-line)}';
     box.id = 'consent';
     box.setAttribute('role', 'region');
     var heading = document.createElement('h2');
@@ -3144,8 +3153,8 @@ html[lang="ar"] #readerHome{font:400 30px/1.2 'Mushaf',serif}
     box.setAttribute('aria-labelledby', 'consentTitle');
     box.appendChild(heading);
     var text = document.createElement('span'), link = document.createElement('a');
-    text.textContent = t('لتحسين التطبيق فقط نعالج ما تقرأ وتبحث عنه، ومدد القراءة، وتسجيلًا للشاشة، ومعرّفًا لجهازك. يمكنك التراجع من القائمة.') + ' ';
-    link.href = '../privacy.html'; link.target = '_blank'; link.rel = 'noopener';
+    text.textContent = t(summary) + ' ';
+    link.href = policy; link.target = '_blank'; link.rel = 'noopener';
     link.textContent = t('سياسة الخصوصية');
     text.appendChild(link);
     box.appendChild(text);
@@ -3154,20 +3163,11 @@ html[lang="ar"] #readerHome{font:400 30px/1.2 'Mushaf',serif}
       var button = document.createElement('button');
       button.type = 'button';
       button.textContent = choice[1];
-      if (choice[0] === '1' || europe()) button.setAttribute('data-gold', '');
+      if (choice[0] === '1' || equal) button.setAttribute('data-gold', '');
       button.onclick = function (){
         var yes = choice[0] !== '0';
-        try {
-          localStorage.setItem(FULL, yes ? '1' : '0');
-          if (yes){ localStorage.setItem(CONSENT, '1'); localStorage.setItem(KEY, '1'); }
-          else if (needsConsent()) localStorage.setItem(CONSENT, '0');
-        } catch (e){}
         box.remove(); style.remove();
-        if (!yes) return forget();
-        count(ms);
-        record();
-        window.qtvRead(typeof state === 'object' ? state.page : 0);
-        if (window.qtvPage) window.qtvPage(typeof state === 'object' ? state.page : 0);
+        answerChoice(yes);
       };
       box.appendChild(button);
     });
@@ -3179,6 +3179,21 @@ html[lang="ar"] #readerHome{font:400 30px/1.2 'Mushaf',serif}
     });
     document.head.appendChild(style);
     document.body.appendChild(box);
+  }
+
+  function ask(ms){
+    consentPanel('لتحسين التطبيق فقط نعالج ما تقرأ وتبحث عنه، ومدد القراءة، وتسجيلًا للشاشة، ومعرّفًا لجهازك. يمكنك التراجع من القائمة.', '../privacy.html', europe(), function(yes){
+        try {
+          localStorage.setItem(FULL, yes ? '1' : '0');
+          if (yes){ localStorage.setItem(CONSENT, '1'); localStorage.setItem(KEY, '1'); }
+          else if (needsConsent()) localStorage.setItem(CONSENT, '0');
+        } catch (e){}
+        if (!yes) return forget();
+        count(ms);
+        record();
+        window.qtvRead(typeof state === 'object' ? state.page : 0);
+        if (window.qtvPage) window.qtvPage(typeof state === 'object' ? state.page : 0);
+    });
   }
   // script errors, a few per load. Text in quotes and in other alphabets is cut: it could be
   // something the reader typed or was reading
@@ -3318,7 +3333,7 @@ html[lang="ar"] #readerHome{font:400 30px/1.2 'Mushaf',serif}
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v344">
+<meta name="qtv-build" content="qtv-v345">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -3945,8 +3960,8 @@ const startsInFolio = canOpenFolio() && !['p', 'ayah', 'reader'].some(key => fol
   }, true);
 }
 </script>
-<script src="data.js?v=qtv-v344"></script>
-<script src="mutashabihat.js?v=qtv-v344"></script>
+<script src="data.js?v=qtv-v345"></script>
+<script src="mutashabihat.js?v=qtv-v345"></script>
 <script>
 'use strict';
 const $ = s => document.querySelector(s);
@@ -4825,6 +4840,13 @@ const UI_ROWS_WEB = [
 ['اضغط على المقطع لتشغيله · زر الحذف يزيله', 'Tap a passage to play it · the delete button removes it', 'Bölüme dokunarak oynatın · sil düğmesi kaldırır'],
 ['اكتب كلمة ثم Enter · اضغط على النتيجة للانتقال', 'Type a word, press Enter · tap a result', 'Kelime yazıp Enter’a basın · sonuca dokunun'],
 ['اضغط على القارئ لاختياره · على القلب لتفضيله', 'Tap a reciter to choose it · the heart favourites it', 'Seçmek için okuyucuya, favorilemek için kalbe dokunun'],
+["إحصاءات الاستخدام", "Usage statistics", "Kullanım istatistikleri"],
+["هل تسمح بمشاركة إحصاءات الأداء والقراءة والاستماع والبحث مع PostHog لتحسين التطبيق؟ لا نرسل كلمات البحث أو موضع القراءة أو أي تسجيل.", "Share performance, reading, listening and search statistics with PostHog to improve the app? We exclude search text, reading position and recordings.", "Uygulamayı geliştirmek için performans, okuma, dinleme ve arama istatistiklerini PostHog ile paylaşmak ister misiniz? Arama metni, okuma konumu ve kayıtlar gönderilmez."],
+["نحصي فتح القارئ وإصداره وزمن تحميله وفتح بعض الأدوات ونتائج التشغيل والتنزيل.", "We count reader opens, reader build, load time, selected tool opens and playback and download outcomes.", "Okuyucunun açılışlarını, sürümünü, yükleme süresini, bazı araçların açılışlarını, oynatma ve indirme sonuçlarını ölçeriz."],
+["يجمَع الهاتف عدد الصفحات المعروضة ومدة عرضها ومدة الاستماع وعدد عمليات البحث والبحث بلا نتائج والنتائج المفتوحة. ويرسل المجاميع فقط.", "Your phone totals page views, time displaying pages, listening time, searches, searches with no results and results opened. Only totals are sent.", "Telefonunuz görüntülenen sayfaları, görüntüleme ve dinleme sürelerini, aramaları, sonuçsuz aramaları ve açılan sonuçları sayar. Yalnızca toplamlar gönderilir."],
+["لا نرسل معرّفًا دائمًا أو سجلًا لقراءتك. يتلقّى PostHog في الاتحاد الأوروبي عنوان الشبكة ومعلومات المتصفّح، لذا لا نضمن إخفاء الهوية تمامًا. قد يكشف استخدام التطبيق عن معتقدك الديني.", "We send no lasting ID or reading history. PostHog in the EU receives your IP address and browser information, so anonymity cannot be guaranteed. App usage may reveal religious beliefs.", "Kalıcı kimlik veya okuma geçmişi göndermeyiz. AB’deki PostHog IP adresinizi ve tarayıcı bilgilerinizi alır. Tam anonimlik garanti edilemez. Uygulama kullanımı dinî inancınızı açığa çıkarabilir."],
+["التطبيق يعمل بالكامل إذا رفضت. يمكنك تغيير اختيارك من «إحصاءات الاستخدام» في الإعدادات. إيقافها يمنع الإرسال ويحذف المجاميع غير المرسلة.", "All features work if you decline. Change Usage statistics in Settings at any time. Turning it off stops reporting and discards unsent totals.", "Reddetseniz de tüm özellikler çalışır. Ayarlardaki Kullanım istatistikleri seçeneğini istediğiniz zaman değiştirebilirsiniz. Kapatmak gönderimi durdurur ve gönderilmemiş toplamları siler."],
+["التطبيق بلا إعلانات أو حساب. لا نرسل إحصاءات الأداء وملخّصات القراءة والاستماع والبحث إلى PostHog إلا بموافقتك. يمكنك إيقاف «إحصاءات الاستخدام» من الإعدادات.", "No ads or account. We send performance statistics and reading, listening and search summaries to PostHog only with your permission. Turn off Usage statistics in Settings at any time.", "Reklam ve hesap yoktur. Performans istatistikleri ile okuma, dinleme ve arama özetleri yalnızca izninizle PostHog’a gönderilir. Ayarlardan Kullanım istatistiklerini kapatabilirsiniz."],
 ['إحصاءات استخدام مجهولة', 'Anonymous usage statistics', 'Anonim kullanım istatistikleri'],
 ['حجم الخط', 'Text size', 'Yazı boyutu'],
 ['مشاركة التطبيق', 'Share the app', 'Uygulamayı paylaş'],
@@ -6559,6 +6581,7 @@ function openOverlay(mode, title, html, foot){
 function closeOverlay(fromBack){
   if (!ov.open) return;
   ov.open = false;
+  window.phoneMetrics?.view();
   window.prayerMode?.hush?.();
   const returnToWord = ov.mode === 'word-langs' ? wordPickerReturn : null;
   wordPickerReturn = null;
@@ -6904,6 +6927,7 @@ const featureLaunches = {athkar:'2026-12-26', daily:'2026-12-26', backup:'2026-1
   tvremote:'2026-12-28',          // and the phone release that has the TV remote
   tafsiren:'2026-12-29',          // English al-Mukhtasar: set to the day it is published
   athkaren:'2026-12-28',          // and the English meanings of the adhkar
+  phoneMetrics:'2026-12-31',
   strict:'2026-12-30'};           // «أدق» in تلاوة: set to the day it is published
 function featureBadge(act){
   const start = Date.parse(featureLaunches[act] + 'T00:00:00Z');
@@ -6990,7 +7014,8 @@ function settingsMenu(row, toggle, tile, swatches){
       (uiLang === 'ar' ? toggle('latinNums', 'goto', 'أرقام لاتينية (123)', latinNums) : '') +
       row('help', 'info', 'طريقة الاستخدام والأسئلة') +
       (installedReader && !window.QTV_APP ? row('update', 'update', 'تحديث التطبيق') : '') +
-      (window.QTV_APP ? '' : toggle('stats', 'gear', 'إحصاءات استخدام مجهولة',
+      (window.QTV_APP ? toggle('stats', 'gear', 'إحصاءات الاستخدام',
+        !!window.qtvStatsOn?.(), featureBadge('phoneMetrics') + sourceInfoButton('stats')) : toggle('stats', 'gear', 'إحصاءات استخدام مجهولة',
         !!(window.qtvStatsOn && window.qtvStatsOn()), sourceInfoButton('stats'))) +
       (window.QTV_APP ? '' : row('backup', 'update', 'النسخ الاحتياطي والاستعادة', featureBadge('backup'))) +
       (window.QTV_SYNC_URL ? row('sync', 'update', syncTitle(), featureBadge('sync')) : '') +
@@ -7350,6 +7375,7 @@ function pickMenu(act){
   if (act === 'update'){ qtvUpdate(); return; }
   if (act === 'stats'){
     const on = !(window.qtvStatsOn && window.qtvStatsOn());
+    if (window.QTV_APP && on) return window.phoneMetrics?.ask();
     if (window.qtvStatsSet) window.qtvStatsSet(on);
     const row = ov.items.find(el => el.dataset.act === 'stats');
     row.setAttribute('aria-checked', String(on));
@@ -7819,7 +7845,7 @@ const HELP_QUESTIONS = [
   ["لماذا لا أرى صفحتين على هاتفي؟", ["الشاشة الرأسية لا تتسع لصفحتين جنبًا إلى جنب. أدر الهاتف أفقيًا."], "", ""],
   ["لماذا لا يعمل الميكروفون؟", ["التسميع ووضع الصلاة يحتاجان إلى متصفح يدعم التعرّف على الكلام، وإلى إذنك باستخدام الميكروفون. تأكد من الإذن في إعدادات المتصفح."], "", "tasmee"],
   ["هل يُرسل صوتي إلى أحد؟", ["قد يرسل المتصفح الصوت إلى مزود خدمة التعرّف على الكلام. لا يُرسل الصوت إلى خادم التطبيق."], "", "tasmee"],
-  ["ماذا يُحصى عن استخدامي؟", ["تفصّل سياسة الخصوصية ما يُحصى وما يحتاج إلى موافقتك. ويمكنك إيقاف «إحصاءات استخدام مجهولة» من القائمة."], "privacy", "web"],
+  ["ماذا يُحصى عن استخدامي؟", [window.QTV_APP ? "التطبيق بلا إعلانات أو حساب. لا نرسل إحصاءات الأداء وملخّصات القراءة والاستماع والبحث إلى PostHog إلا بموافقتك. يمكنك إيقاف «إحصاءات الاستخدام» من الإعدادات." : "تفصّل سياسة الخصوصية ما يُحصى وما يحتاج إلى موافقتك. ويمكنك إيقاف «إحصاءات استخدام مجهولة» من القائمة."], "privacy", "web"],
   ["ما مصدر نص المصحف؟", ["من «مصحف المدينة النبوية للنشر الحاسوبي» لمجمع الملك فهد. بقية المصادر في «معلومات وحقوق الاستخدام»."], "", ""],
   ["هل توجد اختصارات لوحة مفاتيح؟", ["← → للصفحات، I للفهرس، S للبحث، G للانتقال، B للعلامة، L للعلامات، N للوضع الليلي، V للعرض، M للقائمة."], "", "desktop"],
   ["وجدت خطأ أو لدي اقتراح", ["راسلنا على البريد التالي."], "mail", ""]
@@ -7915,7 +7941,7 @@ function showAbout(fromSettings = false){
       t('، ويُكمّل ما لم يشرحه كتاب «معاني كلمات القرآن الكريم كلمة كلمة» — دار النفائس (CC BY-NC-ND) عبر Itqan.') +
       ' <a class="ltr" href="translations/NOTICE.txt" target="_blank" rel="noopener">translations/NOTICE.txt</a></p>' +
     '</section><section><h3>' + t('الخصوصية والاتصال') + '</h3>' +
-    '<p>' + t(window.QTV_APP ? 'التطبيق يعمل دون إنترنت، بلا إعلانات، بلا حساب، ولا يجمع أي بيانات.' : 'التطبيق يعمل دون إنترنت، بلا إعلانات، بلا حساب، ولا يجمع تفاصيل قراءتك إلا بموافقتك.') + '</p>' +
+    '<p>' + t(window.QTV_APP ? 'التطبيق بلا إعلانات أو حساب. لا نرسل إحصاءات الأداء وملخّصات القراءة والاستماع والبحث إلى PostHog إلا بموافقتك. يمكنك إيقاف «إحصاءات الاستخدام» من الإعدادات.' : 'التطبيق يعمل دون إنترنت، بلا إعلانات، بلا حساب، ولا يجمع تفاصيل قراءتك إلا بموافقتك.') + '</p>' +
     '<p>' + t('تنزّل حاسبة الزكاة أسعار الذهب والفضة والعملات من cdn.jsdelivr.net، ولا يُرسل إليه أي مبلغ ولا العملة التي اخترتها.') + '</p>' +
     (window.qtvTvRemote ? '<p>' + t('ريموت التلفاز، حين تقرنه، يمرّر أوامره عبر خادمنا ولا يحفظها.') + '</p>' : '') +
     (window.QTV_APP ? '<p><a class="ltr" href="https://aldaffatain.com/privacy.html">' + t('سياسة الخصوصية') + '</a></p>' :
@@ -8665,7 +8691,7 @@ function loadSearchIndex(){
   if (!searchLoad) searchLoad = new Promise((resolve, reject) => {
     const s = document.createElement('script');
     const fail = () => { s.remove(); searchLoad = null; reject(new Error('search.js')); };
-    s.src = 'search.js?v=qtv-v344';
+    s.src = 'search.js?v=qtv-v345';
     s.onerror = fail;
     s.onload = () => typeof QURAN_SEARCH === 'undefined' ? fail() : resolve();
     document.head.appendChild(s);
@@ -8877,6 +8903,7 @@ function bindSearch(browse){
       el.onfocus = () => { ov.sel = ov.items.indexOf(el); paint(ov.items); };
       el.onclick = e => {
         const {i, s, ti, why, kind, value, more} = el.dataset;
+        if (ti != null) window.phoneMetrics?.selection();
         // which kind of match gets opened: a surah name, or the rank of an ayah match
         if (window.qtvStats && (s != null || i != null)) window.qtvStats('result', {k: s != null ? 'surah' : state.hits.get(+i).rank});
         if (ti != null){
@@ -10172,6 +10199,9 @@ function showSourceInfo(kind, key){
   let message, links = [];
   if (kind === 'mutashabih'){
     message = t('تشابه الآيات يساعدك على إيجاد الآيات المشابهة في السور لإحكام الحفظ، ويختبر حفظك: اكشف الكلمات المخفية وقارنها بالمرجعية.');
+  } else if (kind === 'stats' && window.phoneMetrics){
+    message = window.phoneMetrics.info();
+    links = [[t('سياسة الخصوصية'), 'https://aldaffatain.com/privacy.html']];
   } else if (kind === 'stats'){
     message = t('عدّادات مجهولة لمعرفة ما ينجح وما يتعثر: فتح القارئ (تطبيق مثبّت أو نافذة متصفح، الإصدار، زمن الإقلاع)، ونتيجة تشغيل التلاوة، وتنزيل حزمة الترجمة، والتثبيت، والتحديث، والصفحات والأزرار المستعملة، ومدة الاستماع، ومدد التلاوة والصلاة والتجويد، ونتائج التسميع، وعدد نتائج البحث، واختيارات العرض، وما يتعذر تحميله، وأخطاء التطبيق، ونوع الجهاز والمتصفح. الصفحة والآية ومدة بقائك في كل صفحة (مجهولة، بلا معرّف محفوظ) ونص البحث ورقم الزائر العائد ومدة الزيارة وتسجيل الشاشة لا تُجمع إلا بعد موافقتك الصريحة على سؤال يسمّيها. يُستنتج البلد والمدينة من عنوان الطلب ثم يُهمل العنوان. «عدم التعقب» يوقف كل شيء، ويمكن إيقاف العدّادات من هذا المفتاح في أي وقت. خارج الولايات المتحدة لا يُجمع شيء قبل موافقتك.');
   } else {
@@ -11649,6 +11679,7 @@ function showFolio(open, focus = false){
     if (folioHome.contains(document.activeElement)) folioReturnFocus = document.activeElement;
   }
   folioOpen = open;
+  window.phoneMetrics?.view();
   folioHome.hidden = !open;
   document.documentElement.classList.toggle('folio-open', open);
   for (const selector of ['body > header', '#spread']) $(selector).inert = open;
@@ -11810,8 +11841,8 @@ addEventListener('DOMContentLoaded', () => setTimeout(() => {
 </script>
 <script src="recitation.js?v=9bfc0f3487d5114c"></script>
 <script src="adhan-lib.js?v=67c465cf43bf3ac0"></script>
-<script src="sync.js?v=qtv-v344"></script>
-<script src="athkar.js?v=qtv-v344"></script>
+<script src="sync.js?v=qtv-v345"></script>
+<script src="athkar.js?v=qtv-v345"></script>
 <script src="adhan-mosques.js?v=67c465cf43bf3ac0"></script>
 <script src="adhan.js?v=67c465cf43bf3ac0"></script>
 <script src="explore.js?v=bc0e19fd68af5b52"></script>
