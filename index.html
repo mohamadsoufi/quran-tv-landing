@@ -2823,8 +2823,9 @@ html[lang="ar"] #readerHome{font:400 30px/1.2 'Mushaf',serif}
    everyone, anonymously: which door (installed app or browser tab), the build and
    the time it took to become ready. Outcome counters are on by default and stop
    the moment the reader turns off «إحصاءات استخدام مجهولة» in the menu. Only after
-   a yes to the question that names them: the page and ayah read, search text, a
-   random returning-visitor number and a screen recording. Do Not Track silences
+   a yes to the question that names them: the page and ayah read, how long each page
+   was read, search text, a random returning-visitor number and a screen recording.
+   Page, listening and practice lengths are sent anonymously; Do Not Track silences
    it all. */
 (function(){
   if (window.QTV_APP) return;          // the Android app counts nothing
@@ -2920,6 +2921,27 @@ html[lang="ar"] #readerHome{font:400 30px/1.2 'Mushaf',serif}
       send('read', { p: number });
     }, 3000);
   };
+  // time spent on each page: only with the detailed yes, sent with the fresh per-load
+  // number (never the stored visitor id). Counts while the page is shown and the tab is
+  // visible; flushes on a page turn, leaving the reading view and hiding the tab.
+  var reading = { p: 0, at: 0, s: 0 };
+  function pagePause(){
+    if (reading.at){ reading.s += (Date.now() - reading.at) / 1000; reading.at = 0; }
+  }
+  function pageFlush(){
+    pagePause();
+    if (reading.p && reading.s >= 1 && detailed()) send('page_time', { p: reading.p, s: Math.round(reading.s) });
+    reading.s = 0;
+  }
+  window.qtvPage = function (number){
+    if (!(number > 0)){                      // 0 leaves the reading view, negative withdraws
+      if (number === 0) pageFlush(); else { reading.at = 0; reading.s = 0; }
+      reading.p = 0;
+      return;
+    }
+    if (number !== reading.p){ pageFlush(); reading.p = number; }
+    if (document.visibilityState !== 'hidden' && !reading.at) reading.at = Date.now();
+  };
   window.qtvSearch = function (text, count){
     clearTimeout(searchTimer);               // the finished query, not every letter
     searchTimer = setTimeout(function (){
@@ -2957,6 +2979,7 @@ html[lang="ar"] #readerHome{font:400 30px/1.2 'Mushaf',serif}
     try { localStorage.setItem(FULL, '0'); localStorage.removeItem(VISITOR); localStorage.removeItem(LAST); } catch (e){}
     clearTimeout(readTimer); clearTimeout(searchTimer);
     lastRead = null;
+    reading.at = 0; reading.s = 0; reading.p = 0;
     if (window.posthog && window.posthog.stopSessionRecording) window.posthog.stopSessionRecording();
   }
   // the reader's saved choices, as fixed ids: which languages, reciters and views are popular
@@ -2996,8 +3019,9 @@ html[lang="ar"] #readerHome{font:400 30px/1.2 'Mushaf',serif}
   function send(e, extra){
     if (e === 'player') return player(extra);
     if (!url || dnt() || !allowed()) return;
-    if (/^(read|search|visit)$/.test(e) && !detailed()) return;
+    if (/^(read|search|visit|page_time)$/.test(e) && !detailed()) return;
     if (e === 'read' && !(extra.p || extra.v)) return;
+    if (e === 'page_time' && !(extra.p >= 1 && extra.p <= 604 && extra.s >= 1)) return;
     if (localHost() && !window.QTV_STATS_FORCE) return;
     if (e !== 'start' && !on()) return;      // an open counts for everyone
 
@@ -3010,7 +3034,8 @@ html[lang="ar"] #readerHome{font:400 30px/1.2 'Mushaf',serif}
       fetch(url, {
         method: 'POST', keepalive: true, credentials: 'omit', referrerPolicy: 'no-referrer',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ api_key: 'phc_kW9992Xv2BJNp8FfmkvVKd99uYmYdV4NmTZeeMLwrrHn', event: e, distinct_id: detailed() ? visitor() : visit, // gitleaks:allow
+        body: JSON.stringify({ api_key: 'phc_kW9992Xv2BJNp8FfmkvVKd99uYmYdV4NmTZeeMLwrrHn', event: e, // gitleaks:allow
+          distinct_id: /^(page_time|listen|practice)$/.test(e) ? visit : (detailed() ? visitor() : visit),
           properties: Object.assign(body, { $process_person_profile: false }) })
       })
         .catch(function(){});
@@ -3044,14 +3069,14 @@ html[lang="ar"] #readerHome{font:400 30px/1.2 'Mushaf',serif}
   // the whole answer to «what am I agreeing to», folded under the short question
   var DETAILS = [
     ['البيانات التي نعالجها',
-      'نشاط القراءة: الصفحة التي تتوقف عندها، والآيات التي تستمع إليها أو تفتح تفسيرها.',
+      'نشاط القراءة: الصفحة التي تتوقف عندها ومدة بقائك فيها، والآيات التي تستمع إليها أو تفتح تفسيرها.',
       'عمليات البحث: ما تكتبه في بحث القرآن، وعدد النتائج، ونوع النتيجة التي تفتحها.',
       'تسجيل الجلسة (الشاشة): ما يعرضه هذا التطبيق ولمساتك وتمريرك داخله فقط. حقول الكتابة ونتائج البحث مخفية فيه، ولا يشمل الصوت أو الكاميرا أو التطبيقات الأخرى.',
       'معرّف الجهاز والزيارات: رقم عشوائي يُحفظ على جهازك، والأيام منذ زيارتك السابقة، ومدة الزيارة، وعدد العلامات والآيات المظللة.',
-      'بيانات الاستخدام: الشاشات والأزرار المستعملة، والاستماع ومدته، والتنزيل والتثبيت والتحديث، ونتائج التسميع ووضع الصلاة دون الصوت أو الكلمات، واختيارات العرض، والأخطاء.',
+      'بيانات الاستخدام: الشاشات والأزرار المستعملة، والاستماع ومدته، ومدد التلاوة والصلاة والتجويد، والتنزيل والتثبيت والتحديث، ونتائج التسميع ووضع الصلاة دون الصوت أو الكلمات، واختيارات العرض، والأخطاء.',
       'بيانات الجهاز والموقع التقريبي: نوع الجهاز والمتصفح ونظام التشغيل وإصدار التطبيق، والبلد والمدينة من عنوان الشبكة (IP) الذي يُهمل بعد ذلك.'],
     ['هل هذه البيانات مجهولة الهوية؟',
-      'إحصاءات الاستخدام الأساسية مجهولة: رقم عشوائي جديد لكل فتح لا يُحفظ على جهازك، دون ما تقرأ أو تبحث عنه.',
+      'إحصاءات الاستخدام الأساسية مجهولة: رقم عشوائي جديد لكل فتح لا يُحفظ على جهازك، دون ما تقرأ أو تبحث عنه. ومدد القراءة والاستماع والتلاوة والصلاة والتجويد مجهولة أيضًا: لا تُربط بمعرّف يُحفظ على جهازك.',
       'أما البيانات التي نعالجها بموافقتك فهي مستعارة الهوية لا مجهولة: لا تحمل اسمك أو بريدك أو حسابًا، لكن معرّف الجهاز يربط زياراتك بعضها ببعض.'],
     ['الغرض من المعالجة',
       'التحليلات وتحسين التطبيق والموقع فقط. لا نستخدم بياناتك للإعلانات ولا نبيعها.'],
@@ -3119,7 +3144,7 @@ html[lang="ar"] #readerHome{font:400 30px/1.2 'Mushaf',serif}
     box.setAttribute('aria-labelledby', 'consentTitle');
     box.appendChild(heading);
     var text = document.createElement('span'), link = document.createElement('a');
-    text.textContent = t('لتحسين التطبيق فقط نعالج ما تقرأ وتبحث عنه، وتسجيلًا للشاشة، ومعرّفًا لجهازك. يمكنك التراجع من القائمة.') + ' ';
+    text.textContent = t('لتحسين التطبيق فقط نعالج ما تقرأ وتبحث عنه، ومدد القراءة، وتسجيلًا للشاشة، ومعرّفًا لجهازك. يمكنك التراجع من القائمة.') + ' ';
     link.href = '../privacy.html'; link.target = '_blank'; link.rel = 'noopener';
     link.textContent = t('سياسة الخصوصية');
     text.appendChild(link);
@@ -3142,6 +3167,7 @@ html[lang="ar"] #readerHome{font:400 30px/1.2 'Mushaf',serif}
         count(ms);
         record();
         window.qtvRead(typeof state === 'object' ? state.page : 0);
+        if (window.qtvPage) window.qtvPage(typeof state === 'object' ? state.page : 0);
       };
       box.appendChild(button);
     });
@@ -3196,10 +3222,10 @@ html[lang="ar"] #readerHome{font:400 30px/1.2 'Mushaf',serif}
     if (s >= 5) send('visit', { s: s, bm: size('bm'), hl: size('ayahHighlights') });
   }
   document.addEventListener('visibilitychange', function (){
-    if (document.visibilityState === 'hidden') left();
-    else shownAt = Date.now();
+    if (document.visibilityState === 'hidden'){ left(); pageFlush(); }
+    else { shownAt = Date.now(); if (reading.p && !reading.at) reading.at = Date.now(); }
   });
-  addEventListener('pagehide', function (){ player({ m: 'idle' }); left(); });
+  addEventListener('pagehide', function (){ player({ m: 'idle' }); left(); pageFlush(); });
   // which controls are used: fixed ids from the page, never the text on them
   var CONTROLS = /^(tabRead|tabIndex|tabListen|tabSaved|bPageMark|bTheme|bView|bPlus|bMinus|playRange|stopAudio|listenSelection|downloadAudio|appShareGo|appShareCopy|mutReveal)$/;
   addEventListener('click', function (e){
@@ -3292,7 +3318,7 @@ html[lang="ar"] #readerHome{font:400 30px/1.2 'Mushaf',serif}
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v343">
+<meta name="qtv-build" content="qtv-v344">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -3919,8 +3945,8 @@ const startsInFolio = canOpenFolio() && !['p', 'ayah', 'reader'].some(key => fol
   }, true);
 }
 </script>
-<script src="data.js?v=qtv-v343"></script>
-<script src="mutashabihat.js?v=qtv-v343"></script>
+<script src="data.js?v=qtv-v344"></script>
+<script src="mutashabihat.js?v=qtv-v344"></script>
 <script>
 'use strict';
 const $ = s => document.querySelector(s);
@@ -4521,24 +4547,24 @@ const UI_ROWS = [
 /* the web copy's About names the opt-in counters: a TV has none, so these rows
    stay out of its bundle (the TV build rejects the statistics label by name) */
 ['التطبيق يعمل دون إنترنت، بلا إعلانات، بلا حساب، ولا يجمع تفاصيل قراءتك إلا بموافقتك.', 'The app works offline, with no ads and no account, and collects details of your reading only if you agree.', 'Uygulama çevrimdışı çalışır; reklam ve hesap yok, okuma ayrıntılarınız yalnızca onay verirseniz toplanır.'],
-['في الولايات المتحدة يُحصى فتح القارئ عدًّا مجهولًا: وضع الفتح والإصدار، ويُشتق البلد والمدينة من عنوان الطلب ثم يُهمل العنوان. و«إحصاءات استخدام مجهولة» (مفعّلة افتراضيًا في الولايات المتحدة) تضيف الصفحات والأزرار المستعملة ونتائج التلاوة والتنزيل والتثبيت والتحديث ومدة الاستماع ونتائج التسميع وعدد نتائج البحث واختيارات العرض وأخطاء التطبيق — وبعد موافقة صريحة فقط: الصفحة والآية، ونص البحث، ومدة الزيارة، ورقم عشوائي يُحفظ على جهازك، وتسجيل للشاشة — ',
-  'In the United States the reader being opened is counted anonymously: the launch mode and the build; the country and city are derived from the request address, which is then dropped. «Anonymous usage statistics» (on by default in the United States) adds the screens and buttons used, recitation, download, install and update outcomes, listening time, memory-test results, the number of search results, display choices, and app errors — and only after an explicit yes: the page and ayah, search text, visit length, a random number kept on your device, and a screen recording — and can be turned off in the menu — ',
-  'Amerika Birleşik Devletleri’nde okuyucunun açılması anonim sayılır: açılış biçimi ve sürüm; ülke ve şehir istek adresinden çıkarılır ve adres hemen silinir. «Anonim kullanım istatistikleri» (Amerika Birleşik Devletleri’nde varsayılan olarak açık) kullanılan ekran ve düğmeleri, tilavet, indirme, kurulum ve güncelleme sonuçlarını, dinleme süresini, ezber testi sonuçlarını, arama sonucu sayısını, görünüm seçimlerini ve uygulama hatalarını ekler — ve yalnızca açık onaydan sonra: sayfa ve ayet, arama metni, ziyaret süresi, cihazınızda saklanan rastgele bir numara ve ekran kaydı — menüden kapatılabilir — '],
+['في الولايات المتحدة يُحصى فتح القارئ عدًّا مجهولًا: وضع الفتح والإصدار، ويُشتق البلد والمدينة من عنوان الطلب ثم يُهمل العنوان. و«إحصاءات استخدام مجهولة» (مفعّلة افتراضيًا في الولايات المتحدة) تضيف الصفحات والأزرار المستعملة ونتائج التلاوة والتنزيل والتثبيت والتحديث ومدة الاستماع ومدد التلاوة والصلاة والتجويد ونتائج التسميع وعدد نتائج البحث واختيارات العرض وأخطاء التطبيق — وبعد موافقة صريحة فقط: الصفحة والآية ومدة بقائك في كل صفحة (مجهولة)، ونص البحث، ومدة الزيارة، ورقم عشوائي يُحفظ على جهازك، وتسجيل للشاشة — ',
+  'In the United States the reader being opened is counted anonymously: the launch mode and the build; the country and city are derived from the request address, which is then dropped. «Anonymous usage statistics» (on by default in the United States) adds the screens and buttons used, recitation, download, install and update outcomes, listening time, the length of recitation, prayer and tajweed practice, memory-test results, the number of search results, display choices, and app errors — and only after an explicit yes: the page and ayah and how long you spend on each page (anonymous), search text, visit length, a random number kept on your device, and a screen recording — and can be turned off in the menu — ',
+  'Amerika Birleşik Devletleri’nde okuyucunun açılması anonim sayılır: açılış biçimi ve sürüm; ülke ve şehir istek adresinden çıkarılır ve adres hemen silinir. «Anonim kullanım istatistikleri» (Amerika Birleşik Devletleri’nde varsayılan olarak açık) kullanılan ekran ve düğmeleri, tilavet, indirme, kurulum ve güncelleme sonuçlarını, dinleme süresini, tilavet, namaz ve tecvid alıştırmalarının süresini, ezber testi sonuçlarını, arama sonucu sayısını, görünüm seçimlerini ve uygulama hatalarını ekler — ve yalnızca açık onaydan sonra: sayfa ve ayet ile her sayfada geçirdiğiniz süre (anonim), arama metni, ziyaret süresi, cihazınızda saklanan rastgele bir numara ve ekran kaydı — menüden kapatılabilir — '],
 ['خارج الولايات المتحدة لا يُحصى شيء قبل موافقتك. ويمر الاتصال بالموقع عبر Cloudflare الذي يتلقّى عنوان الشبكة ومعلومات المتصفح.', 'Outside the United States nothing is counted before you agree. Connections to the site pass through Cloudflare, which receives your network address and browser information.', 'Amerika Birleşik Devletleri dışında onayınız olmadan hiçbir şey sayılmaz. Siteye bağlantılar Cloudflare üzerinden geçer; Cloudflare ağ adresinizi ve tarayıcı bilginizi alır.'],
 ['خصوصيتك تهمّنا', 'We value your privacy', 'Gizliliğinize önem veriyoruz'],
-['لتحسين التطبيق فقط نعالج ما تقرأ وتبحث عنه، وتسجيلًا للشاشة، ومعرّفًا لجهازك. يمكنك التراجع من القائمة.', 'Only to improve the app, we process what you read and search for, a screen recording and a device identifier. You can withdraw in the menu.', 'Yalnızca uygulamayı iyileştirmek için okuduklarınızı ve aradıklarınızı, ekran kaydını ve cihaz tanımlayıcısını işleriz. Onayı menüden geri çekebilirsiniz.'],
+['لتحسين التطبيق فقط نعالج ما تقرأ وتبحث عنه، ومدد القراءة، وتسجيلًا للشاشة، ومعرّفًا لجهازك. يمكنك التراجع من القائمة.', 'Only to improve the app, we process what you read and search for, how long you read, a screen recording and a device identifier. You can withdraw in the menu.', 'Yalnızca uygulamayı iyileştirmek için okuduklarınızı ve aradıklarınızı, okuma sürelerini, ekran kaydını ve cihaz tanımlayıcısını işleriz. Onayı menüden geri çekebilirsiniz.'],
 ['قبول', 'Accept', 'Kabul et'],
 ['رفض', 'Reject', 'Reddet'],
 ['التفاصيل', 'Details', 'Ayrıntılar'],
 ['البيانات التي نعالجها', 'Data we process', 'İşlediğimiz veriler'],
-['نشاط القراءة: الصفحة التي تتوقف عندها، والآيات التي تستمع إليها أو تفتح تفسيرها.', 'Reading activity: the page you stay on, and the verses you play or open the tafsir of.', 'Okuma etkinliği: üzerinde durduğunuz sayfa, dinlediğiniz veya tefsirini açtığınız âyetler.'],
+['نشاط القراءة: الصفحة التي تتوقف عندها ومدة بقائك فيها، والآيات التي تستمع إليها أو تفتح تفسيرها.', 'Reading activity: the page you stay on and how long you spend on it, and the verses you play or open the tafsir of.', 'Okuma etkinliği: üzerinde durduğunuz sayfa ve onda geçirdiğiniz süre, dinlediğiniz veya tefsirini açtığınız âyetler.'],
 ['عمليات البحث: ما تكتبه في بحث القرآن، وعدد النتائج، ونوع النتيجة التي تفتحها.', 'Search queries: what you type in Quran search, the number of results and the kind of result you open.', 'Arama sorguları: Kur’ân aramasına yazdıklarınız, sonuç sayısı ve açtığınız sonucun türü.'],
 ['تسجيل الجلسة (الشاشة): ما يعرضه هذا التطبيق ولمساتك وتمريرك داخله فقط. حقول الكتابة ونتائج البحث مخفية فيه، ولا يشمل الصوت أو الكاميرا أو التطبيقات الأخرى.', 'Session (screen) recording: only what this app shows, and your taps and scrolling inside it. Typing fields and search results are masked. It never includes sound, the camera or other apps.', 'Oturum (ekran) kaydı: yalnızca bu uygulamanın gösterdikleri ile içindeki dokunma ve kaydırmalarınız. Yazı alanları ve arama sonuçları maskelenir. Ses, kamera veya başka uygulamalar kaydedilmez.'],
 ['معرّف الجهاز والزيارات: رقم عشوائي يُحفظ على جهازك، والأيام منذ زيارتك السابقة، ومدة الزيارة، وعدد العلامات والآيات المظللة.', 'Device identifier and visits: a random number stored on your device, the days since your last visit, the length of your visit, and your number of bookmarks and highlights.', 'Cihaz tanımlayıcısı ve ziyaretler: cihazınızda saklanan rastgele bir numara, son ziyaretinizden bu yana geçen gün, ziyaret süresi, yer imi ve vurgulu âyet sayınız.'],
-['بيانات الاستخدام: الشاشات والأزرار المستعملة، والاستماع ومدته، والتنزيل والتثبيت والتحديث، ونتائج التسميع ووضع الصلاة دون الصوت أو الكلمات، واختيارات العرض، والأخطاء.', 'Usage data: the screens and buttons used, listening and its length, downloads, installation and updates, memory-test and prayer-mode results without audio or words, display choices, and errors.', 'Kullanım verileri: kullanılan ekran ve düğmeler, dinleme ve süresi, indirmeler, kurulum ve güncellemeler, ses veya kelime olmadan ezber testi ve namaz modu sonuçları, görünüm seçimleri ve hatalar.'],
+['بيانات الاستخدام: الشاشات والأزرار المستعملة، والاستماع ومدته، ومدد التلاوة والصلاة والتجويد، والتنزيل والتثبيت والتحديث، ونتائج التسميع ووضع الصلاة دون الصوت أو الكلمات، واختيارات العرض، والأخطاء.', 'Usage data: the screens and buttons used, listening and its length, how long recitation, prayer and tajweed practice last, downloads, installation and updates, memory-test and prayer-mode results without audio or words, display choices, and errors.', 'Kullanım verileri: kullanılan ekran ve düğmeler, dinleme ve süresi, tilavet, namaz ve tecvid alıştırmalarının süresi, indirmeler, kurulum ve güncellemeler, ses veya kelime olmadan ezber testi ve namaz modu sonuçları, görünüm seçimleri ve hatalar.'],
 ['بيانات الجهاز والموقع التقريبي: نوع الجهاز والمتصفح ونظام التشغيل وإصدار التطبيق، والبلد والمدينة من عنوان الشبكة (IP) الذي يُهمل بعد ذلك.', 'Device and approximate location data: the device type, browser, operating system and app version, and the country and city derived from your IP address, which is then dropped.', 'Cihaz ve yaklaşık konum verileri: cihaz türü, tarayıcı, işletim sistemi ve uygulama sürümü; IP adresinizden çıkarılan ülke ve şehir. Adres ardından silinir.'],
 ['هل هذه البيانات مجهولة الهوية؟', 'Is this data anonymous?', 'Bu veriler anonim mi?'],
-['إحصاءات الاستخدام الأساسية مجهولة: رقم عشوائي جديد لكل فتح لا يُحفظ على جهازك، دون ما تقرأ أو تبحث عنه.', 'Basic usage statistics are anonymous: each open gets a new random number that is not stored on your device, without what you read or search for.', 'Temel kullanım istatistikleri anonimdir: her açılışta cihazınızda saklanmayan yeni bir rastgele numara kullanılır; okuduklarınız ve aradıklarınız yer almaz.'],
+['إحصاءات الاستخدام الأساسية مجهولة: رقم عشوائي جديد لكل فتح لا يُحفظ على جهازك، دون ما تقرأ أو تبحث عنه. ومدد القراءة والاستماع والتلاوة والصلاة والتجويد مجهولة أيضًا: لا تُربط بمعرّف يُحفظ على جهازك.', 'Basic usage statistics are anonymous: each open gets a new random number that is not stored on your device, without what you read or search for. Reading, listening, recitation, prayer and tajweed times are anonymous too: they are never linked to an identifier stored on your device.', 'Temel kullanım istatistikleri anonimdir: her açılışta cihazınızda saklanmayan yeni bir rastgele numara kullanılır; okuduklarınız ve aradıklarınız yer almaz. Okuma, dinleme, tilavet, namaz ve tecvid süreleri de anonimdir: cihazınızda saklanan bir tanımlayıcıyla ilişkilendirilmez.'],
 ['أما البيانات التي نعالجها بموافقتك فهي مستعارة الهوية لا مجهولة: لا تحمل اسمك أو بريدك أو حسابًا، لكن معرّف الجهاز يربط زياراتك بعضها ببعض.', 'Data processed with your consent is pseudonymised, not anonymous: it carries no name, email or account, but the device identifier links your visits to each other.', 'Onayınızla işlenen veriler anonim değil, takma adlıdır: ad, e-posta veya hesap içermez; ancak cihaz tanımlayıcısı ziyaretlerinizi birbirine bağlar.'],
 ['الغرض من المعالجة', 'Purpose of processing', 'İşleme amacı'],
 ['التحليلات وتحسين التطبيق والموقع فقط. لا نستخدم بياناتك للإعلانات ولا نبيعها.', 'Analytics and improving the app and the site only. We do not use your data for advertising and we do not sell it.', 'Yalnızca analiz ile uygulama ve siteyi iyileştirme. Verilerinizi reklam için kullanmayız ve satmayız.'],
@@ -4555,9 +4581,9 @@ const UI_ROWS = [
 ['حقوقك', 'Your rights', 'Haklarınız'],
 ['لك الحق في الوصول إلى بياناتك وتصحيحها وحذفها وتقييد معالجتها ونقلها، وفي تقديم شكوى إلى هيئة حماية البيانات في بلدك. للتواصل: ', 'You have the right to access, rectify, erase, restrict and port your data, and to lodge a complaint with your data protection authority. Contact: ', 'Verilerinize erişme, düzeltme, silme, işlenmesini kısıtlama ve taşıma ile veri koruma kurumunuza şikâyette bulunma hakkına sahipsiniz. İletişim: '],
 ['عن الإحصاءات', 'About the statistics', 'İstatistikler hakkında'],
-['عدّادات مجهولة لمعرفة ما ينجح وما يتعثر: فتح القارئ (تطبيق مثبّت أو نافذة متصفح، الإصدار، زمن الإقلاع)، ونتيجة تشغيل التلاوة، وتنزيل حزمة الترجمة، والتثبيت، والتحديث، والصفحات والأزرار المستعملة، ومدة الاستماع، ونتائج التسميع، وعدد نتائج البحث، واختيارات العرض، وما يتعذر تحميله، وأخطاء التطبيق، ونوع الجهاز والمتصفح. الصفحة والآية ونص البحث ورقم الزائر العائد ومدة الزيارة وتسجيل الشاشة لا تُجمع إلا بعد موافقتك الصريحة على سؤال يسمّيها. يُستنتج البلد والمدينة من عنوان الطلب ثم يُهمل العنوان. «عدم التعقب» يوقف كل شيء، ويمكن إيقاف العدّادات من هذا المفتاح في أي وقت. خارج الولايات المتحدة لا يُجمع شيء قبل موافقتك.',
-  'Anonymous counters show what works and what fails: the reader opening (installed app or browser tab, build, startup time), recitation outcomes, translation-pack downloads, installation, updates, the screens and buttons used, listening time, memory-test results, the number of search results, display choices, anything that fails to load, app errors, and the device and browser type. The page and verse, search text, a returning-visitor number, visit length and a screen recording are collected only after you explicitly agree to a question that names them. Country and city are derived from the request address, which is then dropped. Do Not Track stops everything, and this switch turns the counters off at any time. Outside the United States nothing is collected before you agree.',
-  'Anonim sayaçlar neyin çalıştığını ve neyin başarısız olduğunu gösterir: okuyucunun açılması (yüklü uygulama veya tarayıcı sekmesi, sürüm, açılış süresi), tilavet sonuçları, çeviri paketi indirmeleri, kurulum ve güncellemeler, kullanılan ekran ve düğmeler, dinleme süresi, ezber testi sonuçları, arama sonucu sayısı, görünüm seçimleri, yüklenemeyenler, uygulama hataları, cihaz ve tarayıcı türü. Sayfa ve âyet, arama metni, geri dönen ziyaretçi numarası, ziyaret süresi ve ekran kaydı yalnızca bunları adıyla soran soruya açıkça onay verdiğinizde toplanır. Ülke ve şehir istek adresinden çıkarılır ve adres hemen silinir. «İzleme Yok» her şeyi durdurur ve bu anahtar sayaçları istediğiniz zaman kapatır. Amerika Birleşik Devletleri dışında onayınız olmadan hiçbir şey toplanmaz.'],
+['عدّادات مجهولة لمعرفة ما ينجح وما يتعثر: فتح القارئ (تطبيق مثبّت أو نافذة متصفح، الإصدار، زمن الإقلاع)، ونتيجة تشغيل التلاوة، وتنزيل حزمة الترجمة، والتثبيت، والتحديث، والصفحات والأزرار المستعملة، ومدة الاستماع، ومدد التلاوة والصلاة والتجويد، ونتائج التسميع، وعدد نتائج البحث، واختيارات العرض، وما يتعذر تحميله، وأخطاء التطبيق، ونوع الجهاز والمتصفح. الصفحة والآية ومدة بقائك في كل صفحة (مجهولة، بلا معرّف محفوظ) ونص البحث ورقم الزائر العائد ومدة الزيارة وتسجيل الشاشة لا تُجمع إلا بعد موافقتك الصريحة على سؤال يسمّيها. يُستنتج البلد والمدينة من عنوان الطلب ثم يُهمل العنوان. «عدم التعقب» يوقف كل شيء، ويمكن إيقاف العدّادات من هذا المفتاح في أي وقت. خارج الولايات المتحدة لا يُجمع شيء قبل موافقتك.',
+  'Anonymous counters show what works and what fails: the reader opening (installed app or browser tab, build, startup time), recitation outcomes, translation-pack downloads, installation, updates, the screens and buttons used, listening time, the length of recitation, prayer and tajweed practice, memory-test results, the number of search results, display choices, anything that fails to load, app errors, and the device and browser type. The page and verse, how long you spend on each page (anonymous, with no stored identifier), search text, a returning-visitor number, visit length and a screen recording are collected only after you explicitly agree to a question that names them. Country and city are derived from the request address, which is then dropped. Do Not Track stops everything, and this switch turns the counters off at any time. Outside the United States nothing is collected before you agree.',
+  'Anonim sayaçlar neyin çalıştığını ve neyin başarısız olduğunu gösterir: okuyucunun açılması (yüklü uygulama veya tarayıcı sekmesi, sürüm, açılış süresi), tilavet sonuçları, çeviri paketi indirmeleri, kurulum ve güncellemeler, kullanılan ekran ve düğmeler, dinleme süresi, tilavet, namaz ve tecvid alıştırmalarının süresi, ezber testi sonuçları, arama sonucu sayısı, görünüm seçimleri, yüklenemeyenler, uygulama hataları, cihaz ve tarayıcı türü. Sayfa ve âyet, her sayfada geçirdiğiniz süre (anonim, saklanan tanımlayıcı yok), arama metni, geri dönen ziyaretçi numarası, ziyaret süresi ve ekran kaydı yalnızca bunları adıyla soran soruya açıkça onay verdiğinizde toplanır. Ülke ve şehir istek adresinden çıkarılır ve adres hemen silinir. «İzleme Yok» her şeyi durdurur ve bu anahtar sayaçları istediğiniz zaman kapatır. Amerika Birleşik Devletleri dışında onayınız olmadan hiçbir şey toplanmaz.'],
 ['سياسة الخصوصية', 'Privacy policy', 'Gizlilik politikası'],
 ['حزم من QuranEnc.com تُعاد كما هي، مع اسم الناشر وإصدارها؛ التفاصيل في ', 'Packs from QuranEnc.com, republished unaltered with the publisher and the version; the details are in ', 'QuranEnc.com paketleri, yayıncı ve sürüm bilgisiyle değiştirilmeden yayımlanır; ayrıntılar: '],
 ['من بيانات الكلمة بكلمة في Quran.com (Quran Foundation) — ', 'From the word-by-word data on Quran.com (Quran Foundation) — ', 'Quran.com (Quran Foundation) kelime kelime verilerinden — '],
@@ -5946,6 +5972,7 @@ function updateChrome(){
   if (hold.raf) return;                 // the loop persists once it stops, not per page
   store.set('page', state.page); if (!state.modeAuto) store.set('mode', state.mode); store.set('zooms', state.zooms);
   if (!folioOpen && window.qtvRead) window.qtvRead(state.page);
+  if (window.qtvPage) window.qtvPage(folioOpen ? 0 : state.page);
   store.set('bold', state.bold);
   store.set('tajweed', state.tajweed);
   store.set('bands', state.bands); store.set('pgnum', state.pgnum);
@@ -7895,7 +7922,7 @@ function showAbout(fromSettings = false){
     (window.QTV_REMOTE_URL ? '<p>' + t('ريموت الساعة والهاتف، حين تقرن جهازًا، يمرّر أوامره عبر خادمنا ولا يحفظها.') + '</p>' : '') +
     (window.QTV_SYNC_URL ? '<p>' + t('المزامنة بين جهازيك تمرّ مشفّرة عبر خادمنا ولا تبقى فيه.') + '</p>' : '') +
     '<p>' + t('خارج الولايات المتحدة لا يُحصى شيء قبل موافقتك. ويمر الاتصال بالموقع عبر Cloudflare الذي يتلقّى عنوان الشبكة ومعلومات المتصفح.') + '</p>' +
-    '<p>' + t('في الولايات المتحدة يُحصى فتح القارئ عدًّا مجهولًا: وضع الفتح والإصدار، ويُشتق البلد والمدينة من عنوان الطلب ثم يُهمل العنوان. و«إحصاءات استخدام مجهولة» (مفعّلة افتراضيًا في الولايات المتحدة) تضيف الصفحات والأزرار المستعملة ونتائج التلاوة والتنزيل والتثبيت والتحديث ومدة الاستماع ونتائج التسميع وعدد نتائج البحث واختيارات العرض وأخطاء التطبيق — وبعد موافقة صريحة فقط: الصفحة والآية، ونص البحث، ومدة الزيارة، ورقم عشوائي يُحفظ على جهازك، وتسجيل للشاشة — ') +
+    '<p>' + t('في الولايات المتحدة يُحصى فتح القارئ عدًّا مجهولًا: وضع الفتح والإصدار، ويُشتق البلد والمدينة من عنوان الطلب ثم يُهمل العنوان. و«إحصاءات استخدام مجهولة» (مفعّلة افتراضيًا في الولايات المتحدة) تضيف الصفحات والأزرار المستعملة ونتائج التلاوة والتنزيل والتثبيت والتحديث ومدة الاستماع ومدد التلاوة والصلاة والتجويد ونتائج التسميع وعدد نتائج البحث واختيارات العرض وأخطاء التطبيق — وبعد موافقة صريحة فقط: الصفحة والآية ومدة بقائك في كل صفحة (مجهولة)، ونص البحث، ومدة الزيارة، ورقم عشوائي يُحفظ على جهازك، وتسجيل للشاشة — ') +
       '<a class="ltr" href="../privacy.html" target="_blank" rel="noopener">' + t('سياسة الخصوصية') + '</a>.</p>') +
     (window.QTV_APP ? '<p>' + t('التلاوة الصوتية تُحمَّل من MP3Quran، ويتلقّى عنوان الشبكة ضمن الطلب.') + ' ' +
       t('ما تنزّله من تفاسير وترجمات وأصوات أذان يأتي من aldaffatain.com.') + '</p>' : '') +
@@ -8638,7 +8665,7 @@ function loadSearchIndex(){
   if (!searchLoad) searchLoad = new Promise((resolve, reject) => {
     const s = document.createElement('script');
     const fail = () => { s.remove(); searchLoad = null; reject(new Error('search.js')); };
-    s.src = 'search.js?v=qtv-v343';
+    s.src = 'search.js?v=qtv-v344';
     s.onerror = fail;
     s.onload = () => typeof QURAN_SEARCH === 'undefined' ? fail() : resolve();
     document.head.appendChild(s);
@@ -10146,7 +10173,7 @@ function showSourceInfo(kind, key){
   if (kind === 'mutashabih'){
     message = t('تشابه الآيات يساعدك على إيجاد الآيات المشابهة في السور لإحكام الحفظ، ويختبر حفظك: اكشف الكلمات المخفية وقارنها بالمرجعية.');
   } else if (kind === 'stats'){
-    message = t('عدّادات مجهولة لمعرفة ما ينجح وما يتعثر: فتح القارئ (تطبيق مثبّت أو نافذة متصفح، الإصدار، زمن الإقلاع)، ونتيجة تشغيل التلاوة، وتنزيل حزمة الترجمة، والتثبيت، والتحديث، والصفحات والأزرار المستعملة، ومدة الاستماع، ونتائج التسميع، وعدد نتائج البحث، واختيارات العرض، وما يتعذر تحميله، وأخطاء التطبيق، ونوع الجهاز والمتصفح. الصفحة والآية ونص البحث ورقم الزائر العائد ومدة الزيارة وتسجيل الشاشة لا تُجمع إلا بعد موافقتك الصريحة على سؤال يسمّيها. يُستنتج البلد والمدينة من عنوان الطلب ثم يُهمل العنوان. «عدم التعقب» يوقف كل شيء، ويمكن إيقاف العدّادات من هذا المفتاح في أي وقت. خارج الولايات المتحدة لا يُجمع شيء قبل موافقتك.');
+    message = t('عدّادات مجهولة لمعرفة ما ينجح وما يتعثر: فتح القارئ (تطبيق مثبّت أو نافذة متصفح، الإصدار، زمن الإقلاع)، ونتيجة تشغيل التلاوة، وتنزيل حزمة الترجمة، والتثبيت، والتحديث، والصفحات والأزرار المستعملة، ومدة الاستماع، ومدد التلاوة والصلاة والتجويد، ونتائج التسميع، وعدد نتائج البحث، واختيارات العرض، وما يتعذر تحميله، وأخطاء التطبيق، ونوع الجهاز والمتصفح. الصفحة والآية ومدة بقائك في كل صفحة (مجهولة، بلا معرّف محفوظ) ونص البحث ورقم الزائر العائد ومدة الزيارة وتسجيل الشاشة لا تُجمع إلا بعد موافقتك الصريحة على سؤال يسمّيها. يُستنتج البلد والمدينة من عنوان الطلب ثم يُهمل العنوان. «عدم التعقب» يوقف كل شيء، ويمكن إيقاف العدّادات من هذا المفتاح في أي وقت. خارج الولايات المتحدة لا يُجمع شيء قبل موافقتك.');
   } else {
   const row = (kind === 'translation' ? TR.langs : TR.words).find(item => item.key === key);
   if (!row){
@@ -11783,8 +11810,8 @@ addEventListener('DOMContentLoaded', () => setTimeout(() => {
 </script>
 <script src="recitation.js?v=9bfc0f3487d5114c"></script>
 <script src="adhan-lib.js?v=67c465cf43bf3ac0"></script>
-<script src="sync.js?v=qtv-v343"></script>
-<script src="athkar.js?v=qtv-v343"></script>
+<script src="sync.js?v=qtv-v344"></script>
+<script src="athkar.js?v=qtv-v344"></script>
 <script src="adhan-mosques.js?v=67c465cf43bf3ac0"></script>
 <script src="adhan.js?v=67c465cf43bf3ac0"></script>
 <script src="explore.js?v=bc0e19fd68af5b52"></script>
@@ -12281,8 +12308,8 @@ window.prayerReader = {
   }
 };
 </script>
-<link rel="stylesheet" href="prayer-mode.css?v=c0ebe853362bdb6f">
-<script type="module" src="prayer-mode.js?v=c0ebe853362bdb6f"></script>
+<link rel="stylesheet" href="prayer-mode.css?v=1f0ef32a27cf5fca">
+<script type="module" src="prayer-mode.js?v=1f0ef32a27cf5fca"></script>
 
 <!-- the web copy only: on a phone or tablet, a quiet offer to install the reader -->
 <style>

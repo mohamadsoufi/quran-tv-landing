@@ -1,7 +1,7 @@
-import {normalizeWord, locateRecitation, missedWords} from './prayer-follow.js?v=c0ebe853362bdb6f';
-import {listenToQuran} from './quran-listener.js?v=c0ebe853362bdb6f';
-import {listenForTilawa, tasmeeMode} from './tilawa-tasmee.js?v=c0ebe853362bdb6f';
-import {listenForJudgement, judgeAvailable} from './quranlab-judge.js?v=c0ebe853362bdb6f';
+import {normalizeWord, locateRecitation, missedWords} from './prayer-follow.js?v=1f0ef32a27cf5fca';
+import {listenToQuran} from './quran-listener.js?v=1f0ef32a27cf5fca';
+import {listenForTilawa, tasmeeMode} from './tilawa-tasmee.js?v=1f0ef32a27cf5fca';
+import {listenForJudgement, judgeAvailable} from './quranlab-judge.js?v=1f0ef32a27cf5fca';
 
 const reader = window.prayerReader;
 if (reader){
@@ -163,8 +163,12 @@ if (reader){
     const old = session;
     session = null;
     eye.hidden = true;
-    if (old?.started) window.qtvStats?.('practice', {k:old.tasmee ? 'memory' : 'prayer',
-      r:old.finished ? 'done' : 'stopped', s:Math.round((Date.now() - old.startedAt) / 1000)});
+    if (old?.started){
+      const event = {k:old.tasmee ? 'memory' : 'prayer',
+        r:old.finished ? 'done' : 'stopped', s:Math.round((Date.now() - old.startedAt) / 1000)};
+      if (old.tasmee) event.mode = old.mode;
+      window.qtvStats?.('practice', event);
+    }
     if (old){
       clearTimeout(old.restartTimeout);
       clearTimeout(old.turnTimeout);
@@ -995,7 +999,9 @@ if (reader){
       reader.saveConsent(true);
       s.started = true;
       s.startedAt = Date.now();
-      window.qtvStats?.('practice', {k:s.tasmee ? 'memory' : 'prayer', r:'start', model:!!s.tasmee && reader.savedModel() === true});
+      const event = {k:s.tasmee ? 'memory' : 'prayer', r:'start', model:!!s.tasmee && reader.savedModel() === true};
+      if (s.tasmee) event.mode = s.mode;
+      window.qtvStats?.('practice', event);
     }
     status(s.tasmee ? 'الميكروفون يعمل — اقرأ من حفظك' : 'الميكروفون يعمل — اقرأ من الصفحة الظاهرة');
   }

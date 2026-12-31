@@ -1,6 +1,6 @@
 // Quran Lab's TajweedFormer judges تلاوة: one take of one ayah, read after the reader pauses.
 // Nothing of Quran Lab loads unless a judged mode is started (and only where a key is set: the local trial).
-import {judgeTake, expectedMarks, flagsAt} from './tajweed-engine.js?v=c0ebe853362bdb6f';
+import {judgeTake, expectedMarks, flagsAt} from './tajweed-engine.js?v=1f0ef32a27cf5fca';
 
 const HEADS = ['log_probs', 'inter1_log_probs', 'timing_log_probs', 'attr_qalqalah', 'gem'];
 // the engine's checks, in the words of the تلاوة mistakes list
@@ -139,7 +139,7 @@ async function read({model, context}, samples, surah, ayah, only, last = only){
 // qalqalah. It is only there on the web; without it, or if it fails or is slow, the judge's own verdict stands.
 export const stricter = () => window.QTV_HISN && !window.qtvFlags?.off('tajweed-strict') && localStorage.getItem('qtv.strict') === '1';
 let hisn;
-const hisnModule = () => hisn ??= import('./hisn.js?v=c0ebe853362bdb6f').catch(error => { hisn = undefined; throw error; });
+const hisnModule = () => hisn ??= import('./hisn.js?v=1f0ef32a27cf5fca').catch(error => { hisn = undefined; throw error; });
 
 export async function withHisn(take, samples, surah, ayah, only, last = only){
   if (!stricter()) return take;
