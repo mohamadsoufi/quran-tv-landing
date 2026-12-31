@@ -86,7 +86,7 @@ const {openRecitation, selectPassage, restorePlace, keepsPlayer} = (() => {
 
   addEventListener('qtv-playlist-changed', paintSaveState);   // deleting a row unlights the pill
   const title = $('#playerTitle');
-  title.insertAdjacentHTML('beforeend', mi('expand'));
+  title.insertAdjacentHTML('beforeend', mi('index'));   // a surah picker glyph, not the collapse chevron
   title.onclick = () => showIndex(surah, s => {
     closeOverlay();
     if (s !== surah) {
@@ -151,7 +151,7 @@ const {openRecitation, selectPassage, restorePlace, keepsPlayer} = (() => {
     seek.value = Math.round(pct * 10);
     // the fill grows from the slider's own start: the right in Arabic, the left in English and Turkish
     const to = getComputedStyle(seek).direction === 'rtl' ? 'left' : 'right';
-    seek.style.backgroundImage = 'linear-gradient(to ' + to + ',#edcb83 ' + pct + '%,#232c36 ' + pct + '%)';
+    seek.style.backgroundImage = 'linear-gradient(to ' + to + ',var(--gold,#edcb83) ' + pct + '%,var(--line,#232c36) ' + pct + '%)';
     elapsed.textContent = fmt(pos - start);
     total.textContent = fmt(span);
   }
@@ -803,7 +803,7 @@ const {openRecitation, selectPassage, restorePlace, keepsPlayer} = (() => {
     const seek = box.querySelector('#seek'), pct = Math.min(100, state.pos / state.len * 100);
     seek.value = Math.round(pct * 10);
     const to = getComputedStyle(seek).direction === 'rtl' ? 'left' : 'right';
-    seek.style.backgroundImage = 'linear-gradient(to ' + to + ',#edcb83 ' + pct + '%,#232c36 ' + pct + '%)';
+    seek.style.backgroundImage = 'linear-gradient(to ' + to + ',var(--gold,#edcb83) ' + pct + '%,var(--line,#232c36) ' + pct + '%)';
     box.querySelector('#elapsed').textContent = mmss(state.pos);
     box.querySelector('#duration').textContent = mmss(state.len);
   }

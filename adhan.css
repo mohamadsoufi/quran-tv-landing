@@ -100,7 +100,7 @@
 
 /* the prayer screen: a 1280×720 stage (400×760 upright) scaled to the window */
 #adhanScreen{position:fixed;z-index:50;top:0;left:0;right:0;bottom:0;overflow:hidden;color:#f5efe1;
-  background:radial-gradient(70% 75% at 82% 112%,#1d3440 0,rgba(29,52,64,0) 100%),linear-gradient(#090d13,#0c141c)}
+  background:radial-gradient(70% 75% at 82% 112%,var(--folio-mid,#1d3440) 0,var(--folio-card,#0c141c) 100%),linear-gradient(#090d13,#0c141c)}
 .adhan-stage{position:absolute;top:0;left:0;width:1280px;height:720px}
 .adhan-stage>div{position:absolute;box-sizing:border-box}
 .adhan-stage b,.adhan-stage strong,.adhan-stage span,.adhan-stage small{display:block;font-weight:500}
@@ -113,7 +113,7 @@
 .adhan-now{right:64px;top:164px;width:680px;font-size:22px}
 .adhan-now b{font-size:216px;line-height:1.25;font-weight:300;letter-spacing:-3px;white-space:nowrap}
 .adhan-now span{font-size:32px;color:#d9b56a}
-.adhan-next{left:64px;top:196px;width:380px;padding-right:38px;border-right:1px solid rgba(255,255,255,.14);font-size:20px}
+.adhan-next{left:64px;top:196px;width:380px;padding-right:38px;border-right:1px solid var(--folio-line,rgba(255,255,255,.14));font-size:20px}
 .adhan-next b{font-size:70px;line-height:1.45}
 .adhan-next strong{font-size:40px;line-height:1.4}
 .adhan-left{left:64px;top:400px;width:380px;padding-right:38px;font-size:20px}
@@ -135,10 +135,11 @@
 [dir="ltr"] .adhan-place,[dir="ltr"] .adhan-now{right:auto;left:64px}
 [dir="ltr"] .adhan-weather{left:auto;right:64px;text-align:right}
 [dir="ltr"] .adhan-next,[dir="ltr"] .adhan-left{left:auto;right:64px;padding:0 0 0 38px}
-[dir="ltr"] .adhan-next{border-right:0;border-left:1px solid rgba(255,255,255,.14)}
+[dir="ltr"] .adhan-next{border-right:0;border-left:1px solid var(--folio-line,rgba(255,255,255,.14))}
 [dir="ltr"] .adhan-strip div:after{right:auto;left:50%}
-.adhan-close{position:absolute;top:8px;left:50%;transform:translateX(-50%);min-width:44px;height:44px;padding:0 14px;border:0;border-radius:22px;white-space:nowrap;font-family:inherit;
-  background:rgba(255,255,255,.08);color:#f4efe4;font-size:18px;cursor:pointer;opacity:.6}
+.adhan-close{position:absolute;top:8px;left:50%;transform:translateX(-50%);min-width:44px;height:44px;padding:0 14px;border:1px solid var(--folio-line,rgba(255,255,255,.14));border-radius:22px;white-space:nowrap;font-family:inherit;
+  background:var(--folio-soft,rgba(255,255,255,.08));color:var(--folio-ink,#f4efe4);font-size:18px;cursor:pointer}
+.adhan-close:focus-visible{outline:2px solid var(--folio-accent,#e4c77f);outline-offset:2px}
 
 .tall .adhan-stage{width:400px;height:760px}
 .tall .adhan-place,.tall .adhan-now{left:24px;right:24px;width:auto}

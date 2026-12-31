@@ -446,7 +446,8 @@ melbourne|ملبورن|Melbourne|Melbourne|-37.8136|144.9631|Australia/Melbourne
       }).join('')) +
       (native ? '' : '<p class="adhan-note">' + esc(t('يؤذّن ما دام التطبيق مفتوحًا.')) + '</p>') +
       group(item('settings', esc(t('الإعدادات')), ''));
-    sheet('adhan', 'الأذان ومواقيت الصلاة', '<div class="adhan-today">' + html + '</div>', at, pick);
+    const firstPrayer = times.strip.filter(x => x.id !== 'sunrise')[0];
+    sheet('adhan', 'الأذان ومواقيت الصلاة', '<div class="adhan-today">' + html + '</div>', at || (firstPrayer ? 'on:' + firstPrayer.id : 'settings'), pick);
     ov.onPick = () => back ? back() : closeOverlay();
   }
   // what the prayer screen alone shows (the mosque's name, the weather) is not offered on a phone
@@ -813,7 +814,7 @@ melbourne|ملبورن|Melbourne|Melbourne|-37.8136|144.9631|Australia/Melbourne
     if (onWeb){
       set('.adhan-now', '<b>' + hhmm(now, p.tz) + '</b><span>' + (current ? esc(t('الآن')) + ' · ' + esc(t(NAMES[current.id])) : '') + '</span>');
       set('.adhan-next', next ? '<span>' + esc(t('الصلاة القادمة')) + '</span><b>' + esc(t(NAMES[next.id])) + '</b><strong>' + hhmm(next.at, p.tz) + '</strong>' : '');
-      set('.adhan-left', next ? '<span>' + esc(t('الأذان بعد')) + '</span><b dir="ltr">' + until(next.at, now) + '</b><span>' + esc(t('ساعة : دقيقة')) + '</span>' : '');
+      set('.adhan-left', next ? '<span>' + esc(t('الأذان بعد')) + ' <bdi>' + span(next.at, now) + '</bdi></span>' : '');
     } else {
       // a TV: the prayer whose time it is takes the large side, the one to come sits under the clock
       const open = windowAt(s, p, now);
