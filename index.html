@@ -302,6 +302,7 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   .pill{display:inline-flex;align-items:center;gap:6px;padding:3px 11px;border-radius:999px;
          background:rgba(255,255,255,.06);font-size:clamp(12px, calc(var(--fs) * .4), 22px);
          white-space:nowrap}
+  header #juzNo{gap:0}
   header .right{display:flex;align-items:center;gap:4px}
   /* the page bookmark sits in the header on every build, next to the juz pill:
      a page belongs to the book, not to the ayah that happened to be tapped */
@@ -982,10 +983,10 @@ addEventListener('load', () => { document.documentElement.style.background = '';
     .pbody{scrollbar-width:none}
     .pbody::-webkit-scrollbar{display:none}
   }
-  /* on a touch screen no scroller shows a bar; a mouse keeps its bars */
-  @media (hover:none), (pointer:coarse){
+  /* on a touch screen or a phone-width view no scroller shows a bar; a desktop mouse keeps its bars */
+  @media (hover:none), (pointer:coarse), (max-width:820px){
     *{scrollbar-width:none !important}
-    ::-webkit-scrollbar{display:none}
+    ::-webkit-scrollbar{display:none !important}
   }
 
   .menu{display:flex;flex-direction:column;gap:16px}
@@ -1469,12 +1470,14 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   @media (max-width:820px), (max-height:520px), (pointer:coarse) and (orientation:landscape) and (max-width:1024px){
     header{padding:6px 10px;gap:8px}
     header .left{display:none}
-    header .mid{position:static;transform:none;left:auto;top:auto;flex:0 1 auto;margin-inline-end:auto;min-width:0;
+    /* one compact row: the title takes the free space on a single line, the pill never wraps */
+    header .mid{position:static;transform:none;left:auto;top:auto;flex:1 1 auto;margin-inline:0;min-width:0;
       font-size:16px;line-height:1.35;text-align:start;white-space:nowrap;
       display:block;overflow:hidden;text-overflow:ellipsis}
+    header .mid .sep{margin-inline:6px}
     /* the ayah count reads beside the name, in the plain face and a size a phone can show */
     header .mid .cnt{display:inline;font-size:.8em;margin-inline-start:7px}
-    header #juzNo{font-size:12px;line-height:1;height:32px;padding:0 10px}
+    header #juzNo{flex:none;font-size:12px;line-height:1;height:32px;padding:0 10px;white-space:nowrap}
     footer{padding:0 10px}
     footer .grp{display:none}
     footer .grp.pagefoot{display:flex;gap:6px}
@@ -1731,10 +1734,13 @@ addEventListener('load', () => { document.documentElement.style.background = '';
     #ov .suras.plain .chev:dir(rtl){transform:scaleX(-1)}
     #idxGo{min-height:48px;border-radius:12px;border:1px solid var(--accent);background:color-mix(in srgb,var(--folio-accent) 20%,transparent);
       color:inherit;font:inherit;cursor:pointer}
-    /* the narrowest phones: the juz wraps so the surah name keeps one line */
-    @media (max-width:360px){
-      header #juzNo{white-space:normal;max-width:100px;height:auto;min-height:32px;padding:2px 8px;
-        line-height:1.25;text-align:center}
+    /* the narrowest phones keep the juz number and drop the hizb fraction, so the surah names stay whole */
+    @media (max-width:479px){
+      header .juzFrac{display:none}
+    }
+    @media (max-width:340px){
+      header .mid{font-size:13px;padding-inline:4px}
+      header .mid .sep{margin-inline:4px}
     }
     /* a tab's screen is a full screen, not a floating card */
     #ov:is([data-mode="index"],[data-mode="menu"],[data-mode="marks"],[data-mode="ayahs"],[data-mode="visited"],[data-mode="playlist"]) .panel{
@@ -3286,7 +3292,7 @@ html[lang="ar"] #readerHome{font:400 30px/1.2 'Mushaf',serif}
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v341">
+<meta name="qtv-build" content="qtv-v342">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -3899,8 +3905,8 @@ const startsInFolio = canOpenFolio() && !['p', 'ayah', 'reader'].some(key => fol
   }, true);
 }
 </script>
-<script src="data.js?v=qtv-v341"></script>
-<script src="mutashabihat.js?v=qtv-v341"></script>
+<script src="data.js?v=qtv-v342"></script>
+<script src="mutashabihat.js?v=qtv-v342"></script>
 <script>
 'use strict';
 const $ = s => document.querySelector(s);
@@ -8617,7 +8623,7 @@ function loadSearchIndex(){
   if (!searchLoad) searchLoad = new Promise((resolve, reject) => {
     const s = document.createElement('script');
     const fail = () => { s.remove(); searchLoad = null; reject(new Error('search.js')); };
-    s.src = 'search.js?v=qtv-v341';
+    s.src = 'search.js?v=qtv-v342';
     s.onerror = fail;
     s.onload = () => typeof QURAN_SEARCH === 'undefined' ? fail() : resolve();
     document.head.appendChild(s);
@@ -8953,9 +8959,11 @@ function updateDivision(pages){
     en:['Hizb','¼ Hizb','½ Hizb','¾ Hizb'],
     tr:['Hizip','¼ Hizip','½ Hizip','¾ Hizip']
   }[uiLang] || ['Hizb','¼ Hizb','½ Hizb','¾ Hizb'];
-  const label = t('الجزء ') + uiNum(Math.floor(q/8)+1) + (uiLang === 'ar' ? '، ' : ', ')
-    + fraction[q%4] + ' ' + uiNum(Math.floor(q/4)+1);
-  $('#juzNo').textContent = label;
+  const juz = t('الجزء ') + uiNum(Math.floor(q/8)+1);
+  const label = juz + (uiLang === 'ar' ? '، ' : ', ') + fraction[q%4] + ' ' + uiNum(Math.floor(q/4)+1);
+  const juzNo = $('#juzNo');
+  juzNo.innerHTML = '<span class="juzMain">' + juz + '</span><span class="juzFrac">' + label.slice(juz.length) + '</span>';
+  juzNo.setAttribute('aria-label', label);
   if (q === lastQuarter) return;
   lastQuarter = q;
   const notice = $('#divisionNotice');
@@ -11760,8 +11768,8 @@ addEventListener('DOMContentLoaded', () => setTimeout(() => {
 </script>
 <script src="recitation.js?v=9bfc0f3487d5114c"></script>
 <script src="adhan-lib.js?v=67c465cf43bf3ac0"></script>
-<script src="sync.js?v=qtv-v341"></script>
-<script src="athkar.js?v=qtv-v341"></script>
+<script src="sync.js?v=qtv-v342"></script>
+<script src="athkar.js?v=qtv-v342"></script>
 <script src="adhan-mosques.js?v=67c465cf43bf3ac0"></script>
 <script src="adhan.js?v=67c465cf43bf3ac0"></script>
 <script src="explore.js?v=bc0e19fd68af5b52"></script>
