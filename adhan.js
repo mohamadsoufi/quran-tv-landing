@@ -372,10 +372,17 @@ melbourne|ملبورن|Melbourne|Melbourne|-37.8136|144.9631|Australia/Melbourne
       '<span class="lbl">' + esc(t('الأذان ومواقيت الصلاة')) + '<small data-notr>' + line() + '</small></span>';
     const from = times.current ? times.current.at : now;
     const done = Math.max(0, Math.min(100, Math.round((now - from) / (next.at - from) * 100)));
-    return '<span class="adhan-face' + (next.at - now > 3600000 ? ' long' : '') + '">' +
-      '<span class="an-head">' + esc(t('باقي على')) + ' ' + esc(t(NAMES[next.id])) + '</span>' +
-      '<b class="an-left" data-notr>' + span(next.at, now) + '</b>' +
-      '<span class="an-at">' + esc(t('الأذان')) + ' <bdi data-notr>' + hhmm(next.at, p.tz) + '</bdi></span>' +
+    const current = times.current;
+    const label = current && windowAt(s, p, now) ? 'الصلاة الحالية' : 'الصلاة السابقة';
+    function prayerTime(prayer, title, kind){
+      return '<span class="' + kind + '">' + esc(t(title)) + '<b>' + esc(t(NAMES[prayer.id])) +
+        ' <bdi data-notr>' + hhmm(prayer.at, p.tz) + '</bdi></b></span>';
+    }
+    return '<span class="adhan-face">' +
+      (current ? prayerTime(current, label, 'an-current') + '<span class="an-arrow" aria-hidden="true">←</span>' : '') +
+      prayerTime(next, 'الصلاة القادمة', 'an-at') +
+      '<span class="an-count"><span class="an-head">' + esc(t('باقي على')) + ' ' + esc(t(NAMES[next.id])) +
+      '</span><b class="an-left" data-notr>' + span(next.at, now) + '</b></span>' +
       '<span class="an-bar" aria-hidden="true"><i style="width:' + done + '%"></i></span></span>';
   }
   function card(attribute){
