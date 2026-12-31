@@ -3286,7 +3286,7 @@ html[lang="ar"] #readerHome{font:400 30px/1.2 'Mushaf',serif}
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v340">
+<meta name="qtv-build" content="qtv-v341">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -3418,15 +3418,33 @@ html.folio-failed #folioLoading{z-index:30;gap:16px;justify-items:center}
 @media not all and (min-width:821px) and (min-height:521px){ #folioHome .folio-mytools{margin-top:12px} }
 #folioHome .folio-mytools .xpHead{grid-column:1/-1;flex:0 0 100%;display:flex;align-items:center}
 #folioHome .folio-mytools h2{font-size:18px;margin:0}
-#folioHome .folio-mytools button.xpEdit{grid-column:1/-1;flex:0 0 100%;justify-content:center;align-items:center;min-height:44px;border:1px solid var(--folio-line);background:var(--folio-card);border-radius:999px;padding-inline:16px;color:var(--folio-accent);font-weight:700}
+#folioHome .folio-mytools button.xpEdit:not(.xpTop){grid-column:1/-1;flex:0 0 100%;flex-direction:row;justify-content:center;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid var(--folio-line);background:var(--folio-card);border-radius:999px;color:var(--folio-accent);font-weight:700;white-space:nowrap;text-align:center}
+#folioHome .folio-mytools button.xpEdit:not(.xpTop) .mi{width:20px;height:20px;flex:none;color:var(--folio-accent)}
+#folioHome .xpEditShort{display:none}
 #folioHome .folio-tiles .xpOff{display:none}
-#folioHome button.xpTop{display:block;margin:12px auto 0;min-height:44px;padding:0 24px;border:0;background:none;color:var(--folio-accent);font:inherit;font-weight:700}
+/* Done is the filled primary pill: above the tiles on a phone, at the end of the tools row on a desktop */
+#folioHome button.xpTop{display:flex;width:max-content;align-items:center;justify-content:center;gap:6px;margin:12px auto 0;min-height:44px;padding:0 20px;border:0;border-radius:999px;background:var(--folio-primary);color:var(--folio-on-primary);font:inherit;font-weight:700}
+#folioHome button.xpTop .mi{width:20px;height:20px}
+@media (hover:hover){#folioHome button.xpTop:hover{color:var(--folio-on-primary);background:var(--folio-primary)}}
 /* edit mode: every tile that can come off wears a minus */
 #folioHome.xpEditing :is(.folio-tiles:not(.folio-mytools) > button,.folio-prayer button,button.xpTile){position:relative;border-style:dashed}
 #folioHome.xpEditing :is(.folio-tiles:not(.folio-mytools) > button,.folio-prayer button,button.xpTile)::after{content:"−";position:absolute;top:-6px;inset-inline-end:-6px;width:28px;height:28px;border-radius:50%;display:grid;place-content:center;background:var(--folio-primary);color:var(--folio-on-primary);font:700 22px/1 system-ui}
-.xpGone{display:flex;flex-wrap:wrap;gap:8px}
-.xpGone h3{flex:0 0 100%;margin:12px 0 0;font-size:14px;color:var(--folio-muted)}
-#ov .xpGone button{min-height:44px;padding:0 16px;border-radius:22px;border:1.5px dashed var(--folio-primary);background:none;color:var(--folio-accent);font:inherit;font-weight:700;cursor:pointer}
+/* a tile taken off the home page waits in Explore as the same kind of card as the tools */
+.xpGone{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.xpGone h3{grid-column:1/-1;margin:12px 0 0;font-size:14px;color:var(--folio-muted)}
+@media (min-width:360px){ .xpGone{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (min-width:700px){ .xpGone{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px} }
+#ov .xpGone .xpRestore{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-height:0;padding:14px 16px;border:1.5px dashed var(--folio-accent);border-radius:calc(var(--folio-radius) + var(--folio-space));background:var(--folio-card);color:var(--folio-ink);text-align:start;cursor:pointer;font:inherit}
+#ov .xpGone .xpRestore .rgIcon{display:inline-flex;flex:none;width:36px;height:36px;align-items:center;justify-content:center;border-radius:50%;background:var(--folio-soft);color:var(--folio-accent)}
+#ov .xpGone .xpRestore .rgIcon svg{width:20px;height:20px}
+#ov .xpGone .xpRestore b{font-size:16px;font-weight:700}
+#ov .xpGone .xpRestore .rgAdd{margin-top:6px;width:100%;min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1.5px solid var(--folio-primary);border-radius:calc(var(--folio-radius) - var(--folio-space) - 1px);color:var(--folio-accent);font-weight:700;font-size:14px}
+#ov .xpGone .xpRestore .rgAdd svg{width:18px;height:18px}
+@media (hover:hover){
+  #ov .xpGone .xpRestore:hover{border-color:var(--folio-accent);background:var(--folio-soft)}
+  #ov .xpCard .xpOpen:hover{filter:brightness(1.06)}
+  #ov .xpCard .xpToggle:hover{border-color:var(--folio-accent)}
+}
 /* wide screens: a narrower sheet and compact cards, so one look takes in the tools */
 @media (min-width:700px){
   #ov[data-mode="explore"] .panel,#ov[data-mode^="tool-"] .panel{width:min(780px,94vw)}
@@ -3437,6 +3455,14 @@ html.folio-failed #folioLoading{z-index:30;gap:16px;justify-items:center}
   #ov .xpCard small{font-size:14px;line-height:1.6}
   #ov .xpCard .xpActs{flex-direction:row;flex-wrap:wrap}
   #ov .xpCard button{min-width:76px;padding:0 16px}
+}
+/* wide screens: Edit is one more compact pill at the end of the tools row, never a full-width bar */
+@media (min-width:821px) and (min-height:521px){
+  #folioHome .folio-mytools button.xpEdit:not(.xpTop){grid-column:auto;flex:0 0 auto;width:auto;padding:0 14px;color:var(--folio-ink)}
+  #folioHome .xpEditShort{display:inline}
+  #folioHome .xpEditLong{display:none}
+  #folioHome .folio-tiles button.xpTop{margin:0;padding:0 18px}
+  #ov .xpGone .xpRestore{padding:16px}
 }
 </style>
 </head>
@@ -3840,7 +3866,8 @@ const startsInFolio = canOpenFolio() && !['p', 'ayah', 'reader'].some(key => fol
       const age = Date.now() - Date.parse('2026-12-27T00:00:00Z');
       more.innerHTML = '<button type="button" class="xpMore" data-more><svg class="mi"></svg><span>استكشف الأدوات</span>' +
         (age >= 0 && age < 10 * 86400000 ? '<span class="newFeature">جديد</span>' : '') + '</button>' +
-        '<button type="button" class="xpEdit" data-more>تعديل الصفحة الرئيسية</button>';
+        '<button type="button" class="xpEdit" data-more><svg class="mi"></svg>' +
+        '<span class="xpEditShort">تعديل</span><span class="xpEditLong">تعديل الصفحة الرئيسية</span></button>';
       stand.append(first, grid, more);
     }
     home.querySelector('.folio-footer').setAttribute('data-sk-gone', '');
@@ -3872,8 +3899,8 @@ const startsInFolio = canOpenFolio() && !['p', 'ayah', 'reader'].some(key => fol
   }, true);
 }
 </script>
-<script src="data.js?v=qtv-v340"></script>
-<script src="mutashabihat.js?v=qtv-v340"></script>
+<script src="data.js?v=qtv-v341"></script>
+<script src="mutashabihat.js?v=qtv-v341"></script>
 <script>
 'use strict';
 const $ = s => document.querySelector(s);
@@ -8590,7 +8617,7 @@ function loadSearchIndex(){
   if (!searchLoad) searchLoad = new Promise((resolve, reject) => {
     const s = document.createElement('script');
     const fail = () => { s.remove(); searchLoad = null; reject(new Error('search.js')); };
-    s.src = 'search.js?v=qtv-v340';
+    s.src = 'search.js?v=qtv-v341';
     s.onerror = fail;
     s.onload = () => typeof QURAN_SEARCH === 'undefined' ? fail() : resolve();
     document.head.appendChild(s);
@@ -11733,20 +11760,20 @@ addEventListener('DOMContentLoaded', () => setTimeout(() => {
 </script>
 <script src="recitation.js?v=9bfc0f3487d5114c"></script>
 <script src="adhan-lib.js?v=67c465cf43bf3ac0"></script>
-<script src="sync.js?v=qtv-v340"></script>
-<script src="athkar.js?v=qtv-v340"></script>
+<script src="sync.js?v=qtv-v341"></script>
+<script src="athkar.js?v=qtv-v341"></script>
 <script src="adhan-mosques.js?v=67c465cf43bf3ac0"></script>
 <script src="adhan.js?v=67c465cf43bf3ac0"></script>
-<script src="explore.js?v=de3c04c434c63a71"></script>
-<script src="tools/ayah-card.js?v=de3c04c434c63a71"></script>
-<script src="tools/catch-up-plan.js?v=de3c04c434c63a71"></script>
-<script src="tools/fasting-calendar-data.js?v=de3c04c434c63a71"></script>
-<script src="tools/fasting-calendar.js?v=de3c04c434c63a71"></script>
-<script src="tools/friday-page.js?v=de3c04c434c63a71"></script>
-<script src="tools/lock-screen-controls.js?v=de3c04c434c63a71"></script>
-<script src="tools/night-prayer.js?v=de3c04c434c63a71"></script>
-<script src="tools/tawaf-counter.js?v=de3c04c434c63a71"></script>
-<script src="tools/zakat.js?v=de3c04c434c63a71"></script>
+<script src="explore.js?v=bc0e19fd68af5b52"></script>
+<script src="tools/ayah-card.js?v=bc0e19fd68af5b52"></script>
+<script src="tools/catch-up-plan.js?v=bc0e19fd68af5b52"></script>
+<script src="tools/fasting-calendar-data.js?v=bc0e19fd68af5b52"></script>
+<script src="tools/fasting-calendar.js?v=bc0e19fd68af5b52"></script>
+<script src="tools/friday-page.js?v=bc0e19fd68af5b52"></script>
+<script src="tools/lock-screen-controls.js?v=bc0e19fd68af5b52"></script>
+<script src="tools/night-prayer.js?v=bc0e19fd68af5b52"></script>
+<script src="tools/tawaf-counter.js?v=bc0e19fd68af5b52"></script>
+<script src="tools/zakat.js?v=bc0e19fd68af5b52"></script>
 <script>
 
 /* boot */

@@ -11,13 +11,15 @@ const words = rows => rows.forEach(row => { if (!UI_LOOKUP.has(row[0])) UI_LOOKU
 words([['استكشف الأدوات', 'Explore tools', 'Araçları keşfet'], ['أدواتي', 'My tools', 'Araçlarım'],
   ['ابحث عن أداة', 'Find a tool', 'Araç ara'], ['الكل', 'All', 'Tümü'], ['إضافة', 'Add', 'Ekle'],
   ['إزالة', 'Remove', 'Kaldır'], ['فتح', 'Open', 'Aç'], ['تم', 'Done', 'Bitti'],
-  ['تعديل الصفحة الرئيسية', 'Edit home page', 'Ana sayfayı düzenle'],
+  ['تعديل الصفحة الرئيسية', 'Edit home page', 'Ana sayfayı düzenle'], ['تعديل', 'Edit', 'Düzenle'],
   ['أُزيلت من الصفحة الرئيسية', 'Removed from home', 'Ana sayfadan kaldırılanlar'],
   ['لا توجد أداة بهذا الاسم', 'No tool by that name', 'Bu adda araç yok'],
   ['القرآن والتلاوة', 'Quran and recitation', 'Kur’an ve tilavet'], ['الحفظ والمراجعة', 'Memorising', 'Hıfz ve tekrar'],
   ['العبادة اليومية', 'Daily worship', 'Günlük ibadet'], ['المواسم', 'Seasons', 'Mevsimler'],
   ['الخير والعطاء', 'Giving', 'Hayır ve bağış'], ['حلول بالهاتف', 'On your phone', 'Telefonda']]);
 MI.explore = '<rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><path d="M17 14v6m-3-3h6"/>';
+MI.edit = '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/>';
+MI.plus = '<path d="M12 5v14M5 12h14"/>';
 featureLaunches.explore = '2026-12-27';
 
 const saved = () => { const list = store.get('tools', []); return Array.isArray(list) ? list : []; };
@@ -47,9 +49,13 @@ function setGone(key, off){
 function removed(){
   const list = builtIn().filter(({tile, key}) => gone().includes(key) && !tile.hidden &&
     !window.qtvFlags?.covers(tile.querySelector('[data-folio]') || tile));
-  return list.length ? '<h3>' + t('أُزيلت من الصفحة الرئيسية') + '</h3>' + list.map(({key}) =>
-    '<button type="button" data-restore="' + key + '" aria-label="' + t('إضافة') + ' ' + tileName(key) + '">+ ' +
-    tileName(key) + '</button>').join('') : '';
+  return list.length ? '<h3>' + t('أُزيلت من الصفحة الرئيسية') + '</h3>' + list.map(({tile, key}) => {
+    const icon = tile.querySelector('svg.mi');
+    return '<button type="button" class="xpRestore" data-restore="' + key + '" aria-label="' + t('إضافة') + ' ' + tileName(key) + '">' +
+      '<span class="rgIcon" aria-hidden="true">' + (icon ? icon.outerHTML : mi('crescent')) + '</span>' +
+      '<b>' + tileName(key) + '</b>' +
+      '<span class="rgAdd">' + mi('plus') + '<span>' + t('إضافة') + '</span></span></button>';
+  }).join('') : '';
 }
 function paintRemoved(){
   const box = $('#xpGone');
@@ -141,6 +147,7 @@ function paintHome(){
       const control = event.target.closest('button');
       if (!control) return;
       event.stopPropagation();   // the home page's own click handler is not for these
+      if (control.classList.contains('xpTop')) return;   // Done ends editing through its own handler
       if (control.classList.contains('xpEdit')){ editing = !editing; paintHome(); return; }
       if (control.dataset.tool) return editing ? toggle(control.dataset.tool) : open(control.dataset.tool);
       editing = false;
@@ -161,23 +168,29 @@ function paintHome(){
   box.hidden = !available().length && !off.length;
   $('#folioHome').classList.toggle('xpEditing', editing);
   const label = name => editing ? ' aria-label="' + t('إزالة') + ' ' + name + '"' : '';
-  // while editing, Done sits above the tiles, in view without scrolling to the bottom
-  const edit = '<button type="button" class="xpEdit" data-more aria-pressed="false">' + t('تعديل الصفحة الرئيسية') + '</button>';
+  // the edit control is one more pill in the row (a short label on a desktop, the full one on a phone)
+  const edit = '<button type="button" class="xpEdit" data-more aria-label="' + t('تعديل الصفحة الرئيسية') + '">' + mi('edit') +
+    '<span class="xpEditShort">' + t('تعديل') + '</span><span class="xpEditLong">' + t('تعديل الصفحة الرئيسية') + '</span></button>';
   let top = $('#folioHome .xpTop');
   if (editing && !top){
     top = document.createElement('button');
     top.type = 'button';
     top.className = 'xpTop xpEdit';
+    top.setAttribute('data-more', '');   // the desktop row hides every tile that is not a tool
     top.onclick = () => { editing = false; paintHome(); };
-    tiles.before(top);
-  } else if (!editing && top) top.remove();
-  if (top) top.textContent = t('تم');
+  } else if (!editing && top){ top.remove(); top = null; }
   box.innerHTML = (list.length ? '<div class="xpHead" data-more><h2>' + t('أدواتي') + '</h2></div>' : '') +
     list.map(tool => '<button type="button" class="xpTile" data-tool="' + tool.id + '" data-more' + label(t(tool.name[0])) + '>' +
       mi('tool-' + tool.id) + '<span>' + t(tool.name[0]) + '</span></button>').join('') +
     '<button type="button" class="xpMore" data-more>' + mi('explore') + '<span>' + t('استكشف الأدوات') + '</span>' +
       featureBadge('explore') + '</button>' +
     (editing ? '' : edit);
+  if (top){
+    top.innerHTML = mi('check') + '<span>' + t('تم') + '</span>';
+    // a phone keeps Done above the tiles, in view without scrolling; a desktop puts it at the end of the row
+    if (isPhone()) tiles.before(top);
+    else box.appendChild(top);
+  }
 }
 
 window.qtvTool = register;
