@@ -375,7 +375,18 @@ addEventListener('load', () => { document.documentElement.style.background = '';
   @media (min-width:821px) and (min-height:521px){
     html:not(.single) #spread{--side:0px;container-type:size}
     html:not(.single) .page{max-width:90cqh}
+    html.single:not(.study) #pageR{max-width:82vh}
   }
+  html.single:not(.study):not(.phone-paper) .pgbody{display:flex;line-height:1.6}
+  /* a single printed page on a tall screen goes edge to edge, its 15 rows spread over the screen */
+  html.single.paper-fill:not(.study):not(.phone-paper) main{padding:0}
+  html.single.paper-fill:not(.study):not(.phone-paper) #pageR{margin:0;border:0;border-radius:0;max-width:none}
+  html.single.paper-fill:not(.study):not(.phone-paper) .pgbody{display:flex;justify-content:flex-start;
+    padding:var(--paper-top,48px) 1% var(--paper-bottom,64px);
+    line-height:calc(var(--phone-row,1.6em) - 2px);word-spacing:normal}
+  html.single.paper-fill:not(.study):not(.phone-paper) .ln{height:var(--phone-row,auto)}
+  html.single.paper-fill:not(.study):not(.phone-paper) .shg{line-height:inherit}
+  html.single.paper-fill:not(.study):not(.phone-paper) footer .grp.zoom{display:none}
   /* the turning leaf is drawn in WebGL over the two pages */
   .flipLayer{position:absolute;z-index:10;pointer-events:none}
   #pullDot{position:fixed;z-index:80;top:4px;left:50%;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;
@@ -3362,7 +3373,7 @@ html[lang="ar"] #readerHome{font:400 30px/1.2 'Mushaf',serif}
 <link rel="icon" href="icons/lg-book-maskable-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
-<meta name="qtv-build" content="qtv-v347">
+<meta name="qtv-build" content="qtv-v348">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -3990,8 +4001,8 @@ const startsInFolio = canOpenFolio() && !['p', 'ayah', 'reader'].some(key => fol
   }, true);
 }
 </script>
-<script src="data.js?v=qtv-v347"></script>
-<script src="mutashabihat.js?v=qtv-v347"></script>
+<script src="data.js?v=qtv-v348"></script>
+<script src="mutashabihat.js?v=qtv-v348"></script>
 <script>
 'use strict';
 const $ = s => document.querySelector(s);
@@ -5295,7 +5306,7 @@ function printedAyahMarker(font, code, label = ''){
   if (!label) accessible = ' aria-hidden="true"';
   return '<span class="mg" style="font-family:qcf' + font + '"' + accessible + '>' + code + '</span>';
 }
-// single-page mode keeps the reflowed reader (text flows to fill the panel)
+// Continuous reading and TV single-page mode allow reflow.
 function pageFlow(pg){
   const start = PAGE_START[pg-1];
   const end = pg < NPAGES ? PAGE_START[pg] : TOTAL;
@@ -5512,7 +5523,9 @@ function showTajweedTip(word){
   tjTip.style.left = Math.max(8, Math.min(innerWidth - width - 8, (box.left + box.right - width) / 2)) + 'px';
   tjTip.style.top = (box.top >= height + gap + 8 ? box.top - height - gap : box.bottom + gap) + 'px';
 }
-function pageHTML(pg){ return isSingle() ? pageFlow(pg) : pageLines(pg); }
+function pageHTML(pg){
+  return pageLines(pg);
+}
 // the publishing fonts are loaded per spread, two files at a time
 const QCF_LOADED = new Set();
 const QCF_FAILED = new Set();
@@ -5736,6 +5749,7 @@ function measurePhonePaper(pages, flows, column){
   const barTop = covered && header ? header.offsetHeight : 0;
   const barBottom = covered && footer ? footer.getBoundingClientRect().height + 12 : 0;
   document.documentElement.style.setProperty('--paper-top', barTop + 'px');
+  document.documentElement.style.setProperty('--paper-bottom', barBottom + 'px');
   const room = spread.clientHeight - parseFloat(getComputedStyle(spread).paddingTop) - barTop - barBottom;
   let row = (room - 25) / rowsPerPage;
   if (isSingle()) row = room * .98 / lineCount;
@@ -5810,7 +5824,9 @@ function render(){
   const scroll = !continuousReading() && landscape && (single ? phoneLandscapeZoom > 0 : phoneZoom);
   document.documentElement.classList.toggle('phone-portrait', phone && !landscape);
   const paper = phone && !continuousReading() && (single || scroll);
-  if (paper && !qcfReady(pages)){
+  // a tall window prints the single page edge to edge, like the phone paper
+  const paperFill = !phone && single && !continuousReading() && innerWidth <= innerHeight;
+  if ((paper || paperFill) && !qcfReady(pages)){
     pageWaiting();
     ensureQcf(qcfIdsOf(pages), render);
     return;
@@ -5821,10 +5837,11 @@ function render(){
   const scrollLeft = view === phoneView ? spread.scrollLeft : 0;
   phoneView = view;
   document.documentElement.classList.toggle('phone-paper', paper);
+  document.documentElement.classList.toggle('paper-fill', paperFill);
   document.documentElement.classList.toggle('phone-scroll', scroll);
   document.documentElement.classList.toggle('nopgnum', !state.pgnum);
   document.documentElement.classList.toggle('bold', state.bold);
-  const printed = !single || (phone && !studyFlag);
+  const printed = !continuousReading();
   const waiting = printed ? tajweedMissing(pages) : [];
   hideTajweedTip();
   // the plain page shows meanwhile: a slow or missing connection never blanks a turn
@@ -5834,14 +5851,13 @@ function render(){
   const ahead = printed ? tajweedMissing([last + 1, last + 2, first - 1, first - 2].filter(pg => pg >= 1 && pg <= NPAGES)) : [];
   if (ahead.length) loadTajweed(ahead, () => {});
   let needsPrintedFont = !single;
+  needsPrintedFont = printed;
   if (needsPrintedFont && !qcfReady(pages)){
     pageWaiting();
     ensureQcf(qcfIdsOf(pages), render);
     return;
   }
   pageFailed(pages);
-  if (paper && single) $('#flowR').innerHTML = pageLines(pages[0]);
-  else
   if (continuousReading()) renderStudyPages();
   else
   $('#flowR').innerHTML = pageHTML(pages[0]);
@@ -5855,7 +5871,7 @@ function render(){
 
   if (scroll) spread.tabIndex = 0;
   else spread.removeAttribute('tabindex');
-  if (paper){
+  if (paper || paperFill){
     $('#pageR').style.maxWidth = $('#pageL').style.maxWidth = '';
     fitPhonePaper(pages);
     state.fRef = state.fsPx;
@@ -5901,7 +5917,6 @@ function fitReader(){
   if (continuousReading()){ studyFit(); return; }
   endFlip();                           // the pages are about to be measured and redrawn
   const single = isSingle();
-  const phone = isPhone();
   // two-column reference size: the font at which a spread fills the screen
   if (!state.f2 || !single){
     document.documentElement.classList.remove('single');
@@ -5915,9 +5930,9 @@ function fitReader(){
     const key = state.page + '/' + state.f2;
     if (state.capKey !== key){ state.capKey = key; state.f2cap = 0; }
     if (!state.f2cap) state.f2cap = maxFit();   // the page's own ceiling, single layout on
-    // on a phone the spread fit is measured in a half-width column, so it says nothing
-    // about the single page: there 100% is the page's own full size, not the spread's
-    state.fRef = phone ? state.f2cap : state.f2;
+    // Landscape single keeps the spread fit as its 100%, so A+ can grow to the page's own ceiling.
+    // A tall single page fills its column through the phone paper layout instead.
+    state.fRef = state.f2;
     fs = Math.min(Math.max(6, Math.round(state.fRef * curZoom())), state.f2cap);
   } else {
     state.fRef = state.f2;
@@ -5925,7 +5940,7 @@ function fitReader(){
     fs = state.f2;
   }
   setFs(fs);
-  if (!single){ fillLines(); markShortLines(); }
+  if (!single || $('#flowR .ln')){ fillLines(); markShortLines(); }
   paintSavedAyahs();
   updateChrome();
   preloadFlip();
@@ -6011,7 +6026,7 @@ function updateChrome(){
   // the side page stacks and their edge preview are a pointer feature: a phone pages
   // by swipe, so they are off there whatever the saved setting says (the setting is
   // kept for the TV and comes back unchanged on a wide screen)
-  document.documentElement.classList.toggle('nobands', !state.bands || phone);
+  document.documentElement.classList.toggle('nobands', !state.bands || phone || document.documentElement.classList.contains('paper-fill'));
   showSheets();
   document.documentElement.classList.toggle('nopgnum', !state.pgnum);
   const d = new Date();
@@ -6133,7 +6148,7 @@ function pagePicture(page){
   };
   paint([[0, css.getPropertyValue('--page').trim()], [1, css.getPropertyValue('--page2').trim()]], 0, 0);
   // a phone's paper runs edge to edge: no frame, no shading of its own
-  const flat = document.documentElement.classList.contains('phone-paper');
+  const flat = document.documentElement.classList.contains('phone-paper') || document.documentElement.classList.contains('paper-fill');
   // the gutter and the outer edge, as the stylesheet shades them
   if (document.documentElement.classList.contains('sheets')){
     const right = page.id === 'pageR';
@@ -8723,7 +8738,7 @@ function loadSearchIndex(){
   if (!searchLoad) searchLoad = new Promise((resolve, reject) => {
     const s = document.createElement('script');
     const fail = () => { s.remove(); searchLoad = null; reject(new Error('search.js')); };
-    s.src = 'search.js?v=qtv-v347';
+    s.src = 'search.js?v=qtv-v348';
     s.onerror = fail;
     s.onload = () => typeof QURAN_SEARCH === 'undefined' ? fail() : resolve();
     document.head.appendChild(s);
@@ -11881,8 +11896,8 @@ addEventListener('DOMContentLoaded', () => setTimeout(() => {
 </script>
 <script src="recitation.js?v=9bfc0f3487d5114c"></script>
 <script src="adhan-lib.js?v=ea611b7901cfa4ce"></script>
-<script src="sync.js?v=qtv-v347"></script>
-<script src="athkar.js?v=qtv-v347"></script>
+<script src="sync.js?v=qtv-v348"></script>
+<script src="athkar.js?v=qtv-v348"></script>
 <script src="adhan-mosques.js?v=ea611b7901cfa4ce"></script>
 <script src="adhan.js?v=ea611b7901cfa4ce"></script>
 <script src="explore.js?v=bc0e19fd68af5b52"></script>
@@ -12242,7 +12257,7 @@ window.prayerReader = {
   },
   follow: centerPrayerAyah,
   // تسميع's panels took or gave back room: fit the printed page into what is left
-  refit(){ if (document.documentElement.classList.contains('phone-paper')) fitPhonePaper(shownPages()); },
+  refit(){ if (document.documentElement.classList.contains('phone-paper') || document.documentElement.classList.contains('paper-fill')) fitPhonePaper(shownPages()); },
   prepare: prepareStudyPage,
   highlight(ref){
     if (prayerAyahRef === ref) return;
