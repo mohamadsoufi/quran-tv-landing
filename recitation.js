@@ -35,6 +35,8 @@ const {openRecitation, selectPassage, restorePlace, keepsPlayer} = (() => {
   let surah, selected, scope, count = 1, track, times, localUrl, timer, pass, current;
   let resumeState = null;
   let mode = 'idle', generation = 0, sleepMinutes = 0, sleepTimeout = null, rate = 1;
+  const mediaKeys = {play: 'play', pause: 'pause', stop: 'stop', previoustrack: 'prev', nexttrack: 'next'};
+  let ownsMediaSession = false;
   const downloading = new Set();
   const cache = async () => window.caches.open('qtv-audio-v1');
 
@@ -195,13 +197,34 @@ const {openRecitation, selectPassage, restorePlace, keepsPlayer} = (() => {
         uiNum(first.value) + (first.value === last.value ? '' : ' – ' + uiNum(last.value)));
     }
     paintProgress();
-    // the Android app keeps a player running, so the recitation outlives the screen
-    if (!lockScreen() && window.QtvPlayerNative) QtvPlayerNative.state(mode, surah ? surahName(surah) : '', reciter.selectedOptions[0].text);
+    updateLockScreen();
   }
-  // the optional lock-screen tool (tools/lock-screen-controls.js) answers true when it has told the phone itself
-  function lockScreen(){
-    return !!window.qtvLockScreen && window.qtvLockScreen({mode, surah: surah ? surahName(surah) : '',
-      ayah: current, voice: reciter.selectedOptions[0].text});
+  function updateLockScreen(ayahChanged = false){
+    const native = window.QtvPlayerNative;
+    const name = surah ? surahName(surah) : '';
+    const voice = reciter.selectedOptions[0].text;
+    const title = current ? name + ' · ' + ayahLabel(current) : name;
+    if (native){
+      // The phone's native player keeps the recitation running with the screen locked.
+      if (window.QTV_WEB && typeof native.steps === 'function') native.steps(mode, title, voice);
+      else if (!ayahChanged) native.state(mode, name, voice);
+      return;
+    }
+
+    if (!window.QTV_WEB || !navigator.mediaSession || !window.MediaMetadata || mode === 'loading') return;
+    const media = navigator.mediaSession;
+    const active = mode !== 'idle';
+    if (!active && !ownsMediaSession) return;
+    if (active !== ownsMediaSession){
+      for (const action in mediaKeys){
+        try { media.setActionHandler(action, active ? () => window.qtvPlayerKey(mediaKeys[action]) : null); }
+        catch (unsupported) { /* Some browsers omit individual actions. */ }
+      }
+      ownsMediaSession = active;
+    }
+    media.metadata = active ? new MediaMetadata({title, artist: voice,
+      artwork: [{src: 'icons/quran-launch.png', sizes: '512x512', type: 'image/png'}]}) : null;
+    media.playbackState = active ? mode : 'none';
   }
   // its buttons: one ayah back (-1), on (1) or the same one again (0), inside the chosen passage
   function goAyah(by){
@@ -346,7 +369,7 @@ const {openRecitation, selectPassage, restorePlace, keepsPlayer} = (() => {
       }
     }
     paintSavedAyahs();
-    if (ayah) lockScreen();
+    if (ayah) updateLockScreen(true);
   }
   function reset(message){
     generation++;

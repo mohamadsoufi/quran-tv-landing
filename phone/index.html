@@ -1786,6 +1786,56 @@ addEventListener('load', () => { document.documentElement.style.background = '';
     }
   }
   button:not(:disabled),a[href],summary,[role="button"],[onclick]{cursor:pointer}
+
+
+#ov[data-mode=khatma] .panel{width:94vw;max-width:550px;background:#091c24;color:#f2fbfa;border:1px solid #25434b;border-radius:24px;overflow:hidden}
+#ov[data-mode=khatma] .ptitle{background:#091c24;color:#eefefa;border:0;font-size:18px;padding:8px 20px}
+#ov[data-mode=khatma] #ovBody{display:block;overflow:auto;padding:0;overscroll-behavior:contain}
+.kh{--mint:#89efd0;--soft:#adcbce;--edge:#28454c;font:500 16px/1.55 system-ui;text-align:start;padding:0 20px 16px;color:#f1fbfa;font-variant-numeric:tabular-nums}
+.kh *{box-sizing:border-box}
+.kh .sky{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(155deg,#124952,#132d40);padding:20px 16px;border-radius:18px;min-height:138px;display:flex;flex-direction:column;justify-content:center}
+.kh .sky svg{position:absolute;bottom:0;left:0;height:100%;width:47%;z-index:-1}
+.kh .sky svg{-webkit-mask-image:linear-gradient(to right,#000 65%,transparent 100%);mask-image:linear-gradient(to right,#000 65%,transparent 100%)}
+.kh[dir=ltr] .sky svg{left:auto;right:0;transform:scaleX(-1)}
+.kh .sky div{width:61%;text-wrap:balance}
+.kh .sky strong{display:block;font-size:1.65em;line-height:1.4;margin:4px 0;overflow-wrap:anywhere}
+.kh small{display:block;color:var(--soft);font-size:.87em}
+.kh .sky small:first-child,.kh .accent{color:var(--mint)}
+.kh .krow,.kh .line{display:flex;align-items:center;justify-content:space-between}
+.kh .line{margin:14px 0 6px;flex-wrap:wrap}
+.kh .krow{margin:8px -4px}
+.kh .krow>*{flex:1;min-width:0;margin:0 4px;text-align:center}
+.kh .krow strong{font-size:1.3em}
+.kh button{display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;padding:8px 6px;font:inherit;line-height:1.45;border-radius:13px;border:1px solid var(--edge);background:#102a33;color:inherit;cursor:pointer;margin:8px 0;touch-action:manipulation}
+.kh button.main{background:var(--mint);border-color:transparent;color:#072923;font-weight:750;min-height:52px;margin-top:16px;font-size:1.08em}
+.kh button svg{width:21px;height:21px;margin-inline-end:10px;flex:none}
+.kh button[aria-pressed=true]{color:var(--mint);border-color:var(--mint);background:#143f40}
+.kh button.sel,.kh button:focus-visible{outline:2px solid #dbfff8;outline-offset:2px}
+.kh button:disabled{opacity:.46;cursor:default}
+@media(hover:hover){.kh button:hover:enabled{filter:brightness(1.14)}}
+.kh progress{display:block;width:100%;height:6px;border:0;appearance:none;-webkit-appearance:none;border-radius:10px;background:var(--edge);accent-color:var(--mint);margin:9px 0}
+.kh progress::-webkit-progress-bar{background:var(--edge);border-radius:10px}
+.kh progress::-webkit-progress-value{background:var(--mint);border-radius:10px}
+.kh .summary{border-top:1px solid var(--edge);margin-top:18px}
+.kh .km{display:flex;margin:10px -1px}
+.kh .km span{height:16px;flex:1;margin:0 1px;border-radius:3px;background:#29464e}
+.kh .km .filled{background:var(--mint)}
+.kh .km .next{border:2px solid var(--mint)}
+.kh .km span:nth-child(5n){margin-inline-end:4px}
+.kh .minor button{background:transparent;border:0;color:var(--mint);font-size:.88em}
+.kh .note{text-align:center;font-size:.78em}
+.kh .field{margin-top:16px;display:block}
+.kh .field+.krow{direction:ltr}
+.kh .field+.krow button{font-size:1.06em}
+@media(max-width:390px){.kh{padding:0 14px 12px;font-size:15px}.kh .sky{padding:14px 12px;min-height:126px}.kh .krow strong{font-size:1.1em}}
+@media(min-width:960px) and (min-height:600px){
+#ov[data-mode=khatma] .panel{width:88vw;max-width:920px}
+.kh{font-size:18px;padding:12px 28px 24px}
+.kh .layout{display:grid;grid-template-columns:1fr 1fr;column-gap:36px;align-items:center}
+.kh .sky{min-height:185px}
+.kh .summary{margin-top:0;border:0}
+.kh .note{margin-top:12px}
+}
 </style>
 <link rel="stylesheet" href="adhan.css?v=ea611b7901cfa4ce">
 <style>
@@ -3077,7 +3127,7 @@ html[lang="ar"] #readerHome{font:400 30px/1.2 'Mushaf',serif}
 <script>
 /* The last switches read are applied at once, then refreshed. Never read: everything shows. */
 (function(){
-  var SELECTORS = {"index": "[data-act=\"index\"],[data-folio=\"index\"],[data-folio=\"directory\"],#surah-directory,#tabIndex,#bIndex", "search": "[data-act=\"search\"],[data-folio=\"search\"],#bSearch", "translation-search": "section[data-rank=\"tr\"]", "goto": "[data-act=\"goto\"],[data-folio=\"goto\"],#bGoto", "bookmarks": "[data-act=\"mark\"],[data-act=\"marks\"],[data-folio=\"saved\"],#headMark,#bPageMark,#bMark,#bList,#tabSaved", "highlights": "[data-act=\"ayahs\"],[data-ayah-action=\"save\"]", "history": "[data-act=\"visited\"],#bHistory", "tafsir": "[data-ayah-action=\"tafsir\"],#bTafsir", "tafsir-en": "#tafsirEdition option[value=\"mokhtasar_en\"]", "meanings": "[data-ayah-action=\"words\"],.ayah-mhead,.ayah-mhead~*", "translation": "[data-act=\"trLang\"],[data-act=\"trShow\"]", "mutashabih": "[data-act=\"mutashabih\"],[data-folio=\"mutashabih\"],[data-ayah-action=\"mutashabih\"]", "hadith": "[data-act=\"hadithList\"],[data-folio=\"hadithList\"],[data-ayah-action=\"hadith\"]", "listen": "[data-act=\"listen\"],[data-folio=\"listen\"],[data-ayah-action=\"listen\"],#tabListen", "passage": "[data-ayah-action=\"select\"]", "playlist": "[data-act=\"playlist\"],#bPlaylist,#playlistOpen,#playlistSaveFull", "sleep-timer": "#sleepTimer", "tasmee": "[data-act=\"tasmee\"],[data-folio=\"tasmee\"],[data-ayah-action=\"tasmee\"]", "tilawa": "[data-act=\"tilawa\"],[data-folio=\"tilawa\"]", "tajweed-strict": "#strictPick", "mistakes": "[data-act=\"mistakes\"]", "prayer-mode": "[data-act=\"prayer\"],[data-folio=\"prayer\"]", "adhan": "[data-act=\"adhan\"],[data-folio=\"adhan\"],[data-folio=\"prayers\"]", "qibla": "[data-act=\"qibla\"],[data-folio=\"qibla\"]", "athkar": "[data-act=\"athkar\"],[data-folio=\"athkar\"]", "athkar-en": ".dhikrEn", "daily": "[data-act=\"daily\"],[data-act=\"wird\"],[data-folio=\"daily\"]", "theme": "[data-act=\"theme\"],[data-folio=\"theme\"],#bTheme", "tajweed": ".tjrow", "two-pages": "[data-act=\"spread\"],#bView", "scroll": "[data-act=\"scrollView\"]", "page-flip": "[data-act=\"pageFlip\"]", "bold": "[data-act=\"bold\"]", "page-numbers": "[data-act=\"pgnum\"]", "share": "[data-act=\"share\"],[data-ayah-action=\"share\"]", "sync": "[data-act=\"sync\"]", "backup": "[data-act=\"backup\"]", "downloads": "[data-act=\"downloads\"]", "install": "[data-act=\"install\"]", "report": "[data-act=\"report\"]", "help": "[data-act=\"help\"],[data-folio=\"help\"]", "explore": "[data-act=\"explore\"],.folio-mytools .xpMore"}, KEY = 'qtv.flags', hidden = {}, style = document.createElement('style');
+  var SELECTORS = {"index": "[data-act=\"index\"],[data-folio=\"index\"],[data-folio=\"directory\"],#surah-directory,#tabIndex,#bIndex", "search": "[data-act=\"search\"],[data-folio=\"search\"],#bSearch", "translation-search": "section[data-rank=\"tr\"]", "goto": "[data-act=\"goto\"],[data-folio=\"goto\"],#bGoto", "bookmarks": "[data-act=\"mark\"],[data-act=\"marks\"],[data-folio=\"saved\"],#headMark,#bPageMark,#bMark,#bList,#tabSaved", "highlights": "[data-act=\"ayahs\"],[data-ayah-action=\"save\"]", "history": "[data-act=\"visited\"],#bHistory", "tafsir": "[data-ayah-action=\"tafsir\"],#bTafsir", "tafsir-en": "#tafsirEdition option[value=\"mokhtasar_en\"]", "meanings": "[data-ayah-action=\"words\"],.ayah-mhead,.ayah-mhead~*", "translation": "[data-act=\"trLang\"],[data-act=\"trShow\"]", "mutashabih": "[data-act=\"mutashabih\"],[data-folio=\"mutashabih\"],[data-ayah-action=\"mutashabih\"]", "hadith": "[data-act=\"hadithList\"],[data-folio=\"hadithList\"],[data-ayah-action=\"hadith\"]", "listen": "[data-act=\"listen\"],[data-folio=\"listen\"],[data-ayah-action=\"listen\"],#tabListen", "passage": "[data-ayah-action=\"select\"]", "playlist": "[data-act=\"playlist\"],#bPlaylist,#playlistOpen,#playlistSaveFull", "sleep-timer": "#sleepTimer", "tasmee": "[data-act=\"tasmee\"],[data-folio=\"tasmee\"],[data-ayah-action=\"tasmee\"]", "tilawa": "[data-act=\"tilawa\"],[data-folio=\"tilawa\"]", "tajweed-strict": "#strictPick", "mistakes": "[data-act=\"mistakes\"]", "prayer-mode": "[data-act=\"prayer\"],[data-folio=\"prayer\"]", "adhan": "[data-act=\"adhan\"],[data-folio=\"adhan\"],[data-folio=\"prayers\"]", "qibla": "[data-act=\"qibla\"],[data-folio=\"qibla\"]", "khatma": "[data-act=\"khatma\"],[data-folio=\"khatma\"]", "athkar": "[data-act=\"athkar\"],[data-folio=\"athkar\"]", "athkar-en": ".dhikrEn", "daily": "[data-act=\"daily\"],[data-act=\"wird\"],[data-folio=\"daily\"]", "theme": "[data-act=\"theme\"],[data-folio=\"theme\"],#bTheme", "tajweed": ".tjrow", "two-pages": "[data-act=\"spread\"],#bView", "scroll": "[data-act=\"scrollView\"]", "page-flip": "[data-act=\"pageFlip\"]", "bold": "[data-act=\"bold\"]", "page-numbers": "[data-act=\"pgnum\"]", "share": "[data-act=\"share\"],[data-ayah-action=\"share\"]", "sync": "[data-act=\"sync\"]", "backup": "[data-act=\"backup\"]", "downloads": "[data-act=\"downloads\"]", "install": "[data-act=\"install\"]", "report": "[data-act=\"report\"]", "help": "[data-act=\"help\"],[data-folio=\"help\"]", "explore": "[data-act=\"explore\"],.folio-mytools .xpMore"}, KEY = 'qtv.flags', hidden = {}, style = document.createElement('style');
   var place = window.QTV_APP ? 'phone' : navigator.standalone === true ||
     matchMedia('(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui)').matches ? 'pwa' : 'web';
   function off(id){ return Array.isArray(hidden[id]) && hidden[id].indexOf(place) >= 0; }
@@ -3148,7 +3198,7 @@ html[lang="ar"] #readerHome{font:400 30px/1.2 'Mushaf',serif}
 <link rel="apple-touch-icon" href="icons/lg-book-maskable-192.png">
 <meta name="theme-color" content="#0B0F14">
 <meta name="qtv-app-version" content="1.4.0">
-<meta name="qtv-build" content="qtv-v347">
+<meta name="qtv-build" content="qtv-v353">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -3632,6 +3682,7 @@ html.folio-failed #folioLoading{z-index:30;gap:16px;justify-items:center}
       <button type="button" data-folio="tasmee" data-more aria-haspopup="dialog"><span>تسميع الحفظ</span></button>
       <button type="button" data-folio="tilawa" data-more aria-haspopup="dialog" hidden><span>ممارسة التلاوة</span></button>
       <button type="button" data-folio="prayer" data-more aria-haspopup="dialog" hidden><span>وضع الصلاة</span></button>
+      <button type="button" data-folio="khatma" data-more aria-haspopup="dialog"><span>برنامج الختمة</span></button>
       <button type="button" data-folio="athkar" data-more aria-haspopup="dialog"><span>الأذكار</span></button>
       <button type="button" data-folio="daily" data-more><span>الوِرد اليومي</span></button>
       <button type="button" data-folio="index" aria-haspopup="dialog"><span>الفهرس</span></button>
@@ -3729,8 +3780,8 @@ const startsInFolio = canOpenFolio() && !['p', 'ayah', 'reader'].some(key => fol
       for (const tile of grid.querySelectorAll('button[data-folio]:not(.adhan-entry)')){
         tile.insertAdjacentHTML('afterbegin', '<svg class="mi"></svg>');
         // the ten days of the «جديد» label (featureBadge, which is not there yet)
-        const since = Date.now() - Date.parse('2026-12-26T00:00:00Z');
-        if (/^(athkar|daily)$/.test(tile.dataset.folio) && since >= 0 && since < 10 * 86400000)
+        const since = Date.now() - Date.parse(tile.dataset.folio === 'khatma' ? '2027-01-01T00:00:00Z' : '2026-12-26T00:00:00Z');
+        if (/^(khatma|athkar|daily)$/.test(tile.dataset.folio) && since >= 0 && since < 10 * 86400000)
           tile.insertAdjacentHTML('beforeend', '<span class="newFeature">جديد</span>');
       }
       const more = document.createElement('div');
@@ -3775,8 +3826,8 @@ const startsInFolio = canOpenFolio() && !['p', 'ayah', 'reader'].some(key => fol
   }, true);
 }
 </script>
-<script src="data.js?v=qtv-v347"></script>
-<script src="mutashabihat.js?v=qtv-v347"></script>
+<script src="data.js?v=qtv-v353"></script>
+<script src="mutashabihat.js?v=qtv-v353"></script>
 <script>
 'use strict';
 const $ = s => document.querySelector(s);
@@ -3790,6 +3841,46 @@ const AR = '٠١٢٣٤٥٦٧٨٩';
    switching back to Arabic restores the original wording. */
 const UI_LOCALES = [['ar', 'العربية'], ['en', 'English'], ['tr', 'Türkçe']];
 const UI_ROWS = [
+['موضع القراءة','Reading position','Okuma konumu'],
+['إلى','to','–'],
+['تقدّم الختمة','Overall progress','Hatim ilerlemesi'],
+['آخر صفحة مقروءة','Last page read','Okunan son sayfa'],
+['من البداية','From the beginning','Baştan'],
+['تعديل الخطة','Edit plan','Planı düzenle'],
+['تصحيح الصفحة','Correct page','Sayfayı düzelt'],
+['صفحات اليوم','Pages today','Bugünkü sayfalar'],
+
+['جلسة قصيرة حتى صفحة', 'Short session through page', 'Kısa okumanın son sayfası'],
+['الأجزاء', 'Juz', 'Cüzler'],
+['برنامج الختمة', 'Khatma planner', 'Hatim programı'],
+['موعد الختم', 'Finish by', 'Bitiş tarihi'],
+['مدة الختمة بالأيام', 'Plan length in days', 'Hatim süresi (gün)'],
+['ابدأ الختمة', 'Start reading plan', 'Hatme başla'],
+['آخر صفحة أتممتها', 'Last page completed', 'Bitirdiğim son sayfa'],
+['يتوزّع الباقي كل يوم حسب تقدّمك', 'Your daily target adapts to your progress', 'Günlük hedefin ilerlemene göre güncellenir'],
+['ورد اليوم', 'Today’s reading', 'Bugünkü okuma'],
+['أتممت ورد اليوم', 'Daily target reached', 'Günlük hedef tamamlandı'],
+['تقبّل الله منك', 'Khatma complete', 'Allah kabul etsin'],
+['متابعة من صفحة', 'Resume on page', 'Devam edilecek sayfa'],
+['سجّل ما قرأت', 'Log reading', 'Okumayı kaydet'],
+['حفظ التقدّم', 'Save progress', 'İlerlemeyi kaydet'],
+['قرأت حتى صفحة', 'Read through page', 'Okuduğum son sayfa'],
+['تصحيح موضع التوقف', 'Correct my place', 'Konumumu düzelt'],
+['تعديل المدة المتبقية', 'Change remaining days', 'Kalan günleri değiştir'],
+['حفظ المدة', 'Save duration', 'Süreyi kaydet'],
+['ختمة جديدة', 'New khatma', 'Yeni hatim'],
+['ختمات مكتملة', 'Completed readings', 'Tamamlanan hatimler'],
+['الصفحات المتبقية', 'Pages left', 'Kalan sayfa'],
+['الأيام المتبقية', 'Days left', 'Kalan gün'],
+['الصفحات المقروءة اليوم', 'Pages read today', 'Bugün okunan sayfa'],
+['نهاية ورد اليوم', 'Today’s last page', 'Bugünkü son sayfa'],
+['صفحة المصحف الحالية', 'Current reader page', 'Şu anki sayfa'],
+['عودة', 'Back', 'Geri'],
+['تعذّر الحفظ على هذا الجهاز', 'Could not save on this device', 'Bu cihaza kaydedilemedi'],
+['يُحفظ تقدّمك على هذا الجهاز', 'Progress is saved on this device', 'İlerlemen bu cihazda saklanır'],
+['حتى صفحة', 'Through page', 'Son sayfa'],
+['تراجع', 'Undo', 'Geri al'],
+
 ['صفحتان', 'Two pages', 'İki sayfa'],
 ['الدَّفَّتَان', 'Al-Daffatain', 'Al-Daffatain'],
 ['الرئيسية', 'Home', 'Ana sayfa'],
@@ -6497,7 +6588,7 @@ function screenStep(k){
 }
 // grid overlays follow the screen: left goes left, down goes a row down
 function overlayStep(k){
-  if (/^adhan/.test(ov.mode)) return screenStep(k);
+  if (ov.mode === 'khatma' || /^adhan/.test(ov.mode)) return screenStep(k);
   // the columns on screen, not a fixed six: the desktop drawer and phones show fewer
   const grid = (ov.mode === 'index' && $('#ovBody .grid'));
   const cols = grid ? getComputedStyle(grid).gridTemplateColumns.split(' ').length : 1;
@@ -6738,19 +6829,6 @@ function readAthkar(group){
   });
 }
 
-// UTC publication dates are fixed per feature; unrelated releases do not extend them.
-const featureLaunches = {athkar:'2026-12-26', daily:'2026-12-26', backup:'2026-12-26', report:'2026-12-26', version:'2026-12-27', downloads:'2026-12-27', sync:'2026-12-27', trsearch:'2026-12-27',
-  watch:'2026-12-28',             // the day the watch remote is published
-  tvremote:'2026-12-28',          // and the phone release that has the TV remote
-  tafsiren:'2026-12-29',          // English al-Mukhtasar: set to the day it is published
-  athkaren:'2026-12-28',          // and the English meanings of the adhkar
-  phoneMetrics:'2026-12-31',
-  strict:'2026-12-30'};           // «أدق» in تلاوة: set to the day it is published
-function featureBadge(act){
-  const start = Date.parse(featureLaunches[act] + 'T00:00:00Z');
-  const elapsed = Date.now() - start;
-  return elapsed >= 0 && elapsed < 10 * 86400000 ? '<span class="newFeature" lang="'+uiLang+'">'+(uiLang==='ar'?'جديد':uiLang==='tr'?'YENİ':'NEW')+'</span>' : '';
-}
 // today's Quran portion, ticked from the reader; only for someone who set one up in the tracker
 const WIRD_GOAL = 39;   // the tracker's id for Quran reading (daily.html)
 function wirdState(){
@@ -6791,7 +6869,7 @@ function quickMenu(row, toggle, tile, swatches){
     group('go', (canOpenFolio() ? item('home', 'home', 'الرئيسية') : '') + item('setMenu', 'gear', 'الإعدادات')) +
     group('big', item('listen', 'listen', 'الاستماع') +
       (practice ? item('tasmee', 'mic', 'تسميع الحفظ', practice.tasmeeOn()) : '') +
-      (tilawa ? item('tilawa', 'word', 'ممارسة التلاوة') : '') + item('athkar', 'beads', 'الأذكار') + item('daily', 'clock', 'الوِرد اليومي')) +
+      (tilawa ? item('tilawa', 'word', 'ممارسة التلاوة') : '') + item('khatma', 'index', 'برنامج الختمة') + item('athkar', 'beads', 'الأذكار') + item('daily', 'clock', 'الوِرد اليومي')) +
     // the reader's own tools, and the way to more of them (explore.js)
     group('small', (window.qtvTools?.available().length ? qtvTools.mine().map(tool => item('tool-' + tool.id, 'tool-' + tool.id, tool.name[0])).join('') +
       item('explore', 'explore', 'استكشف الأدوات') : '') +
@@ -7059,6 +7137,145 @@ function showQibla(){
   ask();
   draw();
 }
+// UTC publication dates are fixed per feature; unrelated releases do not extend them.
+const featureLaunches = {khatma:'2027-01-01',athkar:'2026-12-26', daily:'2026-12-26', backup:'2026-12-26', report:'2026-12-26', version:'2026-12-27', downloads:'2026-12-27', sync:'2026-12-27', trsearch:'2026-12-27',
+  watch:'2026-12-28',             // the day the watch remote is published
+  tvremote:'2026-12-28',          // and the phone release that has the TV remote
+  tafsiren:'2026-12-29',          // English al-Mukhtasar: set to the day it is published
+  athkaren:'2026-12-28',          // and the English meanings of the adhkar
+  phoneMetrics:'2026-12-31',
+  strict:'2026-12-30'};           // «أدق» in تلاوة: set to the day it is published
+function featureBadge(act){
+  const start = Date.parse(featureLaunches[act] + 'T00:00:00Z');
+  const elapsed = Date.now() - start;
+  return elapsed >= 0 && elapsed < 10 * 86400000 ? '<span class="newFeature" lang="'+uiLang+'">'+(uiLang==='ar'?'جديد':uiLang==='tr'?'YENİ':'NEW')+'</span>' : '';
+}
+
+// Local calendar days keep the reading budget stable across DST changes.
+function khDay(){
+  const d = new Date();
+  return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()) / 86400000;
+}
+function showKhatma(view, draft, undo){
+  const key = 'qtv.khatma', day = khDay(), n = uiNum;
+  let plan;
+  try { plan = JSON.parse(localStorage.getItem(key)); }
+  catch(e){ return alert(t('تعذّر الحفظ على هذا الجهاز')); }
+  const done = plan ? plan.done : 0;
+  const left = NPAGES - done;
+  const days = plan ? Math.max(1,plan.end-day+1) : 30;
+  const base = plan && plan.day === day ? plan.base : done;
+  const target = base + Math.ceil((NPAGES-base)/days);
+  // Split the daily portion into up to five sittings, keeping the boundaries
+  // fixed even if the reader stops partway through one.
+  const portion = target-base;
+  const nextStop = base + Math.ceil((Math.floor((done-base)*5/Math.max(1,portion))+1)*portion/5);
+  const short = done<target && nextStop<target;
+  const count = plan ? plan.count : 0;
+  const date = length => uiNum(new Date((day+length-1)*86400000).toLocaleDateString(uiLang,{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}));
+  function save(data){
+    try { localStorage.setItem(key,JSON.stringify(data)); }
+    catch(e){ return alert(t('تعذّر الحفظ على هذا الجهاز')); }
+    showKhatma(null,null,undo ? null : plan);
+  }
+  const actions = [];
+  function button(label, action, primary=false, disabled=false){
+    const id = actions.push(action)-1;
+    return '<button type="button" data-kh="'+id+'" class="'+(primary?'main':'')+'"'+(disabled?' disabled':'')+'>'+label+'</button>';
+  }
+  const row = html => '<div class="krow">'+html+'</div>';
+  // Decorative skyline, mirrored away from the reading position in LTR.
+  function sky(label,title,caption){
+    return '<div class="sky"><svg aria-hidden="true" viewBox="0 0 180 160" preserveAspectRatio="xMinYMax meet">'+
+      '<defs><linearGradient id="khSky" x2="0" y2="1"><stop stop-color="#79efd5" stop-opacity="0"/><stop offset="1" stop-color="#79efd5" stop-opacity=".58"/></linearGradient></defs>'+
+      '<path d="M60 24a16 16 0 1 0 19 21A18 18 0 0 1 60 24" fill="#c8fff2"/>'+
+      '<path fill="#adf6eb" d="M102 31l1 4 4 1-4 1-1 4-1-4-4-1 4-1zM28 52l1 3 3 1-3 1-1 3-1-3-3-1 3-1z"/>'+
+      '<g fill="#96dbd6">'+[[18,27],[44,16],[81,60],[127,49],[40,73],[90,14],[145,80]].map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="1.15"/>').join('')+'</g>'+
+      '<path fill="url(#khSky)" d="M0 130Q28 74 82 112T180 129V160H0Z"/>'+
+      '<path fill="#367b80" d="M0 119L34 99L60 125L100 112L146 139L180 126V160H0Z"/>'+
+      '<path fill="#103b47" d="M0 135H13V86L10 82H14V70L17 58L20 70V82H24L21 86V132H89V102L86 98H90V90L93 76L96 90V98H100L97 102V131Q113 109 128 133V160H0Z"/>'+
+      '<path fill="#092633" d="M0 134H28V117H32C28 98 51 95 58 79C65 95 88 98 84 117H88V134H110V140H135L180 160H0Z"/>'+
+      '<path stroke="#9be9db" d="M58 80V72M31 118H85" opacity=".8"/>'+
+      '<path fill="#79caba" d="M52 149V134Q52 129 58 126Q64 129 64 134V149ZM37 141V131Q40 125 43 131V141ZM73 141V131Q76 125 79 131V141Z"/>'+
+      '<path fill="#081f2a" d="M0 143Q100 139 180 160H0Z"/></svg><div><small>'+t(label)+'</small><strong>'+title+'</strong><small>'+caption+'</small></div></div>';
+  }
+  const line = (label,value) => '<div class="line"><b>'+t(label)+'</b><small>'+value+'</small></div>';
+  const book = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20"/></svg>';
+  const back = () => button(t('عودة'),()=>showKhatma());
+  const meter = (value,max) => '<progress aria-label="'+t('ورد اليوم')+'" value="'+value+'" max="'+max+'"></progress>';
+  let html = '', focus;
+  function stepper(label,field,min,max){
+    const value = draft[field], first = actions.length;
+    return '<div role="group" aria-label="'+t(label)+'"><b class="field">'+t(label)+'</b>'+row([-10,-1,0,1,10].map(delta=>{
+      if (!delta) return '<strong aria-live="polite">'+n(value)+'</strong>';
+      const id = actions.length;
+      return button('<bdi dir="ltr">'+(delta>0?'+':'')+n(delta)+'</bdi>',()=>{
+        draft[field] = Math.max(min,Math.min(max,value+delta));
+        draft.focus = draft[field]===min ? first+2 : draft[field]===max ? first+1 : id;
+        showKhatma(view,draft);
+      },false,delta<0 ? value===min : value===max);
+    }).join(''))+'</div>';
+  }
+  if (!plan || view === 'new' || view === 'pace'){
+    const pace = view === 'pace';
+    draft = draft || {days:pace ? days : 30,page:pace ? done : 0};
+    const from = pace ? base : draft.page; const finish = from + Math.ceil((NPAGES-from)/draft.days);
+    html = '<div class="layout"><section>'+sky('ورد اليوم',t('صفحة ')+' <bdi>'+n(from+1)+'</bdi>'+(finish>from+1?' '+t('إلى')+' <bdi>'+n(finish)+'</bdi>':''),t('موعد الختم')+' · '+date(draft.days))+
+      '<small style="margin-top:12px">'+t('يتوزّع الباقي كل يوم حسب تقدّمك')+'</small></section><div>'+
+      stepper('مدة الختمة بالأيام','days',1,NPAGES)+
+      row([7,15,30,60,90].map(d=>{
+        const focus = actions.length;
+        return button(n(d),()=>showKhatma(view,{...draft,days:d,focus})).replace('<button ','<button aria-pressed="'+(d===draft.days)+'" ');
+      }).join(''))+
+      (pace?'':stepper('آخر صفحة مقروءة','page',0,NPAGES-1)+(draft.page?'':state.page>1?button(t('متابعة من صفحة')+' '+n(state.page),()=>showKhatma(view,{...draft,page:state.page-1,focus:undefined})):'<small>'+t('من البداية')+'</small>'));
+    focus = draft.focus == null ? actions.length : draft.focus;
+    html += button(t(pace?'حفظ المدة':'ابدأ الختمة'),()=>save({done:draft.page,day,base:pace?base:draft.page,end:day+draft.days-1,count}),true)+(plan?back():'')+'</div></div>';
+  } else if (view === 'log' || view === 'correct'){
+    const correct = view === 'correct';
+    draft = draft || {page:correct?done:state.page>done && state.page<=target ? state.page : done+1};
+    html = '<div class="layout">'+sky('آخر صفحة مقروءة',t('صفحة ')+' '+n(draft.page),surahName(AYAH_REF[PAGE_START[draft.page-1] || 0][0]))+'<div><section>'+stepper('قرأت حتى صفحة','page',correct?0:done+1,correct?done:NPAGES)+
+      [target,state.page,short?nextStop:0].map((p,i)=>p>done && !correct ? button(t(['نهاية ورد اليوم','صفحة المصحف الحالية','جلسة قصيرة حتى صفحة'][i])+' · '+n(p),()=>showKhatma(view,{page:p})): '').join('')+'</section>';
+    focus = draft.focus == null && !correct ? actions.length : draft.focus;
+    html += button(t('حفظ التقدّم'),()=>save({...plan,day,base:Math.min(base,draft.page),done:draft.page,
+      count:count+Number(draft.page===NPAGES)-Number(done===NPAGES)}),true,draft.page===done)+back()+'</div></div>';
+  } else {
+    const map = Array.from({length:30},(_,i)=>{
+      const end = i===29 ? NPAGES : pageOfAyah(quarterStarts[(i+1)*8]-1);
+      const start = pageOfAyah(quarterStarts[i*8]);
+      return '<span title="'+t('الجزء ')+n(i+1)+'" class="'+(done>=end?'filled':done+1>=start?'next':'')+'"></span>';
+    }).join('');
+    const [surah,ayah] = AYAH_REF[PAGE_START[Math.min(done,NPAGES-1)]];
+    const current = quarterStarts.filter((a,i)=>i%8===0 && a<=PAGE_START[Math.min(done,NPAGES-1)]).length;
+    const percent = n(Math.floor(done*100/NPAGES))+(uiLang==='ar'?'٪':'%');
+    html = '<div class="layout"><section>'+
+      (left?sky('موضع القراءة',surahName(surah),ayahLabel(ayah)+' · '+t('الجزء ')+n(current)):
+        sky('تقبّل الله منك',percent,t('ختمات مكتملة')+' · '+n(count)))+
+      (left?line(done>=target?'أتممت ورد اليوم':'ورد اليوم',done>=target?'✓':t('حتى صفحة')+' '+n(target))+
+        meter(Math.min(done-base,portion),portion)+
+        '<small>'+t('صفحات اليوم')+' · <bdi>'+n(done-base)+'</bdi> / <bdi>'+n(portion)+'</bdi></small>'+
+        (short?'<small class="accent">'+t('جلسة قصيرة حتى صفحة')+' '+n(nextStop)+'</small>':''):'')+
+      '</section><div>'+
+      (left?button(book+t('متابعة من صفحة')+' '+n(done+1),()=>{closeOverlay();goPage(done+1);},true)+
+        button(t('سجّل ما قرأت'),()=>showKhatma('log')):button(t('ختمة جديدة'),()=>showKhatma('new'),true))+
+      (undo?button(t('تراجع'),()=>save(undo)):'')+
+      '<div class="summary">'+line('تقدّم الختمة','<b class="accent">'+percent+'</b>')+
+      '<div class="km" role="img" aria-label="'+t('الأجزاء')+' '+n(current)+' · '+percent+'">'+map+'</div>'+
+      '<small>'+t('صفحة ')+' <bdi>'+n(done)+'</bdi> / <bdi>'+n(NPAGES)+'</bdi></small>'+
+      (left?line('موعد الختم',date(days))+'<small>'+t('الأيام المتبقية')+' · '+n(days)+'　'+t('الصفحات المتبقية')+' · '+n(left)+'</small>':'')+'</div>'+
+      '<div class="minor">'+row((left?button(t('تعديل الخطة'),()=>showKhatma('pace')):'')+(done?button(t('تصحيح الصفحة'),()=>showKhatma('correct')):''))+'</div></div></div>';
+  }
+  openOverlay('khatma','برنامج الختمة','<div class="kh" dir="'+(uiLang==='ar'?'rtl':'ltr')+'">'+html+'<small class="note">'+t('يُحفظ تقدّمك على هذا الجهاز')+'</small></div>','');
+  collectItems('.kh button:enabled');
+  ov.items.forEach((el,i)=>{
+    el.onclick = actions[el.dataset.kh];
+    el.onfocus = ()=>{ ov.sel=i; paint(ov.items,false); };
+  });
+  const selected = ov.items.find(el=>+el.dataset.kh===focus) || ov.items[0];
+  selected.focus({preventScroll:true});
+  $('#ovBody').scrollTop = 0;
+  selected.scrollIntoView({block:'nearest'});
+}
+
 function showMenu(active){
   let rowTag = 'div';
   const row = (act, icon, label, extra) =>
@@ -7113,6 +7330,7 @@ function showMenu(active){
   });
 }
 function pickMenu(act){
+  if (act === 'khatma') return showKhatma();
   if (act === 'wird' && typeof toggleWird === 'function') return toggleWird();
   if (act === 'adhan') return qtvAdhan.open(undefined, () => showMenu('adhan'));
   if (act === 'qibla') return showQibla();
@@ -8508,7 +8726,7 @@ function loadSearchIndex(){
   if (!searchLoad) searchLoad = new Promise((resolve, reject) => {
     const s = document.createElement('script');
     const fail = () => { s.remove(); searchLoad = null; reject(new Error('search.js')); };
-    s.src = 'search.js?v=qtv-v347';
+    s.src = 'search.js?v=qtv-v353';
     s.onerror = fail;
     s.onload = () => typeof QURAN_SEARCH === 'undefined' ? fail() : resolve();
     document.head.appendChild(s);
@@ -11515,7 +11733,7 @@ function showFolio(open, focus = false){
     if (!$('#player').hidden && !$('#player').classList.contains('compact')) $('#playerCollapse').click();
     paintFolioResume();
     paintFolioTheme();
-    for (const act of ['athkar', 'daily']){
+    for (const act of ['khatma', 'athkar', 'daily']){
       const tile = $('.folio-tiles [data-folio="' + act + '"]');
       tile.querySelector('.newFeature')?.remove();
       tile.insertAdjacentHTML('beforeend', featureBadge(act));
@@ -11571,6 +11789,7 @@ folioHome.addEventListener('click', event => {
       goPage(state.page);
       window.prayerMode.startListening();
       break;
+    case 'khatma': showKhatma(); break;
     case 'athkar': showAthkar(); break;
     case 'daily': location.href = 'daily.html?from=home'; break;
     case 'more': showMenu(); break;
@@ -11587,7 +11806,7 @@ folioHome.addEventListener('click', event => {
 for (const [action, icon] of [['search', 'search'], ['settings', 'gear']])
   $('[data-folio="' + action + '"]').innerHTML = mi(icon);
 for (const [action, icon] of [['tasmee', 'mic'], ['tilawa', 'word'], ['prayer', 'prayer'], ['index', 'index'], ['saved', 'marks'], ['mutashabih', 'mut'],
-    ['hadithList', 'hadith'], ['qibla', 'qibla'], ['athkar', 'beads'], ['daily', 'clock']])
+    ['hadithList', 'hadith'], ['qibla', 'qibla'], ['khatma', 'index'], ['athkar', 'beads'], ['daily', 'clock']])
   $('.folio-tiles [data-folio="' + action + '"]').insertAdjacentHTML('afterbegin', mi(icon));
 $('.folio-actions [data-folio="listen"]').insertAdjacentHTML('afterbegin', mi('listen'));
 $('#readerHome').addEventListener('click', event => {
@@ -11664,22 +11883,21 @@ addEventListener('DOMContentLoaded', () => setTimeout(() => {
 }, 0));
 
 </script>
-<script src="recitation.js?v=9bfc0f3487d5114c"></script>
+<script src="recitation.js?v=c24e83446a7fd3e5"></script>
 <script src="adhan-lib.js?v=ea611b7901cfa4ce"></script>
-<script src="sync.js?v=qtv-v347"></script>
-<script src="athkar.js?v=qtv-v347"></script>
+<script src="sync.js?v=qtv-v353"></script>
+<script src="athkar.js?v=qtv-v353"></script>
 <script src="adhan-mosques.js?v=ea611b7901cfa4ce"></script>
 <script src="adhan.js?v=ea611b7901cfa4ce"></script>
-<script src="explore.js?v=bc0e19fd68af5b52"></script>
-<script src="tools/ayah-card.js?v=bc0e19fd68af5b52"></script>
-<script src="tools/catch-up-plan.js?v=bc0e19fd68af5b52"></script>
-<script src="tools/fasting-calendar-data.js?v=bc0e19fd68af5b52"></script>
-<script src="tools/fasting-calendar.js?v=bc0e19fd68af5b52"></script>
-<script src="tools/friday-page.js?v=bc0e19fd68af5b52"></script>
-<script src="tools/lock-screen-controls.js?v=bc0e19fd68af5b52"></script>
-<script src="tools/night-prayer.js?v=bc0e19fd68af5b52"></script>
-<script src="tools/tawaf-counter.js?v=bc0e19fd68af5b52"></script>
-<script src="tools/zakat.js?v=bc0e19fd68af5b52"></script>
+<script src="explore.js?v=a0cb5c6fa9f8b25c"></script>
+<script src="tools/ayah-card.js?v=a0cb5c6fa9f8b25c"></script>
+<script src="tools/catch-up-plan.js?v=a0cb5c6fa9f8b25c"></script>
+<script src="tools/fasting-calendar-data.js?v=a0cb5c6fa9f8b25c"></script>
+<script src="tools/fasting-calendar.js?v=a0cb5c6fa9f8b25c"></script>
+<script src="tools/friday-page.js?v=a0cb5c6fa9f8b25c"></script>
+<script src="tools/night-prayer.js?v=a0cb5c6fa9f8b25c"></script>
+<script src="tools/tawaf-counter.js?v=a0cb5c6fa9f8b25c"></script>
+<script src="tools/zakat.js?v=a0cb5c6fa9f8b25c"></script>
 <script>
 
 /* boot */
